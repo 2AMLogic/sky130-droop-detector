@@ -57,7 +57,6 @@ SECTIONS = MM + ["mc"]
 CTRL_SHIFT = 0.060   # the ladder offset moves the trip about two bands away
 
 RELATIVE_KEEP = "results"
-INCOMPLETE = "lost_shard"
 
 problems = []
 
@@ -662,62 +661,6 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
               % (label, len(yield_calls), yield_calls and yield_calls[0], keep))
         return call
 
-    def unchanged_rerun(label, caller, env, keep):
-        """A second run over collected reports: nothing submitted, nothing rewritten."""
-        before = tree_hashes(keep / "out")
-        proc, sim_calls, _ = run(caller, env)
-        check(proc.returncode == 0 and sim_calls == [],
-              "%s: unchanged rerun: run.sh exited %d and submitted %r, expected exit 0 and nothing\n%s"
-              % (label, proc.returncode, [m for c in sim_calls for m in submitted_files(c)], tail(proc)))
-        check(tree_hashes(keep / "out") == before,
-              "%s: unchanged rerun: the collected reports changed without a submission" % label)
-
-    caller, env = scratch("relative")
-    env["CDPATH"] = "."
-    env["KEEP"] = RELATIVE_KEEP
-    keep = caller / RELATIVE_KEEP
-    proc, sim_calls, yield_calls = run(caller, env)
-    call = first_submission("fresh run, KEEP=%s" % RELATIVE_KEEP, keep, proc, sim_calls, yield_calls)
-    check(sorted(p.name for p in caller.iterdir()) == [RELATIVE_KEEP],
-          "fresh run, KEEP=%s: the caller directory %s holds %r, expected only %s"
-          % (RELATIVE_KEEP, caller, sorted(p.name for p in caller.iterdir()), RELATIVE_KEEP))
-    if call is not None:
-        unchanged_rerun("KEEP=%s" % RELATIVE_KEEP, caller, env, keep)
-
-        before = tree_hashes(keep / "out")
-        member = call["members"][len(call["members"]) // 2]
-        target = pathlib.Path(member["report"])
-        want = {w["member"]: w for w in expected_members(keep / "req")}[member["member"]]
-        partial = load(target)
-        partial.update(status=INCOMPLETE, corners=partial["corners"][:7])
-        target.write_text(json.dumps(partial, indent=1), encoding="utf-8")
-        proc, sim_calls, yield_calls = run(caller, env)
-        if check(proc.returncode == 0 and len(sim_calls) == 1 and submitted_files(sim_calls[0]) == [member["member"]],
-                 "rerun, KEEP=%s, %s incomplete: run.sh exited %d and submitted %r, expected exit 0 and "
-                 "only %s\n%s" % (RELATIVE_KEEP, member["member"], proc.returncode,
-                                  [m for c in sim_calls for m in submitted_files(c)], member["member"], tail(proc))):
-            again = sim_calls[0]["members"][0]
-            check(real(again["report"]) == real(target),
-                  "rerun, KEEP=%s: the replacement of %s was written to %s, expected %s"
-                  % (RELATIVE_KEEP, member["member"], again["report"], target))
-            rep = load(target)
-            check(rep.get("status") == "pass" and len(rep.get("corners") or []) == want["populations"],
-                  "rerun, KEEP=%s: the replacement of %s is %s with %d corners, expected pass and %d"
-                  % (RELATIVE_KEEP, member["member"], rep.get("status"), len(rep.get("corners") or []),
-                     want["populations"]))
-            moved = [p for p in (keep / "out").iterdir()
-                     if p.name.startswith(target.parent.name + ".attempt-")]
-            check(len(moved) == 1 and load(moved[0] / "report.json").get("status") == INCOMPLETE,
-                  "rerun, KEEP=%s: the incomplete report of %s is kept as %r, expected one %s.attempt-* "
-                  "directory" % (RELATIVE_KEEP, member["member"], [p.name for p in moved],
-                                 target.parent.name))
-
-            def others(hashes):
-                return {k_: v for k_, v in hashes.items() if not k_.startswith(target.parent.name)}
-
-            check(others(tree_hashes(keep / "out")) == others(before),
-                  "rerun, KEEP=%s: reports other than the one replaced changed" % RELATIVE_KEEP)
-
     caller, env = scratch("absolute")
     physical = tmp / "physical"
     (physical / "run").mkdir(parents=True)
@@ -757,9 +700,9 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
               % (caller, sorted(p.name for p in caller.iterdir())))
 
     # Exercise both batch-client layouts: older clients used <member>.request above.
-    caller, env = scratch("matrix", member_suffix="")
-    keep, rec = tmp / "keep", tmp / "record"
-    env.update(KEEP=str(keep), RECORD_DIR=str(rec))
+    caller, env = scratch("relative", member_suffix="")
+    keep, rec = caller / RELATIVE_KEEP, tmp / "record"
+    env.update(CDPATH=".", KEEP=RELATIVE_KEEP, RECORD_DIR=str(rec))
 
     def runner(extra=None):
         proc, calls, _ = run(caller, dict(env, **(extra or {})))
@@ -771,110 +714,113 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
         leave the state the next one needs, so a broken runner is reported, not crashed on."""
         all_members = sorted(members)
 
-        def step(ok, msg):
-            if not ok:
-                problems.append(msg)
-            return ok
-
         def record_field(key):
             return next((ln.split() for ln in record_path.read_text().splitlines() if ln.startswith(key + ":")), [])
 
-        # The previous bench left one request per code and kind, without a supply suffix.
-        reqdir = keep / "req"
-        reqdir.mkdir(parents=True)
-        for code in range(4):
-            for kind in ("mm", "mc", "ctl"):
-                (reqdir / ("l%d_%s.request.json" % (code, kind))).write_text("{}\n")
-        yield_before = len(logged(yield_log))
-        proc, submitted = runner()
-        if not step(proc.returncode == 0, "legacy KEEP: run.sh exited %d, expected 0\n%s" % (proc.returncode, tail(proc))):
+        proc, sim_calls, yield_calls = run(caller, env)
+        call = first_submission("fresh run, KEEP=%s" % RELATIVE_KEEP, keep, proc, sim_calls, yield_calls)
+        check(sorted(p.name for p in caller.iterdir()) == [RELATIVE_KEEP],
+              "fresh run, KEEP=%s: the caller directory %s holds %r, expected only %s"
+              % (RELATIVE_KEEP, caller, sorted(p.name for p in caller.iterdir()), RELATIVE_KEEP))
+        if call is None:
             return
-        step(submitted == all_members, "legacy KEEP: expected exactly the 36 current members, submitted %r" % submitted)
+        submitted = sorted(name[:-len(".request.json")] for name in submitted_files(call))
+        check(submitted == all_members,
+              "fresh run, KEEP=%s: expected exactly the 36 current members, submitted %r"
+              % (RELATIVE_KEEP, submitted))
         record_path, yield_path = rec / "record.txt", rec / "klt-yield.json"
-        if not step(record_path.is_file(), "fresh run: run.sh wrote no record.txt to RECORD_DIR"):
+        if not check(record_path.is_file(), "fresh run: run.sh wrote no record.txt to RECORD_DIR"):
             return
         lines = record_path.read_text().splitlines()
         head = lines[0] if lines else ""
-        step("corner box: process {tt,ss,ff,sf,fs}_mm (vary=mismatch) + mc (vary=both), "
-             "temperature -40 / 27 / 125 C, detector supply 2.97 / 3.3 / 3.63 V" in head
-             and "216 groups" in head, "record does not state the matrix that was run:\n" + head)
+        check("corner box: process {tt,ss,ff,sf,fs}_mm (vary=mismatch) + mc (vary=both), "
+              "temperature -40 / 27 / 125 C, detector supply 2.97 / 3.3 / 3.63 V" in head
+              and "216 groups" in head, "record does not state the matrix that was run:\n" + head)
         trip = next((ln for ln in lines if ln.startswith("stimulus:")), "")
-        step("xdut.flag" in trip and "half the applied detector supply" in trip
-             and "1.485 / 1.65 / 1.815 V at 2.97 / 3.3 / 3.63 V" in trip,
-             "record does not state the crossing criterion that was measured:\n" + trip)
+        check("xdut.flag" in trip and "half the applied detector supply" in trip
+              and "1.485 / 1.65 / 1.815 V at 2.97 / 3.3 / 3.63 V" in trip,
+              "record does not state the crossing criterion that was measured:\n" + trip)
         mc_line = next((ln for ln in lines if ln.startswith("monte_carlo:")), "")
         try:
             mc = json.loads(mc_line[len("monte_carlo:"):])
         except ValueError:
             mc = None
-        step(isinstance(mc, dict) and mc.get("seed") == SEED and mc.get("n") == N
-             and mc.get("temperature_c") == TEMPS and mc.get("supply_v") == SUPPLIES
-             and mc.get("levels") == [r["v"] for r in levels["levels"]],
-             "record monte_carlo line is %r, expected the seed, N, level nominals and both corner axes" % mc_line)
+        check(isinstance(mc, dict) and mc.get("seed") == SEED and mc.get("n") == N
+              and mc.get("temperature_c") == TEMPS and mc.get("supply_v") == SUPPLIES
+              and mc.get("levels") == [r["v"] for r in levels["levels"]],
+              "record monte_carlo line is %r, expected the seed, N, level nominals and both corner axes" % mc_line)
         net = record_field("netlist_sha256")
-        step(net[1:2] == [sha256(top_path)] and net[2:3] == ["design/detector_top.spice"],
-             "record netlist hash is %r, expected the hash of the netlist the decks included" % net)
-        step(record_field("netlist_control_sha256")[1:2] == [sha256(keep / "req" / "detector_top_ctl.spice")],
-             "record control-netlist hash is %r, expected the hash of the generated control copy"
-             % record_field("netlist_control_sha256"))
-        step(record_field("inputs_sha256")[1:2] == [man.get("inputs_sha256")],
-             "record inputs hash is %r, expected the generator's %r"
-             % (record_field("inputs_sha256"), man.get("inputs_sha256")))
+        check(net[1:2] == [sha256(top_path)] and net[2:3] == ["design/detector_top.spice"],
+              "record netlist hash is %r, expected the hash of the netlist the decks included" % net)
+        check(record_field("netlist_control_sha256")[1:2] == [sha256(keep / "req" / "detector_top_ctl.spice")],
+              "record control-netlist hash is %r, expected the hash of the generated control copy"
+              % record_field("netlist_control_sha256"))
+        check(record_field("inputs_sha256")[1:2] == [man.get("inputs_sha256")],
+              "record inputs hash is %r, expected the generator's %r"
+              % (record_field("inputs_sha256"), man.get("inputs_sha256")))
         neg = next((ln for ln in lines if ln.startswith("negative control:")), "")
         lengths = "L={old_l_um} -> {new_l_um}".format(**man["control"])
-        step("XR2" in neg and "threshold_ref" in neg and lengths in neg and "tt_mm" in neg,
-             "record does not state the control that was run:\n" + neg)
+        check("XR2" in neg and "threshold_ref" in neg and lengths in neg and "tt_mm" in neg,
+              "record does not state the control that was run:\n" + neg)
         grade = next((ln for ln in lines if ln.startswith("grading:")), "")
-        step("target_sigma 3 " in grade and "min_converged_samples 300," in grade and "+/-27 mV" in grade
-             and "confidence 0.95" in grade,
-             "record does not state the grade that was applied (read back from limits.json):\n" + grade)
+        check("target_sigma 3 " in grade and "min_converged_samples 300," in grade and "+/-27 mV" in grade
+              and "confidence 0.95" in grade,
+              "record does not state the grade that was applied (read back from limits.json):\n" + grade)
         graded = [ln for ln in lines if re.match(r"\s+vtrip_l\d_(?:[a-z]+_mm|mc)_m?\d+C_\d+p\d+V: n=%d " % N, ln)]
-        step(len(graded) == 216, "record lists %d graded groups, expected 216" % len(graded))
+        check(len(graded) == 216, "record lists %d graded groups, expected 216" % len(graded))
         if "batch job ids:" in lines:
             block = lines[lines.index("batch job ids:") + 1: lines.index("batch job ids:") + 1 + 36]
-            step([ln.split(":")[0].strip() for ln in block] == all_members,
-                 "record lists %d batch job lines (%r), expected one per request in request order"
-                 % (len(block), [ln.split(":")[0].strip() for ln in block][:4]))
-            step(all("klt-sim-stub-" in ln for ln in block), "a batch job line carries no job id")
+            check([ln.split(":")[0].strip() for ln in block] == all_members,
+                  "record lists %d batch job lines (%r), expected one per request in request order"
+                  % (len(block), [ln.split(":")[0].strip() for ln in block][:4]))
+            check(all("klt-sim-stub-" in ln for ln in block), "a batch job line carries no job id")
         else:
             problems.append("record has no 'batch job ids:' block")
-        if step(yield_path.is_file(), "fresh run: run.sh wrote no klt-yield.json to RECORD_DIR"):
+        if check(yield_path.is_file(), "fresh run: run.sh wrote no klt-yield.json to RECORD_DIR"):
             y = load(yield_path)
             ym = y.get("measurements") or []
-            step(len(ym) == 216 and all(m["negative_control"]["verdict"] == "detected" for m in ym)
-                 and y.get("status") == "pass",
-                 "graded record holds %d measurements / status %r, expected 216 detected controls and a pass"
-                 % (len(ym), y.get("status")))
-            step(all(by_name[m["name"]]["control"]["process"] in str(m["negative_control"].get("description"))
-                     for m in ym if m["name"] in by_name),
-                 "the graded record does not identify each group's control section in that group's own entry")
-            step(all(m.get("source_corners") and m["source_corners"][0].split("/")[0] == by_name[m["name"]]["process"]
-                     for m in ym if m["name"] in by_name),
-                 "the graded record does not carry each group's own source corner")
-        step(len(logged(yield_log)) == yield_before + 1,
-             "klt yield was not called exactly once")
+            check(len(ym) == 216 and all(m["negative_control"]["verdict"] == "detected" for m in ym)
+                  and y.get("status") == "pass",
+                  "graded record holds %d measurements / status %r, expected 216 detected controls and a pass"
+                  % (len(ym), y.get("status")))
+            check(all(by_name[m["name"]]["control"]["process"] in str(m["negative_control"].get("description"))
+                      for m in ym if m["name"] in by_name),
+                  "the graded record does not identify each group's control section in that group's own entry")
+            check(all(m.get("source_corners") and m["source_corners"][0].split("/")[0] == by_name[m["name"]]["process"]
+                      for m in ym if m["name"] in by_name),
+                  "the graded record does not carry each group's own source corner")
 
-        proc, submitted = runner()
-        if not step(proc.returncode == 0 and submitted == [], "identical re-run: exit %d, submitted %r; "
-                     "expected exit 0 and every collected report reused\n%s"
-                     % (proc.returncode, submitted, tail(proc))):
+        # The previous bench left one request per code and kind, without a supply suffix.
+        for code in range(4):
+            for kind in ("mm", "mc", "ctl"):
+                (keep / "req" / ("l%d_%s.request.json" % (code, kind))).write_text("{}\n")
+        before = tree_hashes(keep / "out")
+        proc, sim_calls, _ = run(caller, env)
+        if not check(proc.returncode == 0 and sim_calls == [],
+                     "identical re-run, KEEP=%s: exit %d, submitted %r; expected exit 0 and every collected "
+                     "report reused\n%s"
+                     % (RELATIVE_KEEP, proc.returncode, [m for c in sim_calls for m in submitted_files(c)],
+                        tail(proc))):
             return
+        check(tree_hashes(keep / "out") == before,
+              "identical re-run, KEEP=%s: the collected reports changed without a submission" % RELATIVE_KEEP)
+
         # The two reports share process, temperatures, supply, seed and draw indices.
         # Leave the code-0 input record in place and replace just the passing report.
         reports = keep / "out"
         swapped = reports / "l0_mm_2p97" / "report.json"
         shutil.copyfile(reports / "l1_mm_2p97" / "report.json", swapped)
         rejected = collect(reports, tmp / "swapped-samples.json", tmp / "swapped-limits.json")
-        step(rejected.returncode != 0 and "l0_mm_2p97" in rejected.stderr and "report_sha256" in rejected.stderr,
-             "direct collection must identify the swapped report of l0_mm_2p97: " + tail(rejected))
+        check(rejected.returncode != 0 and "l0_mm_2p97" in rejected.stderr and "report_sha256" in rejected.stderr,
+              "direct collection must identify the swapped report of l0_mm_2p97: " + tail(rejected))
         proc, submitted = runner()
-        step(proc.returncode == 0 and submitted == ["l0_mm_2p97"]
-             and sha256(swapped) == sha256(pool / "l0_mm_2p97.json"),
-             "swapped report: exit %d, submitted %r; expected only l0_mm_2p97 to be recollected\n%s"
-             % (proc.returncode, submitted, tail(proc)))
+        check(proc.returncode == 0 and submitted == ["l0_mm_2p97"]
+              and sha256(swapped) == sha256(pool / "l0_mm_2p97.json"),
+              "swapped report: exit %d, submitted %r; expected only l0_mm_2p97 to be recollected\n%s"
+              % (proc.returncode, submitted, tail(proc)))
 
         stamped = keep / "out" / "l1_mm_3p30" / "inputs.json"
-        if not step(stamped.is_file(), "resume scenarios cannot continue: the fresh run left no inputs.json "
+        if not check(stamped.is_file(), "resume scenarios cannot continue: the fresh run left no inputs.json "
                      "beside out/l1_mm_3p30/report.json, so the runner does not record which inputs "
                      "produced a report"):
             return
@@ -884,39 +830,60 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
         old_record.pop("report_sha256", None)
         legacy.write_text(dump(old_record))
         rejected = collect(reports, tmp / "legacy-samples.json", tmp / "legacy-limits.json")
-        step(rejected.returncode != 0 and "l3_mc_3p63" in rejected.stderr and "report_sha256" in rejected.stderr,
-             "direct collection must reject a legacy record without a report digest: " + tail(rejected))
+        check(rejected.returncode != 0 and "l3_mc_3p63" in rejected.stderr and "report_sha256" in rejected.stderr,
+              "direct collection must reject a legacy record without a report digest: " + tail(rejected))
         proc, submitted = runner()
-        step(proc.returncode == 0 and submitted == ["l1_mm_3p30", "l3_mc_3p63"],
-             "missing and legacy input records: exit %d, submitted %r; expected only those two members\n%s"
-             % (proc.returncode, submitted, tail(proc)))
+        check(proc.returncode == 0 and submitted == ["l1_mm_3p30", "l3_mc_3p63"],
+              "missing and legacy input records: exit %d, submitted %r; expected only those two members\n%s"
+              % (proc.returncode, submitted, tail(proc)))
 
+        before = tree_hashes(keep / "out")
         partial = keep / "out" / "l2_ctl_2p97" / "report.json"
-        if not step(partial.is_file(), "resume scenarios cannot continue: out/l2_ctl_2p97/report.json is missing"):
+        if not check(partial.is_file(), "resume scenarios cannot continue: out/l2_ctl_2p97/report.json is missing"):
             return
-        partial.write_text(dump({**load(partial), "status": "error"}))
+        damaged = load(partial)
+        damaged.update(status="error", corners=damaged["corners"][:7])
+        partial.write_text(dump(damaged))
         record_inputs(partial.parent, partial.parent.name)
-        proc, submitted = runner()
-        step(proc.returncode == 0 and submitted == ["l2_ctl_2p97"], "a collected report that is not a pass: "
-             "exit %d, submitted %r; expected only that member to run again\n%s"
-             % (proc.returncode, submitted, tail(proc)))
-        step((keep / "out").is_dir()
-             and any(p.name.startswith("l2_ctl_2p97.attempt-") for p in (keep / "out").iterdir()),
-             "the superseded report of l2_ctl_2p97 was not kept as .attempt-* evidence")
+        proc, sim_calls, _ = run(caller, env)
+        if check(proc.returncode == 0 and len(sim_calls) == 1
+                 and submitted_files(sim_calls[0]) == ["l2_ctl_2p97.request.json"],
+                 "a collected report that is not a pass: exit %d, submitted %r; expected only l2_ctl_2p97 "
+                 "to run again\n%s"
+                 % (proc.returncode, [m for c in sim_calls for m in submitted_files(c)], tail(proc))):
+            again = sim_calls[0]["members"][0]
+            check(real(again["report"]) == real(partial),
+                  "rerun, KEEP=%s: the replacement of l2_ctl_2p97 was written to %s, expected %s"
+                  % (RELATIVE_KEEP, again["report"], partial))
+            rep = load(partial)
+            check(rep.get("status") == "pass" and len(rep.get("corners") or []) == members["l2_ctl_2p97"]["units"],
+                  "rerun, KEEP=%s: the replacement of l2_ctl_2p97 is %s with %d corners, expected pass and %d"
+                  % (RELATIVE_KEEP, rep.get("status"), len(rep.get("corners") or []),
+                     members["l2_ctl_2p97"]["units"]))
+            moved = [p for p in (keep / "out").iterdir() if p.name.startswith("l2_ctl_2p97.attempt-")]
+            check(len(moved) == 1 and load(moved[0] / "report.json").get("status") == "error",
+                  "rerun, KEEP=%s: the superseded report of l2_ctl_2p97 is kept as %r, expected one "
+                  "l2_ctl_2p97.attempt-* directory" % (RELATIVE_KEEP, [p.name for p in moved]))
+
+            def others(hashes):
+                return {k_: v for k_, v in hashes.items() if not k_.startswith("l2_ctl_2p97")}
+
+            check(others(tree_hashes(keep / "out")) == others(before),
+                  "rerun, KEEP=%s: reports other than the one replaced changed" % RELATIVE_KEEP)
 
         top_path.write_text(top + "\n* hash invalidation fixture\n")
         proc, submitted = runner()
-        if not step(proc.returncode == 0 and submitted == all_members, "netlist changed: exit %d, %d submitted; "
+        if not check(proc.returncode == 0 and submitted == all_members, "netlist changed: exit %d, %d submitted; "
                      "expected all 36 to run again, none of the earlier design's reports reused\n%s"
                      % (proc.returncode, len(submitted), tail(proc))):
             return
-        step(record_field("netlist_sha256")[1:2] == [sha256(top_path)],
-             "after the netlist change the record still cites the earlier netlist's hash %r"
-             % record_field("netlist_sha256"))
+        check(record_field("netlist_sha256")[1:2] == [sha256(top_path)],
+              "after the netlist change the record still cites the earlier netlist's hash %r"
+              % record_field("netlist_sha256"))
 
         template_path.write_text(template.replace("Cl live 0 5f", "Cl live 0 6f"))
         proc, submitted = runner()
-        if not step(proc.returncode == 0 and submitted == all_members, "deck template changed: exit %d, %d "
+        if not check(proc.returncode == 0 and submitted == all_members, "deck template changed: exit %d, %d "
                      "submitted; expected all 36 to run again\n%s"
                      % (proc.returncode, len(submitted), tail(proc))):
             return
@@ -924,20 +891,20 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
         levels["levels"][2]["v"] = 1.639
         levels_path.write_text(json.dumps(levels))
         proc, submitted = runner()
-        if not step(proc.returncode == 0 and submitted == sorted(n for n in all_members if n.startswith("l2_")),
+        if not check(proc.returncode == 0 and submitted == sorted(n for n in all_members if n.startswith("l2_")),
                      "one level's request changed (level table): exit %d, submitted %r; expected only that "
                      "level's 6 members\n%s" % (proc.returncode, submitted, tail(proc))):
             return
         lim = load(keep / "limits.json")["measurements"]
-        step(all(lim[n]["min"] == round(1.639 - BAND, 6) for n in lim if n.startswith("vtrip_l2_")),
-             "the re-collected limits do not follow the changed level nominal")
+        check(all(lim[n]["min"] == round(1.639 - BAND, 6) for n in lim if n.startswith("vtrip_l2_")),
+              "the re-collected limits do not follow the changed level nominal")
 
         proc, submitted = runner({"STUB_YIELD_NEG_CONTROL": "not_detected"})
-        step(proc.returncode == 6 and submitted == [], "undetected control: run.sh exited %d, expected 6\n%s"
-             % (proc.returncode, tail(proc)))
+        check(proc.returncode == 6 and submitted == [], "undetected control: run.sh exited %d, expected 6\n%s"
+              % (proc.returncode, tail(proc)))
         proc, submitted = runner({"STUB_YIELD_STATUS": "fail"})
-        step(proc.returncode == 7 and submitted == [], "completed failing grade: run.sh exited %d, expected 7\n%s"
-             % (proc.returncode, tail(proc)))
+        check(proc.returncode == 7 and submitted == [], "completed failing grade: run.sh exited %d, expected 7\n%s"
+              % (proc.returncode, tail(proc)))
 
         # Simulate an incomplete generation in the scratch copy. A cached report
         # must not hide a missing file named by the fresh manifest.
@@ -945,15 +912,15 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
         with (bench / "gen_requests.py").open("a") as f:
             f.write("\n(pathlib.Path(sys.argv[1]) / %r).unlink()\n" % missing)
         proc, submitted = runner()
-        step(proc.returncode == 2 and submitted == [] and missing in proc.stderr,
-             "missing manifest request: exit %d, submitted %r, expected exit 2 naming %s\n%s"
-             % (proc.returncode, submitted, missing, tail(proc)))
+        check(proc.returncode == 2 and submitted == [] and missing in proc.stderr,
+              "missing manifest request: exit %d, submitted %r, expected exit 2 naming %s\n%s"
+              % (proc.returncode, submitted, missing, tail(proc)))
 
         top_path.write_text(top.replace(".subckt threshold_ref ", ".subckt threshold_rex "))
         proc, submitted = runner()
-        step(proc.returncode == 2 and submitted == [], "netlist without the control target: run.sh exited %d and "
-             "submitted %r; expected exit 2 and nothing submitted\n%s"
-             % (proc.returncode, submitted, tail(proc)))
+        check(proc.returncode == 2 and submitted == [], "netlist without the control target: run.sh exited %d and "
+              "submitted %r; expected exit 2 and nothing submitted\n%s"
+              % (proc.returncode, submitted, tail(proc)))
 
     runner_scenarios()
 
