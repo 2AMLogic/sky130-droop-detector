@@ -4,13 +4,14 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated and overwritten each time.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-29T19:37:22Z (snapshot; compare against live labels)_
+_Generated: 2026-11-29T19:48:47Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence *(held: champion ratification hold)*
 - **#189**: chore(loom): resync installed Loom to v0.20.43 *(held: champion merge-risk hold)*
+- **#198**: chore(loom): resync installed Loom to v0.20.59 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -55,7 +56,7 @@ Issues currently being built (`loom:building`).
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#198**: chore(loom): resync installed Loom to v0.20.59
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -64,6 +65,7 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence — closes #87 *(held: champion ratification hold)*
 - **#189**: chore(loom): resync installed Loom to v0.20.43 — closes #188 *(held: champion merge-risk hold)*
 - **#192**: chore(loom): resync to 0.20.44 and land the pricing.json rate card
+- **#198**: chore(loom): resync installed Loom to v0.20.59 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -90,14 +92,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 3 |
 | Very important | 1 |
 | Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 9 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 3 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 4 |
 | Curated | 8 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
