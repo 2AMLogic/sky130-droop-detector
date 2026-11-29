@@ -3,6 +3,14 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Entries
+
+### 2026-11-29
+
+- **PR #196**: test: consolidate Part B runner harnesses in threshold MC guard
+- **Issue #195** (closed): Consolidate duplicate Part B runner harnesses in tests/test_threshold_mc_collect.py
+- **PR #194**: chore: resync installed Loom surfaces
+
 ### 2026-11-26
 
 - **Issue #169** (closed): Grade threshold Monte Carlo separately at each detector supply and temperature
