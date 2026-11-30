@@ -14,8 +14,7 @@ At `dde826a`, [the toolchain pin](../../sim/toolchain.json) still said 46.
 Of the twelve **local ngspice** benches investigated in #87, nine already
 had ngspice-47 records from `1dadde4`. The other three were `smoke`,
 `tb_ref_droop` and `tb_threshold_select`. The batch rail-model and Monte
-Carlo benches are outside that count. In particular, the row 5 Monte Carlo
-record identifies its simulation engine as 46. [Monte Carlo record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
+Carlo benches are outside that count.
 
 ### What moved
 
@@ -60,11 +59,18 @@ reported 2 ns stretch case at level 0 changed after the resize.
    and [tb_threshold_select](../../sim/tb_threshold_select/records/2026-11-15-tb_threshold_select-tt.txt).
    The [smoke record](../../sim/smoke/records/2026-11-15-smoke-tt.txt) came
    from `402f298` on main. All three stamp `ngspice-47`, and their
-   `results:` sections match their respective ngspice-46 predecessors.
-4. **Update the prose pins.** DR-001 and the PVT corner box in the target
-   spec refer to this decision for ngspice. The target spec also records
-   klayout-tools 0.8.0, the existing released signoff pin. Simulation records
-   name the klt build used for each run. [Signoff version](../../.github/klt-version)
+   `results:` sections match their respective ngspice-46 predecessors byte for
+   byte. For the two reference benches, only header comments changed in
+   `design/threshold_ref.spice` between runs. The netlist hashes differ, but
+   both simulator versions used the same circuit and pinned models at tt / 27 °C.
+   [Earlier reference-droop record](../../sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt)
+   and [earlier threshold-select record](../../sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt)
+4. **Keep the grading requirement.** Every graded row runs against the PDK and
+   toolchain pin in the target spec's PVT corner box. DR-001 and the corner box
+   cite this decision for ngspice. The corner box also names klayout-tools
+   0.8.0, the existing released signoff version. An off-pin record documents
+   its original run. To grade that row under the updated pin, rerun it with
+   the pinned tools. [Signoff version](../../.github/klt-version)
 
 ## Not relaxed
 
@@ -72,9 +78,24 @@ Issue #87 reports that all twelve local benches exited zero and that the
 simulator comparison flipped no graded verdict. Both committed W1 rail
 ranges lie inside the 1.764..1.836 V normal window, and both records report
 zero flags in the graded cases. Both worst envelope latencies meet the
-row 6 target of < 5 ns at this corner. The two appended reference records
-use an ideal comparator and explicitly withhold a row 5 verdict. DR-001's
-limits and DR-002's statistical grading criteria still apply.
+row 6 target of < 5 ns at this corner.
+
+**Row 5 (threshold accuracy).** In the November 6 batch Monte Carlo simulation
+of the pre-resize detector, all 24 level/section combinations failed the
+untrimmed ±27 mV, 3σ target (engine 46, 27 °C, 3.3 V, 300 draws per
+combination, seed 20261105). Issue #35 tracks the Monte Carlo campaign needed
+to grade the resized detector under DR-002.
+[November 6 record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt),
+[row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md),
+and [campaign for the resized detector](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
+
+The two appended ngspice-47 runs use an ideal comparator. At tt / 27 °C with
+the detector supply at 2.97 V, the reference-droop bench gives tap errors of
+−72.64 to −67.16 mV relative to nominal across the four settings. All four
+fall outside both the ±27 mV target and the ±54 mV fallback band. This
+single-corner observation isolates the reference's supply sensitivity. Both
+reference records explicitly withhold a statistical row 5 verdict.
+[Reference-droop record](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
 
 ## Rejected alternatives
 
