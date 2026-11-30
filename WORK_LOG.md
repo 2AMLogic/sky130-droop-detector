@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-11-30
+
+- **PR #198**: chore(loom): resync installed Loom to v0.20.59
+
 ### 2026-11-29
 
 - **PR #196**: test: consolidate Part B runner harnesses in threshold MC guard
