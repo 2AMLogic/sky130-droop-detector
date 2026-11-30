@@ -3,6 +3,30 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Entries
+
+### 2026-11-30
+
+- **PR #198**: chore(loom): resync installed Loom to v0.20.59
+
+### 2026-11-29
+
+- **PR #196**: test: consolidate Part B runner harnesses in threshold MC guard
+- **Issue #195** (closed): Consolidate duplicate Part B runner harnesses in tests/test_threshold_mc_collect.py
+- **PR #194**: chore: resync installed Loom surfaces
+
+### 2026-11-26
+
+- **Issue #169** (closed): Grade threshold Monte Carlo separately at each detector supply and temperature
+- **PR #179**: feat: grade tb_threshold_mc across supply and temperature corners
+- **PR #182**: fix: resolve tb_threshold_mc's KEEP directory before its batch submit
+- **Issue #180** (closed): Resolve a relative KEEP directory before starting the threshold Monte Carlo batch
+- **Issue #175** (closed): WORK_PLAN.md no longer shows that a held issue is held, now that the region is a verbatim renderer capture
+- **Issue #173** (closed): Regenerate the WORK_PLAN.md marker region from the Guide renderer
+- **PR #174**: docs: replace WORK_PLAN marker region with verbatim Guide render
+- **PR #171**: refactor: derive sim/run_all.sh bench list from sim/inventory.json
+- **Issue #170** (closed): Dedupe sim/run_all.sh bench list: read sim/inventory.json instead of hardcoding all 14 benches
+
 ### 2026-11-24
 
 - **PR #161**: fix: NUL-split sim/ enumeration and fail loudly on unreadable paths in thread-policy guard
