@@ -7,6 +7,8 @@ triage role. Newest first.
 
 ### 2026-11-30
 
+- **PR #202**: perf: compute fixture populations once per group, not per draw
+- **Issue #187** (closed): Generate each Monte Carlo fixture population once per group
 - **Issue #190** (closed): Resync strands .loom/pricing.json: the landing allowlist omits it
 - **Issue #188** (closed): create-pr.sh exits 126 on the workers: installed Loom 0.19.1306 passes a 138 KB config tier as one jq argument
 - **PR #198**: chore(loom): resync installed Loom to v0.20.59
