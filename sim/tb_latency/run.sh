@@ -4,6 +4,15 @@
 # (behavioural-envelope rail, 1 ns edges) plus the ideal step alongside. Fails closed on a
 # missing/mismatched PDK pin, an ngspice failure, a failed .meas, or a missing result key.
 # Writes a SIMULATED record. Latency verdicts are reported, never used to relax the row.
+# Stimulus: monitored rail = BEHAVIOURAL ENVELOPE (assumption, spec "Rail model" form 2): a source
+# falling from the start point to (threshold - 100 mV) with a 1 ns linear edge, held 60 ns, then
+# returning; loaded by 1 kohm as in tb_rail_model_check/gen_envelope.py. An ideal step (1 ps edge)
+# is run alongside as the additional case only. t = 0 is the instant the stimulus reaches
+# threshold - 100 mV (full overdrive). Output flag = `live` (after comparator + glitch filter +
+# flag logic), load 100 fF (assumption).
+# Deck: the DUT fixture is the shared template sim/lib/detector_top_cases.spice (tb_latency,
+# tb_min_width and tb_supply_headroom use the same one); this driver generates the cases into
+# its .control block at __CASES__.
 # Env: PDK_ROOT (optional, passed to klt), KLT (default: klt), RECORD (output path),
 #      PDK_PIN (pin file, default sim/pdk.json; overridden for negative controls),
 #      NEGCTL_DROP_KEY (negative control: delete this result key from the log before the check).
@@ -51,7 +60,7 @@ for lv in "${LEVELS[@]}"; do read -r ln lnom s0 s1 <<<"$lv"
   case_text "ideal_${ln}" 1.8 "$lnom" "$s0" "$s1" 1p 1.00001e-7
 done
 
-sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $work/cases.ctl" -e "d}" "$here/tb_latency.spice" > "$work/tb.spice"
+sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $work/cases.ctl" -e "d}" "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
 ngspice_run "$work/tb.spice" "$work/ngspice.log"
 if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
 if grep -Eqi '(^| )(tl|voh|vol) +.*failed|measure.*failed' "$work/ngspice.log"; then
@@ -61,7 +70,7 @@ require_results "$work/ngspice.log" "${keys[@]}"
 pdk_model_files tt "$work/files"
 rec="${RECORD:-/dev/stdout}"
 {
-  echo "label: SIMULATED (not measured); testbench sim/tb_latency/tb_latency.spice; corner tt, 27 C, detector supply 3.3 V (single corner; no PVT sweep)"
+  echo "label: SIMULATED (not measured); testbench sim/tb_latency/run.sh + sim/lib/detector_top_cases.spice; corner tt, 27 C, detector supply 3.3 V (single corner; no PVT sweep)"
   echo "stimulus: monitored rail = BEHAVIOURAL ENVELOPE (assumption, spec 'Rail model' form 2), 1 ns linear fall to threshold - 100 mV, 60 ns hold, 1 kohm load; ideal step (1 ps edge) from 1.8 V shown as the additional case only"
   echo "measure: t=0 is the instant the stimulus reaches threshold - 100 mV (full overdrive), not the threshold crossing; latency = t=0 to detector_top.live at 50% of its swing (swing = live at 90 ns to live at 160 ns, end of hold); comparator + glitch filter + flag logic included; 100 fF load (assumption); a negative latency means live asserted before full overdrive (rail crossed the threshold earlier on the edge)"
   pdk_record_header netlist_sha256 "$net" design/detector_top.spice

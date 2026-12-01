@@ -20,6 +20,13 @@ evidence.
   source of truth; `levels.sh` (`levels_load`) hands the bench drivers the
   `LEVELS` / trip-point shapes they use, Python helpers `json.load` the table
   by path. The trip points change only through a decision record.
+- `lib/detector_top_cases.spice` — the shared case deck (DUT fixture) of
+  `design/detector_top.spice` for the three dynamic benches `tb_latency`,
+  `tb_min_width` and `tb_supply_headroom` (spec rows 6, 7, 2). It is a
+  template: each driver reads it from here the way it reads `lib/pdk_pin.sh`,
+  fills in the pinned model lib and the netlist, and generates its own cases
+  into the `.control` block at `__CASES__`. No bench keeps a copy of the
+  fixture, so a pin or load change there is one edit, not three.
 - `smoke/` — one-command check that the pinned PDK and toolchain run:
   `sim/smoke/run.sh`. It fails closed on a missing or mismatched PDK
   revision. Smoke is tt / 27 C / 1.8 V by design; PVT corners belong to the
