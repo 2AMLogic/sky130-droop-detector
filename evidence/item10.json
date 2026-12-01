@@ -52,7 +52,7 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:391ba40882ac961baf652f90c147a497779d804b919a62b6bb1e8ad4a4e3af08"
+        "content_hash": "sha256:d7942f2859de24d06f6e52a305d191e78c639cc07fb48d7e84c0510906e5b532"
       },
       {
         "check": "present",
