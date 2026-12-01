@@ -59,14 +59,14 @@
         "role": "testbench",
         "path": "sim/tb_latency/run.sh",
         "passed": true,
-        "content_hash": "sha256:83b90d74e9c2e9d7a47346300ab0bed8becfa4f27e52455c7d3a94ac617e584a"
+        "content_hash": "sha256:aaafda702aa49a4dab547aefb09e336ebdd472b2a50842e48e54fb665e0cde95"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_min_width/run.sh",
         "passed": true,
-        "content_hash": "sha256:9249a7f5ffc1525090e6d96141461ebef792b4f9774cba7513c7cf7544f446ec"
+        "content_hash": "sha256:25fb3f441e63227c5d25a7ffaaa41fa7432f497f52f8994a7190cd222179632e"
       },
       {
         "check": "present",
@@ -87,7 +87,7 @@
         "role": "testbench",
         "path": "sim/tb_supply_headroom/run.sh",
         "passed": true,
-        "content_hash": "sha256:a45f886ea30bdaa1dc775222914c42273a07e54d5d976d14db58eaed214ac4e6"
+        "content_hash": "sha256:8faa65977c4dc9b8ae5ae5c1fd2875f1ef0f250cfbeca202da5f7cee16b1e0ed"
       },
       {
         "check": "present",
