@@ -5,6 +5,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-01
+
+- **PR #205**: refactor(sim): share one detector_top case deck across three benches
+- **Issue #204** (closed): Remove the per-bench copies of the detector_top case deck: the tb_latency, tb_min_width and tb_supply_headroom decks are byte-identical
+
 ### 2026-11-30
 
 - **PR #202**: perf: compute fixture populations once per group, not per draw
