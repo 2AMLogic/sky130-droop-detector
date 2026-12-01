@@ -5,6 +5,14 @@
 # threshold crossings). The live flag must assert (reach the 1.44 V VOH floor). Fails closed on a
 # missing/mismatched PDK pin, an ngspice failure, a failed .meas, a stimulus whose measured width
 # is off its target, or a missing result key. Writes a SIMULATED record; misses are reported.
+# Stimulus: monitored rail = BEHAVIOURAL ENVELOPE (assumption, spec "Rail model" form 2): a droop
+# from 1.8 V to (threshold - 100 mV) with 1 ns linear edges down and back, sized so the width at
+# the threshold crossings equals the case width (same arithmetic as
+# tb_rail_model_check/gen_envelope.py); loaded by 1 kohm. `live` must reach the spec VOH floor
+# (1.44 V) after comparator + glitch filter + flag logic; load 100 fF (assumption).
+# Deck: the DUT fixture is the shared template sim/lib/detector_top_cases.spice (tb_latency,
+# tb_min_width and tb_supply_headroom use the same one); this driver generates the cases into
+# its .control block at __CASES__.
 # Env: PDK_ROOT (optional, passed to klt), KLT (default: klt), RECORD (output path),
 #      PDK_PIN (pin file, default sim/pdk.json; overridden for negative controls),
 #      NEGCTL_DROP_KEY (negative control: delete this result key from the log before the check).
@@ -48,7 +56,7 @@ EOF
   done
 done
 
-sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $work/cases.ctl" -e "d}" "$here/tb_min_width.spice" > "$work/tb.spice"
+sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $work/cases.ctl" -e "d}" "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
 ngspice_run "$work/tb.spice" "$work/ngspice.log"
 if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
 if grep -Eqi '(^| )(wid|lmax|vol) +.*failed|measure.*failed' "$work/ngspice.log"; then
@@ -64,7 +72,7 @@ pdk_model_files tt "$work/files"
 rec="${RECORD:-/dev/stdout}"
 asserts() { awk -v m="$1" -v v="$2" 'BEGIN{exit !(m>=1.44 && v<=0.36)}'; }
 {
-  echo "label: SIMULATED (not measured); testbench sim/tb_min_width/tb_min_width.spice; corner tt, 27 C, detector supply 3.3 V (single corner; no PVT sweep)"
+  echo "label: SIMULATED (not measured); testbench sim/tb_min_width/run.sh + sim/lib/detector_top_cases.spice; corner tt, 27 C, detector supply 3.3 V (single corner; no PVT sweep)"
   echo "stimulus: monitored rail = BEHAVIOURAL ENVELOPE (assumption, spec 'Rail model' form 2): 1.8 V -> threshold - 100 mV -> 1.8 V, 1 ns linear edges, width measured at the threshold crossings (stimulus width checked within 2 % of the case width), 1 kohm load"
   echo "measure: 'asserts' = detector_top.live (comparator + glitch filter + flag logic, 100 fF load, assumption) reaches the spec VOH floor of 1.44 V at any time from 95 ns to 300 ns (it may assert after the rail has recovered); live before the droop must be <= 0.36 V (VOL ceiling)"
   pdk_record_header netlist_sha256 "$net" design/detector_top.spice

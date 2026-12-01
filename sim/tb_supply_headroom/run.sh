@@ -5,6 +5,13 @@
 # (rail static at 1.8 V) does not flag. Single corner (tt, 27 C), one local ngspice process.
 # Fails closed on a missing/mismatched PDK pin, an ngspice failure, a failed .meas, or a missing
 # result key. Writes a SIMULATED record; misses are reported, not hidden.
+# Stimulus: monitored rail = BEHAVIOURAL ENVELOPE (assumption, spec "Rail model" form 2), 1 ns
+# linear edges, loaded by 1 kohm. The supply sag is an ASSUMED stimulus (the spec fixes no sag
+# depth or timing): a trapezoid from the supply value down by the case depth, 10 ns edges,
+# starting 10 ns before the rail edge and recovering after it. Output flag = `live`, load 100 fF.
+# Deck: the DUT fixture is the shared template sim/lib/detector_top_cases.spice (tb_latency,
+# tb_min_width and tb_supply_headroom use the same one); this driver generates the cases into
+# its .control block at __CASES__.
 # Env: PDK_ROOT (optional, passed to klt), KLT (default: klt), RECORD (output path),
 #      PDK_PIN (pin file, default sim/pdk.json; overridden for negative controls),
 #      NEGCTL_DROP_KEY (negative control: delete this result key from the log before the check),
@@ -28,7 +35,7 @@ sim_workdir
 . "$sim/lib/levels.sh"
 levels_load
 LEVELS=("${lv_rows[@]}")
-# Supply conditions: name start-volts sag-depth-volts (sag is an ASSUMED stimulus, see the .spice).
+# Supply conditions: name start-volts sag-depth-volts (sag is an ASSUMED stimulus, see Stimulus above).
 SUPPLIES=("v3p30 3.3 0" "v2p97 2.97 0" "v2p97_sag100m 2.97 0.1" "v2p97_sag300m 2.97 0.3")
 # Optional overrides for probing an operating point outside the graded default set (see Env above).
 if [ -n "${LEVELS_OVERRIDE:-}" ]; then mapfile -t LEVELS <<<"$LEVELS_OVERRIDE"; fi
@@ -68,7 +75,7 @@ EOF
   done
 done
 
-sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $work/cases.ctl" -e "d}" "$here/tb_supply_headroom.spice" > "$work/tb.spice"
+sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $work/cases.ctl" -e "d}" "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
 ngspice_run "$work/tb.spice" "$work/ngspice.log"
 if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
 if grep -Eqi '(^| )(tl|voh|vol|lmax) +.*failed|measure.*failed' "$work/ngspice.log"; then
@@ -78,7 +85,7 @@ require_results "$work/ngspice.log" "${keys[@]}"
 pdk_model_files tt "$work/files"
 rec="${RECORD:-/dev/stdout}"
 {
-  echo "label: SIMULATED (not measured); testbench sim/tb_supply_headroom/tb_supply_headroom.spice; corner tt, 27 C (single corner; no PVT sweep)"
+  echo "label: SIMULATED (not measured); testbench sim/tb_supply_headroom/run.sh + sim/lib/detector_top_cases.spice; corner tt, 27 C (single corner; no PVT sweep)"
   echo "stimulus: monitored rail = BEHAVIOURAL ENVELOPE (assumption, spec 'Rail model' form 2): 1.8 V -> threshold - 100 mV, 1 ns edges, 60 ns hold, 1 kohm load ('droop'), or held at 1.8 V ('quiet'). Detector supply 3.3 V / 2.97 V / 2.97 V sagging by 0.1 V / by 0.3 V: the sag depths and timing are ASSUMED (the spec fixes none): 10 ns edges, starting 10 ns before the rail edge, held 100 ns"
   echo "measure: droop must ASSERT (live >= 1.44 V VOH floor from 95 ns to 300 ns, live before the event <= 0.36 V); quiet (supply sag only) must stay QUIET (live <= 0.36 V VOL ceiling and never above 1.95 V); latency as in tb_latency (t=0 at full overdrive, live at 50% of its swing); 100 fF load (assumption)"
   pdk_record_header netlist_sha256 "$net" design/detector_top.spice
