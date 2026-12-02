@@ -7,6 +7,12 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **Issue #237** (closed): Validate the entire numeric RESULT value in sim/lib/ngspice_run.sh
+- **PR #241**: fix: validate the first complete ngspice result before recording
+- **Issue #238** (closed): Document the shared port check in layout/glitch_filter/README.md
+- **PR #240**: docs: add port-check command to glitch-filter README
+- **Issue #212** (closed): Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS
+- **PR #239**: feat: add verified threshold reference layout and matched tap ladder
 - **PR #236**: refactor: consolidate GDS port checks into layout/check_ports.py
 - **Issue #234** (closed): Dedupe standalone GDS port-extraction checks into one layout/check_ports.py
 - **PR #235**: fix: validate tb_flag_logic results with shared require_results

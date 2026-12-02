@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 52/52 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 54/54 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 52,
-    "passed_count": 52,
+    "check_count": 54,
+    "passed_count": 54,
     "checks": [
       {
         "check": "present",
@@ -52,7 +52,7 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:4722fb4bbbfe8afc5def7db556746e0274a1ebbdf7936f1313f43ede5dd70b92"
+        "content_hash": "sha256:d968dc1dbacc4b9428991e387453ce0ff30df14d27cbb90cf9f59c6265a2212e"
       },
       {
         "check": "present",
@@ -632,6 +632,32 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "native-drc-fresh-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_native_drc_fresh.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "native-drc-input-selection",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_native_drc_inputs.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -645,7 +671,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:f42a21dd5b977804d4a99c42eacb2c131e64e177445b20a38cfacc8e780a7f5e"
+      "content_hash": "sha256:a58930695c6212b052616bc1894036bc959a1a59ad2da5d85edd792445025772"
     }
   }
 }
