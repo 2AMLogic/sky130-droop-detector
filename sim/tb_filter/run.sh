@@ -43,26 +43,30 @@ awk 'BEGIN{for(w=0.1;w<=3.001;w+=0.1)printf "%.2f\n",w; print 5; print 10; print
 n1="$(pulse_deck "$work/w1" a1)"
 runsim "$work/a1.sp" "$work/a1.log"
 # bracket: largest rejected (pk < 1.65) and smallest passed width within the sweep
-bracket() { # widths log n
-  awk -v lg="$2" -v n="$3" 'BEGIN{
-    while((getline l < ARGV[1])>0){w[k++]=l} 
-    while((getline l < lg)>0){ if(l ~ /^RESULT pk/){split(l,a," "); sub("pk","",a[2]); p[a[2]]=a[4]} }
-    lo=-1; hi=-1
-    for(i=0;i<n;i++){ if(!(i in p)){print "MISSING"; exit} 
-      if(p[i]<1.65){lo=i} else if(hi<0){hi=i} }
-    print w[lo], p[lo], w[hi], p[hi] }' "$1" /dev/null
+find_bracket() { # widths log count; sets wrej, pkrej, wpas, pkpas
+  local widths=$1 log=$2 count=$3 i bracket
+  for ((i=0; i<count; i++)); do require_results "$log" "pk$i"; done
+  bracket=$(awk '
+    NR == FNR { w[n++]=$1; next }
+    /^RESULT pk/ { p[substr($2,3)]=$4 }
+    END {
+      lo=hi=-1
+      for (i=0; i<n; i++) {
+        if (p[i]<1.65) lo=i
+        else if (hi<0) hi=i
+      }
+      if (lo<0) { print "no rejected pulse in the sweep (filter passes everything)"; exit 1 }
+      if (hi<0 || w[hi]+0<=w[lo]+0) { print "no passed pulse above the rejected width in the sweep"; exit 1 }
+      print w[lo], p[lo], w[hi], p[hi]
+    }' "$widths" "$log") || fail3 "${bracket:-could not read sweep bracket} (${log##*/})" "$log"
+  read -r wrej pkrej wpas pkpas <<<"$bracket"
 }
-for i in $(seq 0 $((n1-1))); do require_results "$work/a1.log" "pk$i"; done
-read -r wrej pkrej wpas pkpas <<<"$(bracket "$work/w1" "$work/a1.log" "$n1")"
-[ "${wrej:-}" != "MISSING" ] && [ -n "$wrej" ] && [ "$wrej" != "-1" ] || fail3 "no rejected pulse in the sweep (filter passes everything)" "$work/a1.log"
-awk -v r="$wrej" -v p="$wpas" 'BEGIN{exit !(p>r)}' || fail3 "no passed pulse above the rejected width in the sweep"
+find_bracket "$work/w1" "$work/a1.log" "$n1"
 # refine between the coarse bracket (0.01 ns steps)
 awk -v a="$wrej" -v b="$wpas" 'BEGIN{for(w=a;w<=b+1e-9;w+=0.01)printf "%.3f\n",w}' > "$work/w2"
 n2="$(pulse_deck "$work/w2" a2)"
 runsim "$work/a2.sp" "$work/a2.log"
-for i in $(seq 0 $((n2-1))); do require_results "$work/a2.log" "pk$i"; done
-read -r wrej pkrej wpas pkpas <<<"$(bracket "$work/w2" "$work/a2.log" "$n2")"
-[ "$wrej" != "MISSING" ] && [ -n "$wrej" ] && [ -n "$wpas" ] || fail3 "refined sweep has no bracket" "$work/a2.log"
+find_bracket "$work/w2" "$work/a2.log" "$n2"
 # the refined bracket's two ends (and the first coarse width above the reject width
 # that passes) are the "just below" / "just above" points; "at" is the bracket itself.
 # pulses of 5, 10, 50 ns (tail of w1) must pass
@@ -89,7 +93,6 @@ for lvl in 0 1 2 3; do
     pwl="$pwl $(tr '_' ' ' <<<"$p")"
     for spec in $m; do
       IFS=: read -r nm a b <<<"$spec"
-      case "$nm" in pre*|pk*|end*) fn=max;; esac
       meas="$meas
 meas tran $nm max v(live) from=${a}n to=${b}n
 echo \"RESULT l${lvl}_$nm = \$&$nm\""
