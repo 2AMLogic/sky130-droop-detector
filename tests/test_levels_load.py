@@ -7,7 +7,7 @@ formatted voltage with a shell character class ([!0-9.]), which admits
 "1..728". So a table whose first voltage was the JSON string "1..728" loaded as
 `l0 1..728 0 0`, and a table with a lone "{" appended after it loaded four good
 rows beside jq's parse error: both returned success. The reader now checks in
-jq that code, v, s0 and s1 are numbers while they still have JSON types, and
+jq that code, v, s0 and s1 are finite numbers while they still have JSON types, and
 checks jq's exit status before any row reaches the driver.
 
 The real sim/lib/levels.sh is sourced by a `bash -euo pipefail` child that
@@ -20,6 +20,7 @@ the drivers already consume, in select order. Needs bash and jq. No PDK, no klt.
 """
 
 import json
+import math
 import os
 import pathlib
 import shutil
@@ -124,8 +125,17 @@ class LevelsLoadTest(unittest.TestCase):
                 data["levels"] = rows
                 self.assert_refused(json.dumps(data))
 
-    def test_non_numeric_fields_are_refused(self):
-        bad_values = (("string", "3.3"), ("bool", True), ("null", None), ("missing", MISSING))
+    def test_fields_must_be_finite_numbers(self):
+        bad_values = (
+            ("string", "3.3"),
+            ("bool", True),
+            ("null", None),
+            ("missing", MISSING),
+            # json.dumps emits these as bare literals, which jq accepts as numbers.
+            ("NaN", math.nan),
+            ("Infinity", math.inf),
+            ("-Infinity", -math.inf),
+        )
         for key in ("code", "v", "s0", "s1"):
             for label, bad in bad_values:
                 with self.subTest(field=key, value=label):
