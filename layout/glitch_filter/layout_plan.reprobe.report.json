@@ -1,0 +1,607 @@
+{
+  "schema_version": 1,
+  "cell_name": "glitch_filter",
+  "gds_path": "reprobe.generated.gds",
+  "pdk": {
+    "name": "sky130A",
+    "variant": "sky130A",
+    "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+  },
+  "bbox_um": {
+    "x0": -0.25,
+    "y0": 0.0,
+    "x1": 20.029999999999998,
+    "y1": 6.92
+  },
+  "device_groups": [
+    {
+      "id": "r1",
+      "generator": "res_array",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "RES_XHIGH_PO"
+        }
+      ],
+      "resolved_params": {
+        "length_um": 3.0,
+        "width_um": 1.41,
+        "num": 1,
+        "dummy": 0,
+        "flavor": "xhigh"
+      },
+      "offset_um": {
+        "x": 0.0,
+        "y": 0.595
+      },
+      "bbox_um": {
+        "x0": -0.25,
+        "y0": 0.0,
+        "x1": 7.57,
+        "y1": 2.5999999999999996
+      }
+    },
+    {
+      "id": "c1",
+      "generator": "cap_array",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "SKY130_FD_PR__MODEL__CAP_MIM"
+        }
+      ],
+      "resolved_params": {
+        "num": 1
+      },
+      "offset_um": {
+        "x": 7.57,
+        "y": 0.0
+      },
+      "bbox_um": {
+        "x0": 7.57,
+        "y0": 0.0,
+        "x1": 13.57,
+        "y1": 6.92
+      }
+    },
+    {
+      "id": "p1",
+      "generator": "mos_array",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "PFET"
+        }
+      ],
+      "resolved_params": {
+        "l_um": 0.5,
+        "w_um": 2.0,
+        "gate_contact": true,
+        "topology": "array",
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "flavor": "pfet"
+      },
+      "offset_um": {
+        "x": 13.72,
+        "y": 0.15
+      },
+      "bbox_um": {
+        "x0": 13.57,
+        "y0": 0.0,
+        "x1": 15.21,
+        "y1": 3.42
+      }
+    },
+    {
+      "id": "n2",
+      "generator": "mos_array",
+      "devices": [
+        {
+          "name": "2",
+          "device_class": "NFET"
+        }
+      ],
+      "resolved_params": {
+        "l_um": 0.5,
+        "w_um": 1.0,
+        "gate_contact": true,
+        "topology": "array",
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "flavor": "nfet"
+      },
+      "offset_um": {
+        "x": 15.335,
+        "y": 0.15
+      },
+      "bbox_um": {
+        "x0": 15.21,
+        "y0": 0.0,
+        "x1": 16.8,
+        "y1": 2.12
+      }
+    },
+    {
+      "id": "p3",
+      "generator": "mos_array",
+      "devices": [
+        {
+          "name": "3",
+          "device_class": "PFET"
+        }
+      ],
+      "resolved_params": {
+        "l_um": 0.5,
+        "w_um": 2.0,
+        "gate_contact": true,
+        "topology": "array",
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "flavor": "pfet"
+      },
+      "offset_um": {
+        "x": 16.95,
+        "y": 0.15
+      },
+      "bbox_um": {
+        "x0": 16.8,
+        "y0": 0.0,
+        "x1": 18.439999999999998,
+        "y1": 3.42
+      }
+    },
+    {
+      "id": "n4",
+      "generator": "mos_array",
+      "devices": [
+        {
+          "name": "4",
+          "device_class": "NFET"
+        }
+      ],
+      "resolved_params": {
+        "l_um": 0.5,
+        "w_um": 1.0,
+        "gate_contact": true,
+        "topology": "array",
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "flavor": "nfet"
+      },
+      "offset_um": {
+        "x": 18.564999999999998,
+        "y": 0.15
+      },
+      "bbox_um": {
+        "x0": 18.439999999999998,
+        "y0": 0.0,
+        "x1": 20.029999999999998,
+        "y1": 2.12
+      }
+    }
+  ],
+  "nets": [
+    {
+      "net": "FLAG_F",
+      "pins": [
+        {
+          "block": "p3",
+          "port": "U0_D"
+        },
+        {
+          "block": "n4",
+          "port": "U0_D"
+        }
+      ],
+      "routed": false,
+      "route_length_um": null,
+      "status": "unrouted",
+      "landed_on_block": null,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "p3",
+              "port": "U0_D"
+            },
+            {
+              "block": "n4",
+              "port": "U0_D"
+            }
+          ],
+          "routed": false,
+          "route_length_um": null,
+          "reason": "vertical jog needs a channel >= width 0.17um but the gap between blocks is only 0um"
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "pins": [
+        {
+          "block": "c1",
+          "port": "C0_TOP"
+        },
+        {
+          "block": "n2",
+          "port": "U0_S"
+        },
+        {
+          "block": "n4",
+          "port": "U0_S"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 14.264999999999997,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "n2",
+              "port": "U0_S"
+            },
+            {
+              "block": "n4",
+              "port": "U0_S"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 3.229999999999997,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "c1",
+              "port": "C0_TOP"
+            },
+            {
+              "block": "n2",
+              "port": "U0_S"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 11.035,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "RC",
+      "pins": [
+        {
+          "block": "r1",
+          "port": "R0_A"
+        },
+        {
+          "block": "c1",
+          "port": "C0_BOT"
+        },
+        {
+          "block": "p1",
+          "port": "U0_G"
+        },
+        {
+          "block": "n2",
+          "port": "U0_G"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 25.805,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "p1",
+              "port": "U0_G"
+            },
+            {
+              "block": "n2",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 3.9750000000000023,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "c1",
+              "port": "C0_BOT"
+            },
+            {
+              "block": "p1",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 6.91,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "r1",
+              "port": "R0_A"
+            },
+            {
+              "block": "p1",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 14.92,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "RCB",
+      "pins": [
+        {
+          "block": "p1",
+          "port": "U0_D"
+        },
+        {
+          "block": "n2",
+          "port": "U0_D"
+        },
+        {
+          "block": "p3",
+          "port": "U0_G"
+        },
+        {
+          "block": "n4",
+          "port": "U0_G"
+        }
+      ],
+      "routed": false,
+      "route_length_um": 8.504999999999999,
+      "status": "partial",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "p1",
+              "port": "U0_D"
+            },
+            {
+              "block": "n2",
+              "port": "U0_D"
+            }
+          ],
+          "routed": false,
+          "route_length_um": null,
+          "reason": "vertical jog needs a channel >= width 0.17um but the gap between blocks is only 0um"
+        },
+        {
+          "pins": [
+            {
+              "block": "p3",
+              "port": "U0_G"
+            },
+            {
+              "block": "n4",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 3.9749999999999988,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "n2",
+              "port": "U0_D"
+            },
+            {
+              "block": "p3",
+              "port": "U0_G"
+            }
+          ],
+          "routed": false,
+          "route_length_um": null,
+          "reason": "backbone's 0.17um-wide drawn path crosses 3.165um of block 'p3''s interior on the side *away* from its own pin 'U0_G' (which faces 90deg) -- that pin's 0.595um edge margin only describes the approach on the side it faces, so this route reaches the pin from behind, crossing whatever the block draws in between (another device's terminal, a strap) and drawing a silent short to it (issue #1895); connect this pin from the side its port faces, supply waypoints_um that bring the approach around to that side, or route to a layer_role with a metal2/via stack instead (or configure routing.cross_block_layer_role, issue #1168)"
+        },
+        {
+          "pins": [
+            {
+              "block": "n2",
+              "port": "U0_D"
+            },
+            {
+              "block": "n4",
+              "port": "U0_G"
+            }
+          ],
+          "routed": false,
+          "route_length_um": null,
+          "reason": "backbone's 0.17um-wide drawn path crosses 2.14um of block 'n4''s interior on the side *away* from its own pin 'U0_G' (which faces 90deg) -- that pin's 0.295um edge margin only describes the approach on the side it faces, so this route reaches the pin from behind, crossing whatever the block draws in between (another device's terminal, a strap) and drawing a silent short to it (issue #1895); connect this pin from the side its port faces, supply waypoints_um that bring the approach around to that side, or route to a layer_role with a metal2/via stack instead (or configure routing.cross_block_layer_role, issue #1168)"
+        },
+        {
+          "pins": [
+            {
+              "block": "p1",
+              "port": "U0_D"
+            },
+            {
+              "block": "p3",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 4.529999999999999,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "VDD33",
+      "pins": [
+        {
+          "block": "p1",
+          "port": "U0_S"
+        },
+        {
+          "block": "p3",
+          "port": "U0_S"
+        }
+      ],
+      "routed": false,
+      "route_length_um": null,
+      "status": "unrouted",
+      "landed_on_block": null,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "p1",
+              "port": "U0_S"
+            },
+            {
+              "block": "p3",
+              "port": "U0_S"
+            }
+          ],
+          "routed": false,
+          "route_length_um": null,
+          "reason": "backbone's 0.17um-wide drawn path crosses 1.365um of block 'p1''s interior on the side *away* from its own pin 'U0_S' (which faces 180deg) -- that pin's 0.445um edge margin only describes the approach on the side it faces, so this route reaches the pin from behind, crossing whatever the block draws in between (another device's terminal, a strap) and drawing a silent short to it (issue #1895); connect this pin from the side its port faces, supply waypoints_um that bring the approach around to that side, or route to a layer_role with a metal2/via stack instead (or configure routing.cross_block_layer_role, issue #1168)"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "net": "FLAG_F",
+      "block": "p3",
+      "port": "U0_D",
+      "labelled": true
+    },
+    {
+      "net": "FLAG_IN",
+      "block": "r1",
+      "port": "R0_B",
+      "labelled": true
+    },
+    {
+      "net": "GND",
+      "block": "c1",
+      "port": "C0_TOP",
+      "labelled": true
+    },
+    {
+      "net": "VDD33",
+      "block": "p1",
+      "port": "U0_S",
+      "labelled": true
+    }
+  ],
+  "unrouted_nets": [
+    "FLAG_F",
+    "RCB",
+    "VDD33"
+  ],
+  "unrouted_reasons": [
+    {
+      "net": "FLAG_F",
+      "reason": "vertical jog needs a channel >= width 0.17um but the gap between blocks is only 0um"
+    },
+    {
+      "net": "RCB",
+      "reason": "1 of 4 pins could not be connected into one net ('n2.U0_D') -- every candidate leg reaching them was rejected (per-leg detail in nets[].legs[]); nearest rejection ('p1.U0_D' -> 'n2.U0_D'): vertical jog needs a channel >= width 0.17um but the gap between blocks is only 0um"
+    },
+    {
+      "net": "VDD33",
+      "reason": "backbone's 0.17um-wide drawn path crosses 1.365um of block 'p1''s interior on the side *away* from its own pin 'U0_S' (which faces 180deg) -- that pin's 0.445um edge margin only describes the approach on the side it faces, so this route reaches the pin from behind, crossing whatever the block draws in between (another device's terminal, a strap) and drawing a silent short to it (issue #1895); connect this pin from the side its port faces, supply waypoints_um that bring the approach around to that side, or route to a layer_role with a metal2/via stack instead (or configure routing.cross_block_layer_role, issue #1168)"
+    }
+  ],
+  "unmapped_netlist_nets": [],
+  "drc_hints": {
+    "min_spacing_um": null,
+    "matched_groups": [
+      {
+        "matched_group_id": "res_array:1",
+        "blocks": [
+          "r1"
+        ],
+        "placement_symmetric": null
+      },
+      {
+        "matched_group_id": "cap_array:1",
+        "blocks": [
+          "c1"
+        ],
+        "placement_symmetric": null
+      },
+      {
+        "matched_group_id": "mos_array:1x1:array",
+        "blocks": [
+          "p1",
+          "n2",
+          "p3",
+          "n4"
+        ],
+        "placement_symmetric": null
+      }
+    ],
+    "notes": [
+      "net 'FLAG_F' could not be routed: vertical jog needs a channel >= width 0.17um but the gap between blocks is only 0um",
+      "net 'RCB' could not be routed: 1 of 4 pins could not be connected into one net ('n2.U0_D') -- every candidate leg reaching them was rejected (per-leg detail in nets[].legs[]); nearest rejection ('p1.U0_D' -> 'n2.U0_D'): vertical jog needs a channel >= width 0.17um but the gap between blocks is only 0um",
+      "net 'VDD33' could not be routed: backbone's 0.17um-wide drawn path crosses 1.365um of block 'p1''s interior on the side *away* from its own pin 'U0_S' (which faces 180deg) -- that pin's 0.445um edge margin only describes the approach on the side it faces, so this route reaches the pin from behind, crossing whatever the block draws in between (another device's terminal, a strap) and drawing a silent short to it (issue #1895); connect this pin from the side its port faces, supply waypoints_um that bring the approach around to that side, or route to a layer_role with a metal2/via stack instead (or configure routing.cross_block_layer_role, issue #1168)",
+      "pin 'FLAG_F' (block 'p3' port 'U0_D') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+      "pin 'GND' (block 'c1' port 'C0_TOP') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+      "pin 'VDD33' (block 'p1' port 'U0_S') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written"
+    ]
+  },
+  "warnings": [
+    "device_groups (id 'r1'): derived params.flavor='xhigh' from the declared resistor class",
+    "device_groups (id 'p1'): derived params.gate_contact=true because a declared device's gate net has >= 2 terminal connections or is a subckt port",
+    "device_groups (id 'p1'): derived params.flavor='pfet' from the declared MOS class",
+    "device_groups (id 'n2'): derived params.gate_contact=true because a declared device's gate net has >= 2 terminal connections or is a subckt port",
+    "device_groups (id 'n2'): derived params.flavor='nfet' from the declared MOS class",
+    "device_groups (id 'p3'): derived params.gate_contact=true because a declared device's gate net has >= 2 terminal connections or is a subckt port",
+    "device_groups (id 'p3'): derived params.flavor='pfet' from the declared MOS class",
+    "device_groups (id 'n4'): derived params.gate_contact=true because a declared device's gate net has >= 2 terminal connections or is a subckt port",
+    "device_groups (id 'n4'): derived params.flavor='nfet' from the declared MOS class",
+    "device_groups (id 'p1'): generator 'mos_array' reported no tap/ring port, so the declared devices' body net 'VDD33' is left untied -- the layout can route and pass DRC while every body extracts onto an anonymous well/substrate net and fails LVS",
+    "device_groups (id 'n2'): generator 'mos_array' reported no tap/ring port, so the declared devices' body net 'GND' is left untied -- the layout can route and pass DRC while every body extracts onto an anonymous well/substrate net and fails LVS",
+    "device_groups (id 'p3'): generator 'mos_array' reported no tap/ring port, so the declared devices' body net 'VDD33' is left untied -- the layout can route and pass DRC while every body extracts onto an anonymous well/substrate net and fails LVS",
+    "device_groups (id 'n4'): generator 'mos_array' reported no tap/ring port, so the declared devices' body net 'GND' is left untied -- the layout can route and pass DRC while every body extracts onto an anonymous well/substrate net and fails LVS",
+    "block 'c1' is placed 0.00um from block 'r1' (strategy: explicit), closer than r1's own declared drc_hints.foreign_clearance_um of 0.40um",
+    "block 'r1' is placed 0.00um from block 'c1' (strategy: explicit), closer than c1's own declared drc_hints.foreign_clearance_um of 0.40um",
+    "block 'p1' is placed 0.00um from block 'c1' (strategy: explicit), closer than c1's own declared drc_hints.foreign_clearance_um of 0.40um",
+    "block 'c1' is placed 0.00um from block 'p1' (strategy: explicit), closer than p1's own declared drc_hints.min_spacing_um of 0.40um",
+    "block 'n2' is placed 0.00um from block 'p1' (strategy: explicit), closer than p1's own declared drc_hints.min_spacing_um of 0.40um",
+    "block 'p1' is placed 0.00um from block 'n2' (strategy: explicit), closer than n2's own declared drc_hints.min_spacing_um of 0.40um",
+    "block 'p3' is placed 0.00um from block 'n2' (strategy: explicit), closer than n2's own declared drc_hints.min_spacing_um of 0.40um",
+    "block 'n2' is placed 0.00um from block 'p3' (strategy: explicit), closer than p3's own declared drc_hints.min_spacing_um of 0.40um",
+    "block 'n4' is placed 0.00um from block 'p3' (strategy: explicit), closer than p3's own declared drc_hints.min_spacing_um of 0.40um",
+    "block 'p3' is placed 0.00um from block 'n4' (strategy: explicit), closer than n4's own declared drc_hints.min_spacing_um of 0.40um"
+  ]
+}
