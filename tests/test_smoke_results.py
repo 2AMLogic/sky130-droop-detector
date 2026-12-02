@@ -36,7 +36,7 @@ RESULTS = b"results:\n"
 RESULT_KEY = "RESULT id_nfet_ua"
 KEYS = (RESULT_KEY, "tphl", "tplh")
 PREVIOUS = b"previous record\n"
-MALFORMED = ("-nan", "1.2oops", "1.2e", "", " ")
+MALFORMED = ("-nan", "1.2oops", "1.2e", "", " ", "1\x002", "1\x00")
 
 NGSPICE_STUB = """\
 #!/bin/sh
@@ -177,7 +177,8 @@ class SmokeResultsTest(unittest.TestCase):
             if key != RESULT_KEY:
                 lines += [f"{key} = {value} targ= 1.0e-09 trig= 9.5e-10\n" for value in MALFORMED]
                 lines += [f"{key} = 4.8e-11{suffix}\n" for suffix in
-                          (" targ= 1.0e-09", " targ= 1.0e-09 trig=", " targ= abc trig= 1.0e-09")]
+                          (" targ= 1.0e-09", " targ= 1.0e-09 trig=", " targ= abc trig= 1.0e-09",
+                           " targ= 1\x002 trig= 1.0e-09")]
             for line in lines:
                 with self.subTest(key=key, line=line.rstrip("\n")):
                     self.check_rejected(log_from({**others, key: line.encode()}), key)
@@ -195,9 +196,18 @@ class SmokeResultsTest(unittest.TestCase):
             # A malformed duplicate after a valid first line never reaches the record.
             with self.subTest(key=key, order="valid first"):
                 self.check_recorded(log_from({**by_key, key: good + bad}), section(by_key))
-            # A well-formed duplicate never stands in for a malformed first line.
-            with self.subTest(key=key, order="malformed first"):
-                self.check_rejected(log_from({**by_key, key: bad + good}), key)
+            # A well-formed duplicate never stands in for a malformed first line,
+            # including when horizontal whitespace (tab/spaces) precedes '=' or a NUL is embedded.
+            for label, first in (
+                ("space-eq malformed", bad),
+                ("tab-eq malformed", f"{key}\t= -nan\n".encode()),
+                ("mixed-blank-eq malformed", f"{key} \t= -nan\n".encode()),
+                ("no-space-eq malformed", f"{key}=-nan\n".encode()),
+                ("tab-eq numeric", f"{key}\t= 4.8e-11\n".encode()),
+                ("nul-embedded", f"{key} = 1\x002\n".encode()),
+            ):
+                with self.subTest(key=key, order=label):
+                    self.check_rejected(log_from({**by_key, key: first + good}), key)
 
     def test_similar_keys_are_neither_accepted_nor_recorded(self):
         by_key = committed_by_key()
