@@ -7,6 +7,10 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **PR #236**: refactor: consolidate GDS port checks into layout/check_ports.py
+- **Issue #234** (closed): Dedupe standalone GDS port-extraction checks into one layout/check_ports.py
+- **PR #235**: fix: validate tb_flag_logic results with shared require_results
+- **Issue #221** (closed): Remove hand-rolled result check in tb_flag_logic: use require_results from ngspice_run.sh
 - **PR #216**: feat(layout): DRC/LVS-clean flag_logic block layout
 - **Issue #211** (closed): Layout 2/5 (flag_logic): commit DRC/LVS-clean flag_logic GDS
 - **PR #226**: docs: index the comparator layout and its signoff results
