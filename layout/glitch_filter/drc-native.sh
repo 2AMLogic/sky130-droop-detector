@@ -1,16 +1,8 @@
 #!/usr/bin/env bash
-# Re-run the PDK's own sky130A.lydrc deck on glitch_filter.gds. Needs the
-# sky130A install (klt resolves it) and a standalone `klayout` on PATH, so it
-# is separate from build.sh (which needs neither). Writes
-# drc.native.report.json and prints the exit code klt returned:
-# 0 = clean, 3 = violations. On klt 0.9.3.dev6644 the measurement is exit 3
-# with one m3.3ab (README.md, "PDK-native deck").
-#
-# klt records the PATH-resolved klayout binary as an absolute path, which
-# `klt env-provenance lint-envelope` flags in a committed envelope; the
-# documented remedy (env-provenance.md, "Redacting a foreign payload:
-# scrub_payload") is applied here so the file passes the lint.
-set -uo pipefail
+# Run the installed sky130A.lydrc using standalone KLayout. build.sh only
+# needs a discoverable sky130A/libs.tech directory for its curated check.
+# Publish the path-checked report and return the native verdict (0, 3 or 4).
+set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -19,26 +11,33 @@ if [ ! -x "$KLT_PY" ]; then
   KLT_PY=python3
 fi
 
+tmp_report=$(mktemp .drc.native.XXXXXXXX)
+trap 'rm -f -- "$tmp_report"' EXIT
 rc=0
 klt drc --engine klayout --pdk sky130A --top glitch_filter --format json \
-  -o drc.native.report.json glitch_filter.gds > /dev/null || rc=$?
+  -o "$tmp_report" glitch_filter.gds > /dev/null || rc=$?
+case "$rc" in 0|3|4) ;; *) exit "$rc" ;; esac
 
-"$KLT_PY" - drc.native.report.json <<'PY'
+"$KLT_PY" - "$tmp_report" <<'PY'
 import json
 import sys
+from pathlib import Path
 
-from klayout_tools.env_provenance import find_absolute_path_fields, scrub_payload
+from klayout_tools.env_provenance import find_absolute_path_fields
 
 path = sys.argv[1]
 with open(path) as handle:
     report = json.load(handle)
-clean = scrub_payload(report, [("/usr/bin", "<KLAYOUT_BIN_DIR>")])
-remaining = find_absolute_path_fields(clean)
+environment = report["environment"]
+binary = Path(environment["klayout_binary"])
+environment["klayout_binary"] = f"<KLAYOUT_BIN_DIR>/{binary.name}"
+remaining = find_absolute_path_fields(report)
 if remaining:
     raise SystemExit(f"absolute host path(s) still in {path}: {remaining}")
 with open(path, "w") as handle:
-    handle.write(json.dumps(clean, indent=2) + "\n")
+    handle.write(json.dumps(report, indent=2) + "\n")
 PY
+mv -- "$tmp_report" drc.native.report.json
 
-echo "klt $(klt --version): drc --engine klayout --pdk sky130A (sky130A.lydrc) -> exit $rc"
+echo "$(klt --version): drc --engine klayout --pdk sky130A (sky130A.lydrc) -> exit $rc"
 exit "$rc"

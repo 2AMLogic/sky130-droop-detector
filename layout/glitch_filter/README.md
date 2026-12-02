@@ -9,8 +9,8 @@ the subckt's port list, and committed DRC / LVS reports.
 `klt lvs` `match` with MOS flavour, resistor L/W and capacitor A/P compared
 and all four bodies verified; `klt drc --check --rerun` and
 `klt lvs --check --rerun` both exit 0. The PDK's own `sky130A.lydrc` reports
-one `m3.3ab` at the capacitor's bottom-plate landing pad, which the curated
-deck does not model (disclosed below, not waived). Generated with `klt`
+zero markers on the refined GDS. Its status is `coverage_unknown` (exit 4).
+Generated with `klt`
 `0.9.3.dev6644+gf2aba876c11e` (`klayout.db` 0.30.13) on `sky130A` open_pdks
 `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`; every figure below is
 **extracted** from the GDS with `klt extract --deck sky130` (nominal deck
@@ -21,9 +21,9 @@ values), not simulated or measured.
 | file | what it is |
 | --- | --- |
 | `layout_plan.json` | the `klt.layout_plan.request/1` that places and routes the block (`REPROBE.md` explains every hand-set field) |
-| `build.sh` | one command: execute the plan, refine labels, record DRC and LVS. Exit 0 = regenerated, DRC clean, LVS match |
-| `refine.py` | rewrites the top cell's labels to the subckt's port names (`flag_in`, `vdd33`, `gnd`, `flag_f`) and drops the router's internal-node labels; geometry untouched |
-| `glitch_filter.gds` | the block: top cell `glitch_filter`, 17 cells, dbu 1 nm, sha256 `d0f7b588...b399` |
+| `build.sh` | Executes the plan, refines the capacitor landing and labels, and records curated DRC and strict LVS. Exit 0 means DRC clean and LVS match. |
+| `refine.py` | Extends the met3 bottom plate to enclose the via pad and sets the top-level labels to the four subckt ports. |
+| `glitch_filter.gds` | Top cell `glitch_filter`, 17 cells, dbu 1 nm, SHA-256 `3116bb0b2a3b79f6c0b92837e061362405f52c8e85d66261483546bd7ec4b598` |
 | `layout_plan.report.json` | `klt layout-plan execute` response: resolved params, offsets, routed nets, derivation notices |
 | `drc.report.json` | `klt drc --deck sky130 --pdk sky130A --top glitch_filter --format json` report |
 | `lvs.json` / `lvs.report.json` | `klt lvs` request and report against `design/glitch_filter.spice` |
@@ -36,26 +36,35 @@ values), not simulated or measured.
 ## Build and verify
 
 ```sh
-layout/glitch_filter/build.sh        # seconds; needs klt (and its Python) only
+layout/glitch_filter/build.sh        # klt with its Python and a discoverable sky130A
 layout/glitch_filter/reprobe.sh      # the re-probe; exit 3 is the measurement
 klt drc --check layout/glitch_filter/drc.report.json --rerun
 klt lvs --check layout/glitch_filter/lvs.report.json --rerun
 ```
 
-`build.sh` regenerates every artifact **byte-identically** on the same `klt`
-(two consecutive runs compared: GDS, both reports and the plan report all
-hash-equal). `klt stats --geometry-digest` on `glitch_filter.gds`:
-`sha256:171355f6402362e2e976fc69aeb078bfa766d190e88c6f173288985b8aa2f88b`.
-Neither the plan nor the checks need a PDK install: `layout_plan.json` names
-only `pdk.variant` (klt's generators draw from their own role-layer tables;
-verified by running with an empty `pdk.root`, same geometry digest), and the
-`--pdk sky130A` on the DRC command is recorded as provenance. The one
-`drc.native.report.json` is the exception (`drc-native.sh`).
+For the layout plan and curated DRC, the pinned klt recognises a PDK root
+containing `sky130A/libs.tech/`. The directory can be empty. Run this from
+the repository root to reproduce the GDS without installing the PDK decks.
+
+```sh
+pdk_root=$(mktemp -d)
+mkdir -p "$pdk_root/sky130A/libs.tech"
+PDK_ROOT="$pdk_root" layout/glitch_filter/build.sh
+```
+
+Two consecutive builds with the recorded tools and the same PDK installation
+produced identical GDS, plan, curated DRC and LVS report bytes. The minimal
+directory reproduced the GDS and LVS report bytes too. Its plan reports a
+null PDK version, and curated DRC records the selected PDK source and install
+metadata. Even with the same open_pdks revision, `provenance.pdk.install.synced`
+can differ between hosts. Compare the GDS geometry digest
+(`sha256:c9ce7f8a189c0e0ed0f047ae5c8a05d973adbd9a024e416ba412c91d3a4e6092`)
+and replay the reports to verify the verdicts.
 
 ## What is drawn
 
 Bounding box (-0.245, -0.425) to (44.5, 16.01) um, 44.7 x 16.4 um; the
-capacitor's 10 x 10 um bottom plate sets the height, the tie-ring row sits
+capacitor's 10.245 x 10 um bottom plate sets the height, the tie-ring row sits
 above it. Row 1 left to right: `c1`, `r1`, `p1`, `n2`, `p3`, `n4` at 3 um
 spacing; row 2: `vdd_ring`, `gnd_ring`.
 
@@ -84,8 +93,8 @@ Routing: li1/met1 backbone with the router's automatic plane climb; the
 Labels: `refine.py` renames the four port labels klt writes in the digest's
 upper-cased spelling and removes the two internal-node labels (`RC`, `RCB`),
 so `klt lvs` sees pins 4 / 4 / 4 and no `layout_only_pins`. `klt diff` between
-the generated and the refined stream reports label layers 67/5, 68/5, 69/5
-only.
+the generated and refined streams shows top-level text changes on 67/5, 68/5
+and 69/5, and one met3 rectangle (70/20) in `c1_0__core`.
 
 ## Evidence of record
 
@@ -134,26 +143,25 @@ The committed netlist is the schematic's:
 `klt netlist design/glitch_filter.sch -o design/glitch_filter.spice --block
 --check --pdk sky130A --rcfile design/xschemrc` reports `status: match`.
 
-### PDK-native deck (`drc.native.report.json`), disclosed
+### PDK-native deck (`drc.native.report.json`)
 
 ```sh
 layout/glitch_filter/drc-native.sh      # klt drc --engine klayout --pdk sky130A
 ```
 
-The PDK's own `sky130A.lydrc` reports **one `m3.3ab`** ("min. 3um.m3
-spacing m3 : 0.4um") in `c1_0__core`, at the met3 landing pad the router
-drops on the capacitor's `C0_BOT` port. That port sits on the bottom plate's
-left edge, so half of the 0.49 um pad protrudes from the 10 um plate; the
-deck splits met3 into parts at least 3 um wide and the rest and demands 0.4 um
-*separation* between the two, which a pad that is electrically part of the
-plate cannot have. The curated deck has `met3.space.1` but no wide-metal
-spacing rule, hence its `clean`. This is generator output, not something this
-block's request can change; it is tracked as klayout-tools #8616 and is not
-waived here. The report was produced with the standalone `klayout` 0.30.12 on
-this host (`klayout_version_mismatch: true` is recorded: klt is tested
-against 0.30.13). `klt drc --check drc.native.report.json --rerun` exits 0.
-Re-running `drc-native.sh` changes only the deck's `Elapsed:` lines in
-`deck_output.stdout`.
+This check requires an installed `sky130A.lydrc` and standalone KLayout.
+The router centres its 0.49 um via pad on the left edge of the capacitor's
+`C0_BOT` plate. On the original GDS, the exposed half-pad produced one
+`m3.3ab` marker (exit 3). In `c1_0__core`, `refine.py` extends the left edge
+of the met3 rectangle from 0 to −0.245 um to enclose the pad. The 9 x 9 um
+marker on 89/44 still defines the extracted 81 um² area and 36 um perimeter.
+
+On the refined GDS the same deck reports **zero markers**. klt returns
+`coverage_unknown` (exit 4) because it cannot establish which native rules
+executed. The report records standalone KLayout 0.30.12 and Python module
+0.30.13. Replay with `klt drc --check drc.native.report.json --rerun`
+returns `match` (exit 0). Native deck logs include runtime-dependent timing
+and memory use.
 
 The PDK's `sky130.lvs` runset (`klt lvs --engine klayout-runset`, with
 `convert_subckts=true` and `scale=true`) recognises the layout's devices as

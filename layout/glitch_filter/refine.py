@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refine the labels of a generated ``glitch_filter`` block.
+"""Refine the capacitor landing and port labels of the generated block.
 
 ``klt layout-plan execute`` writes one top-level label per net using the
 netlist digest's upper-cased net spelling (``FLAG_IN``), and also labels the
@@ -13,8 +13,11 @@ label set so it is exactly the ``.subckt glitch_filter`` port list of
 * every other top-level label (the router's internal-node names) is dropped,
   so the block's visible interface is its port list and nothing else.
 
-Geometry, hierarchy and cell name are untouched.  Run it with klt's own
-Python (the interpreter named on the ``#!`` line of the ``klt`` launcher) so
+The C0_BOT via pad extends 0.245 um past the left edge of the generated
+met3 bottom plate. Extend that edge to enclose the pad (sky130 m3.3ab).
+The 9 x 9 um capacitor marker on 89/44 sets the extracted area and perimeter.
+Run with klt's own Python (the interpreter named on the ``#!`` line of the
+``klt`` launcher) so
 the same ``klayout.db`` build that wrote the GDS rewrites it:
 
     KLT_PY="$(head -n1 "$(command -v klt)" | sed 's/^#!//')"
@@ -39,6 +42,19 @@ PORTS = {
 }
 
 
+def extend_bottom_plate(layout: db.Layout) -> None:
+    core = layout.cell("c1_0__core")
+    if core is None:
+        raise SystemExit("missing capacitor core c1_0__core")
+    plates = list(core.shapes(layout.layer(70, 20)).each())
+    expected = db.DBox(0, 0, 10, 10)
+    if len(plates) != 1 or not plates[0].is_box() or plates[0].dbox != expected:
+        raise SystemExit("expected a single 10 x 10 um met3 bottom plate at the core origin")
+    plate = plates[0].dbox
+    plate.left = -0.245  # outer edge of the router's 0.49 um C0_BOT pad
+    plates[0].dbox = plate
+
+
 def refine(src: str, dst: str) -> dict[str, int]:
     layout = db.Layout()
     layout.read(src)
@@ -47,6 +63,7 @@ def refine(src: str, dst: str) -> dict[str, int]:
         names = sorted(cell.name for cell in tops)
         raise SystemExit(f"expected one top cell named {CELL!r}, found {names}")
     top = tops[0]
+    extend_bottom_plate(layout)
 
     renamed: dict[str, int] = {}
     dropped = 0
@@ -95,7 +112,7 @@ def main(argv: list[str]) -> int:
         return 1
     summary = refine(argv[1], argv[2])
     print(
-        "refine: renamed "
+        "refine: extended met3 bottom plate by 0.245 um; renamed "
         + ", ".join(f"{k}->{PORTS[k]}" for k in sorted(summary["renamed"]))
         + f"; dropped {summary['dropped']} internal-node label(s) -> {argv[2]}"
     )

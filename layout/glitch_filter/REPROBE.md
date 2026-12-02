@@ -26,11 +26,11 @@ guard-ring groups, no `routing` key.
 
 Against the Curator's preliminary note (taken on `0.9.3.dev6621+gb9b25fa3ac62`):
 the `RES_XHIGH_PO` flavour derivation is confirmed (`2AMLogic/klayout-tools#8597`
-symptom gone), `VDD33`/`GND` routing and the body-tie warning are as described,
+symptom gone), `GND` routes and the body-tie warning is as described,
 and the plan still exits 3 with the same root cause (0 um intra-row spacing).
 The set of victims moved between builds: `RC` now routes and `VDD33` does not.
 
-Two things the re-probe output does **not** say, measured on the re-probe GDS:
+The re-probe GDS also shows two device-generation gaps.
 
 - the four MOS groups carry no `hvi` marker, although the netlist names
   `sky130_fd_pr__*_g5v0d10v5`: the digest class is `PFET`/`NFET`, and
@@ -38,9 +38,23 @@ Two things the re-probe output does **not** say, measured on the re-probe GDS:
   with `options.compare_mos_flavour: true` on that GDS reports 26 errors,
   among them "device class could not be mapped to a counterpart:
   'PFET__HVI'" / `'NFET__HVI'`; the plan's own `warnings[]` are silent;
-- `c1` is drawn 5 x 5 um (25 um²) for a `W=9 L=9` capacitor, because
-  `cap_array` gets no netlist-derived sizing; a default `klt lvs` still says
-  `match` (capacitor geometry is `device.geometry_not_compared`).
+- `c1` is drawn 5 x 5 um (25 um²) for a `W=9 L=9` capacitor because
+  `cap_array` gets no netlist-derived sizing.
+
+For each run below, the reference was `design/glitch_filter.spice` and the
+layout was `reprobe.generated.gds`. To repeat, set `layout.file` in a copy
+of `lvs.json` alongside the original and select the indicated options.
+
+| LVS options | Status | Errors |
+| --- | --- | ---: |
+| Omit `options` (defaults) | `mismatch` | 17 |
+| Only `compare_mos_flavour: true` | `mismatch` | 26 |
+| All options in `lvs.json` | `mismatch` | 31 |
+
+The routed upstream mixed-block fixture has a different result. Removing
+the four `voltage_flavor` settings there gives a default LVS `match` against
+its own netlist and 18 errors with `compare_mos_flavour` enabled.
+[Upstream fixture and reproducer](https://github.com/2AMLogic/klayout-tools/issues/8614)
 
 Both are filed upstream as generic tool gaps with standalone reproducers:
 `2AMLogic/klayout-tools#8614` (`voltage_flavor` not derived) and
@@ -65,5 +79,5 @@ Same six groups, plus what the plan author has to know to add by hand:
 
 Result: exit **0**, `unrouted_nets: []`, `unmapped_netlist_nets: []`, all
 five nets `routed`, the four port labels written, nine `warnings[]`, every
-one a derivation notice. From there `build.sh` refines the labels
-(`refine.py`) and records DRC and LVS (`README.md`).
+one a derivation notice. From there `build.sh` refines the capacitor landing
+and port labels (`refine.py`) and records DRC and LVS (`README.md`).

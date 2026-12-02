@@ -964,7 +964,7 @@
         "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
         "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
         "via": "artifact-broker",
-        "synced": "2026-11-23T07:17:37Z"
+        "synced": "2026-11-20T03:15:17Z"
       },
       "store_layout": "manager_family"
     },
@@ -974,7 +974,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:d0f7b5884d75ccf443f5e11f7c176b8fab196111a2615d89b9fbe5701943b399",
+      "content_hash": "sha256:3116bb0b2a3b79f6c0b92837e061362405f52c8e85d66261483546bd7ec4b598",
       "role": "layout"
     },
     "klayout_version_mismatch": false

@@ -2,7 +2,7 @@
 # One-command rebuild of the glitch_filter block evidence.
 #
 #   layout-plan execute -> glitch_filter.generated.gds (what klt generates)
-#   refine.py           -> glitch_filter.gds          (port labels = subckt ports)
+#   refine.py           -> glitch_filter.gds          (capacitor landing and port labels)
 #   klt drc             -> drc.report.json             (exits 3 on any violation)
 #   klt lvs             -> lvs.report.json             (exits 3 on any mismatch)
 #
