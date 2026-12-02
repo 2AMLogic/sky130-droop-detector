@@ -1,0 +1,827 @@
+{
+  "schema_version": 1,
+  "generator": "gen-compose",
+  "cell_name": "detector_top",
+  "gds_path": "composed.generated.gds",
+  "pdk": {
+    "name": "sky130A",
+    "variant": "sky130A",
+    "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+  },
+  "dbu_um": 0.001,
+  "bbox_um": {
+    "x0": 4.0,
+    "y0": 0.0,
+    "x1": 196.44,
+    "y1": 144.57
+  },
+  "ports": [
+    {
+      "name": "vmon",
+      "net": "vmon",
+      "layer": {
+        "layer": 68,
+        "datatype": 20
+      },
+      "x_um": 27.880000000000003,
+      "y_um": 88.78,
+      "width_um": null,
+      "direction_deg": null,
+      "block": "cmp",
+      "port": "vmon"
+    },
+    {
+      "name": "s0",
+      "net": "s0",
+      "layer": {
+        "layer": 68,
+        "datatype": 20
+      },
+      "x_um": 11.085,
+      "y_um": 18.380000000000003,
+      "width_um": null,
+      "direction_deg": null,
+      "block": "ref",
+      "port": "s0"
+    },
+    {
+      "name": "s1",
+      "net": "s1",
+      "layer": {
+        "layer": 68,
+        "datatype": 20
+      },
+      "x_um": 12.825000000000001,
+      "y_um": 16.43,
+      "width_um": null,
+      "direction_deg": null,
+      "block": "ref",
+      "port": "s1"
+    },
+    {
+      "name": "clr",
+      "net": "clr",
+      "layer": {
+        "layer": 68,
+        "datatype": 20
+      },
+      "x_um": 62.61,
+      "y_um": 107.27,
+      "width_um": null,
+      "direction_deg": null,
+      "block": "logic",
+      "port": "clr"
+    },
+    {
+      "name": "live",
+      "net": "live",
+      "layer": {
+        "layer": 68,
+        "datatype": 20
+      },
+      "x_um": 91.44,
+      "y_um": 115.66999999999999,
+      "width_um": null,
+      "direction_deg": null,
+      "block": "logic",
+      "port": "live"
+    },
+    {
+      "name": "sticky",
+      "net": "sticky",
+      "layer": {
+        "layer": 68,
+        "datatype": 20
+      },
+      "x_um": 94.44,
+      "y_um": 116.27,
+      "width_um": null,
+      "direction_deg": null,
+      "block": "logic",
+      "port": "sticky"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ref",
+      "source": "cell",
+      "generator": null,
+      "cell_name": "threshold_ref",
+      "source_path": "../threshold_ref/threshold_ref.gds",
+      "source_digest": "sha256:dc41cf352ef6c805f153cce36b57801c7cdc401e629d9c54b901322e840c18d7",
+      "offset_um": {
+        "x": 4.0,
+        "y": 20.03
+      },
+      "bbox_um": {
+        "x0": 4.0,
+        "y0": 0.0,
+        "x1": 118.21000000000001,
+        "y1": 51.59
+      },
+      "orientation": "none",
+      "placed_cell_name": "threshold_ref",
+      "abuts": [],
+      "derived_ports": [
+        {
+          "name": "s0",
+          "label_um": {
+            "x": 7.085,
+            "y": -1.6500000000000001
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 11.085,
+            "y": 18.380000000000003
+          }
+        },
+        {
+          "name": "s1",
+          "label_um": {
+            "x": 8.825000000000001,
+            "y": -3.6
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 12.825000000000001,
+            "y": 16.43
+          }
+        },
+        {
+          "name": "vdd33",
+          "label_um": {
+            "x": 27.92,
+            "y": -10.1
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 31.92,
+            "y": 9.930000000000001
+          }
+        },
+        {
+          "name": "gnd",
+          "label_um": {
+            "x": 0.335,
+            "y": -2.3000000000000003
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 4.335,
+            "y": 17.73
+          }
+        },
+        {
+          "name": "vth",
+          "label_um": {
+            "x": 1.405,
+            "y": -8.15
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 5.405,
+            "y": 11.88
+          }
+        }
+      ]
+    },
+    {
+      "id": "filt",
+      "source": "cell",
+      "generator": null,
+      "cell_name": "glitch_filter",
+      "source_path": "../glitch_filter/glitch_filter.gds",
+      "source_digest": "sha256:c9ce7f8a189c0e0ed0f047ae5c8a05d973adbd9a024e416ba412c91d3a4e6092",
+      "offset_um": {
+        "x": 4.245,
+        "y": 55.025
+      },
+      "bbox_um": {
+        "x0": 4.0,
+        "y0": 54.6,
+        "x1": 48.745,
+        "y1": 71.035
+      },
+      "orientation": "none",
+      "placed_cell_name": "glitch_filter",
+      "abuts": [],
+      "derived_ports": [
+        {
+          "name": "flag_in",
+          "label_um": {
+            "x": 19.490000000000002,
+            "y": 1.3
+          },
+          "layer": {
+            "layer": 67,
+            "datatype": 20
+          },
+          "landing": {
+            "x_um": 19.53,
+            "y_um": 0.84,
+            "layer": {
+              "layer": 67,
+              "datatype": 20
+            },
+            "up_to": "metal4",
+            "via_count": 3,
+            "via_array": [
+              1,
+              1
+            ],
+            "pad_sides_um": {
+              "67/20": 0.42000000000000004,
+              "68/20": 0.42000000000000004,
+              "69/20": 0.42000000000000004,
+              "70/20": 0.4898979485566356
+            },
+            "candidates_evaluated": 59,
+            "truncated": false,
+            "x_composed_um": 23.775000000000002,
+            "y_composed_um": 55.865
+          },
+          "label_composed_um": {
+            "x": 23.735000000000003,
+            "y": 56.324999999999996
+          }
+        },
+        {
+          "name": "vdd33",
+          "label_um": {
+            "x": 25.89,
+            "y": 3.66
+          },
+          "layer": {
+            "layer": 69,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 30.135,
+            "y": 58.685
+          }
+        },
+        {
+          "name": "gnd",
+          "label_um": {
+            "x": 6.875,
+            "y": 13.11
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 11.120000000000001,
+            "y": 68.13499999999999
+          }
+        },
+        {
+          "name": "flag_f",
+          "label_um": {
+            "x": 41.32,
+            "y": 1.71
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 45.565,
+            "y": 56.735
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmp",
+      "source": "cell",
+      "generator": null,
+      "cell_name": "comparator",
+      "source_path": "../comparator/comparator.gds",
+      "source_digest": "sha256:218f2e5619d139436b628936f54731bee84262ad5a2a13635d450621e2d78561",
+      "offset_um": {
+        "x": 5.4,
+        "y": 72.67
+      },
+      "bbox_um": {
+        "x0": 4.0,
+        "y0": 72.5,
+        "x1": 51.76,
+        "y1": 144.54000000000002
+      },
+      "orientation": "none",
+      "placed_cell_name": "comparator",
+      "abuts": [],
+      "derived_ports": [
+        {
+          "name": "vmon",
+          "label_um": {
+            "x": 22.48,
+            "y": 16.11
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 27.880000000000003,
+            "y": 88.78
+          }
+        },
+        {
+          "name": "vth",
+          "label_um": {
+            "x": 22.48,
+            "y": 15.47
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 27.880000000000003,
+            "y": 88.14
+          }
+        },
+        {
+          "name": "vdd33",
+          "label_um": {
+            "x": 22.48,
+            "y": 19.51
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 27.880000000000003,
+            "y": 92.18
+          }
+        },
+        {
+          "name": "gnd",
+          "label_um": {
+            "x": 22.48,
+            "y": 13.35
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 27.880000000000003,
+            "y": 86.02
+          }
+        },
+        {
+          "name": "flag",
+          "label_um": {
+            "x": 22.48,
+            "y": 18.67
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 27.880000000000003,
+            "y": 91.34
+          }
+        }
+      ]
+    },
+    {
+      "id": "logic",
+      "source": "cell",
+      "generator": null,
+      "cell_name": "flag_logic",
+      "source_path": "../flag_logic/flag_logic.gds",
+      "source_digest": "sha256:7d5004213a1a89d86d8af9bb772150600bacf7256563b7c80261f5937e4b3215",
+      "offset_um": {
+        "x": 53.26,
+        "y": 106.07
+      },
+      "bbox_um": {
+        "x0": 54.76,
+        "y0": 54.599999999999994,
+        "x1": 196.44,
+        "y1": 144.57
+      },
+      "orientation": "none",
+      "placed_cell_name": "flag_logic",
+      "abuts": [],
+      "derived_ports": [
+        {
+          "name": "clr",
+          "label_um": {
+            "x": 9.35,
+            "y": 1.2
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 62.61,
+            "y": 107.27
+          }
+        },
+        {
+          "name": "live",
+          "label_um": {
+            "x": 38.18,
+            "y": 9.6
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 91.44,
+            "y": 115.66999999999999
+          }
+        },
+        {
+          "name": "sticky",
+          "label_um": {
+            "x": 41.18,
+            "y": 10.200000000000001
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 94.44,
+            "y": 116.27
+          }
+        }
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "net": "vth",
+      "pins": [
+        {
+          "block": "ref",
+          "port": "vth"
+        },
+        {
+          "block": "cmp",
+          "port": "vth"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 106.54500000000002,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "ref",
+              "port": "vth"
+            },
+            {
+              "block": "cmp",
+              "port": "vth"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 106.54500000000002,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "flag",
+      "pins": [
+        {
+          "block": "cmp",
+          "port": "flag"
+        },
+        {
+          "block": "filt",
+          "port": "flag_in"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 42.22,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "cmp",
+              "port": "flag"
+            },
+            {
+              "block": "filt",
+              "port": "flag_in"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 42.22,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "flag_f",
+      "pins": [
+        {
+          "block": "filt",
+          "port": "flag_f"
+        },
+        {
+          "block": "logic",
+          "port": "live_in"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 63.930000000000014,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "filt",
+              "port": "flag_f"
+            },
+            {
+              "block": "logic",
+              "port": "live_in"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 63.930000000000014,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "vdd33",
+      "pins": [
+        {
+          "block": "ref",
+          "port": "vdd33"
+        },
+        {
+          "block": "cmp",
+          "port": "vdd33"
+        },
+        {
+          "block": "filt",
+          "port": "vdd33"
+        },
+        {
+          "block": "logic",
+          "port": "vdd33"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 144.25,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "cmp",
+              "port": "vdd33"
+            },
+            {
+              "block": "filt",
+              "port": "vdd33"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 44.480000000000004,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "filt",
+              "port": "vdd33"
+            },
+            {
+              "block": "ref",
+              "port": "vdd33"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 50.540000000000006,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "cmp",
+              "port": "vdd33"
+            },
+            {
+              "block": "logic",
+              "port": "vdd33"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 49.23,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "gnd",
+      "pins": [
+        {
+          "block": "ref",
+          "port": "gnd"
+        },
+        {
+          "block": "cmp",
+          "port": "gnd"
+        },
+        {
+          "block": "filt",
+          "port": "gnd"
+        },
+        {
+          "block": "logic",
+          "port": "gnd"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 146.13500000000002,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "cmp",
+              "port": "gnd"
+            },
+            {
+              "block": "filt",
+              "port": "gnd"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 34.64500000000001,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "filt",
+              "port": "gnd"
+            },
+            {
+              "block": "ref",
+              "port": "gnd"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 61.86000000000002,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "cmp",
+              "port": "gnd"
+            },
+            {
+              "block": "logic",
+              "port": "gnd"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 49.629999999999995,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "net": "vmon",
+      "block": "cmp",
+      "port": "vmon",
+      "labelled": true
+    },
+    {
+      "net": "s0",
+      "block": "ref",
+      "port": "s0",
+      "labelled": true
+    },
+    {
+      "net": "s1",
+      "block": "ref",
+      "port": "s1",
+      "labelled": true
+    },
+    {
+      "net": "clr",
+      "block": "logic",
+      "port": "clr",
+      "labelled": true
+    },
+    {
+      "net": "live",
+      "block": "logic",
+      "port": "live",
+      "labelled": true
+    },
+    {
+      "net": "sticky",
+      "block": "logic",
+      "port": "sticky",
+      "labelled": true
+    }
+  ],
+  "unrouted_nets": [],
+  "drc_hints": {
+    "min_spacing_um": null,
+    "matched_groups": [],
+    "notes": []
+  },
+  "warnings": [],
+  "provenance": {
+    "klt_version": "0.9.3.dev6991+g417c8a5bc30f",
+    "klt_git_commit": "417c8a5bc30f9e14903d339d2d00858e33b1b872",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@417c8a5bc30f9e14903d339d2d00858e33b1b872",
+    "klayout_version": "0.30.13",
+    "pdk": {
+      "name": "sky130A",
+      "source": "search root: ~/.ciel",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "ambiguous_sources": [
+        "search root: ~/.volare"
+      ],
+      "install": {
+        "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:49:15Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": null,
+    "input": null
+  }
+}

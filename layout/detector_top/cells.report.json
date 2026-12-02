@@ -1,0 +1,1002 @@
+{
+  "schema_version": 1,
+  "file": "layout/detector_top.gds",
+  "dbu_um": 0.001,
+  "cell_count": 54,
+  "top_cell_count": 1,
+  "cells": [
+    {
+      "name": "tr_ladder_ring__core",
+      "index": 0,
+      "is_top": false,
+      "shapes": 95,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder_ring"
+      ],
+      "bbox_um": {
+        "left": -0.125,
+        "bottom": -0.125,
+        "right": 63.575,
+        "top": 31.045
+      }
+    },
+    {
+      "name": "tr_ladder_ring",
+      "index": 1,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "tr_ladder_ring__core"
+      ],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.125,
+        "bottom": -0.125,
+        "right": 63.575,
+        "top": 31.045
+      }
+    },
+    {
+      "name": "tr_res_2565",
+      "index": 2,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -3.56,
+        "right": 0.905,
+        "top": 3.565
+      }
+    },
+    {
+      "name": "tr_res_3845",
+      "index": 3,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -4.2,
+        "right": 0.905,
+        "top": 4.205
+      }
+    },
+    {
+      "name": "tr_res_18640",
+      "index": 4,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -11.6,
+        "right": 0.905,
+        "top": 11.6
+      }
+    },
+    {
+      "name": "tr_res_18635",
+      "index": 5,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -11.595,
+        "right": 0.905,
+        "top": 11.6
+      }
+    },
+    {
+      "name": "tr_res_23515",
+      "index": 6,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -14.035,
+        "right": 0.905,
+        "top": 14.040000000000001
+      }
+    },
+    {
+      "name": "tr_res_3840",
+      "index": 7,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -4.2,
+        "right": 0.905,
+        "top": 4.2
+      }
+    },
+    {
+      "name": "tr_res_2560",
+      "index": 8,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -3.56,
+        "right": 0.905,
+        "top": 3.56
+      }
+    },
+    {
+      "name": "tr_res_23520",
+      "index": 9,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -14.040000000000001,
+        "right": 0.905,
+        "top": 14.040000000000001
+      }
+    },
+    {
+      "name": "tr_dummy_23520",
+      "index": 10,
+      "is_top": false,
+      "shapes": 12,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_ladder"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -14.040000000000001,
+        "right": 0.905,
+        "top": 14.040000000000001
+      }
+    },
+    {
+      "name": "tr_mos_2__core",
+      "index": 11,
+      "is_top": false,
+      "shapes": 112,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_mos_2"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -1.4000000000000001,
+        "right": 14.92,
+        "top": 4.5200000000000005
+      }
+    },
+    {
+      "name": "tr_mos_1__core",
+      "index": 12,
+      "is_top": false,
+      "shapes": 37,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_mos_1"
+      ],
+      "bbox_um": {
+        "left": -1.195,
+        "bottom": -1.195,
+        "right": 5.275,
+        "top": 7.315
+      }
+    },
+    {
+      "name": "tr_mos_0__core",
+      "index": 13,
+      "is_top": false,
+      "shapes": 109,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "tr_mos_0"
+      ],
+      "bbox_um": {
+        "left": -1.195,
+        "bottom": -1.195,
+        "right": 14.715,
+        "top": 3.315
+      }
+    },
+    {
+      "name": "r1_0__core",
+      "index": 14,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "r1__r1_0"
+      ],
+      "bbox_um": {
+        "left": -0.25,
+        "bottom": -0.595,
+        "right": 7.57,
+        "top": 2.005
+      }
+    },
+    {
+      "name": "c1_0__core",
+      "index": 15,
+      "is_top": false,
+      "shapes": 6,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "c1__c1_0"
+      ],
+      "bbox_um": {
+        "left": -0.245,
+        "bottom": 0.0,
+        "right": 10.0,
+        "top": 10.92
+      }
+    },
+    {
+      "name": "p1_0__core",
+      "index": 16,
+      "is_top": false,
+      "shapes": 28,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "p1__p1_0"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -1.4000000000000001,
+        "right": 2.74,
+        "top": 4.5200000000000005
+      }
+    },
+    {
+      "name": "n2_0__core",
+      "index": 17,
+      "is_top": false,
+      "shapes": 14,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "n2__n2_0"
+      ],
+      "bbox_um": {
+        "left": -0.18,
+        "bottom": -0.18,
+        "right": 1.52,
+        "top": 2.3000000000000003
+      }
+    },
+    {
+      "name": "p3_0__core",
+      "index": 18,
+      "is_top": false,
+      "shapes": 28,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "p3__p3_0"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -1.4000000000000001,
+        "right": 2.74,
+        "top": 4.5200000000000005
+      }
+    },
+    {
+      "name": "n4_0__core",
+      "index": 19,
+      "is_top": false,
+      "shapes": 14,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "n4__n4_0"
+      ],
+      "bbox_um": {
+        "left": -0.18,
+        "bottom": -0.18,
+        "right": 1.52,
+        "top": 2.3000000000000003
+      }
+    },
+    {
+      "name": "vdd_ring_0__core",
+      "index": 20,
+      "is_top": false,
+      "shapes": 20,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "vdd_ring__vdd_ring_0"
+      ],
+      "bbox_um": {
+        "left": -0.2,
+        "bottom": -0.2,
+        "right": 4.04,
+        "top": 4.04
+      }
+    },
+    {
+      "name": "gnd_ring_0__core",
+      "index": 21,
+      "is_top": false,
+      "shapes": 19,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "gnd_ring__gnd_ring_0"
+      ],
+      "bbox_um": {
+        "left": -0.125,
+        "bottom": -0.125,
+        "right": 3.9650000000000003,
+        "top": 3.9650000000000003
+      }
+    },
+    {
+      "name": "xr1_bias__core",
+      "index": 22,
+      "is_top": false,
+      "shapes": 179,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "xr1_bias"
+      ],
+      "bbox_um": {
+        "left": -0.25,
+        "bottom": -0.595,
+        "right": 44.57,
+        "top": 38.405
+      }
+    },
+    {
+      "name": "xm10_nbuf__core",
+      "index": 23,
+      "is_top": false,
+      "shapes": 25,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "xm10_nbuf"
+      ],
+      "bbox_um": {
+        "left": -1.195,
+        "bottom": -1.195,
+        "right": 2.535,
+        "top": 4.315
+      }
+    },
+    {
+      "name": "xm8_nbuf__core",
+      "index": 24,
+      "is_top": false,
+      "shapes": 25,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "xm8_nbuf"
+      ],
+      "bbox_um": {
+        "left": -1.195,
+        "bottom": -1.195,
+        "right": 2.535,
+        "top": 2.815
+      }
+    },
+    {
+      "name": "xm34_diff__core",
+      "index": 25,
+      "is_top": false,
+      "shapes": 126,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "xm34_diff"
+      ],
+      "bbox_um": {
+        "left": -2.935,
+        "bottom": -1.195,
+        "right": 6.015000000000001,
+        "top": 7.835
+      }
+    },
+    {
+      "name": "xm79_pbuf__core",
+      "index": 26,
+      "is_top": false,
+      "shapes": 40,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "xm79_pbuf"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -1.4000000000000001,
+        "right": 4.48,
+        "top": 6.5200000000000005
+      }
+    },
+    {
+      "name": "xm56_load__core",
+      "index": 27,
+      "is_top": false,
+      "shapes": 129,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "xm56_load"
+      ],
+      "bbox_um": {
+        "left": -3.14,
+        "bottom": -1.4000000000000001,
+        "right": 6.22,
+        "top": 6.04
+      }
+    },
+    {
+      "name": "xm12_tail__core",
+      "index": 28,
+      "is_top": false,
+      "shapes": 129,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "xm12_tail"
+      ],
+      "bbox_um": {
+        "left": -3.435,
+        "bottom": -1.195,
+        "right": 18.715,
+        "top": 4.315
+      }
+    },
+    {
+      "name": "tr_ladder",
+      "index": 29,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 23,
+      "children": [
+        "tr_dummy_23520",
+        "tr_ladder_ring",
+        "tr_res_18635",
+        "tr_res_18640",
+        "tr_res_23515",
+        "tr_res_23520",
+        "tr_res_2560",
+        "tr_res_2565",
+        "tr_res_3840",
+        "tr_res_3845"
+      ],
+      "parents": [
+        "threshold_ref"
+      ],
+      "bbox_um": {
+        "left": -31.85,
+        "bottom": -15.585,
+        "right": 31.85,
+        "top": 15.585
+      }
+    },
+    {
+      "name": "tr_res_27000",
+      "index": 30,
+      "is_top": false,
+      "shapes": 11,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "threshold_ref"
+      ],
+      "bbox_um": {
+        "left": -0.905,
+        "bottom": -15.780000000000001,
+        "right": 0.905,
+        "top": 15.780000000000001
+      }
+    },
+    {
+      "name": "tr_mos_2",
+      "index": 31,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "tr_mos_2__core"
+      ],
+      "parents": [
+        "threshold_ref"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -1.4000000000000001,
+        "right": 14.92,
+        "top": 4.5200000000000005
+      }
+    },
+    {
+      "name": "tr_mos_1",
+      "index": 32,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "tr_mos_1__core"
+      ],
+      "parents": [
+        "threshold_ref"
+      ],
+      "bbox_um": {
+        "left": -1.195,
+        "bottom": -1.195,
+        "right": 5.275,
+        "top": 7.315
+      }
+    },
+    {
+      "name": "tr_mos_0",
+      "index": 33,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "tr_mos_0__core"
+      ],
+      "parents": [
+        "threshold_ref"
+      ],
+      "bbox_um": {
+        "left": -1.195,
+        "bottom": -1.195,
+        "right": 14.715,
+        "top": 3.315
+      }
+    },
+    {
+      "name": "r1__r1_0",
+      "index": 34,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "r1_0__core"
+      ],
+      "parents": [
+        "glitch_filter"
+      ],
+      "bbox_um": {
+        "left": -0.25,
+        "bottom": -0.595,
+        "right": 7.57,
+        "top": 2.005
+      }
+    },
+    {
+      "name": "c1__c1_0",
+      "index": 35,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "c1_0__core"
+      ],
+      "parents": [
+        "glitch_filter"
+      ],
+      "bbox_um": {
+        "left": -0.245,
+        "bottom": 0.0,
+        "right": 10.0,
+        "top": 10.92
+      }
+    },
+    {
+      "name": "p1__p1_0",
+      "index": 36,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "p1_0__core"
+      ],
+      "parents": [
+        "glitch_filter"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -1.4000000000000001,
+        "right": 2.74,
+        "top": 4.5200000000000005
+      }
+    },
+    {
+      "name": "n2__n2_0",
+      "index": 37,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "n2_0__core"
+      ],
+      "parents": [
+        "glitch_filter"
+      ],
+      "bbox_um": {
+        "left": -0.18,
+        "bottom": -0.18,
+        "right": 1.52,
+        "top": 2.3000000000000003
+      }
+    },
+    {
+      "name": "p3__p3_0",
+      "index": 38,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "p3_0__core"
+      ],
+      "parents": [
+        "glitch_filter"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -1.4000000000000001,
+        "right": 2.74,
+        "top": 4.5200000000000005
+      }
+    },
+    {
+      "name": "n4__n4_0",
+      "index": 39,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "n4_0__core"
+      ],
+      "parents": [
+        "glitch_filter"
+      ],
+      "bbox_um": {
+        "left": -0.18,
+        "bottom": -0.18,
+        "right": 1.52,
+        "top": 2.3000000000000003
+      }
+    },
+    {
+      "name": "vdd_ring__vdd_ring_0",
+      "index": 40,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "vdd_ring_0__core"
+      ],
+      "parents": [
+        "glitch_filter"
+      ],
+      "bbox_um": {
+        "left": -0.2,
+        "bottom": -0.2,
+        "right": 4.04,
+        "top": 4.04
+      }
+    },
+    {
+      "name": "gnd_ring__gnd_ring_0",
+      "index": 41,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "gnd_ring_0__core"
+      ],
+      "parents": [
+        "glitch_filter"
+      ],
+      "bbox_um": {
+        "left": -0.125,
+        "bottom": -0.125,
+        "right": 3.9650000000000003,
+        "top": 3.9650000000000003
+      }
+    },
+    {
+      "name": "xr1_bias",
+      "index": 42,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "xr1_bias__core"
+      ],
+      "parents": [
+        "comparator"
+      ],
+      "bbox_um": {
+        "left": -0.25,
+        "bottom": -0.595,
+        "right": 44.57,
+        "top": 38.405
+      }
+    },
+    {
+      "name": "xm10_nbuf",
+      "index": 43,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "xm10_nbuf__core"
+      ],
+      "parents": [
+        "comparator"
+      ],
+      "bbox_um": {
+        "left": -1.195,
+        "bottom": -1.195,
+        "right": 2.535,
+        "top": 4.315
+      }
+    },
+    {
+      "name": "xm8_nbuf",
+      "index": 44,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "xm8_nbuf__core"
+      ],
+      "parents": [
+        "comparator"
+      ],
+      "bbox_um": {
+        "left": -1.195,
+        "bottom": -1.195,
+        "right": 2.535,
+        "top": 2.815
+      }
+    },
+    {
+      "name": "xm34_diff",
+      "index": 45,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "xm34_diff__core"
+      ],
+      "parents": [
+        "comparator"
+      ],
+      "bbox_um": {
+        "left": -2.935,
+        "bottom": -1.195,
+        "right": 6.015000000000001,
+        "top": 7.835
+      }
+    },
+    {
+      "name": "xm79_pbuf",
+      "index": 46,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "xm79_pbuf__core"
+      ],
+      "parents": [
+        "comparator"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -1.4000000000000001,
+        "right": 4.48,
+        "top": 6.5200000000000005
+      }
+    },
+    {
+      "name": "xm56_load",
+      "index": 47,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "xm56_load__core"
+      ],
+      "parents": [
+        "comparator"
+      ],
+      "bbox_um": {
+        "left": -3.14,
+        "bottom": -1.4000000000000001,
+        "right": 6.22,
+        "top": 6.04
+      }
+    },
+    {
+      "name": "xm12_tail",
+      "index": 48,
+      "is_top": false,
+      "shapes": 0,
+      "instances": 1,
+      "children": [
+        "xm12_tail__core"
+      ],
+      "parents": [
+        "comparator"
+      ],
+      "bbox_um": {
+        "left": -3.435,
+        "bottom": -1.195,
+        "right": 18.715,
+        "top": 4.315
+      }
+    },
+    {
+      "name": "threshold_ref",
+      "index": 49,
+      "is_top": false,
+      "shapes": 576,
+      "instances": 5,
+      "children": [
+        "tr_ladder",
+        "tr_mos_0",
+        "tr_mos_1",
+        "tr_mos_2",
+        "tr_res_27000"
+      ],
+      "parents": [
+        "detector_top"
+      ],
+      "bbox_um": {
+        "left": 0.0,
+        "bottom": -20.03,
+        "right": 114.21000000000001,
+        "top": 31.560000000000002
+      }
+    },
+    {
+      "name": "glitch_filter",
+      "index": 50,
+      "is_top": false,
+      "shapes": 141,
+      "instances": 8,
+      "children": [
+        "c1__c1_0",
+        "gnd_ring__gnd_ring_0",
+        "n2__n2_0",
+        "n4__n4_0",
+        "p1__p1_0",
+        "p3__p3_0",
+        "r1__r1_0",
+        "vdd_ring__vdd_ring_0"
+      ],
+      "parents": [
+        "detector_top"
+      ],
+      "bbox_um": {
+        "left": -0.245,
+        "bottom": -0.425,
+        "right": 44.5,
+        "top": 16.01
+      }
+    },
+    {
+      "name": "comparator",
+      "index": 51,
+      "is_top": false,
+      "shapes": 813,
+      "instances": 7,
+      "children": [
+        "xm10_nbuf",
+        "xm12_tail",
+        "xm34_diff",
+        "xm56_load",
+        "xm79_pbuf",
+        "xm8_nbuf",
+        "xr1_bias"
+      ],
+      "parents": [
+        "detector_top"
+      ],
+      "bbox_um": {
+        "left": -1.4000000000000001,
+        "bottom": -0.17,
+        "right": 46.36,
+        "top": 71.87
+      }
+    },
+    {
+      "name": "flag_logic",
+      "index": 52,
+      "is_top": false,
+      "shapes": 1466,
+      "instances": 0,
+      "children": [],
+      "parents": [
+        "detector_top"
+      ],
+      "bbox_um": {
+        "left": 1.5,
+        "bottom": -51.47,
+        "right": 143.18,
+        "top": 38.5
+      }
+    },
+    {
+      "name": "detector_top",
+      "index": 53,
+      "is_top": true,
+      "shapes": 104,
+      "instances": 4,
+      "children": [
+        "comparator",
+        "flag_logic",
+        "glitch_filter",
+        "threshold_ref"
+      ],
+      "parents": [],
+      "bbox_um": {
+        "left": 1.35,
+        "bottom": 0.0,
+        "right": 196.44,
+        "top": 144.57
+      }
+    }
+  ]
+}
