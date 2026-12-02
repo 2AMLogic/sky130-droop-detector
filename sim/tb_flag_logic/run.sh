@@ -53,10 +53,8 @@ sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$tnet#;s#__RAIL_PWL__#$rail#;s#__CLR_PWL_
 NGSPICE_CTX="(B)" ngspice_run "$work/b.sp" "$work/b.log"
 [ -s "$work/trace_b.txt" ] || fail3 "no trace written (B)" "$work/b.log"
 python3 -I "$chk" "$work/trace_b.txt" --settle 15 --live-in-high 1.65 > "$work/chk_b.txt" || { cat "$work/chk_b.txt" >&2; fail3 "sequence check B failed"; }
-for k in vmax_live vmax_sticky; do
-  [ -n "$(result_of "$work/b.log" $k)" ] || fail3 "no '$k' result (B)" "$work/b.log"
-  [ -n "$(result_of "$work/a.log" $k)" ] || fail3 "no '$k' result (A)" "$work/a.log"
-done
+NGSPICE_CTX="(A)" require_results "$work/a.log" vmin_live vmax_live vmin_sticky vmax_sticky
+NGSPICE_CTX="(B)" require_results "$work/b.log" vmax_live vmax_sticky
 # no output above 1.95 V (spec Output: no output that exceeds 1.95 V)
 for l in a b; do for k in vmax_live vmax_sticky; do
   awk -v v="$(result_of "$work/$l.log" $k)" 'BEGIN{exit !(v<=1.95)}' || fail3 "$k = $(result_of "$work/$l.log" $k) V exceeds 1.95 V (part $l)"

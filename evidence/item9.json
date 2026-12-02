@@ -45,7 +45,7 @@
         "role": "testbench",
         "path": "sim/tb_flag_logic/run.sh",
         "passed": true,
-        "content_hash": "sha256:7f6ccbd21e73dae22501bfeaeaa1bb02f3abd86c5515ccbfb71bac93ae46d84c"
+        "content_hash": "sha256:222bafb5b4c02a3cb971b460c28ef627b206fb3ce19f44c54b69715a892c883f"
       },
       {
         "check": "present",
