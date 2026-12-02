@@ -1,0 +1,121 @@
+{
+  "schema": "klt.layout_plan.request/1",
+  "netlist": {
+    "path": "../../design/glitch_filter.spice",
+    "top": "glitch_filter",
+    "form": "subckt-call",
+    "deck": "sky130"
+  },
+  "pdk": {
+    "variant": "sky130A"
+  },
+  "device_groups": [
+    {
+      "id": "r1",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "RES_XHIGH_PO"
+        }
+      ],
+      "generator": "res_array",
+      "params": {
+        "num": 1,
+        "dummy": 0
+      }
+    },
+    {
+      "id": "c1",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "SKY130_FD_PR__MODEL__CAP_MIM"
+        }
+      ],
+      "generator": "cap_array",
+      "params": {
+        "num": 1
+      }
+    },
+    {
+      "id": "p1",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "PFET"
+        }
+      ],
+      "generator": "mos_array",
+      "topology": "array",
+      "params": {
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0
+      }
+    },
+    {
+      "id": "n2",
+      "devices": [
+        {
+          "name": "2",
+          "device_class": "NFET"
+        }
+      ],
+      "generator": "mos_array",
+      "topology": "array",
+      "params": {
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0
+      }
+    },
+    {
+      "id": "p3",
+      "devices": [
+        {
+          "name": "3",
+          "device_class": "PFET"
+        }
+      ],
+      "generator": "mos_array",
+      "topology": "array",
+      "params": {
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0
+      }
+    },
+    {
+      "id": "n4",
+      "devices": [
+        {
+          "name": "4",
+          "device_class": "NFET"
+        }
+      ],
+      "generator": "mos_array",
+      "topology": "array",
+      "params": {
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0
+      }
+    }
+  ],
+  "rows": [
+    {
+      "order": [
+        "r1",
+        "c1",
+        "p1",
+        "n2",
+        "p3",
+        "n4"
+      ]
+    }
+  ],
+  "options": {
+    "cell_name": "glitch_filter",
+    "output": "reprobe.generated.gds"
+  }
+}

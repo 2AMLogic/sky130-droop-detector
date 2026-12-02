@@ -5,6 +5,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-02
+
+- **PR #218**: feat(layout): add DRC/LVS-clean sky130A comparator block layout
+- **Issue #213** (closed): Layout 4/5 (comparator): commit DRC/LVS-clean comparator GDS
+
 ### 2026-12-01
 
 - **PR #205**: refactor(sim): share one detector_top case deck across three benches
