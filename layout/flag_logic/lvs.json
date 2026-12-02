@@ -3,6 +3,12 @@
     "file": "flag_logic.gds",
     "deck": "sky130",
     "top": "flag_logic",
+    "label_layers": {
+      "metal0": [
+        67,
+        23
+      ]
+    },
     "declared_pins": [
       "live_in",
       "clr",

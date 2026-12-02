@@ -83,6 +83,7 @@
       "95/20"
     ],
     "layers_in_stream_without_rules": [
+      "67/23",
       "68/5"
     ],
     "rules_checked": [
@@ -962,7 +963,7 @@
         "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
         "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
         "via": "artifact-broker",
-        "synced": "2026-11-23T07:17:37Z"
+        "synced": "2026-11-23T06:49:15Z"
       },
       "store_layout": "manager_family"
     },
@@ -972,7 +973,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:2877cc8ddef5909cf376c6e5e2aa1dae6f978ddbc4eb443d6299a00b935dbb1f",
+      "content_hash": "sha256:d8b697d19ee32f761826d8793f0b6954293f66b2b7a754e3f07926c363f79fc6",
       "role": "layout"
     },
     "klayout_version_mismatch": false

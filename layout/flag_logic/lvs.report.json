@@ -5,6 +5,12 @@
     "path": "layout/flag_logic/flag_logic.gds",
     "scope": "repo"
   },
+  "label_layers": {
+    "metal0": [
+      67,
+      23
+    ]
+  },
   "declared_pins": [
     "clr",
     "gnd",
@@ -229,7 +235,7 @@
     {
       "layer": 95,
       "datatype": 20,
-      "shapes": 26
+      "shapes": 24
     }
   ],
   "warnings": [],
@@ -253,7 +259,7 @@
     "engine": "klayout",
     "engine_version": "0.30.13",
     "netgen_binary": null,
-    "layout_sha256": "2877cc8ddef5909cf376c6e5e2aa1dae6f978ddbc4eb443d6299a00b935dbb1f",
+    "layout_sha256": "d8b697d19ee32f761826d8793f0b6954293f66b2b7a754e3f07926c363f79fc6",
     "reference_sha256": "a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26",
     "extracted_netlist": null
   },
@@ -269,7 +275,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:2877cc8ddef5909cf376c6e5e2aa1dae6f978ddbc4eb443d6299a00b935dbb1f",
+      "content_hash": "sha256:d8b697d19ee32f761826d8793f0b6954293f66b2b7a754e3f07926c363f79fc6",
       "role": "layout"
     },
     "klayout_version_mismatch": false
@@ -471,14 +477,14 @@
   ],
   "net_correspondence": [
     {
-      "layout": "c1",
+      "layout": "\\$2",
       "layout_id": 0,
       "reference": "C1",
       "reference_id": 7,
       "pin": false
     },
     {
-      "layout": "c2",
+      "layout": "\\$4",
       "layout_id": 2,
       "reference": "C2",
       "reference_id": 8,
@@ -513,49 +519,49 @@
       "pin": true
     },
     {
-      "layout": "n_q",
+      "layout": "\\$9",
       "layout_id": 7,
       "reference": "N_Q",
       "reference_id": 14,
       "pin": false
     },
     {
-      "layout": "n_qb",
+      "layout": "\\$11",
       "layout_id": 9,
       "reference": "N_QB",
       "reference_id": 15,
       "pin": false
     },
     {
-      "layout": "q",
+      "layout": "\\$10",
       "layout_id": 8,
       "reference": "Q",
       "reference_id": 12,
       "pin": false
     },
     {
-      "layout": "qb",
+      "layout": "\\$15",
       "layout_id": 13,
       "reference": "QB",
       "reference_id": 13,
       "pin": false
     },
     {
-      "layout": "qn",
+      "layout": "\\$12",
       "layout_id": 10,
       "reference": "QN",
       "reference_id": 16,
       "pin": false
     },
     {
-      "layout": "rb",
+      "layout": "\\$8",
       "layout_id": 6,
       "reference": "RB",
       "reference_id": 11,
       "pin": false
     },
     {
-      "layout": "sb",
+      "layout": "\\$6",
       "layout_id": 4,
       "reference": "SB",
       "reference_id": 10,
@@ -569,7 +575,7 @@
       "pin": true
     },
     {
-      "layout": "vcl",
+      "layout": "\\$3",
       "layout_id": 1,
       "reference": "VCL",
       "reference_id": 6,

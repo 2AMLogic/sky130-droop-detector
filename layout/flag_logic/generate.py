@@ -6,7 +6,7 @@ met2 stubs from every pin to its track):
 
     top row     p-channel 5 V devices (vdd33 n-well + vlim n-well) and XC1,
                 n-well taps/rail on top
-    channel     one horizontal met1 track per net (labels = netlist names)
+    channel     one horizontal met1 track per net (only block ports labelled)
     bottom row  n-channel 5 V devices and the two xhigh-poly resistors,
                 p-tap/gnd rail below
 
@@ -28,7 +28,7 @@ LAYERS = {
     "via1": (68, 44), "met2": (69, 20), "via2": (69, 44), "met3": (70, 20),
     "via3": (70, 44), "met4": (71, 20), "nsdm": (93, 44), "psdm": (94, 20),
     "npc": (95, 20), "hvi": (75, 20), "polyres": (66, 13), "urpm": (79, 20),
-    "capm": (89, 44), "met1_label": (68, 5), "met2_label": (69, 5),
+    "capm": (89, 44), "met1_label": (68, 5), "li1_net": (67, 23),
 }
 
 # ------------------------------------------------------------ netlist table
@@ -136,7 +136,9 @@ class Gen:
     # ---------------------------------------------------------- well taps
     def tap_strip(self, xa, xb, y_base, flip, kind, net, rail_ext_to):
         """Tap diff + li1 + met1 rail on the rail side of a device group."""
-        tr = db.Trans(0, bool(flip), 0, y_base)
+        # Leave 0.39 µm between the lower MV diffusion and its substrate tap.
+        tap_base = y_base - 100 if kind == "n" else y_base
+        tr = db.Trans(0, bool(flip), 0, tap_base)
         b = lambda layer, *a: self.box(layer, *a, tr=tr)
         imp = "psdm" if kind == "n" else "nsdm"   # n-fet row gets p taps
         b("tap", xa, -700, xb, -290)
@@ -158,12 +160,12 @@ class Gen:
         """Serpentine xhigh poly resistor, even run count, both heads on the
         +y (channel) side; y_top = y of the head tops."""
         n = 12 if l_um <= 700 else 24
-        gap = 360
+        gap = 1320  # 0.92 µm between the 0.20 µm URPM surrounds
         w = RES_W
         L = int(round(l_um * 1000))
         h = (L - (n - 1) * gap) // n
         assert n * h + (n - 1) * gap == L, "serpentine length not on grid"
-        hh = 500
+        hh = 2080  # 2 µm licon slots plus 80 nm outer poly enclosure
         y1 = y_top - hh            # body top / head bottom
         y0 = y1 - h                # body bottom
         pitch = w + gap
@@ -181,22 +183,21 @@ class Gen:
         tgt = self.top.shapes(self.li["poly"])
         tgt.insert(body)
         self.top.shapes(self.li["polyres"]).insert(body)
-        self.top.shapes(self.li["urpm"]).insert(body.sized(150))
-        heads = []
-        for xi in (x0, x0 + (n - 1) * pitch):
-            self.box("poly", xi, y1, xi + w, y_top)
-            heads.append(xi)
-        allp = body.dup()
+        heads = (x0, x0 + (n - 1) * pitch)
+        all_poly = body.dup()
         for xi in heads:
-            allp.insert(db.Box(xi, y1, xi + w, y_top))
-        self.top.shapes(self.li["psdm"]).insert(allp.sized(125))
+            head = db.Box(xi, y1, xi + w, y_top)
+            tgt.insert(head)
+            all_poly.insert(head)
+        all_poly.merge()
+        for layer, enclosure in (("urpm", 200), ("psdm", 125), ("npc", 95)):
+            self.top.shapes(self.li[layer]).insert(all_poly.sized(enclosure))
         for xi, net in zip(heads, (net_a, net_b)):
-            cy = y1 + hh // 2
-            cx = xi + 700
-            for dx in (-340, 0, 340):
-                self.box("licon", cx + dx - 85, cy - 85, cx + dx + 85, cy + 85)
-            self.box("npc", cx - 520, cy - 185, cx + 520, cy + 185)
-            self.box("li1", cx - 520, cy - 210, cx + 520, cy + 210)
+            cx, cy = xi + w // 2, y1 + 1000
+            # Two 0.19 × 2.00 µm precision-resistor slots at 0.52 µm spacing.
+            for dx in (-355, 355):
+                self.box("licon", cx + dx - 95, y1, cx + dx + 95, y1 + 2000)
+            self.box("li1", xi, y1 - 80, xi + w, y_top)
             self.box("mcon", cx - 85, cy - 85, cx + 85, cy + 85)
             self.box("met1", cx - 200, cy - 200, cx + 200, cy + 200)
             self.pins.append(dict(net=net, x=cx, y=cy, kind="m1", row="bot"))
@@ -305,6 +306,16 @@ def build(out, top_x_shift=0):
     vlim_stub_x = bx1 + 1500
     railB = g.tap_strip(bx0 - 300, bx1 + 300, baseB, True, "p", "vlim",
                         vlim_stub_x)
+    # A contacted n-tap midway between the two 24 µm drivers keeps their
+    # far ends within the 15 µm latch-up limit. Its LI strap meets railB.
+    tx = bx0 + (1340 + DEV_PITCH) // 2
+    ty = baseB - wB * 1000 // 2
+    g.box("tap", tx - 205, ty - 205, tx + 205, ty + 205)
+    g.box("nsdm", tx - 330, ty - 330, tx + 330, ty + 330)
+    g.box("licon", tx - 85, ty - 85, tx + 85, ty + 85)
+    g.box("li1", tx - 205, ty - 205, tx + 205, railB[2])
+    # SKY130 li1.net names this internal bias for LVS without a port label.
+    g.label("li1_net", "vlim", tx, ty)
     g.box("nwell", bx0 - 700, baseB - wB * 1000 - 600, bx1 + 700, baseB + 1100)
     g.box("hvi", bx0 - 1000, baseB - wB * 1000 - 1900, bx1 + 1000, baseB + 1500)
 
@@ -332,7 +343,7 @@ def build(out, top_x_shift=0):
         xa = min(p["x"] for p in ps) - 150
         xb = max(p["x"] for p in ps) + 150
         g.box("met1", xa, ty - TRACK_W // 2, xb, ty + TRACK_W // 2)
-        if True:  # every net is labelled (LVS body verification needs vlim)
+        if net in PORTS:
             g.label("met1_label", net, xa + 200, ty)
         for p in ps:
             x, y = p["x"], p["y"]
@@ -342,8 +353,9 @@ def build(out, top_x_shift=0):
             g.box("via1", x - 75, ty - 75, x + 75, ty + 75)
             if p["kind"] in ("m1", "rail"):
                 g.box("via1", x - 75, y - 75, x + 75, y + 75)
-    g.top.shapes(g.li["met1"])  # noqa
-    g.ly.write(str(out))
+    options = db.SaveLayoutOptions()
+    options.gds2_write_timestamps = False
+    g.ly.write(str(out), options)
     return g
 
 
