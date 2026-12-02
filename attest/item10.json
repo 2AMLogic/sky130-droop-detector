@@ -300,6 +300,14 @@
       ]
     },
     {
+      "name": "ngspice-result-validation",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/test_require_results.py"
+      ]
+    },
+    {
       "name": "item10-inventory-coverage-guard",
       "argv": [
         "python3",
