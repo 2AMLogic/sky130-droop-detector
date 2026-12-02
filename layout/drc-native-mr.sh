@@ -10,7 +10,7 @@
 set -euo pipefail
 
 block="${1:?usage: drc-native-mr.sh <block>}"
-case "$block" in comparator|flag_logic) ;; *) echo "unsupported block: $block" >&2; exit 2 ;; esac
+case "$block" in comparator|flag_logic|threshold_ref) ;; *) echo "unsupported block: $block" >&2; exit 2 ;; esac
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$block"
 

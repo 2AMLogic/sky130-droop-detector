@@ -70,7 +70,7 @@ Rules the block directories follow:
 
 The curated deck models 100 of 448 rules and misses `urpm.2`, `hvdifftap.15b`
 and `LU.*`. Each block therefore also commits `drc.native.report.json` from
-the installed PDK's own deck. All three ran with open_pdks `f6eeac7d`
+the installed PDK's own deck. All four ran with open_pdks `f6eeac7d`
 and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 
 | Block | Command | Deck | klt producer | Measured verdict |
@@ -78,6 +78,7 @@ and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 | `comparator` | `layout/drc-native-mr.sh comparator` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
 | `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
 | `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A.lydrc` (installed copy sets `FEOL = false`) | `f2aba876` | 0 markers, exit 4 `coverage_unknown` |
+| `threshold_ref` | `layout/drc-native-mr.sh threshold_ref` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `52bf5283` (dev build) | 0 markers, exit 4 `coverage_unknown` |
 
 - A zero-marker report describes only the deck and options that ran. The
   default `sky130A.lydrc` on `flag_logic` gives 1 `m3.3ab` + 1 `m4.5ab`
@@ -94,7 +95,7 @@ and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
   `glitch_filter.generated.gds` are outside this check.
 
 To replay a committed report, run `klt drc --check <report> --rerun` from
-the repository root. With klt `cc21f2dc`, all three returned `match`
+the repository root. With klt `cc21f2dc`, the first three returned `match`; `threshold_ref` returned `match` with klt `52bf5283`
 (exit 0) when the deck was available at the path in the report's `deck`
 field, under `$PDK_ROOT/ciel/sky130/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/sky130A/libs.tech/klayout/drc/`.
 With only a flat `$PDK_ROOT/sky130A` installation, the bare replay exited 1
