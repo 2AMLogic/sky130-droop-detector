@@ -4,13 +4,12 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T11:38:52Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T15:08:45Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#217**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#227**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -50,15 +49,12 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#214**: Layout 5/5 (detector_top): top assembly, DRC/LVS check, row 12 area DR and T1 item 2 signoff
-- **#230**: Commit native-PDK DRC evidence for every block layout, not just glitch_filter
-- **#237**: Validate the entire numeric RESULT value in sim/lib/ngspice_run.sh
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#232**: Add native-deck DRC reports and freshness guard for block layouts
-- **#241**: fix: validate the first complete ngspice result before recording
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -67,7 +63,6 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence — closes #87
 - **#192**: chore(loom): resync to 0.20.44 and land the pricing.json rate card
 - **#217**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#227**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -79,8 +74,6 @@ Issues carrying `loom:curated`.
 - **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing *(curated)* *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(curated)* *(held)*
 - **#214**: Layout 5/5 (detector_top): top assembly, DRC/LVS check, row 12 area DR and T1 item 2 signoff *(curated)*
-- **#230**: Commit native-PDK DRC evidence for every block layout, not just glitch_filter *(curated)*
-- **#237**: Validate the entire numeric RESULT value in sim/lib/ngspice_run.sh *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -94,15 +87,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
 | Important | 9 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 12 |
-| PRs awaiting review | 2 |
-| Approved PRs awaiting merge | 4 |
-| Curated | 8 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 3 |
+| Curated | 6 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
