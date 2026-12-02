@@ -330,6 +330,14 @@
         "-I",
         "tests/test_threshold_mc_collect.py"
       ]
+    },
+    {
+      "name": "flag-logic-layout-guard",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/test_flag_logic_layout.py"
+      ]
     }
   ]
 }
