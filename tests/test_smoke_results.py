@@ -24,6 +24,7 @@ from it and omit a key or corrupt its value.
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -98,15 +99,28 @@ def section(by_key):
     return RESULTS + b"".join(b"  " + by_key[k] for k in KEYS)
 
 
+def executable_tmpdir():
+    """Use the checkout for fixture executables when the default tempdir is noexec."""
+    for base in (tempfile.gettempdir(), ROOT):
+        if not os.statvfs(base).f_flag & os.ST_NOEXEC:
+            return tempfile.TemporaryDirectory(dir=base, prefix=".smoke-results-")
+    raise RuntimeError("Smoke fixture needs an executable tempdir or checkout")
+
+
 def run_smoke(tmp, log, record=None):
     """Run the real sim/smoke/run.sh over a fixture log. Returns (proc, record path)."""
     pin = json.loads(PIN.read_text(encoding="utf-8"))
     bin_dir = tmp / "bin"
     bin_dir.mkdir()
+    env = {k: v for k, v in os.environ.items() if k not in ("PDK_ROOT", "KLT", "PDK_PIN", "RECORD")}
+    env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
     for name, body in (("ngspice", NGSPICE_STUB), ("klt", KLT_STUB), ("jq", JQ_STUB)):
         stub = bin_dir / name
         stub.write_text(body, encoding="utf-8")
         stub.chmod(0o755)
+        resolved = shutil.which(name, path=env["PATH"])
+        if resolved != str(stub):
+            raise RuntimeError(f"Expected {name} to resolve to fixture {stub}, got {resolved!r}")
     pdk_root = tmp / "pdk"
     lib_dir = pdk_root / pin["variant"] / "libs.tech" / "combined"
     lib_dir.mkdir(parents=True)
@@ -117,8 +131,6 @@ def run_smoke(tmp, log, record=None):
     record_path = tmp / "record.txt"
     if record is not None:
         record_path.write_bytes(record)
-    env = {k: v for k, v in os.environ.items() if k not in ("PDK_ROOT", "KLT", "PDK_PIN", "RECORD")}
-    env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
     env["RECORD"] = str(record_path)
     env["SMOKE_FIXTURE_LOG"] = str(fixture)
     env["SMOKE_FAKE_PDK_ROOT"] = str(pdk_root)
@@ -129,7 +141,7 @@ def run_smoke(tmp, log, record=None):
 
 class SmokeResultsTest(unittest.TestCase):
     def check_recorded(self, log, expected):
-        with tempfile.TemporaryDirectory() as tmp:
+        with executable_tmpdir() as tmp:
             proc, record = run_smoke(pathlib.Path(tmp), log)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(proc.stderr, "")
@@ -138,7 +150,7 @@ class SmokeResultsTest(unittest.TestCase):
             self.assertEqual(sep + written, expected)
 
     def check_rejected(self, log, key, record=PREVIOUS):
-        with tempfile.TemporaryDirectory() as tmp:
+        with executable_tmpdir() as tmp:
             proc, record_path = run_smoke(pathlib.Path(tmp), log, record)
             self.assertEqual(proc.returncode, 3, proc.stderr)
             fail = [line for line in proc.stderr.splitlines() if line.startswith("FAIL:")]
