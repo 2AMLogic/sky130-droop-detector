@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 52/52 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 51/51 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 52,
-    "passed_count": 52,
+    "check_count": 51,
+    "passed_count": 51,
     "checks": [
       {
         "check": "present",
@@ -52,7 +52,7 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:771c5416d56f2ae8f8cc0927c96f4db34cd81f29d5cdf49c9db471aff26f011a"
+        "content_hash": "sha256:3a818cde4c8e15bcddc34aceb0b6abd9e138fecd68484ebb1c3578310710cecc"
       },
       {
         "check": "present",
@@ -545,6 +545,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "ngspice-result-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_require_results.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "item10-inventory-coverage-guard",
         "argv": [
           "python3",
@@ -606,32 +619,6 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "native-drc-fresh-guard",
-        "argv": [
-          "python3",
-          "-I",
-          "tests/test_native_drc_fresh.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "native-drc-input-selection",
-        "argv": [
-          "python3",
-          "-I",
-          "tests/test_native_drc_inputs.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
       }
     ]
   },
@@ -645,7 +632,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:9ba835a191bbea4e0df553a7b99696638a736aeeb7184495c56e1cf1a2c0432f"
+      "content_hash": "sha256:9688e215f6db7c3b981d4ed04580caa3762581bbb6f1ed804cfdc6ae9dbe5c64"
     }
   }
 }
