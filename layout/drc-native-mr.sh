@@ -25,8 +25,10 @@ if [[ -n "${PDK_ROOT:-}" ]]; then
   pdk_args+=(--pdk-root "$PDK_ROOT")
 fi
 pdk=$(klt pdk find "${pdk_args[@]}" --format json) || exit 5
-pdk_root=$(jq -er '.root' <<<"$pdk")
-klayout_dir=$(jq -er '.assets.klayout' <<<"$pdk") || { echo "sky130A has no KLayout assets" >&2; exit 5; }
+# Read the resolver JSON with the Python stdlib (the guard prerequisites are
+# Bash, Git and Python only; jq is not one of them).
+pdk_root=$("$KLT_PY" -c 'import json, sys; print(json.load(sys.stdin)["root"])' <<<"$pdk") || exit 5
+klayout_dir=$("$KLT_PY" -c 'import json, sys; print(json.load(sys.stdin)["assets"]["klayout"])' <<<"$pdk") || { echo "sky130A has no KLayout assets" >&2; exit 5; }
 deck="$klayout_dir/drc/sky130A_mr.drc"
 [[ -f "$deck" && -r "$deck" ]] || { echo "missing or unreadable deck: $deck" >&2; exit 5; }
 
