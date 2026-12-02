@@ -52,7 +52,10 @@ Rules the block directories follow:
   `glitch_filter/drc-native.sh` does.
 - **Scripts stay under `layout/`.** `tests/test_item10_coverage.py` inventories
   `.sh`/`.py` under `tests/`, `sim/` and `verification/` only; a script under
-  `layout/` is outside it.
+  `layout/` is outside it. `layout/check_ports.py` is the shared standalone GDS
+  port check (`python3 -I layout/check_ports.py [block ...]`); invoked with no
+  arguments in CI, it discovers every tracked `layout/*/*.gds` and verifies its
+  extracted top-cell pins against `design/<block>.spice`.
 - **The schematic is read-only from here.** A layout finding that bears on
   the schematic is filed against the schematic's issue, never fixed by
   editing `design/`.

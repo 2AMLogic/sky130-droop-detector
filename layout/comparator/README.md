@@ -9,7 +9,6 @@ issue #213, part of #30. Layout evidence is from `klt drc` / `klt lvs`; nothing 
 | --- | --- |
 | `generate.py` | parameterized `klt gen` + `klayout.db` generator (provenance of the GDS) |
 | `comparator.gds` | generated GDS, top cell `comparator` |
-| `check_ports.py` | extracts the top-cell pins from the GDS and compares their names with the schematic |
 | `drc.report.json` | `klt drc` report (`--deck sky130 --pdk sky130A --top comparator`), `status: clean` |
 | `lvs.json` | `klt lvs` request (inline extraction vs `design/comparator.spice`) |
 | `lvs.report.json` | `klt lvs` report, `status: match` |
@@ -22,7 +21,7 @@ Run from the repository root. `generate.py` invokes `klt gen` on `PATH` and uses
 ```sh
 "$(head -1 "$(command -v klt)" | cut -c3-)" layout/comparator/generate.py
 klt stats layout/comparator/comparator.gds --geometry-digest
-python3 layout/comparator/check_ports.py
+python3 -I layout/check_ports.py comparator
 klt drc layout/comparator/comparator.gds --deck sky130 --pdk sky130A --top comparator \
     --format json -o layout/comparator/drc.report.json
 klt lvs layout/comparator/lvs.json --format json -o layout/comparator/lvs.report.json

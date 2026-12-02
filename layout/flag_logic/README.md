@@ -21,7 +21,7 @@ Run from the repository root. `generate.py` only needs the `klayout` Python modu
 ```sh
 "$(head -1 "$(command -v klt)" | cut -c3-)" layout/flag_logic/generate.py
 klt stats layout/flag_logic/flag_logic.gds --geometry-digest
-python3 -I tests/test_flag_logic_layout.py --extract-ports
+python3 -I layout/check_ports.py flag_logic
 klt drc layout/flag_logic/flag_logic.gds --deck sky130 --pdk sky130A --top flag_logic \
     --format json -o layout/flag_logic/drc.report.json
 klt lvs layout/flag_logic/lvs.json --format json -o layout/flag_logic/lvs.report.json
