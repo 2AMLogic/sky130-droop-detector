@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 54/54 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 55/55 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 54,
-    "passed_count": 54,
+    "check_count": 55,
+    "passed_count": 55,
     "checks": [
       {
         "check": "present",
@@ -52,7 +52,7 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:d968dc1dbacc4b9428991e387453ce0ff30df14d27cbb90cf9f59c6265a2212e"
+        "content_hash": "sha256:8258fe2fe24e184aa778ec6f2f6f20c4aeb07433844d9f7b7bc4323eeee0b64b"
       },
       {
         "check": "present",
@@ -213,6 +213,19 @@
           "bash",
           "-n",
           "sim/lib/levels.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "levels-load-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_levels_load.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -671,7 +684,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a58930695c6212b052616bc1894036bc959a1a59ad2da5d85edd792445025772"
+      "content_hash": "sha256:f50728952a1415a08274cfe4aa0a01c3c3c22b46bf3a0379724a488a48a82ebb"
     }
   }
 }
