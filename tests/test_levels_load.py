@@ -6,9 +6,9 @@ through a process substitution, which hid jq's exit status, and checked each
 formatted voltage with a shell character class ([!0-9.]), which admits
 "1..728". So a table whose first voltage was the JSON string "1..728" loaded as
 `l0 1..728 0 0`, and a table with a lone "{" appended after it loaded four good
-rows beside jq's parse error: both returned success. The reader now checks in
-jq that code, v, s0 and s1 are finite numbers while they still have JSON types, and
-checks jq's exit status before any row reaches the driver.
+rows beside jq's parse error: both returned success. The reader now requires
+one table with four rows. It checks that code, v, s0 and s1 are finite numbers
+and that the three voltages are nonnegative before passing rows to the driver.
 
 The real sim/lib/levels.sh is sourced by a `bash -euo pipefail` child that
 points $sim at a scratch copy of the table, so the production reader is what
@@ -117,6 +117,28 @@ class LevelsLoadTest(unittest.TestCase):
         # The issue's second fixture: jq printed the four rows, then a parse error
         # that the process substitution swallowed.
         self.assert_refused(COMMITTED + "{")
+
+    def test_exactly_one_table_is_required(self):
+        self.assert_refused("")
+        self.assert_refused(COMMITTED + COMMITTED)
+        # jq can recover from a field error in one input and succeed on the next.
+        for key in ("code", "v", "s0", "s1"):
+            with self.subTest(field=key):
+                self.assert_refused(table(**{key: "bad"}) + "\n" + COMMITTED)
+
+        rows = json.loads(COMMITTED)["levels"]
+        first = json.dumps({"levels": rows[:2]})
+        second = json.dumps({"levels": rows[2:]})
+        self.assert_refused(first + "\n" + second)
+
+    def test_levels_must_be_an_array(self):
+        rows = json.loads(COMMITTED)["levels"]
+        self.assert_refused(json.dumps({"levels": {row["code"]: row for row in rows}}))
+
+    def test_voltages_must_be_nonnegative(self):
+        for key in ("v", "s0", "s1"):
+            with self.subTest(field=key):
+                self.assert_refused(table(**{key: -0.1}))
 
     def test_row_count_requirement_is_retained(self):
         data = json.loads(COMMITTED)
