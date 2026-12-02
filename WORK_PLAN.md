@@ -4,7 +4,7 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T10:22:47Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T11:38:52Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -30,14 +30,13 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(held)*
 - **#177**: Collect the code-00 baseline and input-pair trial on a batch submit host *(held)*
-- **#212**: Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS
-- **#214**: Layout 5/5 (detector_top): top assembly, DRC/LVS check, row 12 area DR and T1 item 2 signoff *(held)*
+- **#214**: Layout 5/5 (detector_top): top assembly, DRC/LVS check, row 12 area DR and T1 item 2 signoff
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#212**: Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -50,13 +49,16 @@ Human-approved issues (`loom:issue`) ready for implementation — excluding held
 
 Issues currently being built (`loom:building`).
 
-- **#221**: Remove hand-rolled result check in tb_flag_logic: use require_results from ngspice_run.sh
+- **#214**: Layout 5/5 (detector_top): top assembly, DRC/LVS check, row 12 area DR and T1 item 2 signoff
+- **#230**: Commit native-PDK DRC evidence for every block layout, not just glitch_filter
+- **#237**: Validate the entire numeric RESULT value in sim/lib/ngspice_run.sh
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#232**: Add native-deck DRC reports and freshness guard for block layouts
+- **#241**: fix: validate the first complete ngspice result before recording
 
 ## Approved (Awaiting Merge)
 
@@ -76,8 +78,9 @@ Issues carrying `loom:curated`.
 - **#87**: sim/toolchain.json pins ngspice 46 but the host runs 47p1, and four benches' numbers move *(curated)*
 - **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing *(curated)* *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(curated)* *(held)*
-- **#212**: Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS *(curated)*
+- **#214**: Layout 5/5 (detector_top): top assembly, DRC/LVS check, row 12 area DR and T1 item 2 signoff *(curated)*
 - **#230**: Commit native-PDK DRC evidence for every block layout, not just glitch_filter *(curated)*
+- **#237**: Validate the entire numeric RESULT value in sim/lib/ngspice_run.sh *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -93,13 +96,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 2 |
 | Very important | 1 |
-| Important | 10 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 1 |
+| Important | 9 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 12 |
-| PRs awaiting review | 0 |
+| PRs awaiting review | 2 |
 | Approved PRs awaiting merge | 4 |
-| Curated | 7 |
+| Curated | 8 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
