@@ -27,7 +27,7 @@ Floorplan (south to north):
   6. RES block : xr1_bias (R0_A=nb drops down left of PMOS; R14_B=vdd33 drops down right)
 
 All input-pair, mirror, buffer, and resistor dimensions are parameterized in
-DEFAULT_SIZING (and overridable via CLI flags) so future schematic resizes
+ComparatorSizing (and overridable via CLI flags) so future schematic resizes
 (e.g. #167/#168) regenerate cleanly without rewriting placement or routing.
 
 Usage (from repo root, using klt's Python or any Python with klayout + klt on PATH):
@@ -40,6 +40,7 @@ import argparse
 import json
 import subprocess
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -219,21 +220,17 @@ class ComparatorBuilder:
         self.centered_box("mcon", cx, cy, MCON_SIZE, MCON_SIZE)
         self.centered_box("met1", cx, cy, PAD_SIZE, PAD_SIZE)
 
-    def via1_pad(
-        self, cx: int, cy: int, with_m1: bool = True, with_m2: bool = True
-    ) -> None:
+    def via1_pad(self, cx: int, cy: int) -> None:
         """Drop via1 (met1->met2) with symmetric 85 nm enclosure on met1 & met2."""
         cx, cy = snap(cx), snap(cy)
         self.centered_box("via1", cx, cy, VIA1_SIZE, VIA1_SIZE)
-        if with_m1:
-            self.centered_box("met1", cx, cy, PAD_SIZE, PAD_SIZE)
-        if with_m2:
-            self.centered_box("met2", cx, cy, PAD_SIZE, PAD_SIZE)
+        self.centered_box("met1", cx, cy, PAD_SIZE, PAD_SIZE)
+        self.centered_box("met2", cx, cy, PAD_SIZE, PAD_SIZE)
 
     def li1_to_m2_via(self, cx: int, cy: int) -> None:
         """Stacked mcon + via1 from subcell li1 port up to met2."""
         self.mcon_pad(cx, cy)
-        self.via1_pad(cx, cy, with_m1=True, with_m2=True)
+        self.via1_pad(cx, cy)
 
     def v_m2(self, x: int, y0: int, y1: int, width: int = M2_WIRE_W) -> None:
         """Draw a vertical met2 segment centered at x from y0 to y1."""
@@ -289,7 +286,7 @@ class ComparatorBuilder:
         )
         hw = snap(M1_DUMMY_W / 2)
         self.box("met1", gx - hw, min(sy, gy), gx + hw, max(sy, gy))
-        self.via1_pad(gx, gy, with_m1=True, with_m2=True)
+        self.via1_pad(gx, gy)
         return (gx, gy)
 
     def route_pin_to_track(
@@ -303,8 +300,115 @@ class ComparatorBuilder:
         """Connect a li1 port (or already-via'd met2 node) vertically to a met1 track."""
         if drop_li1_via:
             self.li1_to_m2_via(px, py)
-        self.via1_pad(px, track_y, with_m1=True, with_m2=True)
+        self.via1_pad(px, track_y)
         self.v_m2(px, min(py, track_y), max(py, track_y), width=wire_w)
+
+    def _gen_mos(
+        self,
+        tmpdir: Path,
+        cell_name: str,
+        flavor: str,
+        w_um: float,
+        l_um: float,
+        cols: int,
+        *,
+        rows: int = 1,
+        topology: str = "array",
+        dummy: int = 0,
+        dummy_ports: bool = False,
+    ) -> GeneratedBlock:
+        """Generate one MOS sub-block via klt gen mos_array (hvi, gated, ring)."""
+        params: dict[str, Any] = {
+            "w_um": w_um,
+            "l_um": l_um,
+            "rows": rows,
+            "cols": cols,
+            "topology": topology,
+            "dummy": dummy,
+            "flavor": flavor,
+            "voltage_flavor": "hvi",
+            "gate_contact": True,
+            "add_guard_ring": True,
+        }
+        if dummy_ports:
+            params["dummy_ports"] = True
+        return run_klt_gen(tmpdir, "mos_array", cell_name, params, self.s.pdk)
+
+    def _route_sub_channel(
+        self,
+        nets: list[str],
+        sub_y: dict[str, int],
+        jumper_x: dict[str, int],
+        x0: int,
+        main_y: dict[str, int],
+    ) -> None:
+        """Draw a local met1 sub-channel plus its met2 jumpers to the main bus."""
+        x0 = snap(x0)
+        x1 = snap(max(jumper_x.values()) + 400)
+        for net in nets:
+            self.h_m1(sub_y[net], x0, x1, width=M1_SUB_W)
+            jx = jumper_x[net]
+            self.via1_pad(jx, sub_y[net])
+            self.via1_pad(jx, main_y[net])
+            self.v_m2(jx, sub_y[net], main_y[net], width=M2_WIRE_W)
+
+    def _route_taps(self, blk_name: str, track_y: int) -> None:
+        """Tie a sub-block's TAP_W/TAP_E guard-ring taps to a main power track."""
+        for tap_name in ("TAP_W", "TAP_E"):
+            tx, ty = self.port(blk_name, tap_name)
+            self.route_pin_to_track(tx, ty, track_y, wire_w=M2_PWR_W)
+
+    def _route_col_trunks(
+        self,
+        col_xs: dict[int, list[int]],
+        track_y: int,
+        far_end: Callable[[list[int]], int],
+    ) -> None:
+        """Run one met2 trunk per shared column x from far_end(ys) to the track."""
+        for x, ys in sorted(col_xs.items()):
+            self.via1_pad(x, track_y)
+            self.v_m2(x, far_end(ys), track_y, width=M2_WIRE_W)
+
+    def _route_grouped_dummies(
+        self,
+        blk_name: str,
+        count: int,
+        track_y: int,
+        far_end: Callable[[list[int]], int],
+    ) -> None:
+        """Tie D0..D<n-1> locally, then share one met2 trunk per gate column."""
+        dummy_xs: dict[int, list[int]] = {}
+        for d_idx in range(count):
+            tx, ty = self.tie_dummy_unit(blk_name, d_idx)
+            dummy_xs.setdefault(tx, []).append(ty)
+        self._route_col_trunks(dummy_xs, track_y, far_end)
+
+    def _route_mos_units(
+        self,
+        blk_name: str,
+        unit_map: list[tuple[int, str, str, str]],
+        main_y: dict[str, int],
+        tap_net: str,
+    ) -> None:
+        """Route each (idx, S, G, D) unit's pins to the main bus, then the taps."""
+        for idx, s_net, g_net, d_net in unit_map:
+            self.route_pin_to_track(*self.port(blk_name, f"U{idx}_S"), main_y[s_net])
+            self.route_pin_to_track(*self.port(blk_name, f"U{idx}_G"), main_y[g_net])
+            self.route_pin_to_track(*self.port(blk_name, f"U{idx}_D"), main_y[d_net])
+        self._route_taps(blk_name, main_y[tap_net])
+
+    def _route_res_terminal(self, x: int, y: int, drop_x: int, track_y: int) -> None:
+        """Land a resistor terminal, jog met1 to drop_x, and trunk to the track."""
+        self.mcon_pad(x, y)
+        if drop_x != x:
+            self.h_m1(
+                y,
+                min(x, drop_x) - PAD_SIZE // 2,
+                max(x, drop_x) + PAD_SIZE // 2,
+                width=M1_SIG_W,
+            )
+        self.via1_pad(drop_x, y)
+        self.route_pin_to_track(drop_x, y, track_y, wire_w=M2_PWR_W, drop_li1_via=False)
 
     # ------------------------------------------------------------ full assembly
     def build(self, out_path: Path) -> None:
@@ -328,116 +432,48 @@ class ComparatorBuilder:
 
         with tempfile.TemporaryDirectory(prefix="klt_comp_") as td:
             tmpdir = Path(td)
-            tail_blk = run_klt_gen(
+            tail_blk = self._gen_mos(
                 tmpdir,
-                "mos_array",
                 "xm12_tail",
-                {
-                    "w_um": s.tail_w_um,
-                    "l_um": s.tail_l_um,
-                    "rows": 1,
-                    "cols": 1 + s.tail_mult,
-                    "topology": "array",
-                    "dummy": 1,
-                    "dummy_ports": True,
-                    "flavor": "nfet",
-                    "voltage_flavor": "hvi",
-                    "gate_contact": True,
-                    "add_guard_ring": True,
-                },
-                s.pdk,
+                "nfet",
+                s.tail_w_um,
+                s.tail_l_um,
+                1 + s.tail_mult,
+                dummy=1,
+                dummy_ports=True,
             )
-            diff_blk = run_klt_gen(
+            diff_blk = self._gen_mos(
                 tmpdir,
-                "mos_array",
                 "xm34_diff",
-                {
-                    "w_um": diff_unit_w,
-                    "l_um": s.diff_l_um,
-                    "rows": 2,
-                    "cols": s.diff_splits,
-                    "topology": "common_centroid",
-                    "dummy": 1,
-                    "dummy_ports": True,
-                    "flavor": "nfet",
-                    "voltage_flavor": "hvi",
-                    "gate_contact": True,
-                    "add_guard_ring": True,
-                },
-                s.pdk,
+                "nfet",
+                diff_unit_w,
+                s.diff_l_um,
+                s.diff_splits,
+                rows=2,
+                topology="common_centroid",
+                dummy=1,
+                dummy_ports=True,
             )
-            load_blk = run_klt_gen(
+            load_blk = self._gen_mos(
                 tmpdir,
-                "mos_array",
                 "xm56_load",
-                {
-                    "w_um": load_unit_w,
-                    "l_um": s.load_l_um,
-                    "rows": 2,
-                    "cols": s.load_splits,
-                    "topology": "common_centroid",
-                    "dummy": 1,
-                    "dummy_ports": True,
-                    "flavor": "pfet",
-                    "voltage_flavor": "hvi",
-                    "gate_contact": True,
-                    "add_guard_ring": True,
-                },
-                s.pdk,
+                "pfet",
+                load_unit_w,
+                s.load_l_um,
+                s.load_splits,
+                rows=2,
+                topology="common_centroid",
+                dummy=1,
+                dummy_ports=True,
             )
-            pbuf_blk = run_klt_gen(
-                tmpdir,
-                "mos_array",
-                "xm79_pbuf",
-                {
-                    "w_um": s.inv_p_w_um,
-                    "l_um": s.inv_p_l_um,
-                    "rows": 1,
-                    "cols": 2,
-                    "topology": "array",
-                    "dummy": 0,
-                    "flavor": "pfet",
-                    "voltage_flavor": "hvi",
-                    "gate_contact": True,
-                    "add_guard_ring": True,
-                },
-                s.pdk,
+            pbuf_blk = self._gen_mos(
+                tmpdir, "xm79_pbuf", "pfet", s.inv_p_w_um, s.inv_p_l_um, 2
             )
-            n1_blk = run_klt_gen(
-                tmpdir,
-                "mos_array",
-                "xm8_nbuf",
-                {
-                    "w_um": s.inv1_n_w_um,
-                    "l_um": s.inv1_n_l_um,
-                    "rows": 1,
-                    "cols": 1,
-                    "topology": "array",
-                    "dummy": 0,
-                    "flavor": "nfet",
-                    "voltage_flavor": "hvi",
-                    "gate_contact": True,
-                    "add_guard_ring": True,
-                },
-                s.pdk,
+            n1_blk = self._gen_mos(
+                tmpdir, "xm8_nbuf", "nfet", s.inv1_n_w_um, s.inv1_n_l_um, 1
             )
-            n2_blk = run_klt_gen(
-                tmpdir,
-                "mos_array",
-                "xm10_nbuf",
-                {
-                    "w_um": s.inv2_n_w_um,
-                    "l_um": s.inv2_n_l_um,
-                    "rows": 1,
-                    "cols": 1,
-                    "topology": "array",
-                    "dummy": 0,
-                    "flavor": "nfet",
-                    "voltage_flavor": "hvi",
-                    "gate_contact": True,
-                    "add_guard_ring": True,
-                },
-                s.pdk,
+            n2_blk = self._gen_mos(
+                tmpdir, "xm10_nbuf", "nfet", s.inv2_n_w_um, s.inv2_n_l_um, 1
             )
             res_blk = run_klt_gen(
                 tmpdir,
@@ -598,24 +634,14 @@ class ComparatorBuilder:
                 self.label(port, lbl_x, main_y[port])
 
             # ------------------------------------------------- draw SUB_BOT tracks + jumpers
-            bot_sub_x0 = snap(diff_x0)
-            bot_sub_x1 = snap(max(bot_jumper_x.values()) + 400)
-            for net in bot_sub_nets:
-                self.h_m1(bot_sub_y[net], bot_sub_x0, bot_sub_x1, width=M1_SUB_W)
-                jx = bot_jumper_x[net]
-                self.via1_pad(jx, bot_sub_y[net], with_m1=True, with_m2=True)
-                self.via1_pad(jx, main_y[net], with_m1=True, with_m2=True)
-                self.v_m2(jx, bot_sub_y[net], main_y[net], width=M2_WIRE_W)
+            self._route_sub_channel(
+                bot_sub_nets, bot_sub_y, bot_jumper_x, diff_x0, main_y
+            )
 
             # ------------------------------------------------- draw SUB_TOP tracks + jumpers
-            top_sub_x0 = snap(load_x0)
-            top_sub_x1 = snap(max(top_jumper_x.values()) + 400)
-            for net in top_sub_nets:
-                self.h_m1(top_sub_y[net], top_sub_x0, top_sub_x1, width=M1_SUB_W)
-                jx = top_jumper_x[net]
-                self.via1_pad(jx, top_sub_y[net], with_m1=True, with_m2=True)
-                self.via1_pad(jx, main_y[net], with_m1=True, with_m2=True)
-                self.v_m2(jx, main_y[net], top_sub_y[net], width=M2_WIRE_W)
+            self._route_sub_channel(
+                top_sub_nets, top_sub_y, top_jumper_x, load_x0, main_y
+            )
 
             # ------------------------------------------------- route xm12_tail (1:6 mirror)
             mid_idx = s.tail_mult // 2
@@ -630,9 +656,7 @@ class ComparatorBuilder:
             for d_idx in range(2):
                 tx, ty = self.tie_dummy_unit("xm12_tail", d_idx)
                 self.route_pin_to_track(tx, ty, main_y["gnd"], drop_li1_via=False)
-            for tap_name in ("TAP_W", "TAP_E"):
-                tx, ty = self.port("xm12_tail", tap_name)
-                self.route_pin_to_track(tx, ty, main_y["gnd"], wire_w=M2_PWR_W)
+            self._route_taps("xm12_tail", main_y["gnd"])
 
             # ------------------------------------------------- route xm34_diff (2x2 CC pair)
             # Determine row 0 (lower y) vs row 1 (upper y) dynamically from port coords.
@@ -667,21 +691,11 @@ class ComparatorBuilder:
                     self.route_pin_to_track(gx, gy, bot_sub_y[g_net])
                     self.route_pin_to_track(dx, dy, bot_sub_y[d_net])
 
-            for sx, ys in sorted(diff_s_xs.items()):
-                self.via1_pad(sx, main_y["tl"], with_m1=True, with_m2=True)
-                self.v_m2(sx, min(ys), main_y["tl"], width=M2_WIRE_W)
+            self._route_col_trunks(diff_s_xs, main_y["tl"], min)
 
             # Tie xm34_diff dummies (D0..D3): group by dummy gate x so row 0 & row 1 share 1 trunk
-            diff_dummy_xs: dict[int, list[int]] = {}
-            for d_idx in range(4):
-                tx, ty = self.tie_dummy_unit("xm34_diff", d_idx)
-                diff_dummy_xs.setdefault(tx, []).append(ty)
-            for tx, ys in sorted(diff_dummy_xs.items()):
-                self.via1_pad(tx, main_y["gnd"], with_m1=True, with_m2=True)
-                self.v_m2(tx, min(ys), main_y["gnd"], width=M2_WIRE_W)
-            for tap_name in ("TAP_W", "TAP_E"):
-                tx, ty = self.port("xm34_diff", tap_name)
-                self.route_pin_to_track(tx, ty, main_y["gnd"], wire_w=M2_PWR_W)
+            self._route_grouped_dummies("xm34_diff", 4, main_y["gnd"], min)
+            self._route_taps("xm34_diff", main_y["gnd"])
 
             # ------------------------------------------------- route xm56_load (2x2 CC PMOS)
             n_load_units = 2 * s.load_splits
@@ -713,87 +727,39 @@ class ComparatorBuilder:
                     # Row 1 (away from main channel) drains exit NORTH to SUB_TOP
                     self.route_pin_to_track(dx, dy, top_sub_y[d_net])
 
-            for sx, ys in sorted(load_s_xs.items()):
-                self.via1_pad(sx, main_y["vdd33"], with_m1=True, with_m2=True)
-                self.v_m2(sx, main_y["vdd33"], max(ys), width=M2_WIRE_W)
-            for gx, ys in sorted(load_g_xs.items()):
-                self.via1_pad(gx, main_y["d1"], with_m1=True, with_m2=True)
-                self.v_m2(gx, main_y["d1"], max(ys), width=M2_WIRE_W)
+            self._route_col_trunks(load_s_xs, main_y["vdd33"], max)
+            self._route_col_trunks(load_g_xs, main_y["d1"], max)
 
             # Tie xm56_load dummies (D0..D3) to vdd33
-            load_dummy_xs: dict[int, list[int]] = {}
-            for d_idx in range(4):
-                tx, ty = self.tie_dummy_unit("xm56_load", d_idx)
-                load_dummy_xs.setdefault(tx, []).append(ty)
-            for tx, ys in sorted(load_dummy_xs.items()):
-                self.via1_pad(tx, main_y["vdd33"], with_m1=True, with_m2=True)
-                self.v_m2(tx, main_y["vdd33"], max(ys), width=M2_WIRE_W)
-            for tap_name in ("TAP_W", "TAP_E"):
-                tx, ty = self.port("xm56_load", tap_name)
-                self.route_pin_to_track(tx, ty, main_y["vdd33"], wire_w=M2_PWR_W)
+            self._route_grouped_dummies("xm56_load", 4, main_y["vdd33"], max)
+            self._route_taps("xm56_load", main_y["vdd33"])
 
             # ------------------------------------------------- route xm79_pbuf (XM7, XM9)
-            pbuf_map = [
-                (0, "vdd33", "o1", "n2"),  # XM7: S=vdd33, G=o1, D=n2
-                (1, "vdd33", "n2", "flag"),  # XM9: S=vdd33, G=n2, D=flag
-            ]
-            for idx, s_net, g_net, d_net in pbuf_map:
-                self.route_pin_to_track(
-                    *self.port("xm79_pbuf", f"U{idx}_S"), main_y[s_net]
-                )
-                self.route_pin_to_track(
-                    *self.port("xm79_pbuf", f"U{idx}_G"), main_y[g_net]
-                )
-                self.route_pin_to_track(
-                    *self.port("xm79_pbuf", f"U{idx}_D"), main_y[d_net]
-                )
-            for tap_name in ("TAP_W", "TAP_E"):
-                tx, ty = self.port("xm79_pbuf", tap_name)
-                self.route_pin_to_track(tx, ty, main_y["vdd33"], wire_w=M2_PWR_W)
+            self._route_mos_units(
+                "xm79_pbuf",
+                [
+                    (0, "vdd33", "o1", "n2"),  # XM7: S=vdd33, G=o1, D=n2
+                    (1, "vdd33", "n2", "flag"),  # XM9: S=vdd33, G=n2, D=flag
+                ],
+                main_y,
+                "vdd33",
+            )
 
             # ------------------------------------------------- route xm8_nbuf (XM8)
-            self.route_pin_to_track(*self.port("xm8_nbuf", "U0_S"), main_y["gnd"])
-            self.route_pin_to_track(*self.port("xm8_nbuf", "U0_G"), main_y["o1"])
-            self.route_pin_to_track(*self.port("xm8_nbuf", "U0_D"), main_y["n2"])
-            for tap_name in ("TAP_W", "TAP_E"):
-                tx, ty = self.port("xm8_nbuf", tap_name)
-                self.route_pin_to_track(tx, ty, main_y["gnd"], wire_w=M2_PWR_W)
+            self._route_mos_units("xm8_nbuf", [(0, "gnd", "o1", "n2")], main_y, "gnd")
 
             # ------------------------------------------------- route xm10_nbuf (XM10)
-            self.route_pin_to_track(*self.port("xm10_nbuf", "U0_S"), main_y["gnd"])
-            self.route_pin_to_track(*self.port("xm10_nbuf", "U0_G"), main_y["n2"])
-            self.route_pin_to_track(*self.port("xm10_nbuf", "U0_D"), main_y["flag"])
-            for tap_name in ("TAP_W", "TAP_E"):
-                tx, ty = self.port("xm10_nbuf", tap_name)
-                self.route_pin_to_track(tx, ty, main_y["gnd"], wire_w=M2_PWR_W)
+            self._route_mos_units(
+                "xm10_nbuf", [(0, "gnd", "n2", "flag")], main_y, "gnd"
+            )
 
             # ------------------------------------------------- route xr1_bias (XR1)
             # R0_A -> nb, R<last>_B -> vdd33
-            self.mcon_pad(ra_x, ra_y)
-            if ra_drop_x != ra_x:
-                self.h_m1(
-                    ra_y,
-                    min(ra_x, ra_drop_x) - PAD_SIZE // 2,
-                    max(ra_x, ra_drop_x) + PAD_SIZE // 2,
-                    width=M1_SIG_W,
-                )
-            self.via1_pad(ra_drop_x, ra_y, with_m1=True, with_m2=True)
-            self.route_pin_to_track(
-                ra_drop_x, ra_y, main_y["nb"], wire_w=M2_PWR_W, drop_li1_via=False
-            )
-
-            self.mcon_pad(rb_x, rb_y)
-            if rb_drop_x != rb_x:
-                self.h_m1(
-                    rb_y,
-                    min(rb_x, rb_drop_x) - PAD_SIZE // 2,
-                    max(rb_x, rb_drop_x) + PAD_SIZE // 2,
-                    width=M1_SIG_W,
-                )
-            self.via1_pad(rb_drop_x, rb_y, with_m1=True, with_m2=True)
-            self.route_pin_to_track(
-                rb_drop_x, rb_y, main_y["vdd33"], wire_w=M2_PWR_W, drop_li1_via=False
-            )
+            for x, y, drop_x, net in (
+                (ra_x, ra_y, ra_drop_x, "nb"),
+                (rb_x, rb_y, rb_drop_x, "vdd33"),
+            ):
+                self._route_res_terminal(x, y, drop_x, main_y[net])
 
         out_path.parent.mkdir(parents=True, exist_ok=True)
         save_opts = db.SaveLayoutOptions()
