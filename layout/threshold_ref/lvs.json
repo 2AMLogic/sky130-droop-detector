@@ -1,0 +1,22 @@
+{
+  "layout": {
+    "file": "threshold_ref.gds",
+    "deck": "sky130",
+    "top": "threshold_ref",
+    "top_cell_pins": true
+  },
+  "reference": {
+    "netlist": "../../design/threshold_ref.spice",
+    "top": "threshold_ref",
+    "form": "subckt-call",
+    "deck": "sky130"
+  },
+  "options": {
+    "anchor_top_level_pins": true,
+    "strict_top_level_pin_count": true,
+    "combine_devices": true,
+    "compare_mos_flavour": true,
+    "compare_parameters": {"res_xhigh_po": ["L", "W"]},
+    "parameter_tolerance": 0.0004
+  }
+}
