@@ -592,9 +592,10 @@ class ComparatorBuilder:
             for net in MAIN_NETS:
                 w = M1_PWR_W if net in POWER_NETS else M1_SIG_W
                 self.h_m1(main_y[net], chan_x0, chan_x1, width=w)
-                # Label every main track on met1.pin (lvs.json declares the 5 top ports)
-                lbl_x = snap((chan_x0 + chan_x1) / 2)
-                self.label(net, lbl_x, main_y[net])
+
+            lbl_x = snap((chan_x0 + chan_x1) / 2)
+            for port in PORTS:
+                self.label(port, lbl_x, main_y[port])
 
             # ------------------------------------------------- draw SUB_BOT tracks + jumpers
             bot_sub_x0 = snap(diff_x0)

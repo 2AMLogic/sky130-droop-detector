@@ -230,7 +230,7 @@
     "engine": "klayout",
     "engine_version": "0.30.13",
     "netgen_binary": null,
-    "layout_sha256": "79c86ba2c91c62b53107a129075d814f1e1b67ab34091ad5a42403f677b39fa0",
+    "layout_sha256": "036a49eab3076c13ac84675bbe2bcd47e03c7a7342adc3fd1b0e8cbf4b2ea307",
     "reference_sha256": "b3931a77967b6464319174863ba45b3e977b99c92cef2e8af551a9e00c4c01d0",
     "extracted_netlist": null
   },
@@ -246,7 +246,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:79c86ba2c91c62b53107a129075d814f1e1b67ab34091ad5a42403f677b39fa0",
+      "content_hash": "sha256:036a49eab3076c13ac84675bbe2bcd47e03c7a7342adc3fd1b0e8cbf4b2ea307",
       "role": "layout"
     },
     "klayout_version_mismatch": false
@@ -406,7 +406,7 @@
   ],
   "net_correspondence": [
     {
-      "layout": "d1",
+      "layout": "\\$7",
       "layout_id": 5,
       "reference": "D1",
       "reference_id": 7,
@@ -427,28 +427,28 @@
       "pin": true
     },
     {
-      "layout": "n2",
+      "layout": "\\$9",
       "layout_id": 7,
       "reference": "N2",
       "reference_id": 9,
       "pin": false
     },
     {
-      "layout": "nb",
+      "layout": "\\$4",
       "layout_id": 2,
       "reference": "NB",
       "reference_id": 5,
       "pin": false
     },
     {
-      "layout": "o1",
+      "layout": "\\$8",
       "layout_id": 6,
       "reference": "O1",
       "reference_id": 8,
       "pin": false
     },
     {
-      "layout": "tl",
+      "layout": "\\$6",
       "layout_id": 4,
       "reference": "TL",
       "reference_id": 6,

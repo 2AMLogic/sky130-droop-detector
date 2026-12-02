@@ -9,6 +9,7 @@ issue #213, part of #30. Layout evidence is from `klt drc` / `klt lvs`; nothing 
 | --- | --- |
 | `generate.py` | parameterized `klt gen` + `klayout.db` generator (provenance of the GDS) |
 | `comparator.gds` | generated GDS, top cell `comparator` |
+| `check_ports.py` | extracts the top-cell pins from the GDS and compares their names with the schematic |
 | `drc.report.json` | `klt drc` report (`--deck sky130 --pdk sky130A --top comparator`), `status: clean` |
 | `lvs.json` | `klt lvs` request (inline extraction vs `design/comparator.spice`) |
 | `lvs.report.json` | `klt lvs` report, `status: match` |
@@ -21,6 +22,7 @@ Run from the repository root. `generate.py` invokes `klt gen` on `PATH` and uses
 ```sh
 "$(head -1 "$(command -v klt)" | cut -c3-)" layout/comparator/generate.py
 klt stats layout/comparator/comparator.gds --geometry-digest
+python3 layout/comparator/check_ports.py
 klt drc layout/comparator/comparator.gds --deck sky130 --pdk sky130A --top comparator \
     --format json -o layout/comparator/drc.report.json
 klt lvs layout/comparator/lvs.json --format json -o layout/comparator/lvs.report.json
@@ -29,7 +31,7 @@ klt lvs --check layout/comparator/lvs.report.json --rerun
 ```
 
 Geometry digest of the committed GDS (`klt 0.9.3.dev6657+g1383e8136faf`, `sky130A` open_pdks `f6eeac7d`):
-`sha256:f7ef1ff0fc67324806bdfb3ba32882f0e844ee1b41a1a1727692a580f4b0d9e4` (bbox `47.76 x 72.04 µm`).
+`sha256:218f2e5619d139436b628936f54731bee84262ad5a2a13635d450621e2d78561` (bbox `47.76 x 72.04 µm`).
 
 ## Structure & Matching
 
@@ -50,9 +52,10 @@ extracting as `g5v0d10v5`) and full substrate/n-well tap guard rings (`add_guard
 - **Bias resistor (`XR1`, `sky130_fd_pr__res_xhigh_po_1p41`, `L=600`)** — `xr1_bias`: `klt gen res_array`
   (`flavor: "xhigh"`, 15 series-folded 40 µm × 1.41 µm segments, `series: true`), combined in LVS via
   `options.combine_devices: true`.
-- **Routing**: 10 horizontal `met1` tracks in the central channel (`gnd`, `tl`, `nb`, `vth`, `vmon`, `d1`, `o1`, `n2`,
-  `flag`, `vdd33`; labelled on `met1.pin`), vertical `met2` trunks from every subcell pin, and dedicated local `met1`
-  sub-channels (`SUB_BOT` below `xm34_diff`, `SUB_TOP` above `xm56_load`) for the opposite-side cross-quad rows.
+- **Routing** uses ten horizontal `met1` tracks in the central channel. Only the five block ports (`vmon`, `vth`,
+  `vdd33`, `gnd`, `flag`) carry `met1.pin` labels. The other tracks route the internal nets `tl`, `nb`, `d1`, `o1`,
+  and `n2`. Vertical `met2` trunks connect the subcell pins, and local `met1` sub-channels (`SUB_BOT` below
+  `xm34_diff`, `SUB_TOP` above `xm56_load`) serve the opposite-side cross-quad rows.
 
 ### Parameterized Sizing (#167 / #168 Readiness)
 
