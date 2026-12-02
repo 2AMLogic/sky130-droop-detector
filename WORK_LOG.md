@@ -7,6 +7,8 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **PR #216**: feat(layout): DRC/LVS-clean flag_logic block layout
+- **Issue #211** (closed): Layout 2/5 (flag_logic): commit DRC/LVS-clean flag_logic GDS
 - **PR #226**: docs: index the comparator layout and its signoff results
 - **PR #220**: feat: add klt-generated glitch_filter layout with DRC/LVS evidence
 - **Issue #224** (closed): layout/README.md per-block index omits the already-landed comparator block

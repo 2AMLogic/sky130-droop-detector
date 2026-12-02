@@ -60,11 +60,8 @@ jobs:
       - name: Install pinned klt
         run: pip install "klayout-tools==$(tr -d '[:space:]' < .github/klt-version)"
 
-      - name: Check the comparator GDS pins against the schematic
-        run: python3 layout/comparator/check_ports.py
-
-      - name: Check the standalone flag_logic GDS pins against the schematic
-        run: python3 -I tests/test_flag_logic_layout.py --extract-ports
+      - name: Check standalone block GDS pins against schematics
+        run: python3 -I layout/check_ports.py
 
       - name: Re-run klt signoff and compare against the committed record
         run: |
