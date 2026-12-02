@@ -346,6 +346,14 @@
         "-I",
         "tests/test_native_drc_fresh.py"
       ]
+    },
+    {
+      "name": "native-drc-input-selection",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/test_native_drc_inputs.py"
+      ]
     }
   ]
 }

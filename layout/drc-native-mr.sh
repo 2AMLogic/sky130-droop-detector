@@ -19,32 +19,42 @@ if [ ! -x "$KLT_PY" ]; then
   KLT_PY=python3
 fi
 
-# Resolve the installed deck; klt only records it as $PDK_ROOT/... in the report.
-deck=$(find "${PDK_ROOT:-$HOME/.ciel}" -path '*/sky130A/libs.tech/klayout/drc/sky130A_mr.drc' 2>/dev/null | sort | tail -n1 || true)
-[ -n "$deck" ] && [ -f "$deck" ] || { echo "sky130A_mr.drc not found under ${PDK_ROOT:-$HOME/.ciel}" >&2; exit 5; }
+# Ask the same resolver used for DRC provenance which variant is active.
+pdk_args=(--pdk sky130A)
+if [[ -n "${PDK_ROOT:-}" ]]; then
+  pdk_args+=(--pdk-root "$PDK_ROOT")
+fi
+pdk=$(klt pdk find "${pdk_args[@]}" --format json) || exit 5
+pdk_root=$(jq -er '.root' <<<"$pdk")
+klayout_dir=$(jq -er '.assets.klayout' <<<"$pdk") || { echo "sky130A has no KLayout assets" >&2; exit 5; }
+deck="$klayout_dir/drc/sky130A_mr.drc"
+[[ -f "$deck" && -r "$deck" ]] || { echo "missing or unreadable deck: $deck" >&2; exit 5; }
 
 tmp_report=$(mktemp .drc.native.XXXXXXXX)
 trap 'rm -f -- "$tmp_report"' EXIT
 rc=0
-klt drc --engine klayout --pdk sky130A --deck-file "$deck" \
+klt drc --engine klayout "${pdk_args[@]}" --deck-file "$deck" \
   --deck-var feol=true --deck-var beol=true --deck-var offgrid=true \
   --deck-var "top_cell=$block" --top "$block" --format json \
   -o "$tmp_report" "$block.gds" > /dev/null || rc=$?
 case "$rc" in 0|3|4) ;; *) exit "$rc" ;; esac
 
-"$KLT_PY" - "$tmp_report" <<'PY'
+"$KLT_PY" - "$tmp_report" "$deck" "$pdk_root" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 from klayout_tools.env_provenance import find_absolute_path_fields
 
-path = sys.argv[1]
+path, deck, pdk_root = sys.argv[1:]
 with open(path) as handle:
     report = json.load(handle)
 environment = report["environment"]
 binary = Path(environment["klayout_binary"])
 environment["klayout_binary"] = f"<KLAYOUT_BIN_DIR>/{binary.name}"
+# klt leaves the absolute deck path when the active symlink points outside the root.
+if report["deck"] == deck:
+    report["deck"] = f"$PDK_ROOT/{Path(deck).relative_to(pdk_root).as_posix()}"
 remaining = find_absolute_path_fields(report)
 if remaining:
     raise SystemExit(f"absolute host path(s) still in {path}: {remaining}")

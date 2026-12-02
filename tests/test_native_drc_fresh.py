@@ -1,20 +1,32 @@
-"""PDK-free: every layout/<block>/ GDS has a committed drc.native.report.json
+"""PDK-free: every tracked layout/<block>/<block>.gds has a drc.native.report.json
 whose recorded input hash (provenance.input.content_hash) is the sha256 of the
 committed GDS and whose top cell names the block. Detects a missing report or
 a report left behind by a regenerated GDS. It does not re-run the deck."""
-import hashlib, json, pathlib, sys
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 
-root = pathlib.Path(__file__).resolve().parent.parent
-if len(sys.argv) > 1:
-    root = pathlib.Path(sys.argv[1]).resolve()
+repo = Path(__file__).resolve().parent.parent
+# An optional scratch root supplies file contents for the same tracked inputs.
+root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
+index = subprocess.check_output(
+    ["git", "ls-files", "-z", "--", ":(glob)layout/*/*.gds"], cwd=repo
+)
+tracked = (Path(os.fsdecode(p)) for p in index.split(b"\0") if p)
+gds_files = [root / p for p in tracked if p.stem == p.parent.name]
 errors = []
-gds_files = sorted((root / "layout").glob("*/*.gds"))
 if not gds_files:
-    sys.exit("no layout/*/*.gds found")
+    sys.exit("no tracked layout/<block>/<block>.gds found")
 for gds in gds_files:
     block = gds.parent.name
     rel = gds.relative_to(root)
     report = gds.parent / "drc.native.report.json"
+    if not gds.is_file():
+        errors.append(f"{rel}: missing GDS")
+        continue
     if not report.is_file():
         errors.append(f"{rel}: missing {report.relative_to(root)}")
         continue

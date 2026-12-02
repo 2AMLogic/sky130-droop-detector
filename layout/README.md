@@ -39,7 +39,8 @@ Rules the block directories follow:
 
 - **Reports are committed, not re-run in CI.** `klt drc --check <report>
   --rerun` and `klt lvs --check <report> --rerun` re-derive the verdict and
-  must exit 0 from a clean checkout with the same `klt`; CI's pinned `klt`
+  must exit 0 from a clean checkout with the recorded tools and deck paths
+  (see Native DRC evidence below). CI's pinned `klt`
   (`.github/klt-version`) only grades `klt signoff`, so a block's reports are
   verified by whoever regenerates them.
 - **Reproducibility.** Compare GDS bytes or use `klt stats --geometry-digest`
@@ -69,13 +70,14 @@ Rules the block directories follow:
 
 The curated deck models 100 of 448 rules and misses `urpm.2`, `hvdifftap.15b`
 and `LU.*`. Each block therefore also commits `drc.native.report.json` from
-the installed PDK's own deck (standalone KLayout, `klt drc --engine klayout`):
+the installed PDK's own deck. All three ran with open_pdks `f6eeac7d`
+and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 
-| Block | Command | Deck | Verdict (measured, open_pdks `f6eeac7d`, KLayout 0.30.12, klt `0.9.3.dev6776+gcc21f2dcfa3e`) |
-| --- | --- | --- | --- |
-| `comparator` | `layout/drc-native-mr.sh comparator` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | 0 markers, exit 4 `coverage_unknown` |
-| `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | 0 markers, exit 4 `coverage_unknown` |
-| `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A.lydrc` (installed copy sets `FEOL = false`) | 0 markers, exit 4 `coverage_unknown` |
+| Block | Command | Deck | klt producer | Measured verdict |
+| --- | --- | --- | --- | --- |
+| `comparator` | `layout/drc-native-mr.sh comparator` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
+| `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
+| `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A.lydrc` (installed copy sets `FEOL = false`) | `f2aba876` | 0 markers, exit 4 `coverage_unknown` |
 
 - A zero-marker report describes only the deck and options that ran. The
   default `sky130A.lydrc` on `flag_logic` gives 1 `m3.3ab` + 1 `m4.5ab`
@@ -86,9 +88,31 @@ the installed PDK's own deck (standalone KLayout, `klt drc --engine klayout`):
   command gives 199 markers (94 `urpm.2`, 105 `psdm.1`), exit 3.
 - The runner publishes only on exit 0/3/4 and a clean path scrub; a missing
   deck (exit 5), missing `klayout` or a scrub failure leaves the prior report.
-- `tests/test_native_drc_fresh.py` (PDK-free, in CI and `attest/item10.json`)
-  fails on a missing report or one whose `provenance.input.content_hash` is not
-  the sha256 of the committed GDS. It does not re-run the deck: regenerate on a
-  PDK-equipped host with the commands above, then `klt drc --check
-  <report> --rerun` there. KLayout 0.30.12 is older than the 0.30.13 klt was
-  tested against, so counts may differ on another build; verdicts do not.
+- CI runs `tests/test_native_drc_fresh.py` without a PDK. For each tracked
+  `layout/<block>/<block>.gds` it checks the report's top cell and
+  `provenance.input.content_hash`. Generated streams such as
+  `glitch_filter.generated.gds` are outside this check.
+
+To replay a committed report, run `klt drc --check <report> --rerun` from
+the repository root. With klt `cc21f2dc`, all three returned `match`
+(exit 0) when the deck was available at the path in the report's `deck`
+field, under `$PDK_ROOT/ciel/sky130/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/sky130A/libs.tech/klayout/drc/`.
+With only a flat `$PDK_ROOT/sky130A` installation, the bare replay exited 1
+because that versioned path was missing. Pass the active deck explicitly
+to compare the comparator report on that installation.
+
+```sh
+klt drc --check layout/comparator/drc.native.report.json --rerun \
+  --deck-file "$PDK_ROOT/sky130A/libs.tech/klayout/drc/sky130A_mr.drc"
+```
+
+With the same deck contents at a different path, the comparison reported
+only `deck` drift (exit 3). Use `sky130A.lydrc` for the glitch-filter
+report. A report regenerated through a `sky130A` symlink pointing outside
+`$PDK_ROOT` can also show deck-path drift. Replaying that regenerated
+comparator report with `PDK_ROOT` set to the physical `sky130A` directory's
+parent returned `match`.
+
+The reports record the full producer build in `provenance.klt_version`.
+KLayout 0.30.12 is older than the 0.30.13 tested by klt, so counts can
+differ with another engine build.
