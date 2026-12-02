@@ -16,8 +16,7 @@ sim_workdir
 sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" "$here/tb_ref_droop.spice" > "$work/tb.spice"
 ngspice_run "$work/tb.spice" "$work/ngspice.log"
 
-require_results "$work/ngspice.log" vref_nom_v vref_shift_rail_mv vref_tran_dev_max_mv vref_tran_dev_min_mv vref_shift_supply_mv \
-  vtrip_l0_nom vtrip_l1_nom vtrip_l2_nom vtrip_l3_nom vtrip_l0_rail vtrip_l3_rail vtrip_l0_supply vtrip_l3_supply
+require_results "$work/ngspice.log" vref_nom_v vref_shift_rail_mv vref_tran_dev_max_mv vref_tran_dev_min_mv vref_shift_supply_mv
 
 pdk_model_files tt "$work/files"
 rec="${RECORD:-/dev/stdout}"
@@ -25,9 +24,12 @@ rec="${RECORD:-/dev/stdout}"
 levels_load
 nom=("${lv_v[@]}")
 lv() { # tag title
+  local i key
   echo "  $2"
   for i in 0 1 2 3; do
-    awk -v i="$i" -v v="$(get vtrip_l${i}_$1)" -v n="${nom[$i]}" 'BEGIN{dm=(v-n)*1e3; printf "    vtrip_l%d = %.5f V; nominal %.3f V; delta %+.2f mV = %+.3f %% of 1.8 V\n", i, v, n, dm, dm/18}'
+    key="vtrip_l${i}_$1"
+    require_results "$work/ngspice.log" "$key"
+    awk -v i="$i" -v v="$(get "$key")" -v n="${nom[$i]}" 'BEGIN{dm=(v-n)*1e3; printf "    vtrip_l%d = %.5f V; nominal %.3f V; delta %+.2f mV = %+.3f %% of 1.8 V\n", i, v, n, dm, dm/18}'
   done
 }
 {
