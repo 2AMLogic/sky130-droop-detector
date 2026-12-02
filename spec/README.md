@@ -5,7 +5,8 @@
   `sky130-ldo` interface rows it binds to.
 - [`decision-records/`](decision-records/) — append-only decision records.
   [`DR-001`](decision-records/DR-001-target-spec-ratification.md) ratifies
-  the table.
+  the table; [`DR-003`](decision-records/DR-003-detector-area.md) closes its
+  row 12 (Area) deferral with the layout-derived bounding-box figure.
 
 Spec changes go through a new decision record; a ratified row is never
 edited to match a result.
