@@ -7,6 +7,14 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **Issue #244** (closed): Reject malformed ngspice measurements before writing the smoke record
+- **PR #248**: fix: reject malformed smoke measurements before they reach the record
+- **Issue #245** (closed): Simplify layout/comparator/generate.py: remove unused via1_pad flags and deduplicate repeated generation/routing blocks
+- **PR #250**: refactor: dedupe comparator generator, drop dead via1_pad flags
+- **Issue #247** (closed): Simplify layout/flag_logic/generate.py: remove dead code and deduplicate PMOS well-group placement
+- **PR #249**: refactor(flag_logic): drop dead code and share PMOS well-group placement
+- **Issue #230** (closed): Commit native-PDK DRC evidence for every block layout, not just glitch_filter
+- **PR #232**: Add native-deck DRC reports and freshness guard for block layouts
 - **Issue #237** (closed): Validate the entire numeric RESULT value in sim/lib/ngspice_run.sh
 - **PR #241**: fix: validate the first complete ngspice result before recording
 - **Issue #238** (closed): Document the shared port check in layout/glitch_filter/README.md
