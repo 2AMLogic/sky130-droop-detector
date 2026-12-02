@@ -4,12 +4,12 @@ Roadmap generated from GitHub label state by the Guide triage role. Only the
 region between the markers is machine-generated and overwritten each time.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T06:52:02Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T08:53:18Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#209**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
+- **#217**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -32,13 +32,12 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#210**: Layout 1/5 (glitch_filter): re-probe layout-plan execute and commit DRC/LVS-clean GDS
 - **#211**: Layout 2/5 (flag_logic): commit DRC/LVS-clean flag_logic GDS
 - **#212**: Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS
-- **#213**: Layout 4/5 (comparator): commit DRC/LVS-clean comparator GDS
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#211**: Layout 2/5 (flag_logic): commit DRC/LVS-clean flag_logic GDS
+- **#212**: Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -52,14 +51,15 @@ Human-approved issues (`loom:issue`) ready for implementation — excluding held
 Issues currently being built (`loom:building`).
 
 - **#210**: Layout 1/5 (glitch_filter): re-probe layout-plan execute and commit DRC/LVS-clean GDS
-- **#212**: Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS
-- **#213**: Layout 4/5 (comparator): commit DRC/LVS-clean comparator GDS
+- **#211**: Layout 2/5 (flag_logic): commit DRC/LVS-clean flag_logic GDS
+- **#219**: Remove the duplicate trip-point key list in tb_ref_droop
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#216**: feat(layout): DRC/LVS-clean flag_logic block layout
+- **#220**: feat: add klt-generated glitch_filter layout with DRC/LVS evidence
 
 ## Approved (Awaiting Merge)
 
@@ -67,7 +67,7 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 - **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence — closes #87
 - **#192**: chore(loom): resync to 0.20.44 and land the pricing.json rate card
-- **#209**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
+- **#217**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -81,11 +81,11 @@ Issues carrying `loom:curated`.
 - **#210**: Layout 1/5 (glitch_filter): re-probe layout-plan execute and commit DRC/LVS-clean GDS *(curated)*
 - **#211**: Layout 2/5 (flag_logic): commit DRC/LVS-clean flag_logic GDS *(curated)*
 - **#212**: Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS *(curated)*
-- **#213**: Layout 4/5 (comparator): commit DRC/LVS-clean comparator GDS *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#163**: Remove ROADMAP.md status sections: a stale hand-kept copy of the signoff manifest and work plan *(hermit)* *(held)*
+- **#221**: Remove hand-rolled result check in tb_flag_logic: use require_results from ngspice_run.sh *(hermit)*
 
 ## Epics
 
@@ -97,13 +97,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 12 |
+| Important | 11 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 9 |
-| PRs awaiting review | 0 |
+| PRs awaiting review | 2 |
 | Approved PRs awaiting merge | 3 |
-| Curated | 9 |
-| Architect / Hermit proposals | 1 |
+| Curated | 8 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
