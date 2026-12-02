@@ -122,6 +122,14 @@
       ]
     },
     {
+      "name": "smoke-results-validation",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/test_smoke_results.py"
+      ]
+    },
+    {
       "name": "comparator-run-syntax",
       "argv": [
         "bash",

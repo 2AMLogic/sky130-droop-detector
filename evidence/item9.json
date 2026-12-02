@@ -17,7 +17,7 @@
         "role": "testbench",
         "path": "sim/smoke/run.sh",
         "passed": true,
-        "content_hash": "sha256:a735949b905e88ebf6b6ec728f8e7b2f7b579be9e7ac16a4672dbfcda08d98f8"
+        "content_hash": "sha256:561ae76943bde4158602d0a20bc4c0228131bc7995b1675d4ea8e059c6963ac4"
       },
       {
         "check": "present",

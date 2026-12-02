@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 53/53 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 54/54 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 53,
-    "passed_count": 53,
+    "check_count": 54,
+    "passed_count": 54,
     "checks": [
       {
         "check": "present",
@@ -52,7 +52,7 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:03436dd41f8b014755015e25b500edfeb2ba138595ab220dee8dbb3071ffd7a7"
+        "content_hash": "sha256:d968dc1dbacc4b9428991e387453ce0ff30df14d27cbb90cf9f59c6265a2212e"
       },
       {
         "check": "present",
@@ -254,6 +254,19 @@
           "bash",
           "-n",
           "sim/smoke/run.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "smoke-results-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_smoke_results.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -658,7 +671,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:b361c51d49ab206a1cf97a13169d4f757611877f7c05222c93f0f692f7319429"
+      "content_hash": "sha256:a58930695c6212b052616bc1894036bc959a1a59ad2da5d85edd792445025772"
     }
   }
 }
