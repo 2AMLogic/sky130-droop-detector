@@ -7,6 +7,10 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **Issue #258** (closed): Share the native DRC report path check between the two runners
+- **PR #259**: refactor(layout): share native DRC report path check between runners
+- **Issue #252** (closed): Validate threshold voltages in jq and remove the shell character check
+- **PR #254**: fix: refuse a non-numeric or unparseable threshold table in levels_load
 - **Issue #244** (closed): Reject malformed ngspice measurements before writing the smoke record
 - **PR #248**: fix: reject malformed smoke measurements before they reach the record
 - **Issue #245** (closed): Simplify layout/comparator/generate.py: remove unused via1_pad flags and deduplicate repeated generation/routing blocks
