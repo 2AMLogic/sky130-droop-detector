@@ -66,8 +66,9 @@ class RequireResultsTest(unittest.TestCase):
                 self.check_record(f"RESULT vmin = {value}\n")
 
     def test_first_matching_line_decides(self):
-        self.check_record("RESULT vmin = bad\nRESULT vmin = 2\n")
-        self.check_record("RESULT vmin =\nRESULT vmin = 2\n")
+        for suffix in (" bad", "", "\r", "\t2", "2"):
+            with self.subTest(suffix=suffix):
+                self.check_record(f"RESULT vmin ={suffix}\nRESULT vmin = 2\n")
         # More than a pipe buffer of duplicates must not break extraction under pipefail.
         self.check_record("RESULT vmin = 2\n" + "RESULT vmin = bad\n" * 8192, "2")
 

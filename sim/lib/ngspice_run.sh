@@ -83,11 +83,14 @@ require_results() {
   done
 }
 
-# result_of <log> <key>: the value text of the first "RESULT <key> = ..." line (empty if none).
+# result_of <log> <key>: stop at the first "RESULT <key> =" prefix. Emit the value
+# only when a literal space follows the equals sign.
 result_of() {
   awk -v label="RESULT $2 =" '
-    $0 == label { exit }
-    index($0, label " ") == 1 { print substr($0, length(label) + 2); exit }
+    index($0, label) == 1 {
+      if (substr($0, length(label) + 1, 1) == " ") print substr($0, length(label) + 2)
+      exit
+    }
   ' "$1"
 }
 
