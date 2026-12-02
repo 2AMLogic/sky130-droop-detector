@@ -7,6 +7,10 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **PR #226**: docs: index the comparator layout and its signoff results
+- **PR #220**: feat: add klt-generated glitch_filter layout with DRC/LVS evidence
+- **Issue #224** (closed): layout/README.md per-block index omits the already-landed comparator block
+- **Issue #210** (closed): Layout 1/5 (glitch_filter): re-probe layout-plan execute and commit DRC/LVS-clean GDS
 - **PR #218**: feat(layout): add DRC/LVS-clean sky130A comparator block layout
 - **Issue #213** (closed): Layout 4/5 (comparator): commit DRC/LVS-clean comparator GDS
 
