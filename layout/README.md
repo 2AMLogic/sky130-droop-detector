@@ -1,6 +1,6 @@
 # layout
 
-Per-block layouts are documented in [`comparator/`](comparator/README.md)
+Per-block layouts are documented in [`comparator/`](comparator/README.md), [`flag_logic/`](flag_logic/README.md),
 and [`glitch_filter/`](glitch_filter/README.md). See the repo README for scope.
 
 Every block directory carries what is needed to regenerate its GDS and
@@ -17,7 +17,8 @@ per-block evidence the top-level assembly will cite.
 | --- | --- | --- |
 | `comparator` | [`comparator/`](comparator/) | Curated DRC `clean`, strict LVS `match`. |
 | `glitch_filter` | [`glitch_filter/`](glitch_filter/) | Curated DRC `clean`, strict LVS `match`. Native DRC returned zero markers with `coverage_unknown`. |
-| `threshold_ref`, `flag_logic` | their own children of #30 | each lands with the same shape |
+| `flag_logic` | [`flag_logic/`](flag_logic/) | Curated DRC `clean`, LVS `match`. |
+| `threshold_ref` | child of #30 | planned |
 | `detector_top` | not started | assembly of the four blocks; owns manifest item 2 |
 
 ## Shape of a block directory
