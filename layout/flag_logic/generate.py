@@ -61,7 +61,6 @@ PORTS = {"live_in", "clr", "vdd33", "gnd", "live", "sticky"}
 # ------------------------------------------------------------- geometry (nm)
 TRACK_PITCH = 600
 TRACK_W = 340
-PIN_PITCH_MIN = 440       # min x distance between any two met2 stubs
 DEV_PITCH = 3000
 RES_W = 1410
 M2W = 280
@@ -73,8 +72,7 @@ class Gen:
         self.ly.dbu = 0.001
         self.top = self.ly.create_cell("flag_logic")
         self.li = {k: self.ly.layer(*v) for k, v in LAYERS.items()}
-        self.pins = []   # dicts: net, x, y, layer ('m1' pad via1 | 'm2' pad), row
-        self.groups = []
+        self.pins = []   # dicts: net, x, y, kind ('m1' pad | 'm2' pad | 'rail')
 
     def box(self, layer, x0, y0, x1, y1, tr=None):
         b = db.Box(x0, y0, x1, y1)
@@ -86,7 +84,7 @@ class Gen:
         self.top.shapes(self.li[layer]).insert(db.Text(text, x, y))
 
     # ------------------------------------------------------------ MOSFET
-    def mos(self, name, kind, w_um, x0, y_base, flip, d_net, g_net, s_net,
+    def mos(self, kind, w_um, x0, y_base, flip, d_net, g_net, s_net,
             s_rail):
         """One g5v0d10v5 finger.  Local frame: diff x 0..1340, y 0..W, poly
         gate x 420..920, pins on the +y side.  `flip` mirrors y (top row);
@@ -124,18 +122,17 @@ class Gen:
         def world(x, y):
             p = tr.trans(db.Point(x, y))
             return p.x, p.y
-        row = "top" if flip else "bot"
         pins = [(d_net, 1130, W + 340), (g_net, 670, gc)]
         if not s_rail:
             pins.append((s_net, 210, W + 340))
         for net, lx, ly in pins:
             wx, wy = world(lx, ly)
-            self.pins.append(dict(net=net, x=wx, y=wy, kind="m1", row=row))
-        return world
+            self.pins.append(dict(net=net, x=wx, y=wy, kind="m1"))
 
     # ---------------------------------------------------------- well taps
-    def tap_strip(self, xa, xb, y_base, flip, kind, net, rail_ext_to):
-        """Tap diff + li1 + met1 rail on the rail side of a device group."""
+    def tap_strip(self, xa, xb, y_base, flip, kind, rail_ext_to):
+        """Tap diff + li1 + met1 rail on the rail side of a device group.
+        Returns the rail's centre y."""
         # Leave 0.39 µm between the lower MV diffusion and its substrate tap.
         tap_base = y_base - 100 if kind == "n" else y_base
         tr = db.Trans(0, bool(flip), 0, tap_base)
@@ -153,10 +150,10 @@ class Gen:
         rail_x1 = xb if rail_ext_to is None or rail_ext_to < xb else rail_ext_to + 150
         b("met1", rail_x0, -705, rail_x1, -285)
         p0 = tr.trans(db.Point(0, -495))
-        return (rail_x0, rail_x1, p0.y)
+        return p0.y
 
     # ----------------------------------------------------------- resistor
-    def resistor(self, name, l_um, x0, y_top, net_a, net_b):
+    def resistor(self, l_um, x0, y_top, net_a, net_b):
         """Serpentine xhigh poly resistor, even run count, both heads on the
         +y (channel) side; y_top = y of the head tops."""
         n = 12 if l_um <= 700 else 24
@@ -200,11 +197,11 @@ class Gen:
             self.box("li1", xi, y1 - 80, xi + w, y_top)
             self.box("mcon", cx - 85, cy - 85, cx + 85, cy + 85)
             self.box("met1", cx - 200, cy - 200, cx + 200, cy + 200)
-            self.pins.append(dict(net=net, x=cx, y=cy, kind="m1", row="bot"))
+            self.pins.append(dict(net=net, x=cx, y=cy, kind="m1"))
         return (x0, y0, x0 + (n - 1) * pitch + w, y_top)
 
     # ----------------------------------------------------------- MIM cap
-    def mimcap(self, name, side_um, x0, y0, net_top, net_bot):
+    def mimcap(self, side_um, x0, y0, net_top, net_bot):
         """Square met3/capm MIM cap.  capm lower-left at (x0, y0); both
         terminals come out on met2 pads below the cap (channel side)."""
         s = int(round(side_um * 1000))
@@ -215,7 +212,7 @@ class Gen:
         bx, by = x0 + 280, y0 - 2250
         self.box("via2", bx - 100, by - 100, bx + 100, by + 100)
         self.box("met2", bx - 200, by - 200, bx + 200, by + 200)
-        self.pins.append(dict(net=net_bot, x=bx, y=by, kind="m2", row="top"))
+        self.pins.append(dict(net=net_bot, x=bx, y=by, kind="m2"))
         # top plate: via3 array on capm, met4 plate, strap, island, via2, pad
         for i in range(4):
             for j in range(4):
@@ -228,13 +225,12 @@ class Gen:
         self.box("met3", ix - 450, iy - 450, ix + 450, iy + 450)
         self.box("via2", ix - 100, iy - 100, ix + 100, iy + 100)
         self.box("met2", ix - 200, iy - 200, ix + 200, iy + 200)
-        self.pins.append(dict(net=net_top, x=ix, y=iy, kind="m2", row="top"))
+        self.pins.append(dict(net=net_top, x=ix, y=iy, kind="m2"))
         return (x0 - 140, y0 - 2500, x0 + s + 140, y0 + s + 140)
 
 
 def build(out, top_x_shift=0):
     g = Gen()
-    names_b = list(NFETS)
     # ---- bottom row: n-fets, then resistors
     x_left = 4000                       # left margin for rail stubs
     nf_x0 = x_left
@@ -245,15 +241,12 @@ def build(out, top_x_shift=0):
 
     # bottom NFET group: diff bottoms aligned at y = -6000
     nf_base = -5800
-    xs = []
     x = nf_x0
-    for nm in names_b:
-        w, d, gate, s = NFETS[nm]
-        g.mos(nm, "n", w, x, nf_base, False, d, gate, s, s == "gnd")
-        xs.append(x)
+    for w, d, gate, s in NFETS.values():
+        g.mos("n", w, x, nf_base, False, d, gate, s, s == "gnd")
         x += DEV_PITCH
     nf_x1 = x - DEV_PITCH + 1340
-    rail_gnd = g.tap_strip(nf_x0 - 300, nf_x1 + 300, nf_base, False, "n", "gnd",
+    rail_gnd = g.tap_strip(nf_x0 - 300, nf_x1 + 300, nf_base, False, "n",
                            x_left - 2500)
     gnd_stub_x = x_left - 2200
     # NFET hvi + resistors
@@ -261,72 +254,70 @@ def build(out, top_x_shift=0):
     # resistors to the right of the NFETs
     rx = nf_x1 + 3000
     y_top_res = -400
-    bb1 = g.resistor("XR1", RES["XR1"][0], rx, y_top_res, RES["XR1"][1],
+    bb1 = g.resistor(RES["XR1"][0], rx, y_top_res, RES["XR1"][1],
                      RES["XR1"][2])
     rx2 = bb1[2] + 3000
-    bb2 = g.resistor("XR2", RES["XR2"][0], rx2, y_top_res, RES["XR2"][1],
-                     RES["XR2"][2])
-    bot_right = bb2[2]
+    g.resistor(RES["XR2"][0], rx2, y_top_res, RES["XR2"][1], RES["XR2"][2])
 
     # ---- top row
     y_ch_top = ch_h
+
+    def place_pmos_group(pfets, x0, net, rail_ext_to, mid_tap=False):
+        """One p-channel row in its own n-well: devices, rail-side tap strip
+        (rail extended to rail_ext_to(x1)), optionally a contacted mid-row
+        latch-up tap, then the nwell and hvi enclosures.  Shape insertion
+        order is part of the byte-exact GDS.  Returns (x1, rail_y)."""
+        w = max(v[0] for v in pfets.values())
+        wn = int(w * 1000)
+        base = y_ch_top + 500 + wn + 1700
+        x = x0
+        for wm, d, gate in pfets.values():
+            g.mos("p", wm, x, base, True, d, gate, net, True)
+            x += DEV_PITCH
+        x1 = x - DEV_PITCH + 1340
+        rail_y = g.tap_strip(x0 - 300, x1 + 300, base, True, "p",
+                             rail_ext_to(x1))
+        if mid_tap:
+            # A contacted n-tap midway between the two 24 µm drivers keeps
+            # their far ends within the 15 µm latch-up limit. Its LI strap
+            # meets the rail.
+            tx = x0 + (1340 + DEV_PITCH) // 2
+            ty = base - wn // 2
+            g.box("tap", tx - 205, ty - 205, tx + 205, ty + 205)
+            g.box("nsdm", tx - 330, ty - 330, tx + 330, ty + 330)
+            g.box("licon", tx - 85, ty - 85, tx + 85, ty + 85)
+            g.box("li1", tx - 205, ty - 205, tx + 205, rail_y)
+            # SKY130 li1.net names this internal bias for LVS without a port label.
+            g.label("li1_net", net, tx, ty)
+        # nwell covers tap rail and diffs; stubs margin outside
+        g.box("nwell", x0 - 700, base - wn - 600, x1 + 700, base + 1100)
+        g.box("hvi", x0 - 1000, base - wn - 1900, x1 + 1000, base + 1500)
+        return x1, rail_y
+
     # group A (vdd33 well)
     ax0 = x_left + 800 + top_x_shift
-    wA = max(v[0] for v in PFETS_VDD33.values())
-    baseA = y_ch_top + 500 + int(wA * 1000) + 1700
-    x = ax0
-    for nm, (w, d, gate) in PFETS_VDD33.items():
-        g.mos(nm, "p", w, x, baseA, True, d, gate, "vdd33", True)
-        x += DEV_PITCH
-    ax1 = x - DEV_PITCH + 1340
-    railA = g.tap_strip(ax0 - 300, ax1 + 300, baseA, True, "p", "vdd33",
-                        x_left - 1400)
+    ax1, railA = place_pmos_group(PFETS_VDD33, ax0, "vdd33",
+                                  lambda x1: x_left - 1400)
     vdd_stub_x = x_left - 1100
-    # nwell A (covers tap rail and diffs); stubs margin outside
-    nwA = (ax0 - 700, baseA - (wA * 1000 + 1700) - 0, ax1 + 700, baseA + 1100)
-    g.box("nwell", nwA[0], baseA - int(wA * 1000) - 600, nwA[2], baseA + 1100)
-    g.box("hvi", nwA[0] - 300, baseA - int(wA * 1000) - 1900, nwA[2] + 300,
-          baseA + 1500)
 
     # cap
     capx = ax1 + 5000
     cap_y0 = y_ch_top + 500 + 2500 + 400
-    cb = g.mimcap("XC1", CAP["XC1"][0], capx, cap_y0, CAP["XC1"][1],
+    cb = g.mimcap(CAP["XC1"][0], capx, cap_y0, CAP["XC1"][1],
                   CAP["XC1"][2])
 
     # group B (vlim well)
     bx0 = cb[2] + 5000
-    wB = 24
-    baseB = y_ch_top + 500 + wB * 1000 + 1700
-    x = bx0
-    for nm, (w, d, gate) in PFETS_VLIM.items():
-        g.mos(nm, "p", w, x, baseB, True, d, gate, "vlim", True)
-        x += DEV_PITCH
-    bx1 = x - DEV_PITCH + 1340
+    bx1, railB = place_pmos_group(PFETS_VLIM, bx0, "vlim",
+                                  lambda x1: x1 + 1500, mid_tap=True)
     vlim_stub_x = bx1 + 1500
-    railB = g.tap_strip(bx0 - 300, bx1 + 300, baseB, True, "p", "vlim",
-                        vlim_stub_x)
-    # A contacted n-tap midway between the two 24 µm drivers keeps their
-    # far ends within the 15 µm latch-up limit. Its LI strap meets railB.
-    tx = bx0 + (1340 + DEV_PITCH) // 2
-    ty = baseB - wB * 1000 // 2
-    g.box("tap", tx - 205, ty - 205, tx + 205, ty + 205)
-    g.box("nsdm", tx - 330, ty - 330, tx + 330, ty + 330)
-    g.box("licon", tx - 85, ty - 85, tx + 85, ty + 85)
-    g.box("li1", tx - 205, ty - 205, tx + 205, railB[2])
-    # SKY130 li1.net names this internal bias for LVS without a port label.
-    g.label("li1_net", "vlim", tx, ty)
-    g.box("nwell", bx0 - 700, baseB - wB * 1000 - 600, bx1 + 700, baseB + 1100)
-    g.box("hvi", bx0 - 1000, baseB - wB * 1000 - 1900, bx1 + 1000, baseB + 1500)
 
-    # ---- p-well substrate implant covers? (none: p-substrate)
     # ---- rail stubs: pseudo pins on rails
-    # gnd rail (bottom): met2 from rail to gnd track
-    def rail_pin(net, x, y, row):
-        g.pins.append(dict(net=net, x=x, y=y, kind="rail", row=row))
-    rail_pin("gnd", gnd_stub_x, rail_gnd[2], "bot")
-    rail_pin("vdd33", vdd_stub_x, railA[2], "top")
-    rail_pin("vlim", vlim_stub_x, railB[2], "top")
+    def rail_pin(net, x, y):
+        g.pins.append(dict(net=net, x=x, y=y, kind="rail"))
+    rail_pin("gnd", gnd_stub_x, rail_gnd)
+    rail_pin("vdd33", vdd_stub_x, railA)
+    rail_pin("vlim", vlim_stub_x, railB)
 
     # ---- route
     by_net = {}
@@ -348,7 +339,7 @@ def build(out, top_x_shift=0):
         for p in ps:
             x, y = p["x"], p["y"]
             lo, hi = sorted((y, ty))
-            width = 400 if p["kind"] == "m2" else M2W
+            width = wid(p)
             g.box("met2", x - width // 2, lo - 160, x + width // 2, hi + 160)
             g.box("via1", x - 75, ty - 75, x + 75, ty + 75)
             if p["kind"] in ("m1", "rail"):
