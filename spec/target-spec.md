@@ -36,7 +36,7 @@ record). Rows are copied, not re-derived; the cited commit, not that repo's
 | Load | 0–50 mA | same, "Load" row |
 | Load transient | 1↔50 mA step, ~1 µs edges: peak excursion ≤ 150 mV, recover to ±1% in ≤ 20 µs, over the ratified C_out/ESR window | same, "Load transient" row |
 | C_out / ESR window | 0.33–4.7 µF, 0–500 mΩ, no minimum ESR, ceramic-stable | same, "Load transient" row note, DR-002 |
-| Corner naming | process {tt, ff, ss, fs, sf} bound to the identically-named `.lib` sections of `libs.tech/combined/sky130.lib.spice` | same, "Verification corners", DR-004 |
+| Corner naming | process {tt, ff, ss, fs, sf} bound to the identically-named `.lib` sections of `libs.tech/combined/sky130.lib.spice` | same, "Verification corners", `sky130-ldo` DR-004 |
 
 Derived from these rows (arithmetic, mine, not the LDO's):
 
@@ -166,19 +166,20 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
 - **PDK/ngspice pin: landed, #4.** `sim/pdk.json` pins open_pdks
   `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`sky130A`, installed with
   `ciel`). The authoritative simulator pin is ngspice 47 in `sim/toolchain.json`.
-  A new `met` grade requires that major and the pinned models. For batch
-  simulations, the worker report must identify both for every case used to
-  claim a pass. An off-pin or unreported worker version leaves that pass claim
-  pending an on-pin run. A measured off-pin FAIL stands as a disclosed FAIL
-  at its recorded provenance until a design change passes the row in a
-  qualifying on-pin run.
+  Every simulation-based pass claimed as current, including a previously
+  awarded pass, requires evidence from exactly that major with the pinned
+  models. For batch simulations, the worker report must identify both for
+  every case supporting the pass. A case with missing or off-pin provenance
+  requires an on-pin run before it can support a pass. A measured off-pin FAIL
+  stands as a disclosed FAIL at its recorded provenance until a design change
+  passes the row in a qualifying on-pin run.
   The item 9 cold-start inventory (`sim/inventory.json`) and its attestation
   (`evidence/item9.json`) retain the earlier declaration of 46. The signoff
   manifest does not cite that attestation, so item 9 grades `unmet` pending the
   [fresh cold start in #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272).
   The schematic netlister is xschem 3.4.7. CI uses klayout-tools 0.8.0 for
   signoff. Simulation records identify the klt client used for each run.
-  [DR-004](decision-records/DR-004-ngspice-toolchain-pin.md)
+  [`sky130-droop-detector` DR-004](decision-records/DR-004-ngspice-toolchain-pin.md)
 
   `sky130-ldo@aaaae71` is pinned to open_pdks
   `c6d73a35f524070e85faff4a6a9eef49553ebc2b` (its `sim/pdk.json`); the

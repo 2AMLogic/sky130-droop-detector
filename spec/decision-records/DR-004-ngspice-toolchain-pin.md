@@ -51,10 +51,11 @@ monitored rail still requires characterization versus overdrive and corner.
 ## Decision
 
 1. **Pin ngspice 47.** The `ngspice` field in `sim/toolchain.json` is the
-   authoritative simulator major for the local records and new passing row
-   grades. The item 9 attestation records exit 0 for `bash sim/run_all.sh`
-   and copies ngspice 46 from the inventory. The [runner](../../sim/run_all.sh)
-   discards the bench records, so the executing simulator version is unknown.
+   authoritative simulator major for local records and for every simulation
+   used to support a current pass. The item 9 attestation records exit 0 for
+   `bash sim/run_all.sh` and copies ngspice 46 from the inventory. The
+   [runner](../../sim/run_all.sh) discards the bench records, so the executing
+   simulator version is unknown.
    CI checks the committed bench files and carries forward that local-only
    exit status. The signoff manifest omits this attestation, and item 9
    grades `unmet` (`no_evidence`). Issue #272 tracks a fresh cold start
@@ -79,22 +80,34 @@ monitored rail still requires characterization versus overdrive and corner.
    both simulator versions used the same circuit and pinned models at tt / 27 °C.
    [Earlier reference-droop record](../../sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt)
    and [earlier threshold-select record](../../sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt)
-4. **Grade with the engine that ran the deck.** To mark a row `met`, use the
-   pinned PDK and exactly ngspice major 47. This gives all new passing T1
-   rows a common simulator major.
-   For a local simulation the record header captures the executing ngspice.
-   For a batch job the same header captures ngspice on the submitting host.
-   The November 15 rail-model record stamps `ngspice-47` in its header. Its
-   four netlist cases list batch job IDs and omit the worker engine version.
-   The bench reports those four results without grading them.
-   [Rail-model record](../../sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt)
+4. **Grade with the engine that ran the deck.** Every simulation-based pass
+   claimed as current requires the pinned models and exactly ngspice major 47.
+   This applies to earlier passes too, with no grandfathered simulation
+   evidence. The signoff report credits only T1 item 1 (design sources) and
+   item 10 (repository hygiene). Both grades come from repository attestations.
+   [Tier report](../../manifests/sky130-droop-detector.signoff.json)
 
-   For a batch pass, worker reports must identify engine 47 and the pinned
-   models for every case supporting the claim. A missing or off-pin worker
-   version leaves a pass claim pending an on-pin run. A measured off-pin
+   For a local simulation the record header captures the executing ngspice.
+   For a batch job the header identifies the submitting host. The worker
+   report must identify engine 47 and the pinned models for every case
+   supporting a pass. A case with missing or off-pin provenance requires
+   an on-pin run before it can support a pass. A measured off-pin
    FAIL stands as a disclosed FAIL at its recorded provenance until the
    revised design passes the row in a qualifying on-pin run. The full PVT
    campaign is tracked in [#34](https://github.com/2AMLogic/sky130-droop-detector/issues/34).
+
+   **Spec row 1's rail-interface prerequisite remains unverified.** The
+   November 15 `tb_rail_model_check` simulation (tt, 27 °C, 3.3 V) reported
+   four ungraded LDO netlist cases for the 1↔50 mA step. At 0.33 µF,
+   peak excursion reached 193.01 mV at 0 Ω ESR and 177.27 mV at 500 mΩ
+   ESR, both above the 150 mV limit. All four cases exceeded the 20 µs
+   limit for recovery to ±1%, with times from 96.7 to 612.5 µs. The record
+   lists four job IDs and the submitter's `ngspice-47` banner. It omits the
+   executing workers' versions. A successful item 9 cold start establishes
+   that the benches ran. Row 1 requires qualifying evidence that the rail
+   model meets the interface bounds before a detector row can rely on it.
+   [Rail-model record](../../sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt)
+   and [interface limits](../target-spec.md#interface-to-the-monitored-rail-from-sky130-ldo)
 
    klayout-tools 0.8.0 is the release used for signoff. The November 6 Monte
    Carlo record identifies a 0.9.2 development build of the klt submission
@@ -138,11 +151,16 @@ and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
 The measured mean offset and the supply sensitivity are separate quantities.
 At level 0 in `fs_mm` the simulated mean was +104.9 mV at 3.3 V (see above).
-The two committed tt taps at level 0 (1.72852 V at 3.30 V, 1.65536 V at
-2.97 V) give a reference supply sensitivity of
-(1.72852 − 1.65536) / (3.30 − 2.97) = 0.222 V/V.
+In the `tb_ref_droop` simulation at tt / 27 °C, a detector supply step
+from 3.30 to 2.97 V lowered the level-0 threshold tap (`vth`) from 1.72852
+to 1.65536 V, a drop of 73.16 mV over the 330 mV step (0.222 V/V).
+The reference node (`vref`) fell 101.115 mV on that step (0.306 V/V).
+The row 5 error budget uses each tap's voltage
+shift (−73.16 mV at level 0) as its supply term.
+[Reference-droop record](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
+
 The [error budget](../../design/row5-error-budget.md#5-combined-budget-and-the-binding-case)
-combines the process/mismatch box with the 2.97 V supply term. Its §5 table
+combines the process/mismatch box with those tap shifts. Its §5 table
 puts the lower edge at −180.59, −177.53, −173.08 and −168.27 mV for levels
 0–3 at `sf_mm`, 2.97 V. These are **estimates constructed from two
 simulations**, not a measurement of that corner. They explain a different part
@@ -153,12 +171,12 @@ The two appended ngspice-47 runs use an ideal comparator. At tt / 27 °C with
 the detector supply at 2.97 V, the reference-droop bench gives tap errors of
 −72.64 to −67.16 mV relative to nominal across the four settings. All four
 fall outside both the ±27 mV target and the ±54 mV fallback band. This
-single-corner observation isolates the reference's supply sensitivity. Both
-reference records explicitly withhold a statistical row 5 verdict.
+single-corner observation isolates the threshold taps' response to the detector
+supply. Both reference records explicitly withhold a statistical row 5 verdict.
 [Reference-droop record](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
 
 For scale, TI specifies ±2% falling-threshold accuracy for the 1.8 V
-TLV840 (±36 mV). The simulated reference errors at this corner are
+TLV840 (±36 mV). The simulated threshold-tap errors at this corner are
 1.87–2.02 times that limit in magnitude.
 [TLV840 electrical characteristics](https://www.ti.com/lit/ds/symlink/tlv840.pdf)
 
@@ -170,9 +188,10 @@ TLV840 (±36 mV). The simulated reference errors at this corner are
   environment while the nine existing records already identify version 47.
 - **Re-run all twelve local benches.** Nine already have records at 47 and
   the other three now have dated records at that version.
-- **Treat 47 as a minimum supported version.** The fleet floor in gf180-ldo
-  DR-0043 lets its runner execute with any known major ≥ 46. No runner in
-  `sim/` reads `sim/toolchain.json` to admit jobs. Here, exact major 47
-  identifies the reference measurements and keeps new passing T1 row grades
-  comparable across benches. A later major can run a diagnostic and record
-  its own banner. [gf180-ldo DR-0043](https://github.com/2AMLogic/gf180-ldo/blob/dd46a607efb88d9f268833da4de2e9d2b78cc0f8/spec/decision-records/DR-0043-ngspice-pin-is-a-major-version-floor-not-an-exact-version.md)
+- **Accept any major ≥ 47 as evidence for a pass.** The October 29, 2026
+  operator ruling sets a major-version floor for the fleet. The `gf180-ldo`
+  runner implements it by admitting known majors ≥ 46. This detector proposes
+  exact-major matching for evidence acceptance so every current simulation-based
+  pass can be compared at major 47. The local bench drivers can still run
+  diagnostics on a later major and record its banner.
+  [Fleet ruling recorded in `gf180-ldo` DR-0043](https://github.com/2AMLogic/gf180-ldo/blob/dd46a607efb88d9f268833da4de2e9d2b78cc0f8/spec/decision-records/DR-0043-ngspice-pin-is-a-major-version-floor-not-an-exact-version.md)

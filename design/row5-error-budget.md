@@ -88,10 +88,10 @@ tt offset (§6), which contributor (d) already carries, so summing it here would
 double-count up to 0.52 mV. The column above is the difference of the record's
 own raw tap voltages, `vtrip @2.97 V − vtrip @3.3 V`.
 
-Same record: `vref_nom_v = 2.38932 V`, and `vref` itself moves −101.115 mV for
-the same step (≈ 0.306 V/V on the reference, ≈ 0.222 V/V referred to the trip
-point). DR-002's "Noted, not part of this change" cites ≈ 0.31 V/V — that is the
-`vref` figure, not the trip-point figure.
+On the same step the reference node `vref` falls 101.115 mV from 2.38932 V,
+giving the ≈ 0.306 V/V reference sensitivity cited as ≈ 0.31 V/V in DR-002.
+The level-0 threshold tap `vth` falls 73.16 mV, giving the ≈ 0.222 V/V tap
+sensitivity used for the level-0 supply term.
 
 **The monitored rail contributes nothing measurable.** Same record, monitored
 rail 1.8 → 0.9 V: `vref` shifts **−0.00352585 mV** DC (−0.004 mV during a 5 ns
