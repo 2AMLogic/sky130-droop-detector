@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRUB_SCRIPT = ROOT / "layout" / "scrub_native_drc_report.py"
-MR_BLOCKS = ("comparator", "flag_logic", "threshold_ref")
+MR_BLOCKS = ("comparator", "flag_logic", "threshold_ref", "detector_top")
 
 
 def install_stub_env_provenance(pkg_root: Path) -> None:
@@ -124,12 +124,23 @@ class NativeDrcInputs(unittest.TestCase):
                 (root / directory).mkdir(parents=True)
                 for name in (f"{block}.gds", "drc.native.report.json"):
                     shutil.copy(ROOT / directory / name, root / directory / name)
+            top_gds = Path("layout/detector_top.gds")
+            top_report = Path("layout/detector_top/drc.native.report.json")
+            (root / top_report.parent).mkdir()
+            shutil.copy(ROOT / top_gds, root / top_gds)
+            shutil.copy(ROOT / top_report, root / top_report)
             subprocess.run(["git", "add", "layout"], cwd=root, check=True)
             glitch = root / "layout/glitch_filter"
             for name in ("glitch_filter.generated.gds", "reprobe.generated.gds"):
                 (glitch / name).write_bytes(b"intermediate")
             cmd = [sys.executable, "-I", guard]
             subprocess.run(cmd, check=True)
+
+            (root / top_report).unlink()
+            missing = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn(f"missing {top_report}", missing.stderr)
+            shutil.copy(ROOT / top_report, root / top_report)
 
             report = glitch / "drc.native.report.json"
             report.unlink()
@@ -199,7 +210,7 @@ class NativeDrcInputs(unittest.TestCase):
                 (layout_dir / "glitch_filter/drc.native.report.json").read_bytes(), gf_bytes
             )
 
-            # MR runner: restores absolute klayout_binary and absolute deck path for all three blocks.
+            # MR runner: restore the absolute paths for each block and the assembly.
             for block in MR_BLOCKS:
                 committed = ROOT / "layout" / block / "drc.native.report.json"
                 committed_bytes = committed.read_bytes()

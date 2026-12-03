@@ -87,8 +87,11 @@ nominal, ±2% regulation window, 0–50 mA, per that repo's ratified spec at
 | Glitch filter | rejects comparator pulses shorter than a designed width | same; must pass the minimum-width droop, delay counted in latency | — |
 | Output | sticky digital flag + clear | same, plus a live (non-sticky) flag | — |
 | Quiescent current | < 100 µA | < 50 µA | < 20 µA |
-| Area | deferred (no floorplan yet) | deferred | — |
+| Area | unspecified | unspecified | — |
 | Signoff | DRC + LVS clean | DRC + LVS clean, post-layout re-verified | — |
+
+Row 12 has no area budget. The assembled layout measures 195.09 × 144.57 µm
+before integration clearances. [DR-003](spec/decision-records/DR-003-detector-area.md)
 
 Maturity ladder: spec ratified → schematic simulated across PVT against
 the rail model → layout DRC/LVS-clean → post-layout re-verification →

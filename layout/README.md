@@ -74,10 +74,9 @@ The assembly is one instance of each verified block, placed and routed by
 ports derived from the blocks' own pin labels) and finished by
 `detector_top/refine.py`, which reduces the top cell's labels to the eight
 ports of `design/detector_top.spice`. The stream is committed at
-`layout/detector_top.gds`, one level above the block directories, so the
-shared `layout/*/*.gds` checks (`check_ports.py`,
-`tests/test_native_drc_fresh.py`) keep reading blocks only; its sources and
-reports are in `detector_top/`.
+`layout/detector_top.gds`, one level above the block directories.
+`check_ports.py` discovers the four standalone blocks. The native DRC freshness
+check also covers the assembly. Its sources and reports are in `detector_top/`.
 
 One command regenerates and re-verifies it (exit 0 means every net routed,
 DRC clean, LVS match, both reports replay):
@@ -97,7 +96,7 @@ layout/detector_top/build.sh
 - **Geometry digest** (`klt stats --geometry-digest`, committed in
   `detector_top/stats.report.json`):
   `sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b`.
-- **Bounding box** (extracted): x 1.35 … 196.44 µm, y 0 … 144.57 µm, so
+- **Bounding box** measured on the layout spans x 1.35 … 196.44 µm and y 0 … 144.57 µm, giving
   195.09 × 144.57 µm = 28,204.16 µm²; the spec row 12 figure recorded in
   [`DR-003`](../spec/decision-records/DR-003-detector-area.md).
 - **Upstream `klayout-tools` reference**:
@@ -110,7 +109,7 @@ layout/detector_top/build.sh
 
 The curated deck models 100 of 448 rules and misses `urpm.2`, `hvdifftap.15b`
 and `LU.*`. Each block therefore also commits `drc.native.report.json` from
-the installed PDK's own deck. All four ran with open_pdks `f6eeac7d`
+the installed PDK's own deck. The four blocks and the assembly ran with open_pdks `f6eeac7d`
 and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 
 | Block | Command | Deck | klt producer | Measured verdict |
@@ -119,22 +118,21 @@ and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 | `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
 | `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A.lydrc` (installed copy sets `FEOL = false`) | `f2aba876` | 0 markers, exit 4 `coverage_unknown` |
 | `threshold_ref` | `layout/drc-native-mr.sh threshold_ref` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `52bf5283` (dev build) | 0 markers, exit 4 `coverage_unknown` |
+| `detector_top` | `layout/drc-native-mr.sh detector_top` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `417c8a5b` | 1 `capm.2b_a` in `glitch_filter`, exit 3 `violations` |
 
 - A zero-marker report describes only the deck and options that ran. The
   default `sky130A.lydrc` on `flag_logic` gives 1 `m3.3ab` + 1 `m4.5ab`
   (simulated-tool finding, not committed); `glitch_filter` under the
   `sky130A_mr.drc` options above gives 1 `capm.2b_a` (not committed, not
   fixed here).
-- The same `sky130A_mr.drc` options on `layout/detector_top.gds` return that
-  one `capm.2b_a` inside `glitch_filter` and nothing on the top-level routing
-  (run by hand with standalone KLayout 0.30.12; not committed, the top cell
-  carries no native report).
+- The assembly report identifies the same capacitor spacing rule and the
+  originating cell. [Native DRC report](detector_top/drc.native.report.json)
 - Negative control: the pre-fix `flag_logic.gds` from `4b651d1` under the same
   command gives 199 markers (94 `urpm.2`, 105 `psdm.1`), exit 3.
 - The runner publishes only on exit 0/3/4 and a clean path scrub; a missing
   deck (exit 5), missing `klayout` or a scrub failure leaves the prior report.
 - CI runs `tests/test_native_drc_fresh.py` without a PDK. For each tracked
-  `layout/<block>/<block>.gds` it checks the report's top cell and
+  `layout/<block>/<block>.gds` and for `layout/detector_top.gds`, it checks the report's top cell and
   `provenance.input.content_hash`. Generated streams such as
   `glitch_filter.generated.gds` are outside this check.
 

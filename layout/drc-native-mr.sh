@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: layout/drc-native-mr.sh <block>
 # Run the installed PDK's sky130A_mr.drc with FEOL, BEOL and off-grid groups
-# enabled over layout/<block>/<block>.gds, using standalone KLayout, and
+# enabled over the block GDS (layout/detector_top.gds for the assembly), and
 # publish layout/<block>/drc.native.report.json. Exit 0, 3 or 4 is the native
 # verdict (clean / violations / coverage_unknown) and the report is published.
 # Any other failure (missing deck, missing klayout, path-scrub failure) exits
@@ -10,7 +10,11 @@
 set -euo pipefail
 
 block="${1:?usage: drc-native-mr.sh <block>}"
-case "$block" in comparator|flag_logic|threshold_ref) ;; *) echo "unsupported block: $block" >&2; exit 2 ;; esac
+case "$block" in
+  comparator|flag_logic|threshold_ref) gds="$block.gds" ;;
+  detector_top) gds="../detector_top.gds" ;;
+  *) echo "unsupported block: $block" >&2; exit 2 ;;
+esac
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$script_dir/$block"
@@ -39,7 +43,7 @@ rc=0
 klt drc --engine klayout "${pdk_args[@]}" --deck-file "$deck" \
   --deck-var feol=true --deck-var beol=true --deck-var offgrid=true \
   --deck-var "top_cell=$block" --top "$block" --format json \
-  -o "$tmp_report" "$block.gds" > /dev/null || rc=$?
+  -o "$tmp_report" "$gds" > /dev/null || rc=$?
 case "$rc" in 0|3|4) ;; *) exit "$rc" ;; esac
 
 "$KLT_PY" "$script_dir/scrub_native_drc_report.py" \

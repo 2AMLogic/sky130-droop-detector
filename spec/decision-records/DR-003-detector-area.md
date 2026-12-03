@@ -23,23 +23,37 @@ record supplies the number.
 
 ## Decision
 
-Record the **layout-derived bounding-box area** of `detector_top` as the row 12 figure.
-Every value below is **extracted** from the committed stream with `klt stats
---geometry-digest` (`layout/detector_top/stats.report.json`), not simulated or measured:
+Row 12 records the axis-aligned bounding rectangle of the layout before parasitic
+extraction. Its width times height includes the space between blocks and the outer routes.
 
-| Quantity | Value | Source |
-| --- | --- | --- |
-| Top-cell bounding box | x 1.35 … 196.44 µm, y 0 … 144.57 µm | `klt stats` on `layout/detector_top.gds` |
-| Width × height | **195.09 µm × 144.57 µm** | same |
-| Area (width × height) | **28,204.16 µm²** (0.0282 mm²) | same, multiplied |
-| Artifact | `layout/detector_top.gds`, SHA-256 `2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1` | `git`/`sha256sum`; pinned by T1 item 2 (`evidence/item2.json`) |
-| Geometry digest | `sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b` | `klt stats --geometry-digest` |
-| Toolchain | klt `0.9.3.dev6991+g417c8a5bc30f`, KLayout `0.30.13`, open_pdks `f6eeac7d` (`sky130A`) | `provenance` of `layout/detector_top/drc.report.json` |
+| Quantity | Layout measurement |
+| --- | --- |
+| Definition | DR-003 v1. Measure recursive geometry in `detector_top` on all layers and datatypes, including markers. Exclude text. Use integer DBU (0.001 µm). |
+| Bounding box (µm) | x 1.350 … 196.440, y 0.000 … 144.570 |
+| Width × height | 195.09 µm × 144.57 µm |
+| **Row 12 bounding-box area** | **28,204.16 µm²** |
+| Drawn area, summed over instances and layers (`total.area_um2`) | 32,675.85 µm² |
+| Drawn area, merged within each layer (`total.merged_area_um2`) | 32,146.22 µm² |
+| Drawn area / bounding-box area (`total.density`) | 1.159 |
+| Stream SHA-256 (`layout/detector_top.gds`) | `2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1` |
 
-The figure is the top cell's bounding box, which is what a floorplan consumes. It is not
-silicon area: it contains the inter-block routing channels and the margin the two routes
-that pass outside the block footprints need. For reference, also extracted
-(`layout/detector_top/compose.report.json`, placed footprints):
+The bounding box corresponds to `bbox_um` in `layout/detector_top/stats.report.json`.
+The drawn-area readings sum the physical area of each shape at each placement.
+The raw sum counts overlaps even on the same layer. The merged sum unions shapes
+on each layer first. Both add overlapping layers separately, so both can exceed
+the area of the bounding rectangle.
+
+**Placement clearance.** The left edge is a met3 route, the right edge is the
+resistor implant marker (urpm), and the upper edge is the high-voltage marker
+(hvi). The nwell ends 0.40 µm inside that upper edge. The rectangle gives a
+lower bound for integration. The integrator must determine legal spacing to
+adjacent geometry, guard rings and keepouts, then verify the placed assembly.
+The curated DRC deck models only one hvi-dependent rule. The native deck
+reports one capacitor-spacing violation in `glitch_filter`.
+[Curated DRC](../../layout/detector_top/drc.report.json) · [Native DRC](../../layout/detector_top/drc.native.report.json)
+
+The compose report gives the following placed block footprints.
+[Placement report](../../layout/detector_top/compose.report.json)
 
 | Block | Footprint (µm) | Bounding-box area (µm²) |
 | --- | --- | ---: |
@@ -48,8 +62,17 @@ that pass outside the block footprints need. For reference, also extracted
 | `comparator` (#213) | 47.76 × 72.04 | 3,440.63 |
 | `flag_logic` (#211) | 141.68 × 89.97 | 12,746.95 |
 | Sum of the four footprints | | 22,815.06 |
-| `detector_top` bounding box | 195.09 × 144.57 | 28,204.16 |
-| Channels and margin | | 5,389.10 (19.1 %) |
+
+The final rectangle exceeds the sum of those four footprints by 5,389.10 µm².
+Of this difference, 383.11 µm² lies west of the compose placement extent
+(x = 4 µm) because routing reaches x = 1.35 µm. The difference includes
+space inside the placement and beside those routes.
+
+For an efficiency comparison on the same stream, `klt economy` unions drawn
+shapes across layers in plan view. It reports 32.1% utilization and 67.9%
+whitespace. Its grid identifies a 24.095 µm sparsely covered band along the
+bottom. Row 12 uses the whole bounding rectangle, including that band.
+[Economy report](../../layout/detector_top/economy.report.json)
 
 ## What this record does not do
 
@@ -65,20 +88,20 @@ that pass outside the block footprints need. For reference, also extracted
   resistors are 1800 µm of 1.41 µm poly (`layout/flag_logic/README.md`), the comparator
   carries a 600 µm bias resistor, and the threshold reference a 367 µm resistor ladder.
 
-## Consequences
+## Reproduction and provenance
 
-- Row 12's deferral is closed: a figure exists, with its artifact path, hash and toolchain
-  cited, and the committed `klt stats` output re-derives it.
-- T1 item 2 (Layout) is attested against the same stream (`evidence/item2.json`, #214), so
-  the area figure and the layout attestation cannot drift apart without failing the
-  signoff grader.
-- If the assembly is re-floorplanned, this record is superseded by a new one; it is not
-  edited. The committed `layout/detector_top/stats.report.json` is the evidence of record
-  for this figure.
+Run `python3 -I layout/detector_top/measure_area.py --check` with the KLayout
+Python module installed. It remeasures the committed stream, compares the
+statistics to the report and checks the definition, displayed values and SHA-256
+in the table above. CI runs this test after installing its pinned klt package.
 
-## Status notes
+The producer was klt `0.9.3.dev6991+g417c8a5bc30f` with KLayout Python
+`0.30.13`. The assembly used open_pdks `f6eeac7d` (sky130A). The geometry
+digest in the stats report is `sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b`.
+T1 item 2 records the build command and the byte hash from an independent
+regeneration. A future floorplan supersedes this record with a new decision.
+[Stats report](../../layout/detector_top/stats.report.json) · [Item 2 evidence](../../evidence/item2.json)
 
-No `klayout-tools` gap was met while measuring (documents and `klt stats` only). The
-composition gap met while producing the artifact is filed as
-[2AMLogic/klayout-tools#8716](https://github.com/2AMLogic/klayout-tools/issues/8716) and
-linked from `layout/README.md`.
+The stats report lacks its own input-hash and tool-version envelope. The area
+check binds its measurements to the cited GDS. The upstream report includes a
+single-rectangle reproducer. [klayout-tools#8844](https://github.com/2AMLogic/klayout-tools/issues/8844)

@@ -6,6 +6,7 @@
 #   klt drc          -> drc.report.json          (exits 3 on any violation)
 #   klt lvs          -> lvs.report.json          (exits 3 on any mismatch)
 #   klt stats/cells  -> stats.report.json, cells.report.json
+#   klt economy      -> economy.report.json (plan-view utilization and whitespace)
 #   replay           -> klt drc/lvs --check <report> --rerun
 #
 # Needs klt on PATH and a discoverable sky130A install (klt pdk list). Every
@@ -46,6 +47,8 @@ echo "klt lvs: match (lvs.report.json)"
     > layout/detector_top/stats.report.json )
 ( cd ../.. && klt cells --format json layout/detector_top.gds \
     > layout/detector_top/cells.report.json )
+( cd ../.. && klt economy --top detector_top --format json layout/detector_top.gds \
+    > layout/detector_top/economy.report.json )
 python3 -c 'import json,sys; d=json.load(open("stats.report.json")); print("geometry digest:", d["geometry_digest"], "bbox_um:", d["bbox_um"])'
 
 klt drc --check drc.report.json --rerun

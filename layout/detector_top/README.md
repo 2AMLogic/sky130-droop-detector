@@ -12,11 +12,14 @@ discovers `layout/*/*.gds` and would otherwise read the assembly as a block.
 | File | What |
 | --- | --- |
 | `compose.json` | the `klt gen-compose` request: the four existing cells, their placement, connectivity, routing planes and waypoints, and the six signal-port labels (provenance of the GDS) |
-| `build.sh` | one command: compose, refine, DRC, LVS, stats/cells, replay. Exit 0 means every net routed, DRC clean, LVS match, both reports replay |
+| `build.sh` | Rebuilds the assembly, records stats, cells and economy, and replays curated DRC and LVS. |
 | `refine.py` | drops the router's three inter-block net labels so the top cell's label set is exactly the eight ports (run under klt's own Python) |
 | `compose.report.json` | `klt gen-compose` response: per-block placement, derived ports (with the `flag_in` landing search), per-net routes |
 | `lvs.json` / `lvs.report.json` | `klt lvs` request (inline extraction vs `design/detector_top.spice`) and report |
 | `drc.report.json` | `klt drc --deck sky130 --pdk sky130A --top detector_top`, `status: clean` |
+| `drc.native.report.json` | Native `sky130A_mr.drc` run on the same GDS, with one `capm.2b_a` marker in `glitch_filter`. |
+| `measure_area.py` | Remeasures the DR-003 table from the GDS. Pass `--check` to check the table and stats report. |
+| `economy.report.json` | Plan-view utilization, whitespace and edge margins from `klt economy`. |
 | `stats.report.json` / `cells.report.json` | `klt stats --geometry-digest` and `klt cells` on the committed stream (bounding box, digest, cell hierarchy) |
 
 `composed.generated.gds` (what `klt gen-compose` writes before `refine.py`) is regenerated
@@ -30,13 +33,15 @@ is klayout-tools `0.9.3.dev6991+g417c8a5bc30f`, KLayout Python `0.30.13`, and op
 
 ```sh
 layout/detector_top/build.sh
+python3 -I layout/detector_top/measure_area.py --check  # requires klayout.db
 python3 -I layout/check_ports.py                     # the four blocks, unchanged
 klt extract layout/detector_top.gds --deck sky130 --top detector_top --top-cell-pins \
     -o /tmp/detector_top-extracted.spice             # eight pins, see below
 ```
 
-The committed GDS reproduced byte for byte across four builds on that toolchain, and all
-five reports byte for byte across two consecutive runs of `build.sh`. Geometry digest
+The committed GDS reproduced byte for byte in a separate checkout on that toolchain.
+The compose and curated DRC reports also record local PDK installation metadata.
+Geometry digest
 (`klt stats --geometry-digest`):
 `sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b`;
 SHA-256 of the stream: `2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1`.
@@ -93,6 +98,8 @@ eight pins, the schematic's port set.
 
 - **DRC**: `clean`, 0 violations over the 100 rules the deck models (53 skipped on absent
   layers). `klt drc --check drc.report.json --rerun` exits 0 (`match`).
+  The deck reads the high-voltage marker for one DRC rule, `nwell.enclosed.hvi.1`.
+  Other checks inside hvi use general-case thresholds.
 - **LVS**: `match`, 0 errors, 66/66 devices, 39/39 nets, 8/8 pins;
   `body_verification: verified` (54 inspected, 0 findings); `power_connectivity:
   unchecked`, the `subckt-call` form's recorded reason (its power pins take part in the
@@ -105,11 +112,12 @@ eight pins, the schematic's port set.
   the block reports carry: the reference's five circuits flattened into one, three
   threshold-reference resistor lengths within tolerance (largest 2 nm), placeholder R and C
   values, base-class notes and the eight anchored pins.
-- **Native deck, not committed**: the PDK's own `sky130A_mr.drc` (FEOL, BEOL, offgrid;
-  standalone KLayout 0.30.12) run by hand on the stream returns one marker, `capm.2b_a`
-  inside `glitch_filter`, which is the block's own finding already recorded in
-  `layout/README.md`. No marker touches the top-level routing. A replayable native report
-  for the top cell is not part of this deliverable.
+- **Native DRC.** From the repository root, `layout/drc-native-mr.sh detector_top`
+  runs the installed `sky130A_mr.drc` with FEOL, BEOL and off-grid checks under
+  standalone KLayout 0.30.12. It exits 3 and records one `capm.2b_a` capacitor
+  spacing marker in `glitch_filter`. Replay with
+  `klt drc --check layout/detector_top/drc.native.report.json --rerun` returns
+  `match` (exit 0) for that violation verdict.
 
 ## Not done / caveats
 
@@ -117,12 +125,14 @@ eight pins, the schematic's port set.
   terminals; no pad frame is in scope.
 - No parasitic extraction or post-layout simulation (#36 owns PEX); the inter-block
   routing's RC is unmodelled here.
-- The area is the first floorplan's bounding box, recorded (DR-003), not optimised.
+- DR-003 measures the first assembly's drawn extents. Legal placement requires
+  additional checks for spacing to neighbours, guard rings and keepouts.
 - Formal T1 item 3 and item 4 signoff citations are owned by #31 and #32; this directory
   is their top-level input.
 
 ## `klayout-tools` gaps filed
 
+- The stats report omits the raw input hash and producer versions. [klayout-tools#8844](https://github.com/2AMLogic/klayout-tools/issues/8844)
 - [`2AMLogic/klayout-tools#8716`](https://github.com/2AMLogic/klayout-tools/issues/8716):
   a via ladder's intermediate pad at a `ports_from_labels` port (no `access`) merges with
   another net's metal inside the port's own block, and the composition still reports

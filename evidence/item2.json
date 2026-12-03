@@ -46,6 +46,10 @@
         "scope": "repo"
       },
       "content_hash": "sha256:2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1"
+    },
+    "regeneration": {
+      "generator": "layout/detector_top/build.sh",
+      "regenerated_hash": "sha256:2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1"
     }
   }
 }

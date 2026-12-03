@@ -215,6 +215,11 @@
             "inventory_schema_version": null,
             "check_count": 3,
             "passed_count": 3
+          },
+          "regeneration": {
+            "generator": "layout/detector_top/build.sh",
+            "regenerated_hash": "sha256:2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1",
+            "executed_by_klt": false
           }
         }
       }
