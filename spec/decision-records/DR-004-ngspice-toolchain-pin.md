@@ -43,20 +43,24 @@ All three post-droop maxima are numerical zero at this scale (under 100 nV
 in magnitude against a 0.36 V VOL limit). During the 2 ns stretch pulse,
 the resized detector crossed the 1.44 V VOH threshold at level 0. Both
 committed filter records flag the graded 10 ns and 50 ns droops at every level.
+In the November 14 standalone filter sweep at this corner, a 0.590 ns pulse
+was rejected and a 0.600 ns pulse passed. That sweep drives the filter at
+the comparator output. The guaranteed rejection width for a droop at the
+monitored rail still requires characterization versus overdrive and corner.
 
 ## Decision
 
 1. **Pin ngspice 47.** The `ngspice` field in `sim/toolchain.json` is the
    authoritative simulator major for the local records and new passing row
-   grades. The item 9 inventory still declares ngspice 46, and its attestation
-   copies that declaration. Because the declaration predates the pin, the
-   signoff manifest no longer cites `evidence/item9.json`, and the signoff
-   report grades item 9 `unmet` (`no_evidence`) until the fresh cold start
-   described below is recorded. The historical attestation stays in the tree
-   as evidence of the earlier local cold start at 46, and CI still checks that
-   it reproduces. Issue #272 tracks the fresh cold start, including its four
-   batch rail-model cases. Item 9 is re-cited only after the inventory,
-   attestation and signoff are updated together at 47.
+   grades. The item 9 attestation records exit 0 for `bash sim/run_all.sh`
+   and copies ngspice 46 from the inventory. The [runner](../../sim/run_all.sh)
+   discards the bench records, so the executing simulator version is unknown.
+   CI checks the committed bench files and carries forward that local-only
+   exit status. The signoff manifest omits this attestation, and item 9
+   grades `unmet` (`no_evidence`). Issue #272 tracks a fresh cold start
+   with local engine provenance and worker reports for the four batch
+   rail-model cases. Item 9 is re-cited after the inventory, attestation
+   and signoff are updated together at 47.
    [Item 9 inventory](../../sim/inventory.json), [attested evidence](../../evidence/item9.json)
    and [cold-start follow-up](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
 2. **Use the version in the banner.** The 47p1 build prints `ngspice-47`.
@@ -115,7 +119,10 @@ combinations failed the untrimmed ±27 mV, 3σ target in the November 6
 3.3 V, seed 20261105). The 20 mismatch-only cases had σ of 12.21–13.28 mV.
 Even a perfectly centered trip point needs σ ≤ 9 mV. At level 0 in `fs_mm`,
 the mean was 1.8329 V, 104.9 mV above the 1.728 V nominal and outside the
-±54 mV fallback. At 300 draws per combination, item 6 also reported
+±54 mV fallback. This mean lies inside the normal rail window
+(1.764–1.836 V), so a falling rail could trigger a flag while still in
+regulation. Row 8 immunity at that corner requires a waveform test on
+the revised detector. At 300 draws per combination, item 6 also reported
 `sample_size=insufficient` in 14/24 cases and `neg_control=not_detected`
 in 12/24. [November 6 record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
 
