@@ -87,14 +87,14 @@
         "role": "hygiene",
         "path": "sim/toolchain.json",
         "passed": true,
-        "content_hash": "sha256:12c27e1a8ab51e62b1e8f989708b68a12c232f1e98b30845a255a6cc79feeccb"
+        "content_hash": "sha256:e8be2e189855591fb899359dfc21aecc2f57459d7ddf2cd82b70c8db8538a4ee"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:2b6b753ec8ffe05b0788cbbe887f32475e5e182a81b50b235d1445f992fa5d54"
+        "content_hash": "sha256:1dbdbaac9a5de3ebe8221cae10183c5152e0eca639202635527ca9d82eb2cb1d"
       },
       {
         "check": "command",

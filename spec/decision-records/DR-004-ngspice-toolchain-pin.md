@@ -46,9 +46,13 @@ reported 2 ns stretch case at level 0 changed after the resize.
 ## Decision
 
 1. **Pin ngspice 47.** The `ngspice` field in `sim/toolchain.json` records the
-   simulator version reported for these local runs. The existing item 9
-   cold-start attestation has its own declared tool pins, including ngspice
-   46. [Item 9 inventory](../../sim/inventory.json) and [attested evidence](../../evidence/item9.json)
+   simulator version reported for these local runs. The item 9 inventory
+   still declares ngspice 46. Its attestation copies that declaration and
+   records a successful testbench cold start. CI's `--check` carries forward
+   that local-only result. Issue #272 tracks the fresh cold start, including
+   its four batch rail-model cases, needed to attest item 9 at 47.
+   [Item 9 inventory](../../sim/inventory.json), [attested evidence](../../evidence/item9.json)
+   and [cold-start follow-up](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
 2. **Use the version in the banner.** The 47p1 build prints `ngspice-47`.
    The `pdk_record_header` function extracts `ngspice-[0-9.]*` from
    `ngspice --version`, so the version component of the record stamp is
@@ -65,12 +69,27 @@ reported 2 ns stretch case at level 0 changed after the resize.
    both simulator versions used the same circuit and pinned models at tt / 27 °C.
    [Earlier reference-droop record](../../sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt)
    and [earlier threshold-select record](../../sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt)
-4. **Keep the grading requirement.** Every graded row runs against the PDK and
-   toolchain pin in the target spec's PVT corner box. DR-001 and the corner box
-   cite this decision for ngspice. The corner box also names klayout-tools
-   0.8.0, the existing released signoff version. An off-pin record documents
-   its original run. To grade that row under the updated pin, rerun it with
-   the pinned tools. [Signoff version](../../.github/klt-version)
+4. **Grade with the engine that ran the deck.** Every graded row requires
+   the PDK and ngspice 47 specified in the target spec's PVT corner box.
+   For a local simulation the record header captures the executing ngspice.
+   For a batch job the same header captures ngspice on the submitting host.
+   The November 15 rail-model record stamps `ngspice-47` in its header. Its
+   four netlist cases list batch job IDs and omit the worker engine version.
+   The bench reports those four results without grading them.
+   [Rail-model record](../../sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt)
+
+   A batch grade needs worker reports identifying engine 47 and the pinned
+   models for all cases used in the grade. If the engine is 46 or unknown,
+   retain the result at its recorded provenance. The full PVT grade and the
+   resized detector's row 5 grade remain pending qualifying runs under
+   [the corner campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/34)
+   and [the Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35).
+
+   klayout-tools 0.8.0 is the release used for signoff. The November 6 Monte
+   Carlo record identifies a 0.9.2 development build of the klt submission
+   client, ngspice 46 on the worker, and klt 0.8.0 for yield analysis.
+   [Signoff pin](../../.github/klt-version)
+   and [Monte Carlo record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
 
 ## Not relaxed
 
