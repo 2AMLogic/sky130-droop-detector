@@ -5,6 +5,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **Issue #265** (closed): Consolidate duplicate runner harnesses and boilerplate in tests/test_native_drc_inputs.py
+- **PR #266**: refactor: share native DRC runner fixtures and rejection checks
+
 ### 2026-12-02
 
 - **Issue #258** (closed): Share the native DRC report path check between the two runners
