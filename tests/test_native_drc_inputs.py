@@ -2,12 +2,12 @@
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRUB_SCRIPT = ROOT / "layout" / "scrub_native_drc_report.py"
@@ -48,24 +48,20 @@ def write_stub_klt(path: Path) -> None:
         + """
 import json
 import os
-from pathlib import Path
 import shutil
 import sys
 
 if sys.argv[1:2] == ["--version"]:
     print("klt 0.0-stub")
 elif sys.argv[1:3] == ["pdk", "find"]:
-    print(
-        json.dumps(
-            {
-                "root": os.environ["PDK_ROOT"],
-                "assets": {"klayout": os.environ["STUB_KLAYOUT_DIR"]},
-            }
-        )
-    )
+    root = os.environ["PDK_ROOT"]
+    klayout = os.environ.get("STUB_KLAYOUT_DIR", f"{root}/sky130A/libs.tech/klayout")
+    print(json.dumps({"root": root, "assets": {"klayout": klayout}}))
 elif sys.argv[1:2] == ["drc"]:
-    out = Path(sys.argv[sys.argv.index("-o") + 1])
-    shutil.copy(os.environ["STUB_REPORT_SRC"], out)
+    if capture := os.environ.get("STUB_CAPTURE_DECK"):
+        shutil.copyfile(sys.argv[sys.argv.index("--deck-file") + 1], capture)
+    if src := os.environ.get("STUB_REPORT_SRC"):
+        shutil.copyfile(src, sys.argv[sys.argv.index("-o") + 1])
     sys.exit(int(os.environ.get("STUB_DRC_RC", "4")))
 else:
     sys.exit(f"unexpected klt args: {sys.argv[1:]}")
@@ -74,8 +70,8 @@ else:
     path.chmod(0o755)
 
 
-def setup_runner_workspace(root: Path) -> tuple[Path, Path, Path, Path]:
-    """Copy both runners and the shared scrubber into a temp workspace."""
+def setup_runner_workspace(root: Path) -> tuple[Path, Path, Path, dict[str, str]]:
+    """Copy both runners and the scrubber, and point them at the workspace stubs."""
     pkg_root = root / "stub_pkg"
     install_stub_env_provenance(pkg_root)
     write_stub_klt(root / "klt")
@@ -91,7 +87,16 @@ def setup_runner_workspace(root: Path) -> tuple[Path, Path, Path, Path]:
     shutil.copy(ROOT / "layout" / "glitch_filter" / "drc-native.sh", glitch_runner)
     for block in MR_BLOCKS:
         (layout_dir / block).mkdir()
-    return layout_dir, mr_runner, glitch_runner, pkg_root
+    env = {key: value for key, value in os.environ.items() if not key.startswith("STUB_")}
+    env.update(PATH=f"{root}:{env['PATH']}", PYTHONPATH=str(pkg_root))
+    return layout_dir, mr_runner, glitch_runner, env
+
+
+def stage_mr_deck(pdk: Path, deck_field: str) -> tuple[Path, dict[str, str]]:
+    deck = pdk / Path(deck_field).relative_to("$PDK_ROOT")
+    deck.parent.mkdir(parents=True, exist_ok=True)
+    deck.write_text("# stub deck\n")
+    return deck, {"PDK_ROOT": str(pdk), "STUB_KLAYOUT_DIR": str(deck.parent.parent)}
 
 
 def executable_tmpdir():
@@ -128,17 +133,18 @@ class NativeDrcInputs(unittest.TestCase):
 
             report = glitch / "drc.native.report.json"
             report.unlink()
-            missing = subprocess.run(cmd, capture_output=True, text=True)
+            missing = subprocess.run(cmd, check=False, capture_output=True, text=True)
             self.assertEqual(missing.returncode, 1)
             self.assertIn("missing layout/glitch_filter/drc.native.report.json", missing.stderr)
             shutil.copy(root / "layout/comparator/drc.native.report.json", report)
-            swapped = subprocess.run(cmd, capture_output=True, text=True)
+            swapped = subprocess.run(cmd, check=False, capture_output=True, text=True)
             self.assertEqual(swapped.returncode, 1)
             self.assertIn("native report input hash", swapped.stderr)
 
     def test_runner_uses_symlinked_active_deck(self):
         with executable_tmpdir() as tmp:
             root = Path(tmp)
+            _, mr_runner, _, env = setup_runner_workspace(root)
             pdk = root / "pdk"
             variant = root / "installed/sky130A"
             deck = Path("libs.tech/klayout/drc/sky130A_mr.drc")
@@ -147,45 +153,29 @@ class NativeDrcInputs(unittest.TestCase):
                 (directory / deck).write_text(contents)
             (pdk / "sky130A").symlink_to(variant, target_is_directory=True)
 
-            # Stand in for klt discovery and capture the actual file handed to DRC.
-            klt = root / "klt"
-            klt.write_text(f"#!{sys.executable}\n" + """
-import json, os, sys
-from pathlib import Path
-if sys.argv[1:3] == ["pdk", "find"]:
-    root = os.environ["PDK_ROOT"]
-    print(json.dumps({"root": root, "assets": {"klayout": root + "/sky130A/libs.tech/klayout"}}))
-elif sys.argv[1] == "drc":
-    deck = Path(sys.argv[sys.argv.index("--deck-file") + 1])
-    Path("selected-deck").write_text(deck.read_text())
-    sys.exit(1)
-""")
-            klt.chmod(0o755)
-            runner = root / "drc-native-mr.sh"
-            shutil.copy(ROOT / "layout" / runner.name, runner)
             # jq is not a guard prerequisite: a jq that always fails proves the
             # runner does not need it.
             jq = root / "jq"
             jq.write_text("#!/bin/sh\nexit 127\n")
             jq.chmod(0o755)
-            block = root / "comparator"
-            block.mkdir()
-            env = dict(os.environ, PDK_ROOT=str(pdk), PATH=f"{root}:{os.environ['PATH']}")
-            result = subprocess.run(["bash", runner, "comparator"], env=env)
+            capture = root / "selected-deck"
+            env.update(PDK_ROOT=str(pdk), STUB_CAPTURE_DECK=str(capture), STUB_DRC_RC="1")
+            cmd = ["bash", mr_runner, "comparator"]
+            result = subprocess.run(cmd, check=False, env=env)
             self.assertEqual(result.returncode, 1)
-            self.assertEqual((block / "selected-deck").read_text(), "active")
+            self.assertEqual(capture.read_text(), "active")
 
             (variant / deck).unlink()
-            (block / "selected-deck").unlink()
-            missing = subprocess.run(["bash", runner, "comparator"], env=env, capture_output=True)
+            capture.unlink()
+            missing = subprocess.run(cmd, check=False, env=env, capture_output=True)
             self.assertEqual(missing.returncode, 5)
-            self.assertFalse((block / "selected-deck").exists())
+            self.assertFalse(capture.exists())
 
     def test_shared_report_path_scrub_replays_committed_reports(self):
         self.assertTrue(SCRUB_SCRIPT.is_file(), f"missing shared script: {SCRUB_SCRIPT}")
         with executable_tmpdir() as tmp:
             root = Path(tmp)
-            layout_dir, mr_runner, glitch_runner, pkg_root = setup_runner_workspace(root)
+            layout_dir, mr_runner, glitch_runner, env = setup_runner_workspace(root)
             pdk = root / "pdk"
 
             # Glitch-filter runner: restores absolute klayout_binary and matches committed bytes.
@@ -196,13 +186,7 @@ elif sys.argv[1] == "drc":
             gf_src = root / "gf_raw.json"
             gf_src.write_text(json.dumps(gf_data, indent=2) + "\n")
 
-            env = dict(
-                os.environ,
-                PATH=f"{root}:{os.environ['PATH']}",
-                PYTHONPATH=str(pkg_root),
-                STUB_REPORT_SRC=str(gf_src),
-                STUB_DRC_RC="4",
-            )
+            env.update(STUB_REPORT_SRC=str(gf_src), STUB_DRC_RC="4")
             res = subprocess.run(
                 ["bash", glitch_runner],
                 check=False,
@@ -211,7 +195,9 @@ elif sys.argv[1] == "drc":
                 text=True,
             )
             self.assertEqual(res.returncode, 4, res.stderr)
-            self.assertEqual((layout_dir / "glitch_filter/drc.native.report.json").read_bytes(), gf_bytes)
+            self.assertEqual(
+                (layout_dir / "glitch_filter/drc.native.report.json").read_bytes(), gf_bytes
+            )
 
             # MR runner: restores absolute klayout_binary and absolute deck path for all three blocks.
             for block in MR_BLOCKS:
@@ -221,24 +207,15 @@ elif sys.argv[1] == "drc":
                 data["environment"]["klayout_binary"] = "/opt/klayout/bin/klayout"
                 deck_field = data["deck"]
                 self.assertTrue(deck_field.startswith("$PDK_ROOT/"), deck_field)
-                rel_deck = Path(deck_field.removeprefix("$PDK_ROOT/"))
-                deck_abs = pdk / rel_deck
-                deck_abs.parent.mkdir(parents=True, exist_ok=True)
-                deck_abs.write_text("# stub deck\n")
+                deck_abs, mr_env = stage_mr_deck(pdk, deck_field)
                 data["deck"] = str(deck_abs)
 
                 src = root / f"{block}_raw.json"
                 src.write_text(json.dumps(data, indent=2) + "\n")
-                block_env = dict(
-                    env,
-                    PDK_ROOT=str(pdk),
-                    STUB_KLAYOUT_DIR=str(deck_abs.parent.parent),
-                    STUB_REPORT_SRC=str(src),
-                )
                 res = subprocess.run(
                     ["bash", mr_runner, block],
                     check=False,
-                    env=block_env,
+                    env=dict(env, **mr_env, STUB_REPORT_SRC=str(src)),
                     capture_output=True,
                     text=True,
                 )
@@ -252,109 +229,51 @@ elif sys.argv[1] == "drc":
     def test_shared_report_path_scrub_rejects_unrelated_absolute_paths(self):
         self.assertTrue(SCRUB_SCRIPT.is_file(), f"missing shared script: {SCRUB_SCRIPT}")
         sentinel = b'{"sentinel": true}\n'
+
+        def assert_runner_rejects(cmd, env, target, leaked_path):
+            target.write_bytes(sentinel)
+            res = subprocess.run(cmd, check=False, env=env, capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("absolute host path(s)", res.stderr)
+            self.assertIn(leaked_path, res.stderr)
+            self.assertEqual(target.read_bytes(), sentinel)
+            self.assertEqual(list(target.parent.glob(".drc.native.*")), [])
+
         with executable_tmpdir() as tmp:
             root = Path(tmp)
-            layout_dir, mr_runner, glitch_runner, pkg_root = setup_runner_workspace(root)
-            pdk = root / "pdk"
-            base_env = dict(
-                os.environ,
-                PATH=f"{root}:{os.environ['PATH']}",
-                PYTHONPATH=str(pkg_root),
-                STUB_DRC_RC="4",
-            )
+            layout_dir, mr_runner, glitch_runner, base_env = setup_runner_workspace(root)
+            src = root / "raw.json"
+            base_env.update(STUB_REPORT_SRC=str(src), STUB_DRC_RC="4")
 
-            # glitch_filter rejects an unrelated absolute path and leaves prior report intact.
-            gf_target = layout_dir / "glitch_filter/drc.native.report.json"
-            gf_target.write_bytes(sentinel)
-            gf_data = json.loads((ROOT / "layout/glitch_filter/drc.native.report.json").read_text())
-            gf_data["environment"]["klayout_binary"] = "/opt/klayout/bin/klayout"
-            gf_data["file"]["path"] = "/home/tester/work/leak.gds"
-            gf_src = root / "gf_leak.json"
-            gf_src.write_text(json.dumps(gf_data, indent=2) + "\n")
-            res = subprocess.run(
-                ["bash", glitch_runner],
-                check=False,
-                env=dict(base_env, STUB_REPORT_SRC=str(gf_src)),
-                capture_output=True,
-                text=True,
-            )
-            self.assertNotEqual(res.returncode, 0)
-            self.assertIn("absolute host path(s)", res.stderr)
-            self.assertEqual(gf_target.read_bytes(), sentinel)
-            self.assertEqual(list((layout_dir / "glitch_filter").glob(".drc.native.*")), [])
-
-            # glitch_filter also rejects an absolute deck path (only MR runner normalizes deck).
-            gf_deck_data = json.loads((ROOT / "layout/glitch_filter/drc.native.report.json").read_text())
-            gf_deck_data["deck"] = "/opt/pdk/sky130A/libs.tech/klayout/drc/sky130A.lydrc"
-            gf_deck_src = root / "gf_abs_deck.json"
-            gf_deck_src.write_text(json.dumps(gf_deck_data, indent=2) + "\n")
-            res = subprocess.run(
-                ["bash", glitch_runner],
-                check=False,
-                env=dict(base_env, STUB_REPORT_SRC=str(gf_deck_src)),
-                capture_output=True,
-                text=True,
-            )
-            self.assertNotEqual(res.returncode, 0)
-            self.assertIn("absolute host path(s)", res.stderr)
-            self.assertEqual(gf_target.read_bytes(), sentinel)
-
-            # MR blocks reject an unrelated absolute path and leave prior report intact.
-            for block in MR_BLOCKS:
-                target = layout_dir / block / "drc.native.report.json"
-                target.write_bytes(sentinel)
-                data = json.loads((ROOT / "layout" / block / "drc.native.report.json").read_text())
-                rel_deck = Path(data["deck"].removeprefix("$PDK_ROOT/"))
-                deck_abs = pdk / rel_deck
-                deck_abs.parent.mkdir(parents=True, exist_ok=True)
-                deck_abs.write_text("# stub deck\n")
-                data["environment"]["klayout_binary"] = "/opt/klayout/bin/klayout"
-                data["deck"] = str(deck_abs)
-                data["file"]["path"] = "/home/tester/work/leak.gds"
-
-                src = root / f"{block}_leak.json"
-                src.write_text(json.dumps(data, indent=2) + "\n")
-                block_env = dict(
-                    base_env,
-                    PDK_ROOT=str(pdk),
-                    STUB_KLAYOUT_DIR=str(deck_abs.parent.parent),
-                    STUB_REPORT_SRC=str(src),
-                )
-                res = subprocess.run(
-                    ["bash", mr_runner, block],
-                    check=False,
-                    env=block_env,
-                    capture_output=True,
-                    text=True,
-                )
-                self.assertNotEqual(res.returncode, 0, block)
-                self.assertIn("absolute host path(s)", res.stderr)
-                self.assertEqual(target.read_bytes(), sentinel)
-                self.assertEqual(list((layout_dir / block).glob(".drc.native.*")), [])
-
-            # MR runner rejects an absolute deck path that does not match the selected deck.
-            comp_target = layout_dir / "comparator/drc.native.report.json"
-            comp_data = json.loads((ROOT / "layout/comparator/drc.native.report.json").read_text())
-            rel_deck = Path(comp_data["deck"].removeprefix("$PDK_ROOT/"))
-            deck_abs = pdk / rel_deck
-            comp_data["deck"] = "/other/pdk/sky130A_mr.drc"
-            comp_src = root / "comparator_wrong_deck.json"
-            comp_src.write_text(json.dumps(comp_data, indent=2) + "\n")
-            res = subprocess.run(
-                ["bash", mr_runner, "comparator"],
-                check=False,
-                env=dict(
-                    base_env,
-                    PDK_ROOT=str(pdk),
-                    STUB_KLAYOUT_DIR=str(deck_abs.parent.parent),
-                    STUB_REPORT_SRC=str(comp_src),
+            # All MR blocks take the same rejection path. Replay checks each block's report.
+            for block, cmd, wrong_deck in (
+                (
+                    "glitch_filter",
+                    ["bash", glitch_runner],
+                    "/opt/pdk/sky130A/libs.tech/klayout/drc/sky130A.lydrc",
                 ),
-                capture_output=True,
-                text=True,
-            )
-            self.assertNotEqual(res.returncode, 0)
-            self.assertIn("absolute host path(s)", res.stderr)
-            self.assertEqual(comp_target.read_bytes(), sentinel)
+                ("comparator", ["bash", mr_runner, "comparator"], "/other/pdk/sky130A_mr.drc"),
+            ):
+                target = layout_dir / block / "drc.native.report.json"
+                committed = (ROOT / "layout" / block / target.name).read_bytes()
+                data = json.loads(committed)
+                env = base_env
+                if block == "comparator":
+                    deck, mr_env = stage_mr_deck(root / "pdk", data["deck"])
+                    data["deck"] = str(deck)
+                    env = dict(base_env, **mr_env)
+
+                with self.subTest(block=block, field="file.path"):
+                    data["environment"]["klayout_binary"] = "/opt/klayout/bin/klayout"
+                    data["file"]["path"] = "/home/tester/work/leak.gds"
+                    src.write_text(json.dumps(data))
+                    assert_runner_rejects(cmd, env, target, data["file"]["path"])
+
+                with self.subTest(block=block, field="deck"):
+                    data = json.loads(committed)
+                    data["deck"] = wrong_deck
+                    src.write_text(json.dumps(data))
+                    assert_runner_rejects(cmd, env, target, wrong_deck)
 
     def test_scrub_script_requires_deck_and_pdk_root_together(self):
         self.assertTrue(SCRUB_SCRIPT.is_file(), f"missing shared script: {SCRUB_SCRIPT}")
@@ -379,38 +298,22 @@ elif sys.argv[1] == "drc":
     def test_both_runners_delegate_to_shared_scrub_script(self):
         with executable_tmpdir() as tmp:
             root = Path(tmp)
-            write_stub_klt(root / "klt")
-            layout_dir = root / "layout"
-            layout_dir.mkdir()
-            mr_runner = layout_dir / "drc-native-mr.sh"
-            shutil.copy(ROOT / "layout" / "drc-native-mr.sh", mr_runner)
-            glitch_dir = layout_dir / "glitch_filter"
-            glitch_dir.mkdir()
-            glitch_runner = glitch_dir / "drc-native.sh"
-            shutil.copy(ROOT / "layout" / "glitch_filter" / "drc-native.sh", glitch_runner)
-            (layout_dir / "comparator").mkdir()
+            layout_dir, mr_runner, glitch_runner, env = setup_runner_workspace(root)
 
             marker = root / "scrub-calls.jsonl"
             (layout_dir / SCRUB_SCRIPT.name).write_text(
-                f"import json, sys\n"
+                "import json, sys\n"
                 f"with open({str(marker)!r}, 'a', encoding='utf-8') as f:\n"
                 f"    f.write(json.dumps(sys.argv[1:]) + '\\n')\n"
             )
 
             pdk = root / "pdk"
-            deck_abs = pdk / "sky130A/libs.tech/klayout/drc/sky130A_mr.drc"
-            deck_abs.parent.mkdir(parents=True)
-            deck_abs.write_text("# stub deck\n")
+            deck_abs, mr_env = stage_mr_deck(
+                pdk, "$PDK_ROOT/sky130A/libs.tech/klayout/drc/sky130A_mr.drc"
+            )
             src = root / "dummy.json"
             src.write_text("{}\n")
-            env = dict(
-                os.environ,
-                PATH=f"{root}:{os.environ['PATH']}",
-                PDK_ROOT=str(pdk),
-                STUB_KLAYOUT_DIR=str(deck_abs.parent.parent),
-                STUB_REPORT_SRC=str(src),
-                STUB_DRC_RC="0",
-            )
+            env.update(mr_env, STUB_REPORT_SRC=str(src), STUB_DRC_RC="0")
 
             res_gf = subprocess.run(
                 ["bash", glitch_runner], check=False, env=env, capture_output=True, text=True
