@@ -173,7 +173,8 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
   at its recorded provenance until a design change passes the row in a
   qualifying on-pin run.
   The item 9 cold-start inventory (`sim/inventory.json`) and its attestation
-  (`evidence/item9.json`) retain the earlier declaration of 46 pending the
+  (`evidence/item9.json`) retain the earlier declaration of 46. The signoff
+  manifest does not cite that attestation, so item 9 grades `unmet` pending the
   [fresh cold start in #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272).
   The schematic netlister is xschem 3.4.7. CI uses klayout-tools 0.8.0 for
   signoff. Simulation records identify the klt client used for each run.

@@ -6,10 +6,6 @@
       "file": "evidence/item1.json",
       "content_hash": "sha256:3e2914d9849a3c33b5bb2fea021457b72ada307283b3c9965a6f088538e8b59f"
     },
-    "9": {
-      "file": "evidence/item9.json",
-      "content_hash": "sha256:2c824e5713b473b1b44a4b9b8db3040689727ffcdc5190feae5c4dd57436282a"
-    },
     "10": {
       "file": "evidence/item10.json",
       "content_hash": "sha256:f50728952a1415a08274cfe4aa0a01c3c3c22b46bf3a0379724a488a48a82ebb"

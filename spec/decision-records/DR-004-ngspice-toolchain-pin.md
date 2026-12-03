@@ -48,11 +48,15 @@ committed filter records flag the graded 10 ns and 50 ns droops at every level.
 
 1. **Pin ngspice 47.** The `ngspice` field in `sim/toolchain.json` is the
    authoritative simulator major for the local records and new passing row
-   grades. The item 9 inventory
-   still declares ngspice 46. Its attestation copies that declaration and
-   records a successful testbench cold start. CI's `--check` carries forward
-   that local-only result. Issue #272 tracks the fresh cold start, including
-   its four batch rail-model cases, needed to attest item 9 at 47.
+   grades. The item 9 inventory still declares ngspice 46, and its attestation
+   copies that declaration. Because the declaration predates the pin, the
+   signoff manifest no longer cites `evidence/item9.json`, and the signoff
+   report grades item 9 `unmet` (`no_evidence`) until the fresh cold start
+   described below is recorded. The historical attestation stays in the tree
+   as evidence of the earlier local cold start at 46, and CI still checks that
+   it reproduces. Issue #272 tracks the fresh cold start, including its four
+   batch rail-model cases. Item 9 is re-cited only after the inventory,
+   attestation and signoff are updated together at 47.
    [Item 9 inventory](../../sim/inventory.json), [attested evidence](../../evidence/item9.json)
    and [cold-start follow-up](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
 2. **Use the version in the banner.** The 47p1 build prints `ngspice-47`.
@@ -124,6 +128,19 @@ negative control that demonstrably fails the same grade.
 [Row 5 design revision](https://github.com/2AMLogic/sky130-droop-detector/issues/166),
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
+
+The measured mean offset and the supply sensitivity are separate quantities.
+At level 0 in `fs_mm` the simulated mean was +104.9 mV at 3.3 V (see above).
+The two committed tt taps at level 0 (1.72852 V at 3.30 V, 1.65536 V at
+2.97 V) give a reference supply sensitivity of
+(1.72852 − 1.65536) / (3.30 − 2.97) = 0.222 V/V.
+The [error budget](../../design/row5-error-budget.md#5-combined-budget-and-the-binding-case)
+combines the process/mismatch box with the 2.97 V supply term. Its §5 table
+puts the lower edge at −180.59, −177.53, −173.08 and −168.27 mV for levels
+0–3 at `sf_mm`, 2.97 V. These are **estimates constructed from two
+simulations**, not a measurement of that corner. They explain a different part
+of the standing FAIL than the +104.9 mV mean offset above, and neither is a
+statistical row 5 verdict.
 
 The two appended ngspice-47 runs use an ideal comparator. At tt / 27 °C with
 the detector supply at 2.97 V, the reference-droop bench gives tap errors of
