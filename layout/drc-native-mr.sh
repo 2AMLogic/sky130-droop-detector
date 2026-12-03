@@ -12,7 +12,8 @@ set -euo pipefail
 block="${1:?usage: drc-native-mr.sh <block>}"
 case "$block" in comparator|flag_logic|threshold_ref) ;; *) echo "unsupported block: $block" >&2; exit 2 ;; esac
 
-cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$block"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$script_dir/$block"
 
 KLT_PY="$(head -n1 "$(command -v klt)" | sed 's/^#!//')"
 if [ ! -x "$KLT_PY" ]; then
@@ -41,28 +42,8 @@ klt drc --engine klayout "${pdk_args[@]}" --deck-file "$deck" \
   -o "$tmp_report" "$block.gds" > /dev/null || rc=$?
 case "$rc" in 0|3|4) ;; *) exit "$rc" ;; esac
 
-"$KLT_PY" - "$tmp_report" "$deck" "$pdk_root" <<'PY'
-import json
-import sys
-from pathlib import Path
-
-from klayout_tools.env_provenance import find_absolute_path_fields
-
-path, deck, pdk_root = sys.argv[1:]
-with open(path) as handle:
-    report = json.load(handle)
-environment = report["environment"]
-binary = Path(environment["klayout_binary"])
-environment["klayout_binary"] = f"<KLAYOUT_BIN_DIR>/{binary.name}"
-# klt leaves the absolute deck path when the active symlink points outside the root.
-if report["deck"] == deck:
-    report["deck"] = f"$PDK_ROOT/{Path(deck).relative_to(pdk_root).as_posix()}"
-remaining = find_absolute_path_fields(report)
-if remaining:
-    raise SystemExit(f"absolute host path(s) still in {path}: {remaining}")
-with open(path, "w") as handle:
-    handle.write(json.dumps(report, indent=2) + "\n")
-PY
+"$KLT_PY" "$script_dir/scrub_native_drc_report.py" \
+  --deck "$deck" --pdk-root "$pdk_root" -- "$tmp_report"
 mv -- "$tmp_report" drc.native.report.json
 
 echo "$(klt --version): drc --engine klayout --pdk sky130A (sky130A_mr.drc feol/beol/offgrid) -> exit $rc"

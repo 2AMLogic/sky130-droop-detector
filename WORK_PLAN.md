@@ -4,12 +4,13 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T15:08:45Z (snapshot; compare against live labels)_
+_Generated: 2026-12-03T10:24:21Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#217**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#255**: feat: assemble detector_top from the four verified blocks *(held: champion ratification hold)*
+- **#269**: chore(loom): resync installed Loom to v0.20.78 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -62,7 +63,8 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 - **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence — closes #87
 - **#192**: chore(loom): resync to 0.20.44 and land the pricing.json rate card
-- **#217**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#255**: feat: assemble detector_top from the four verified blocks — closes #214 *(held: champion ratification hold)*
+- **#269**: chore(loom): resync installed Loom to v0.20.78 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -87,14 +89,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 2 |
 | Very important | 1 |
 | Important | 9 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
-| Held, no other bucket | 12 |
+| Held, no other bucket | 14 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 3 |
+| Approved PRs awaiting merge | 4 |
 | Curated | 6 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
