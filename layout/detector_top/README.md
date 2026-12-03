@@ -27,9 +27,17 @@ and git-ignored.
 
 ## Reproduce
 
-From the repository root with `klt` on PATH and sky130A installed. The recorded toolchain
-is klayout-tools `0.9.3.dev6991+g417c8a5bc30f`, KLayout Python `0.30.13`, and open_pdks
-`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`.
+Use sky130A from open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`.
+In an active Python virtual environment, install the producer used for this assembly.
+This revision fixes strict LVS replay when KLayout renumbers anonymous devices.
+[LVS replay fix](https://github.com/2AMLogic/klayout-tools/pull/8739)
+
+```sh
+python -m pip install 'klayout==0.30.13' \
+    'klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@8ee58cfe8783dd9ee7ce420bf71eff6dc13d6575'
+```
+
+Run the rebuild and checks from the repository root with that environment active.
 
 ```sh
 layout/detector_top/build.sh
@@ -133,9 +141,7 @@ eight pins, the schematic's port set.
 ## `klayout-tools` gaps filed
 
 - The stats report omits the raw input hash and producer versions. [klayout-tools#8844](https://github.com/2AMLogic/klayout-tools/issues/8844)
-- [`2AMLogic/klayout-tools#8716`](https://github.com/2AMLogic/klayout-tools/issues/8716):
-  a via ladder's intermediate pad at a `ports_from_labels` port (no `access`) merges with
-  another net's metal inside the port's own block, and the composition still reports
-  `routed: true`, `landed_on_block: true` with a clean `klt drc`; only `klt extract` sees
-  the short. Residual of #7325/#7343, which cover the pad against another block. Filed
-  with a standalone reproducer; the per-port `access` landing search is the workaround.
+- The original router accepted a via ladder whose intermediate pad shorted to another
+  net inside the port's own block. The pinned producer rejects that landing. The
+  assembly's explicit `access` search places the pad clear of the filter's `rc` track.
+  [Routing reproducer](https://github.com/2AMLogic/klayout-tools/issues/8716)

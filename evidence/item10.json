@@ -45,7 +45,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:f1c1ffe01528edbf44e9aaadebe35c70223be74d2d8a1309bee0b3db1d9116af"
+        "content_hash": "sha256:fc46e3a962d29713e080bcae63d0f701692bf18b53f42a25f72dff3c1f2a9ea6"
       },
       {
         "check": "present",

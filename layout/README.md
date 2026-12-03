@@ -78,14 +78,15 @@ ports of `design/detector_top.spice`. The stream is committed at
 `check_ports.py` discovers the four standalone blocks. The native DRC freshness
 check also covers the assembly. Its sources and reports are in `detector_top/`.
 
-One command regenerates and re-verifies it (exit 0 means every net routed,
-DRC clean, LVS match, both reports replay):
+Install the [pinned layout producer](detector_top/README.md#reproduce), then run the
+build from the repository root. Exit 0 means every net routed, curated DRC was
+clean, LVS matched and both reports replayed successfully.
 
 ```sh
 layout/detector_top/build.sh
 ```
 
-- **Producer**: klt `0.9.3.dev6991+g417c8a5bc30f`, KLayout `0.30.13`, sky130A
+- **Producer**: klt `0.9.3.dev7177+g8ee58cfe8783`, KLayout `0.30.13`, sky130A
   open_pdks `f6eeac7d`; recorded in `detector_top/compose.report.json` and
   `drc.report.json` (`provenance.klt_version`). The CI grader pin
   (`.github/klt-version`, `0.8.0`) is separate: it grades the item-2
@@ -99,11 +100,9 @@ layout/detector_top/build.sh
 - **Bounding box** measured on the layout spans x 1.35 … 196.44 µm and y 0 … 144.57 µm, giving
   195.09 × 144.57 µm = 28,204.16 µm²; the spec row 12 figure recorded in
   [`DR-003`](../spec/decision-records/DR-003-detector-area.md).
-- **Upstream `klayout-tools` reference**:
-  [klayout-tools#8716](https://github.com/2AMLogic/klayout-tools/issues/8716),
-  a via ladder's intermediate pad merging with a net inside its own block
-  while the composition reports `routed: true`; details in
-  `detector_top/README.md`.
+- The original router reported `routed: true` when a via ladder's intermediate
+  pad merged with another net inside its own block. The pinned producer rejects
+  that landing. [Routing reproducer](https://github.com/2AMLogic/klayout-tools/issues/8716)
 
 ## Native DRC evidence
 
@@ -118,7 +117,7 @@ and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 | `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
 | `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A.lydrc` (installed copy sets `FEOL = false`) | `f2aba876` | 0 markers, exit 4 `coverage_unknown` |
 | `threshold_ref` | `layout/drc-native-mr.sh threshold_ref` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `52bf5283` (dev build) | 0 markers, exit 4 `coverage_unknown` |
-| `detector_top` | `layout/drc-native-mr.sh detector_top` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `417c8a5b` | 1 `capm.2b_a` in `glitch_filter`, exit 3 `violations` |
+| `detector_top` | `layout/drc-native-mr.sh detector_top` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `8ee58cfe` | 1 `capm.2b_a` in `glitch_filter`, exit 3 `violations` |
 
 - A zero-marker report describes only the deck and options that ran. The
   default `sky130A.lydrc` on `flag_logic` gives 1 `m3.3ab` + 1 `m4.5ab`

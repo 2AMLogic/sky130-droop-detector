@@ -201,19 +201,19 @@ The block manifest is
 [`manifests/sky130-droop-detector.json`](manifests/sky130-droop-detector.json)
 and the committed verdict of record is
 [`manifests/sky130-droop-detector.signoff.json`](manifests/sky130-droop-detector.signoff.json).
-Items without cited evidence are honestly `unmet` (`tier: null`); the
-committed record grades **2 of 11 T1 items `met`** — items 1 and 10. Item 1
-(design sources) is attested by `klt signoff --attest 1` from
-[`attest/item1.json`](attest/item1.json) into
-[`evidence/item1.json`](evidence/item1.json). Item 10 (repo hygiene) is
-attested the same way by `klt signoff --attest 10` from
-[`attest/item10.json`](attest/item10.json) into
-[`evidence/item10.json`](evidence/item10.json), and item 10 is the one CI
-re-runs with `--check`; item 1's evidence is committed but not re-attested in
-CI.
-The `klayout-tools` version is pinned in
-[`.github/klt-version`](.github/klt-version); CI fails if the record drifts
-from a fresh render. To regenerate it:
+The committed record grades **4 of 11 T1 items `met`**. The overall tier is
+still `null`.
+
+| T1 item | Attestation input | Committed evidence |
+| --- | --- | --- |
+| 1 · Design sources | [Source inventory](attest/item1.json) | [Item 1](evidence/item1.json) |
+| 2 · Layout | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
+| 9 · Testbenches shipped | [Testbench inventory](sim/inventory.json) | [Item 9](evidence/item9.json) |
+| 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
+
+CI re-attests items 9 and 10 with `--check` and compares a fresh signoff
+record byte for byte with the committed verdict. To regenerate the record,
+use the [CI grader pin](.github/klt-version).
 
 ```
 uvx --from "klayout-tools==$(cat .github/klt-version)" klt signoff --manifest manifests/sky130-droop-detector.json --format json > manifests/sky130-droop-detector.signoff.json

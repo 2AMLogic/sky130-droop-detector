@@ -9,10 +9,9 @@
 #   klt economy      -> economy.report.json (plan-view utilization and whitespace)
 #   replay           -> klt drc/lvs --check <report> --rerun
 #
-# Needs klt on PATH and a discoverable sky130A install (klt pdk list). Every
-# step runs locally and takes well under a minute. Exit 0 means: regenerated,
-# every net routed, DRC clean, LVS match and both reports replay. Any other
-# exit names the failing step.
+# Use the producer pinned in this directory's README and a discoverable
+# sky130A install (klt pdk list). Exit 0 means every net routed, curated
+# DRC passed, LVS matched and both reports replayed successfully.
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

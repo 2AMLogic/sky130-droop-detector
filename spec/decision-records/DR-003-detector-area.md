@@ -95,7 +95,7 @@ Python module installed. It remeasures the committed stream, compares the
 statistics to the report and checks the definition, displayed values and SHA-256
 in the table above. CI runs this test after installing its pinned klt package.
 
-The producer was klt `0.9.3.dev6991+g417c8a5bc30f` with KLayout Python
+The producer was klt `0.9.3.dev7177+g8ee58cfe8783` with KLayout Python
 `0.30.13`. The assembly used open_pdks `f6eeac7d` (sky130A). The geometry
 digest in the stats report is `sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b`.
 T1 item 2 records the build command and the byte hash from an independent
