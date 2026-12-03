@@ -34,19 +34,21 @@ stimulus.
 |---|---:|---:|---:|---|
 | `tb_false_flag`, W1 settled rail, graded case (V) | 1.7955..1.7995 | 1.8004..1.8006 | 1.8004..1.8006 | [Nov 5](../../sim/tb_false_flag/records/2026-11-05-tb_false_flag-tt.txt) / [Nov 14](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt) |
 | `tb_false_flag`, reported load-step excursion (V) | 1.6061..1.9262 | 1.6074..1.9273 | 1.6074..1.9273 | [Nov 5](../../sim/tb_false_flag/records/2026-11-05-tb_false_flag-tt.txt) / [Nov 14](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt) |
-| `tb_latency`, row 6 level 2 high start / worst envelope latency (ns) | 4.811 / 4.9594 | 4.810 / 4.9593 | 3.102 / 3.1906 | [Nov 5](../../sim/tb_latency/records/2026-11-05-tb_latency-tt.txt) / [Nov 14](../../sim/tb_latency/records/2026-11-14-tb_latency-tt.txt) |
+| `tb_latency`, row 6 level 2 high start / worst envelope latency (ns), 100 mV overdrive through the full flag path including the filter | 4.811 / 4.9594 | 4.810 / 4.9593 | 3.102 / 3.1906 | [Nov 5](../../sim/tb_latency/records/2026-11-05-tb_latency-tt.txt) / [Nov 14](../../sim/tb_latency/records/2026-11-14-tb_latency-tt.txt) |
 | `tb_supply_headroom`, level 1 live maximum at 2.97 V, zero sag (V) | 1.6158 | 1.6159 | 1.6447 | [Nov 5](../../sim/tb_supply_headroom/records/2026-11-05-tb_supply_headroom-tt.txt) / [Nov 14](../../sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt.txt) |
 | `tb_filter`, level 0 post-droop maximum (V) | 7.1589E-10 | 7.15889E-10 | −4.12708E-08 | [Nov 5](../../sim/tb_filter/records/2026-11-05-tb_filter-tt.txt) / [Nov 14](../../sim/tb_filter/records/2026-11-14-tb_filter-tt.txt) |
+| `tb_filter`, level 0 peak on `live` during a 2 ns droop (V) | 2.00465E-09 (unflagged) | Unreported | 1.48258 (flagged) | [Nov 5](../../sim/tb_filter/records/2026-11-05-tb_filter-tt.txt) / [Nov 14](../../sim/tb_filter/records/2026-11-14-tb_filter-tt.txt) |
 
-The filter rerun agrees with the earlier value at the earlier record's
-printed precision. Its post-resize result has a different sign. Both
-committed filter records flag 10 ns and 50 ns droops at every level. The
-reported 2 ns stretch case at level 0 changed after the resize.
+All three post-droop maxima are numerical zero at this scale (under 100 nV
+in magnitude against a 0.36 V VOL limit). During the 2 ns stretch pulse,
+the resized detector crossed the 1.44 V VOH threshold at level 0. Both
+committed filter records flag the graded 10 ns and 50 ns droops at every level.
 
 ## Decision
 
-1. **Pin ngspice 47.** The `ngspice` field in `sim/toolchain.json` records the
-   simulator version reported for these local runs. The item 9 inventory
+1. **Pin ngspice 47.** The `ngspice` field in `sim/toolchain.json` is the
+   authoritative simulator major for the local records and new passing row
+   grades. The item 9 inventory
    still declares ngspice 46. Its attestation copies that declaration and
    records a successful testbench cold start. CI's `--check` carries forward
    that local-only result. Issue #272 tracks the fresh cold start, including
@@ -69,8 +71,9 @@ reported 2 ns stretch case at level 0 changed after the resize.
    both simulator versions used the same circuit and pinned models at tt / 27 °C.
    [Earlier reference-droop record](../../sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt)
    and [earlier threshold-select record](../../sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt)
-4. **Grade with the engine that ran the deck.** Every graded row requires
-   the PDK and ngspice 47 specified in the target spec's PVT corner box.
+4. **Grade with the engine that ran the deck.** To mark a row `met`, use the
+   pinned PDK and exactly ngspice major 47. This gives all new passing T1
+   rows a common simulator major.
    For a local simulation the record header captures the executing ngspice.
    For a batch job the same header captures ngspice on the submitting host.
    The November 15 rail-model record stamps `ngspice-47` in its header. Its
@@ -78,12 +81,12 @@ reported 2 ns stretch case at level 0 changed after the resize.
    The bench reports those four results without grading them.
    [Rail-model record](../../sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt)
 
-   A batch grade needs worker reports identifying engine 47 and the pinned
-   models for all cases used in the grade. If the engine is 46 or unknown,
-   retain the result at its recorded provenance. The full PVT grade and the
-   resized detector's row 5 grade remain pending qualifying runs under
-   [the corner campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/34)
-   and [the Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35).
+   For a batch pass, worker reports must identify engine 47 and the pinned
+   models for every case supporting the claim. A missing or off-pin worker
+   version leaves a pass claim pending an on-pin run. A measured off-pin
+   FAIL stands as a disclosed FAIL at its recorded provenance until the
+   revised design passes the row in a qualifying on-pin run. The full PVT
+   campaign is tracked in [#34](https://github.com/2AMLogic/sky130-droop-detector/issues/34).
 
    klayout-tools 0.8.0 is the release used for signoff. The November 6 Monte
    Carlo record identifies a 0.9.2 development build of the klt submission
@@ -93,20 +96,34 @@ reported 2 ns stretch case at level 0 changed after the resize.
 
 ## Not relaxed
 
-Issue #87 reports that all twelve local benches exited zero and that the
-simulator comparison flipped no graded verdict. Both committed W1 rail
-ranges lie inside the 1.764..1.836 V normal window, and both records report
-zero flags in the graded cases. Both worst envelope latencies meet the
-row 6 target of < 5 ns at this corner.
+The committed same-circuit 46/47 pairs for `smoke`, `tb_ref_droop` and
+`tb_threshold_select` have byte-identical `results:` sections. The broader
+claim that all twelve local benches exited zero with the same verdict comes
+from #87's unarchived 47p1 reruns on the pre-resize design. The November 5
+and 14 records show that both W1 rail ranges lie inside the 1.764..1.836 V
+normal window, both false-flag runs report zero flags in the graded cases,
+and both worst envelope latencies meet the row 6 target of < 5 ns at this
+corner. Those records span the resize.
 
-**Row 5 (threshold accuracy).** In the November 6 batch Monte Carlo simulation
-of the pre-resize detector, all 24 level/section combinations failed the
-untrimmed ±27 mV, 3σ target (engine 46, 27 °C, 3.3 V, 300 draws per
-combination, seed 20261105). Issue #35 tracks the Monte Carlo campaign needed
-to grade the resized detector under DR-002.
-[November 6 record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt),
-[row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md),
-and [campaign for the resized detector](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
+**Row 5 (threshold accuracy) remains a design FAIL.** All 24 level/section
+combinations failed the untrimmed ±27 mV, 3σ target in the November 6
+`tb_threshold_mc` simulation (pre-resize detector, worker engine 46, 27 °C,
+3.3 V, seed 20261105). The 20 mismatch-only cases had σ of 12.21–13.28 mV.
+Even a perfectly centered trip point needs σ ≤ 9 mV. At level 0 in `fs_mm`,
+the mean was 1.8329 V, 104.9 mV above the 1.728 V nominal and outside the
+±54 mV fallback. At 300 draws per combination, item 6 also reported
+`sample_size=insufficient` in 14/24 cases and `neg_control=not_detected`
+in 12/24. [November 6 record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
+
+The resize in `1dadde4` kept the `threshold_ref` devices, comparator input
+pair XM3/XM4 and bias leg XR1/XM1, and narrowed the XM5/XM6 mirror from
+4 to 2 µm per device. Re-measurement alone cannot correct the mismatch
+or corner spread. Issue #166 tracks the design revision. Once it lands,
+#35 must qualify it on-pin under DR-002 with converged sample sizes and a
+negative control that demonstrably fails the same grade.
+[Row 5 design revision](https://github.com/2AMLogic/sky130-droop-detector/issues/166),
+[qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
+and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
 The two appended ngspice-47 runs use an ideal comparator. At tt / 27 °C with
 the detector supply at 2.97 V, the reference-droop bench gives tap errors of
@@ -116,6 +133,11 @@ single-corner observation isolates the reference's supply sensitivity. Both
 reference records explicitly withhold a statistical row 5 verdict.
 [Reference-droop record](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
 
+For scale, TI specifies ±2% falling-threshold accuracy for the 1.8 V
+TLV840 (±36 mV). The simulated reference errors at this corner are
+1.87–2.02 times that limit in magnitude.
+[TLV840 electrical characteristics](https://www.ti.com/lit/ds/symlink/tlv840.pdf)
+
 ## Rejected alternatives
 
 - **Pin `47p1`.** The banner and the local record headers identify version 47.
@@ -124,7 +146,9 @@ reference records explicitly withhold a statistical row 5 verdict.
   environment while the nine existing records already identify version 47.
 - **Re-run all twelve local benches.** Nine already have records at 47 and
   the other three now have dated records at that version.
-- **Treat 47 as a minimum supported version.** A floor answers which future
-  simulators a runner may accept. This field identifies the version associated
-  with the cited measurements. The sibling project adopted a floor for its
-  runner's admission check. [gf180-ldo DR-0043](https://github.com/2AMLogic/gf180-ldo/blob/dd46a607efb88d9f268833da4de2e9d2b78cc0f8/spec/decision-records/DR-0043-ngspice-pin-is-a-major-version-floor-not-an-exact-version.md)
+- **Treat 47 as a minimum supported version.** The fleet floor in gf180-ldo
+  DR-0043 lets its runner execute with any known major ≥ 46. No runner in
+  `sim/` reads `sim/toolchain.json` to admit jobs. Here, exact major 47
+  identifies the reference measurements and keeps new passing T1 row grades
+  comparable across benches. A later major can run a diagnostic and record
+  its own banner. [gf180-ldo DR-0043](https://github.com/2AMLogic/gf180-ldo/blob/dd46a607efb88d9f268833da4de2e9d2b78cc0f8/spec/decision-records/DR-0043-ngspice-pin-is-a-major-version-floor-not-an-exact-version.md)
