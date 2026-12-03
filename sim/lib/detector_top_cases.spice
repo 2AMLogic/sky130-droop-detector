@@ -1,0 +1,31 @@
+* detector_top_cases.spice: the one case deck (DUT fixture) of the three dynamic benches of
+* design/detector_top.spice -- tb_latency (spec row 6), tb_min_width (row 7) and
+* tb_supply_headroom (row 2). It is a template, not a runnable deck: each bench driver
+* (sim/tb_<bench>/run.sh) reads it from here the way it reads sim/lib/pdk_pin.sh, fills in the
+* pinned model lib (section tt) and the netlist at the .lib / .include placeholders below, and
+* generates its own cases into the .control block at __CASES__. The stimulus, the t = 0
+* reference and the pass rule of each bench are that driver's (its header and record say them);
+* a change to the fixture is made here, once, for all three.
+* Fixture: detector supply 3.3 V (Vdd; tb_supply_headroom alters it per case), monitored rail
+* = BEHAVIOURAL ENVELOPE (assumption, spec "Rail model" form 2) loaded by 1 kohm (Rrail), both
+* threshold selects and CLR at 0 V (every case alters Vs0 / Vs1), output flag `live` (comparator +
+* glitch filter + flag logic) with a 100 fF load (assumption). sim/lib/ngspice_run.sh forces the
+* repo thread cap into the .control block of the assembled deck.
+.lib "__PDK_LIB__" tt
+.include "__NETLIST__"
+.temp 27
+
+Vdd vdd33 0 3.3
+Vrail rail 0 1.8
+Rrail rail 0 1k
+Vs0 s0 0 0
+Vs1 s1 0 0
+Vclr clr 0 0
+Xdut rail s0 s1 clr vdd33 0 live sticky detector_top
+Cl live 0 100f
+
+.control
+__CASES__
+quit
+.endc
+.end

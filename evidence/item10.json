@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 48/48 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 55/55 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 48,
-    "passed_count": 48,
+    "check_count": 55,
+    "passed_count": 55,
     "checks": [
       {
         "check": "present",
@@ -24,7 +24,7 @@
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:0aec943695862887b3d9215aa38f4ecc71d72ae5496bc430a341671cc1997ae1"
+        "content_hash": "sha256:31139439ae04996cbb99e597f4b0c31bfed2d22914b82e613f9b2133113614cc"
       },
       {
         "check": "present",
@@ -52,14 +52,21 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:391ba40882ac961baf652f90c147a497779d804b919a62b6bb1e8ad4a4e3af08"
+        "content_hash": "sha256:8258fe2fe24e184aa778ec6f2f6f20c4aeb07433844d9f7b7bc4323eeee0b64b"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:2e780bf7b58c64d5718caf83571ef10731d5d005b46660f5246bab99f053e79f"
+        "content_hash": "sha256:d5d0a689ef27275b4d9d2be8489ccf4b69121a83115b9a62ac6d4cf00d26a987"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "sim/lib/detector_top_cases.spice",
+        "passed": true,
+        "content_hash": "sha256:d892886985079eb47b6a5a40cbb4696f291181351c041e9546bb72ac05877e2c"
       },
       {
         "check": "present",
@@ -214,6 +221,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "levels-load-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_levels_load.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "rail-envelope-rail-envelope-compiles",
         "argv": [
           "python3",
@@ -247,6 +267,19 @@
           "bash",
           "-n",
           "sim/smoke/run.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "smoke-results-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_smoke_results.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -538,6 +571,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "ngspice-result-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_require_results.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "item10-inventory-coverage-guard",
         "argv": [
           "python3",
@@ -586,6 +632,45 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "flag-logic-layout-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_flag_logic_layout.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "native-drc-fresh-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_native_drc_fresh.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "native-drc-input-selection",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_native_drc_inputs.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -599,7 +684,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:c729df425cddda4478564fb2681d36443ab5cbb4b04f603b304c8416442d9d2e"
+      "content_hash": "sha256:f50728952a1415a08274cfe4aa0a01c3c3c22b46bf3a0379724a488a48a82ebb"
     }
   }
 }

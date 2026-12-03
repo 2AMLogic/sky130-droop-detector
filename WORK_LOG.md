@@ -5,8 +5,55 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **Issue #265** (closed): Consolidate duplicate runner harnesses and boilerplate in tests/test_native_drc_inputs.py
+- **PR #266**: refactor: share native DRC runner fixtures and rejection checks
+
+### 2026-12-02
+
+- **Issue #258** (closed): Share the native DRC report path check between the two runners
+- **PR #259**: refactor(layout): share native DRC report path check between runners
+- **Issue #252** (closed): Validate threshold voltages in jq and remove the shell character check
+- **PR #254**: fix: refuse a non-numeric or unparseable threshold table in levels_load
+- **Issue #244** (closed): Reject malformed ngspice measurements before writing the smoke record
+- **PR #248**: fix: reject malformed smoke measurements before they reach the record
+- **Issue #245** (closed): Simplify layout/comparator/generate.py: remove unused via1_pad flags and deduplicate repeated generation/routing blocks
+- **PR #250**: refactor: dedupe comparator generator, drop dead via1_pad flags
+- **Issue #247** (closed): Simplify layout/flag_logic/generate.py: remove dead code and deduplicate PMOS well-group placement
+- **PR #249**: refactor(flag_logic): drop dead code and share PMOS well-group placement
+- **Issue #230** (closed): Commit native-PDK DRC evidence for every block layout, not just glitch_filter
+- **PR #232**: Add native-deck DRC reports and freshness guard for block layouts
+- **Issue #237** (closed): Validate the entire numeric RESULT value in sim/lib/ngspice_run.sh
+- **PR #241**: fix: validate the first complete ngspice result before recording
+- **Issue #238** (closed): Document the shared port check in layout/glitch_filter/README.md
+- **PR #240**: docs: add port-check command to glitch-filter README
+- **Issue #212** (closed): Layout 3/5 (threshold_ref): commit DRC/LVS-clean reference, matched tap ladder and mux GDS
+- **PR #239**: feat: add verified threshold reference layout and matched tap ladder
+- **PR #236**: refactor: consolidate GDS port checks into layout/check_ports.py
+- **Issue #234** (closed): Dedupe standalone GDS port-extraction checks into one layout/check_ports.py
+- **PR #235**: fix: validate tb_flag_logic results with shared require_results
+- **Issue #221** (closed): Remove hand-rolled result check in tb_flag_logic: use require_results from ngspice_run.sh
+- **PR #216**: feat(layout): DRC/LVS-clean flag_logic block layout
+- **Issue #211** (closed): Layout 2/5 (flag_logic): commit DRC/LVS-clean flag_logic GDS
+- **PR #226**: docs: index the comparator layout and its signoff results
+- **PR #220**: feat: add klt-generated glitch_filter layout with DRC/LVS evidence
+- **Issue #224** (closed): layout/README.md per-block index omits the already-landed comparator block
+- **Issue #210** (closed): Layout 1/5 (glitch_filter): re-probe layout-plan execute and commit DRC/LVS-clean GDS
+- **PR #218**: feat(layout): add DRC/LVS-clean sky130A comparator block layout
+- **Issue #213** (closed): Layout 4/5 (comparator): commit DRC/LVS-clean comparator GDS
+
+### 2026-12-01
+
+- **PR #205**: refactor(sim): share one detector_top case deck across three benches
+- **Issue #204** (closed): Remove the per-bench copies of the detector_top case deck: the tb_latency, tb_min_width and tb_supply_headroom decks are byte-identical
+
 ### 2026-11-30
 
+- **PR #202**: perf: compute fixture populations once per group, not per draw
+- **Issue #187** (closed): Generate each Monte Carlo fixture population once per group
+- **Issue #190** (closed): Resync strands .loom/pricing.json: the landing allowlist omits it
+- **Issue #188** (closed): create-pr.sh exits 126 on the workers: installed Loom 0.19.1306 passes a 138 KB config tier as one jq argument
 - **PR #198**: chore(loom): resync installed Loom to v0.20.59
 
 ### 2026-11-29

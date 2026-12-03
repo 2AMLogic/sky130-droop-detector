@@ -3,8 +3,10 @@
 Guards the deduplication of #85. Two halves, because an absence check alone can be
 satisfied by deleting the policy entirely:
 
-  1. No tracked file under sim/ outside sim/lib/ may set `num_threads` or
-     `OMP_NUM_THREADS` -- in a deck, a driver, or a deck generator. The effective knob
+  1. No tracked file under sim/ may set `num_threads` or `OMP_NUM_THREADS` -- in a deck,
+     a driver, or a deck generator -- except the policy files in sim/lib/ (`*.sh`). The
+     shared deck template sim/lib/detector_top_cases.spice lives in sim/lib/ but is a
+     deck, so it IS scanned. The effective knob
      is the in-deck `set num_threads`, which `ngspice_run` forces for every bench; a
      second copy in a bench can only disagree with it.
   2. sim/lib/ngspice_run.sh must still define SIM_NGSPICE_THREADS and still force it
@@ -22,9 +24,10 @@ out = subprocess.check_output(["git", "ls-files", "-z", "--", "sim/"], cwd=root)
 tracked = [os.fsdecode(p) for p in out.split(b"\0") if p]
 offenders = []
 for rel in tracked:
-    # sim/lib/ is where the policy belongs; prose cannot set a thread count, and sim/README.md
-    # is required to describe the policy, so .md is documentation rather than a second knob.
-    if rel.startswith("sim/lib/") or rel.endswith(".md"):
+    # sim/lib/*.sh is where the policy belongs; prose cannot set a thread count, and
+    # sim/README.md is required to describe the policy, so .md is documentation rather than
+    # a second knob. A deck in sim/lib/ (the shared *.spice template) is NOT exempt.
+    if (rel.startswith("sim/lib/") and not rel.endswith(".spice")) or rel.endswith(".md"):
         continue
     try:
         text = (root / rel).read_text(encoding="utf-8", errors="replace")
