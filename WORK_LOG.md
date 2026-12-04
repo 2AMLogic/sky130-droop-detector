@@ -5,6 +5,12 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-04
+
+- **Issue #30** (closed): T1 item 2 (layout): generated detector layout with area recorded
+- **Issue #214** (closed): Layout 5/5 (detector_top): top assembly, DRC/LVS check, row 12 area DR and T1 item 2 signoff
+- **PR #255**: feat: assemble detector_top from the four verified blocks
+
 ### 2026-12-03
 
 - **Issue #265** (closed): Consolidate duplicate runner harnesses and boilerplate in tests/test_native_drc_inputs.py
