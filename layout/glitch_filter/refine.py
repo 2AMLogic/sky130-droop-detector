@@ -69,7 +69,7 @@ def refine(src: str, dst: str) -> dict[str, int]:
     top = tops[0]
     extend_bottom_plate(layout)
 
-    renamed, dropped = port_labels.rewrite_port_labels(layout, top, PORTS)
+    renamed, dropped, _ = port_labels.rewrite_port_labels(layout, top, PORTS)
     missing = sorted(set(PORTS) - set(renamed))
     if missing:
         raise SystemExit(f"no top-level label found for port(s) {missing}")

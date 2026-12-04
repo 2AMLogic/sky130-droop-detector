@@ -14,6 +14,8 @@ and runs ``refine.py`` the way ``build.sh`` does:
 * the first port twice (on its own layer, and on another layer):
   ``detector_top`` rejects the duplicate and writes nothing;
   ``glitch_filter`` keeps both labels and counts two renames;
+* two different detector ports duplicated: the diagnostic names the
+  first port encountered twice;
 * the last port missing: both reject with their missing-port diagnostic
   and write nothing.
 
@@ -29,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 import klayout.db as db
 
@@ -76,6 +79,8 @@ def write_options() -> db.SaveLayoutOptions:
 def texts_for(module, block: str, case: str) -> list[tuple[str, int]]:
     """(string, LABEL_LAYERS index) of the top cell's labels for a case."""
     ports, internal = list(module.PORTS), BLOCKS[block]["internal"]
+    if case == "multiple_duplicates":
+        return [(name, 0) for name in ("vmon", "s0", "s0", "vmon", *ports[2:])]
     texts = [(name, i % len(LABEL_LAYERS)) for i, name in enumerate(ports + internal)]
     if case == "duplicate_same_layer":
         texts.append((ports[0], texts[0][1]))
@@ -152,12 +157,6 @@ def main() -> int:
             failures.append(message)
 
     refiners = {block: load_refiner(block) for block in BLOCKS}
-    for block, module in refiners.items():
-        shared = getattr(module, "port_labels", None)
-        check(
-            shared is not None and shared.rewrite_port_labels is port_labels.rewrite_port_labels,
-            f"{block}: refine.py does not use the shared rewrite",
-        )
 
     with tempfile.TemporaryDirectory(prefix="test-refine-") as tmp:
         work = Path(tmp)
@@ -233,12 +232,21 @@ def main() -> int:
                 data[6:34] == b"\x00\x1c\x01\x02" + bytes(24),
                 f"{block} valid: the stream carries timestamps",
             )
-            run(block, "valid")
+            dst.write_bytes(b"existing output must be replaced")
+            repeat = run(block, "valid")
             check(
-                output(block, "valid").read_bytes() == data,
-                f"{block} valid: a second run differs",
+                repeat.returncode == 0,
+                f"{block} second run: exit {repeat.returncode}, stderr {repeat.stderr!r}",
             )
-            summary, again = in_process(block, "valid")
+            check(dst.is_file() and dst.read_bytes() == data, f"{block} second run: output differs")
+            with patch.object(
+                port_labels, "rewrite_port_labels", wraps=port_labels.rewrite_port_labels
+            ) as rewrite:
+                summary, again = in_process(block, "valid")
+            check(
+                rewrite.call_count == 1,
+                f"{block}: expected one shared rewrite, got {rewrite.call_count}",
+            )
             if block == "detector_top":
                 want_summary = {"kept": {n: 1 for n in ports}, "dropped": dropped}
             else:
@@ -250,7 +258,10 @@ def main() -> int:
             check(summary == want_summary, f"{block} valid: in-process summary {summary!r}")
             check(again == data, f"{block} valid: in-process run differs from the command line")
 
-            for case in ("duplicate_same_layer", "duplicate_other_layer"):
+            duplicate_cases = {"duplicate_same_layer": first, "duplicate_other_layer": first}
+            if block == "detector_top":
+                duplicate_cases["multiple_duplicates"] = "s0"
+            for case, repeated in duplicate_cases.items():
                 proc = run(block, case)
                 dst = output(block, case)
                 if block == "detector_top":
@@ -259,7 +270,7 @@ def main() -> int:
                         f"{block} {case}: exit {proc.returncode}, output written: {dst.exists()}",
                     )
                     check(
-                        proc.stderr == f"top cell carries more than one '{first}' label\n",
+                        proc.stderr == f"top cell carries more than one '{repeated}' label\n",
                         f"{block} {case}: stderr {proc.stderr!r}",
                     )
                     check(proc.stdout == "", f"{block} {case}: stdout {proc.stdout!r}")
@@ -304,7 +315,7 @@ def main() -> int:
             layout.read(str(BLOCKS[block]["committed"]))
             tops = [c.name for c in layout.top_cells()]
             before = read_labels(layout, cell)
-            counts, removed = port_labels.rewrite_port_labels(
+            counts, removed, _ = port_labels.rewrite_port_labels(
                 layout, layout.cell(cell), {n: n for n in ports.values()}
             )
             check(tops == [cell], f"{block} committed: top cells {tops}")

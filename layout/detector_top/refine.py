@@ -60,10 +60,9 @@ def refine(src: str, dst: str) -> dict[str, int]:
         raise SystemExit(f"expected one top cell named {CELL!r}, found {names}")
     top = tops[0]
 
-    kept, dropped = port_labels.rewrite_port_labels(layout, top, PORTS)
-    for port, count in kept.items():
-        if count > 1:
-            raise SystemExit(f"top cell carries more than one '{port}' label")
+    kept, dropped, first_repeat = port_labels.rewrite_port_labels(layout, top, PORTS)
+    if first_repeat is not None:
+        raise SystemExit(f"top cell carries more than one '{first_repeat}' label")
 
     missing = sorted(set(PORTS) - set(kept))
     if missing:

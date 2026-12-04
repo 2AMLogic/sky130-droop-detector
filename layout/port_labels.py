@@ -15,7 +15,7 @@ import klayout.db as db
 
 def rewrite_port_labels(
     layout: db.Layout, top: db.Cell, ports: dict[str, str]
-) -> tuple[dict[str, int], list[str]]:
+) -> tuple[dict[str, int], list[str], str | None]:
     """Reduce ``top``'s own labels to the port map ``ports``.
 
     ``ports`` maps the text of a top-level label to the port name it becomes.
@@ -24,12 +24,14 @@ def rewrite_port_labels(
     Shapes that are not text, and labels inside instanced cells, are
     untouched.
 
-    Returns ``(counts, dropped)``: ``counts`` maps each matched label text to
-    the number of labels that carried it, in order of first appearance, and
-    ``dropped`` lists the removed texts in traversal order.
+    Returns ``(counts, dropped, first_repeat)``. Counts are keyed by matched
+    label text in order of first appearance. Dropped texts follow traversal
+    order. The first repeat is the first matched text encountered twice,
+    or ``None`` when each appears only once.
     """
     counts: dict[str, int] = {}
     dropped: list[str] = []
+    first_repeat = None
     for layer_index in layout.layer_indexes():
         shapes = top.shapes(layer_index)
         labels = []
@@ -52,6 +54,8 @@ def rewrite_port_labels(
                 dropped.append(name)
                 continue
             counts[name] = counts.get(name, 0) + 1
+            if counts[name] == 2 and first_repeat is None:
+                first_repeat = name
             text.string = port
             shapes.insert(text)
-    return counts, dropped
+    return counts, dropped, first_repeat
