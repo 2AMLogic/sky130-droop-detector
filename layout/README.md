@@ -17,10 +17,10 @@ per-block evidence and the top-level assembly that cites it.
 | block | directory | state |
 | --- | --- | --- |
 | `comparator` | [`comparator/`](comparator/) | Curated DRC `clean`, strict LVS `match`. |
-| `glitch_filter` | [`glitch_filter/`](glitch_filter/) | Curated DRC `clean`, strict LVS `match`. Native DRC returned zero markers with `coverage_unknown`. |
+| `glitch_filter` | [`glitch_filter/`](glitch_filter/) | Curated DRC `clean`, strict LVS `match`. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). |
 | `flag_logic` | [`flag_logic/`](flag_logic/) | Curated DRC `clean`, LVS `match`. |
 | `threshold_ref` | [`threshold_ref/`](threshold_ref/) | Curated DRC `clean`, strict LVS `match` (#212). |
-| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Bounding box 195.09 × 144.57 µm. |
+| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 195.09 × 144.57 µm. |
 
 ## Shape of a block directory
 
@@ -50,8 +50,8 @@ Rules the block directories follow:
   PDK version and DRC records local provenance such as `pdk.install.synced`.
 - **No absolute host paths** in a committed envelope (`klt env-provenance
   lint-envelope layout/*/*.json`): run from inside the repo so klt records
-  repo-relative paths, and scrub a tool-binary field the way
-  `glitch_filter/drc-native.sh` does.
+  repo-relative paths, and scrub a tool-binary field the way the shared
+  runner `drc-native-mr.sh` does.
 - **Scripts stay under `layout/`.** `tests/test_item10_coverage.py` inventories
   `.sh`/`.py` under `tests/`, `sim/` and `verification/` only; a script under
   `layout/` is outside it. `layout/check_ports.py` is the shared standalone GDS
@@ -92,11 +92,11 @@ layout/detector_top/build.sh
   (`.github/klt-version`, `0.8.0`) is separate: it grades the item-2
   attestation of this stream, it did not produce it.
 - **SHA-256** of `layout/detector_top.gds`:
-  `2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1`
+  `db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900`
   (the hash `manifests/sky130-droop-detector.json` pins for item 2).
 - **Geometry digest** (`klt stats --geometry-digest`, committed in
   `detector_top/stats.report.json`):
-  `sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b`.
+  `sha256:ae7eb8c5c478c55bad6b501db207faf4de9e53782773b564bb71d4b6ba986a1b`.
 - **Bounding box** measured on the layout spans x 1.35 … 196.44 µm and y 0 … 144.57 µm, giving
   195.09 × 144.57 µm = 28,204.16 µm²; the spec row 12 figure recorded in
   [`DR-003`](../spec/decision-records/DR-003-detector-area.md).
@@ -115,28 +115,43 @@ and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 | --- | --- | --- | --- | --- |
 | `comparator` | `layout/drc-native-mr.sh comparator` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
 | `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
-| `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A.lydrc` (installed copy sets `FEOL = false`) | `f2aba876` | 0 markers, exit 4 `coverage_unknown` |
+| `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `f2aba876` | 0 markers, exit 4 `coverage_unknown` |
 | `threshold_ref` | `layout/drc-native-mr.sh threshold_ref` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `52bf5283` (dev build) | 0 markers, exit 4 `coverage_unknown` |
-| `detector_top` | `layout/drc-native-mr.sh detector_top` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `8ee58cfe` | 1 `capm.2b_a` in `glitch_filter`, exit 3 `violations` |
+| `detector_top` | `layout/drc-native-mr.sh detector_top` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `8ee58cfe` | 0 markers, exit 4 `coverage_unknown` |
 
 - A zero-marker report describes only the deck and options that ran. The
   default `sky130A.lydrc` on `flag_logic` gives 1 `m3.3ab` + 1 `m4.5ab`
-  (simulated-tool finding, not committed); `glitch_filter` under the
-  `sky130A_mr.drc` options above gives 1 `capm.2b_a` (not committed, not
-  fixed here).
-- The assembly report identifies the same capacitor spacing rule and the
-  originating cell. [Native DRC report](detector_top/drc.native.report.json)
-- Negative control: the pre-fix `flag_logic.gds` from `4b651d1` under the same
-  command gives 199 markers (94 `urpm.2`, 105 `psdm.1`), exit 3.
+  (simulated-tool finding, not committed).
+- `glitch_filter`'s documented entry point execs the shared runner, so
+  `layout/glitch_filter/drc-native.sh` and `layout/drc-native-mr.sh
+  glitch_filter` run the same deck with the same options and publish the
+  same report (#280).
+- `capm.2b_a` (1.2 µm between the met3 bottom plate the deck derives,
+  `(capm and met3) sized 0.14`, and any other met3): the pre-fix
+  `glitch_filter.gds` and `detector_top.gds` from `9b1d50e` (SHA-256
+  `3116bb0b…`, `2c5b9f21…`) under the same commands each give exactly 1
+  marker in `glitch_filter`, exit 3. `refine.py` lifts the `C0_TOP` via
+  ladder clear of the keep-out, and both regenerated streams give 0
+  ([native DRC report](detector_top/drc.native.report.json)). On the rebuilt
+  stream, a scratch copy with one extra met3 pad 0.56 µm above the plate
+  gives the marker again, so the rule runs on this input.
+- Negative control (earlier): the pre-fix `flag_logic.gds` from `4b651d1`
+  under the same command gives 199 markers (94 `urpm.2`, 105 `psdm.1`),
+  exit 3.
 - The runner publishes only on exit 0/3/4 and a clean path scrub; a missing
   deck (exit 5), missing `klayout` or a scrub failure leaves the prior report.
-- CI runs `tests/test_native_drc_fresh.py` without a PDK. For each tracked
-  `layout/<block>/<block>.gds` and for `layout/detector_top.gds`, it checks the report's top cell and
-  `provenance.input.content_hash`. Generated streams such as
-  `glitch_filter.generated.gds` are outside this check.
+- CI runs `tests/test_native_drc_fresh.py` and
+  `tests/test_native_drc_capm_clearance.py` without a PDK. For each tracked
+  `layout/<block>/<block>.gds` and for `layout/detector_top.gds`, the freshness
+  check compares the report's top cell and `provenance.input.content_hash`
+  with the stream; the clearance check requires the `glitch_filter` and
+  `detector_top` reports to come from `sky130A_mr.drc` with all three options
+  enabled and to record no `capm.2b_a` marker. Generated streams such as
+  `glitch_filter.generated.gds` are outside both checks.
 
 To replay a committed report, run `klt drc --check <report> --rerun` from
-the repository root. With klt `cc21f2dc`, the first three returned `match`; `threshold_ref` returned `match` with klt `52bf5283`
+the repository root. With klt `cc21f2dc`, `comparator` and `flag_logic`
+returned `match`; `threshold_ref` returned `match` with klt `52bf5283`
 (exit 0) when the deck was available at the path in the report's `deck`
 field, under `$PDK_ROOT/ciel/sky130/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/sky130A/libs.tech/klayout/drc/`.
 With only a flat `$PDK_ROOT/sky130A` installation, the bare replay exited 1
@@ -149,8 +164,10 @@ klt drc --check layout/comparator/drc.native.report.json --rerun \
 ```
 
 With the same deck contents at a different path, the comparison reported
-only `deck` drift (exit 3). Use `sky130A.lydrc` for the glitch-filter
-report. A report regenerated through a `sky130A` symlink pointing outside
+only `deck` drift (exit 3). The `glitch_filter` report used to need
+`sky130A.lydrc`; since #280 it replays with the same `sky130A_mr.drc` deck
+(klt `f2aba876`, exit 0), as does `detector_top` (klt `8ee58cfe`, exit 0).
+A report regenerated through a `sky130A` symlink pointing outside
 `$PDK_ROOT` can also show deck-path drift. Replaying that regenerated
 comparator report with `PDK_ROOT` set to the physical `sky130A` directory's
 parent returned `match`.

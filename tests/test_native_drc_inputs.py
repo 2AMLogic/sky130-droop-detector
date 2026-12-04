@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRUB_SCRIPT = ROOT / "layout" / "scrub_native_drc_report.py"
-MR_BLOCKS = ("comparator", "flag_logic", "threshold_ref", "detector_top")
+MR_BLOCKS = ("comparator", "flag_logic", "glitch_filter", "threshold_ref", "detector_top")
 
 
 def install_stub_env_provenance(pkg_root: Path) -> None:
@@ -60,6 +60,9 @@ elif sys.argv[1:3] == ["pdk", "find"]:
 elif sys.argv[1:2] == ["drc"]:
     if capture := os.environ.get("STUB_CAPTURE_DECK"):
         shutil.copyfile(sys.argv[sys.argv.index("--deck-file") + 1], capture)
+    if args_log := os.environ.get("STUB_CAPTURE_ARGS"):
+        with open(args_log, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd()}) + "\\n")
     if src := os.environ.get("STUB_REPORT_SRC"):
         shutil.copyfile(src, sys.argv[sys.argv.index("-o") + 1])
     sys.exit(int(os.environ.get("STUB_DRC_RC", "4")))
@@ -81,12 +84,10 @@ def setup_runner_workspace(root: Path) -> tuple[Path, Path, Path, dict[str, str]
     shutil.copy(SCRUB_SCRIPT, layout_dir / SCRUB_SCRIPT.name)
     mr_runner = layout_dir / "drc-native-mr.sh"
     shutil.copy(ROOT / "layout" / "drc-native-mr.sh", mr_runner)
-    glitch_dir = layout_dir / "glitch_filter"
-    glitch_dir.mkdir()
-    glitch_runner = glitch_dir / "drc-native.sh"
-    shutil.copy(ROOT / "layout" / "glitch_filter" / "drc-native.sh", glitch_runner)
     for block in MR_BLOCKS:
         (layout_dir / block).mkdir()
+    glitch_runner = layout_dir / "glitch_filter" / "drc-native.sh"
+    shutil.copy(ROOT / "layout" / "glitch_filter" / "drc-native.sh", glitch_runner)
     env = {key: value for key, value in os.environ.items() if not key.startswith("STUB_")}
     env.update(PATH=f"{root}:{env['PATH']}", PYTHONPATH=str(pkg_root))
     return layout_dir, mr_runner, glitch_runner, env
@@ -97,6 +98,28 @@ def stage_mr_deck(pdk: Path, deck_field: str) -> tuple[Path, dict[str, str]]:
     deck.parent.mkdir(parents=True, exist_ok=True)
     deck.write_text("# stub deck\n")
     return deck, {"PDK_ROOT": str(pdk), "STUB_KLAYOUT_DIR": str(deck.parent.parent)}
+
+
+def unscrubbed_committed_report(block: str, pdk: Path):
+    """A committed MR report as klt wrote it before the scrub.
+
+    ``klayout_binary`` is restored; the ``$PDK_ROOT``-relative deck is staged
+    under ``pdk`` and restored to that absolute path. Returns the committed
+    bytes, the raw report, the staged deck and the environment resolving it.
+    """
+    committed = (ROOT / "layout" / block / "drc.native.report.json").read_bytes()
+    data = json.loads(committed)
+    data["environment"]["klayout_binary"] = "/opt/klayout/bin/klayout"
+    deck_field = data["deck"]
+    if not deck_field.startswith("$PDK_ROOT/"):
+        raise AssertionError(f"{block}: committed deck {deck_field!r} is not $PDK_ROOT-relative")
+    deck_abs, mr_env = stage_mr_deck(pdk, deck_field)
+    data["deck"] = str(deck_abs)
+    return committed, data, deck_abs, mr_env
+
+
+def option(argv: list[str], flag: str) -> str:
+    return argv[argv.index(flag) + 1]
 
 
 def executable_tmpdir():
@@ -186,56 +209,65 @@ class NativeDrcInputs(unittest.TestCase):
         self.assertTrue(SCRUB_SCRIPT.is_file(), f"missing shared script: {SCRUB_SCRIPT}")
         with executable_tmpdir() as tmp:
             root = Path(tmp)
-            layout_dir, mr_runner, glitch_runner, env = setup_runner_workspace(root)
+            layout_dir, mr_runner, _, env = setup_runner_workspace(root)
             pdk = root / "pdk"
 
-            # Glitch-filter runner: restores absolute klayout_binary and matches committed bytes.
-            gf_committed = ROOT / "layout/glitch_filter/drc.native.report.json"
-            gf_bytes = gf_committed.read_bytes()
-            gf_data = json.loads(gf_bytes)
-            gf_data["environment"]["klayout_binary"] = "/opt/klayout/bin/klayout"
-            gf_src = root / "gf_raw.json"
-            gf_src.write_text(json.dumps(gf_data, indent=2) + "\n")
-
-            env.update(STUB_REPORT_SRC=str(gf_src), STUB_DRC_RC="4")
-            res = subprocess.run(
-                ["bash", glitch_runner],
-                check=False,
-                env=env,
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(res.returncode, 4, res.stderr)
-            self.assertEqual(
-                (layout_dir / "glitch_filter/drc.native.report.json").read_bytes(), gf_bytes
-            )
-
-            # MR runner: restore the absolute paths for each block and the assembly.
+            # Restore the absolute paths of each block's committed report and
+            # replay it: the scrub must give back the committed bytes.
             for block in MR_BLOCKS:
-                committed = ROOT / "layout" / block / "drc.native.report.json"
-                committed_bytes = committed.read_bytes()
-                data = json.loads(committed_bytes)
-                data["environment"]["klayout_binary"] = "/opt/klayout/bin/klayout"
-                deck_field = data["deck"]
-                self.assertTrue(deck_field.startswith("$PDK_ROOT/"), deck_field)
-                deck_abs, mr_env = stage_mr_deck(pdk, deck_field)
-                data["deck"] = str(deck_abs)
+                with self.subTest(block=block):
+                    committed_bytes, data, _, mr_env = unscrubbed_committed_report(block, pdk)
 
-                src = root / f"{block}_raw.json"
-                src.write_text(json.dumps(data, indent=2) + "\n")
-                res = subprocess.run(
-                    ["bash", mr_runner, block],
-                    check=False,
-                    env=dict(env, **mr_env, STUB_REPORT_SRC=str(src)),
-                    capture_output=True,
-                    text=True,
-                )
-                self.assertEqual(res.returncode, 4, f"{block}: {res.stderr}")
+                    src = root / f"{block}_raw.json"
+                    src.write_text(json.dumps(data, indent=2) + "\n")
+                    res = subprocess.run(
+                        ["bash", mr_runner, block],
+                        check=False,
+                        env=dict(env, **mr_env, STUB_REPORT_SRC=str(src)),
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(res.returncode, 4, f"{block}: {res.stderr}")
+                    self.assertEqual(
+                        (layout_dir / block / "drc.native.report.json").read_bytes(),
+                        committed_bytes,
+                        f"{block}: scrubbed report bytes differed from committed report",
+                    )
+
+    def test_glitch_filter_entry_point_runs_the_shared_mr_deck(self):
+        with executable_tmpdir() as tmp:
+            root = Path(tmp)
+            layout_dir, mr_runner, glitch_runner, env = setup_runner_workspace(root)
+            pdk = root / "pdk"
+            committed_bytes, data, deck_abs, mr_env = unscrubbed_committed_report(
+                "glitch_filter", pdk
+            )
+            src = root / "gf_raw.json"
+            src.write_text(json.dumps(data, indent=2) + "\n")
+            args_log = root / "klt-args.jsonl"
+            env = dict(env, **mr_env, STUB_REPORT_SRC=str(src), STUB_CAPTURE_ARGS=str(args_log))
+
+            for cmd in (["bash", glitch_runner], ["bash", mr_runner, "glitch_filter"]):
+                res = subprocess.run(cmd, check=False, env=env, capture_output=True, text=True)
+                self.assertEqual(res.returncode, 4, res.stderr)
                 self.assertEqual(
-                    (layout_dir / block / "drc.native.report.json").read_bytes(),
+                    (layout_dir / "glitch_filter/drc.native.report.json").read_bytes(),
                     committed_bytes,
-                    f"{block}: scrubbed report bytes differed from committed report",
                 )
+            calls = [json.loads(line) for line in args_log.read_text().splitlines()]
+            self.assertEqual(len(calls), 2, calls)
+            for call in calls:
+                self.assertEqual(Path(call["cwd"]), layout_dir / "glitch_filter")
+                argv = call["argv"]
+                self.assertEqual(argv[0], "drc")
+                self.assertEqual(option(argv, "--deck-file"), str(deck_abs))
+                deck_vars = [argv[i + 1] for i, a in enumerate(argv) if a == "--deck-var"]
+                self.assertEqual(
+                    deck_vars,
+                    ["feol=true", "beol=true", "offgrid=true", "top_cell=glitch_filter"],
+                )
+                self.assertEqual(option(argv, "--top"), "glitch_filter")
+                self.assertEqual(argv[-1], "glitch_filter.gds")
 
     def test_shared_report_path_scrub_rejects_unrelated_absolute_paths(self):
         self.assertTrue(SCRUB_SCRIPT.is_file(), f"missing shared script: {SCRUB_SCRIPT}")
@@ -256,35 +288,26 @@ class NativeDrcInputs(unittest.TestCase):
             src = root / "raw.json"
             base_env.update(STUB_REPORT_SRC=str(src), STUB_DRC_RC="4")
 
-            # All MR blocks take the same rejection path. Replay checks each block's report.
-            for block, cmd, wrong_deck in (
-                (
-                    "glitch_filter",
-                    ["bash", glitch_runner],
-                    "/opt/pdk/sky130A/libs.tech/klayout/drc/sky130A.lydrc",
-                ),
-                ("comparator", ["bash", mr_runner, "comparator"], "/other/pdk/sky130A_mr.drc"),
+            # glitch_filter through its documented entry point, comparator
+            # through the shared runner: both take the same rejection path.
+            for block, cmd in (
+                ("glitch_filter", ["bash", glitch_runner]),
+                ("comparator", ["bash", mr_runner, "comparator"]),
             ):
                 target = layout_dir / block / "drc.native.report.json"
-                committed = (ROOT / "layout" / block / target.name).read_bytes()
-                data = json.loads(committed)
-                env = base_env
-                if block == "comparator":
-                    deck, mr_env = stage_mr_deck(root / "pdk", data["deck"])
-                    data["deck"] = str(deck)
-                    env = dict(base_env, **mr_env)
+                committed, data, _, mr_env = unscrubbed_committed_report(block, root / "pdk")
+                env = dict(base_env, **mr_env)
 
                 with self.subTest(block=block, field="file.path"):
-                    data["environment"]["klayout_binary"] = "/opt/klayout/bin/klayout"
                     data["file"]["path"] = "/home/tester/work/leak.gds"
                     src.write_text(json.dumps(data))
                     assert_runner_rejects(cmd, env, target, data["file"]["path"])
 
                 with self.subTest(block=block, field="deck"):
                     data = json.loads(committed)
-                    data["deck"] = wrong_deck
+                    data["deck"] = "/other/pdk/sky130A_mr.drc"
                     src.write_text(json.dumps(data))
-                    assert_runner_rejects(cmd, env, target, wrong_deck)
+                    assert_runner_rejects(cmd, env, target, data["deck"])
 
     def test_scrub_script_requires_deck_and_pdk_root_together(self):
         self.assertTrue(SCRUB_SCRIPT.is_file(), f"missing shared script: {SCRUB_SCRIPT}")
@@ -342,11 +365,13 @@ class NativeDrcInputs(unittest.TestCase):
             self.assertTrue(marker.is_file(), "runners did not invoke scrub_native_drc_report.py")
             calls = [json.loads(line) for line in marker.read_text().splitlines()]
             self.assertEqual(len(calls), 2, calls)
-            self.assertNotIn("--deck", calls[0])
-            self.assertIn("--deck", calls[1])
-            self.assertIn(str(deck_abs), calls[1])
-            self.assertIn("--pdk-root", calls[1])
-            self.assertIn(str(pdk), calls[1])
+            # The glitch_filter entry point delegates to the shared MR runner,
+            # so both normalise the deck the same way.
+            for call in calls:
+                self.assertIn("--deck", call)
+                self.assertIn(str(deck_abs), call)
+                self.assertIn("--pdk-root", call)
+                self.assertIn(str(pdk), call)
 
 
 if __name__ == "__main__":

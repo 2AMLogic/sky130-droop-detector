@@ -14,8 +14,8 @@
   "bbox_area_um2": 28204.1613,
   "bbox_area_mm2": 0.0282041613,
   "aspect_ratio": 1.3494500933803695,
-  "drawn_area_um2": 9055.470650000001,
-  "utilization": 0.32106860238386176,
+  "drawn_area_um2": 9055.595650000001,
+  "utilization": 0.3210730343539767,
   "tight_bbox_um": {
     "left": 1.35,
     "bottom": 0.0,
@@ -32,8 +32,8 @@
     "bottom": 24.095,
     "top": 0.0
   },
-  "whitespace_area_um2": 19148.690649999997,
-  "whitespace_fraction": 0.6789313976161382,
+  "whitespace_area_um2": 19148.565649999997,
+  "whitespace_fraction": 0.6789269656460233,
   "whitespace_grid": {
     "cols": 4,
     "rows": 4,
@@ -105,8 +105,8 @@
           "width": 48.772,
           "height": 36.143
         },
-        "covered_fraction": 0.16100879880852914,
-        "whitespace_fraction": 0.8389912011914709
+        "covered_fraction": 0.16107971007634297,
+        "whitespace_fraction": 0.838920289923657
       },
       {
         "row": 1,
@@ -334,8 +334,8 @@
         "width": 27.635,
         "height": 49.905
       },
-      "area_um2": 869.781325,
-      "fill_fraction": 0.6306763563635028
+      "area_um2": 869.718825,
+      "fill_fraction": 0.6306310377631377
     },
     {
       "bbox_um": {
@@ -394,13 +394,13 @@
         "left": -0.245,
         "bottom": 0.0,
         "right": 10.0,
-        "top": 10.92,
+        "top": 11.42,
         "width": 10.245000000000001,
-        "height": 10.92
+        "height": 11.42
       },
-      "bbox_area_um2": 111.87540000000001,
-      "drawn_area_um2": 102.83640000000001,
-      "utilization": 0.9192047581505853
+      "bbox_area_um2": 116.99790000000002,
+      "drawn_area_um2": 103.0464,
+      "utilization": 0.8807542699484349
     },
     {
       "name": "comparator",
@@ -875,7 +875,7 @@
     "pdk": null,
     "deck": null,
     "input": {
-      "content_hash": "sha256:2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1",
+      "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900",
       "role": "layout"
     }
   }

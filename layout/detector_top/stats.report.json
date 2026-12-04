@@ -3,7 +3,7 @@
   "file": "layout/detector_top.gds",
   "dbu_um": 0.001,
   "top_cell": "detector_top",
-  "geometry_digest": "sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b",
+  "geometry_digest": "sha256:ae7eb8c5c478c55bad6b501db207faf4de9e53782773b564bb71d4b6ba986a1b",
   "bbox_um": {
     "left": 1.35,
     "bottom": 0.0,
@@ -13,10 +13,10 @@
     "height": 144.57
   },
   "total": {
-    "area_um2": 32675.849850000002,
-    "density": 1.1585471201371975,
-    "merged_area_um2": 32146.223475000003,
-    "merged_density": 1.1397688140083073,
+    "area_um2": 32676.14485,
+    "density": 1.158557579586669,
+    "merged_area_um2": 32146.433475,
+    "merged_density": 1.1397762597181005,
     "polygon_count": 4327,
     "vertex_count": 18326,
     "flattened_polygon_count": 4471,
