@@ -7,8 +7,9 @@ nanoseconds when the rail falls below a programmed threshold — designed by
 AI agents driving [klayout-tools](https://github.com/2AMLogic/klayout-tools)
 and the open-source xschem + ngspice flow.
 
-**Status: specification ratified (PR #8); all five schematic blocks netlisted
-and simulated at a single corner; layout not started.** `design/` carries the
+**The specification is ratified (PR #8). All five schematic blocks have netlists
+and single-corner simulations. The assembled layout matches the top-level
+schematic in LVS.** `design/` carries the
 xschem schematic and the committed `klt netlist --block` output for
 `threshold_ref`, `comparator`, `glitch_filter`, `flag_logic` and the
 `detector_top` that instantiates them. Each of spec rows 1-11 has a committed
@@ -22,7 +23,7 @@ target there: `sim/tb_threshold_mc/records/2026-11-06/record.txt` reads
 keys. That record predates the 2026-11-14 sizing — its recorded netlist hash
 no longer matches `design/detector_top.spice` — so for the current netlist it
 is superseded pending #35's Monte Carlo campaign (see `design/README.md`,
-"Records superseded by this sizing"). `layout/` holds only a README.
+"Records superseded by this sizing").
 [`ROADMAP.md`](ROADMAP.md) tracks what comes next. Every figure here is
 simulated, never measured, with its corner and testbench named in its record.
 
@@ -201,15 +202,26 @@ The block manifest is
 [`manifests/sky130-droop-detector.json`](manifests/sky130-droop-detector.json)
 and the committed verdict of record is
 [`manifests/sky130-droop-detector.signoff.json`](manifests/sky130-droop-detector.signoff.json).
-The committed record grades **4 of 11 T1 items `met`**. The overall tier is
+The committed record grades **5 of 11 T1 items `met`**. The overall tier is
 still `null`.
 
-| T1 item | Attestation input | Committed evidence |
+| T1 item | Input | Committed evidence |
 | --- | --- | --- |
 | 1 · Design sources | [Source inventory](attest/item1.json) | [Item 1](evidence/item1.json) |
 | 2 · Layout | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
+| 4 · LVS clean | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
 | 9 · Testbenches shipped | [Testbench inventory](sim/inventory.json) | [Item 9](evidence/item9.json) |
 | 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
+
+KLayout 0.30.13 matched all 66 devices, 39 nets and 8 pins, with zero errors
+and no unrecognized devices. The request checks MOS flavour and poly-resistor
+length and width. The report lists 15 warnings, each explained in the
+[layout results](layout/detector_top/README.md#results-klt-sky130-curated-deck).
+
+The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
+LVS comparison, so the separate power-pin check reports
+`power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
+Structural power delivery is tracked in [#33](https://github.com/2AMLogic/sky130-droop-detector/issues/33).
 
 CI re-attests items 9 and 10 with `--check` and compares a fresh signoff
 record byte for byte with the committed verdict. To regenerate the record,
