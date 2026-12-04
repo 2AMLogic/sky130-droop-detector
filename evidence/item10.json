@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 55/55 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 56/56 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 55,
-    "passed_count": 55,
+    "check_count": 56,
+    "passed_count": 56,
     "checks": [
       {
         "check": "present",
@@ -45,14 +45,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:cca43557e62d9bde3717fdc9b9f571742a0910f2a343fd6a91275e0132271d9f"
+        "content_hash": "sha256:ced7ac76b7dccfe92fd0a66a0081d7b4fde19d30064a13769ab95883c6f22697"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:a3c44917588bda863ccbefe3dcd170b4fb9b455e1af9c427561ec272cc394c9c"
+        "content_hash": "sha256:2b9b79b275df164d46cda5c4d74b7ef69ae9521d0146603a1902bffa7d52a23e"
       },
       {
         "check": "present",
@@ -671,6 +671,19 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "detector-top-layout-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_detector_top_layout.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -684,7 +697,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:f50728952a1415a08274cfe4aa0a01c3c3c22b46bf3a0379724a488a48a82ebb"
+      "content_hash": "sha256:298da602b5557331daac2432fa508f50a85f1201cbb704154a02c1b67ac44c92"
     }
   }
 }

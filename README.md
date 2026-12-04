@@ -7,8 +7,9 @@ nanoseconds when the rail falls below a programmed threshold — designed by
 AI agents driving [klayout-tools](https://github.com/2AMLogic/klayout-tools)
 and the open-source xschem + ngspice flow.
 
-**Status: specification ratified (PR #8); all five schematic blocks netlisted
-and simulated at a single corner; layout not started.** `design/` carries the
+**The specification is ratified (PR #8). All five schematic blocks have netlists
+and single-corner simulations. The assembled layout matches the top-level
+schematic in LVS.** `design/` carries the
 xschem schematic and the committed `klt netlist --block` output for
 `threshold_ref`, `comparator`, `glitch_filter`, `flag_logic` and the
 `detector_top` that instantiates them. Each of spec rows 1-11 has a committed
@@ -22,7 +23,7 @@ target there: `sim/tb_threshold_mc/records/2026-11-06/record.txt` reads
 keys. That record predates the 2026-11-14 sizing — its recorded netlist hash
 no longer matches `design/detector_top.spice` — so for the current netlist it
 is superseded pending #35's Monte Carlo campaign (see `design/README.md`,
-"Records superseded by this sizing"). `layout/` holds only a README.
+"Records superseded by this sizing").
 [`ROADMAP.md`](ROADMAP.md) tracks what comes next. Every figure here is
 simulated, never measured, with its corner and testbench named in its record.
 
@@ -136,8 +137,8 @@ reproduce into a scratch path, never over a committed record.
 | Bench | Command | Committed record |
 |---|---|---|
 | `sim/smoke` | `RECORD=/tmp/smoke.txt sim/smoke/run.sh` | `sim/smoke/records/2026-11-15-smoke-tt.txt` |
-| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt` (pre-dates the 2026-11-14 resizing) |
-| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt` (pre-dates the 2026-11-14 resizing) |
+| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2026-11-15-tb_threshold_select-tt.txt` |
+| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt` |
 | `sim/tb_rail_model_check` (batch fleet) | `RECORD=/tmp/rm.txt sim/tb_rail_model_check/run.sh` | `sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt` |
 | `sim/tb_comparator` | `RECORD=/tmp/tb_comparator.txt sim/tb_comparator/run.sh` | `sim/tb_comparator/records/2026-11-14-tb_comparator-tt.txt` |
 | `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt` |
@@ -151,12 +152,9 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (pre-dates the 2026-11-14 resizing) |
 | `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` |
 
-Rows marked *(pre-dates the 2026-11-14 resizing)* cite the newest record
-committed for that bench, but it was simulated before the row-6 resizing of
-2026-11-14 (`design/README.md`), so the netlists it exercised have since
-changed. A record simulated at the current netlists has not been committed for
-these benches yet; until one lands, treat these rows as historical evidence,
-not current measurements.
+The November 6 `tb_threshold_mc` record documents the threshold-accuracy
+failure on the pre-resize detector. Issue #35 tracks the Monte Carlo
+campaign on the revised netlist.
 
 `sim/rail_envelope` is a Python module used by the benches, with no runner of its own.
 `sim/tb_threshold_mc/run.sh` likewise submits its 36 requests to the batch fleet.
@@ -201,14 +199,25 @@ The block manifest is
 [`manifests/sky130-droop-detector.json`](manifests/sky130-droop-detector.json)
 and the committed verdict of record is
 [`manifests/sky130-droop-detector.signoff.json`](manifests/sky130-droop-detector.signoff.json).
-The committed record grades **3 of 11 T1 items `met`**. The overall tier is
+The committed record grades **4 of 11 T1 items `met`**. The overall tier is
 still `null`.
 
-| T1 item | Attestation input | Committed evidence |
+| T1 item | Input | Committed evidence |
 | --- | --- | --- |
 | 1 · Design sources | [Source inventory](attest/item1.json) | [Item 1](evidence/item1.json) |
 | 2 · Layout | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
+| 4 · LVS clean | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
 | 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
+
+KLayout 0.30.13 matched all 66 devices, 39 nets and 8 pins, with zero errors
+and no unrecognized devices. The request checks MOS flavour and poly-resistor
+length and width. The report lists 15 warnings, each explained in the
+[layout results](layout/detector_top/README.md#results-klt-sky130-curated-deck).
+
+The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
+LVS comparison, so the separate power-pin check reports
+`power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
+Structural power delivery is tracked in [#33](https://github.com/2AMLogic/sky130-droop-detector/issues/33).
 
 Item 9 grades `unmet`. Its [inventory](sim/inventory.json) still declares
 ngspice 46, and the [attestation](evidence/item9.json) omits the executing

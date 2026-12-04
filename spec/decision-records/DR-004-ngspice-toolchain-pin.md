@@ -23,7 +23,11 @@ reruns of the pre-resize design. Its rerun figures are reported in the issue.
 The November 14 ngspice-47 records come from `1dadde4`, which also resized
 the comparator and flag logic. The four pairs below have different
 `design/detector_top.spice` hashes (`0fca89f6…` and `c6307eb1…`).
-Only the issue comparison addresses simulator drift on the earlier design.
+The 47p1 column gives historical context only. The rerun outputs were never
+archived, and the two committed columns span the resize, so the table
+cannot establish how much of any change came from ngspice. The three
+same-circuit comparisons in decision 3 are the archived evidence for the
+version change.
 [Original run report](https://github.com/2AMLogic/sky130-droop-detector/issues/87)
 
 SIMULATED at tt / 27 °C, with 3.3 V detector supply except for the indicated
@@ -47,6 +51,8 @@ In the November 14 standalone filter sweep at this corner, a 0.590 ns pulse
 was rejected and a 0.600 ns pulse passed. That sweep drives the filter at
 the comparator output. The guaranteed rejection width for a droop at the
 monitored rail still requires characterization versus overdrive and corner.
+For the PVT comparison in #34, report rail-to-flag latency, minimum detected
+rail pulse width and detector idle current at the same supply and corner.
 
 ## Decision
 
@@ -84,18 +90,24 @@ monitored rail still requires characterization versus overdrive and corner.
    claimed as current requires the pinned models and exactly ngspice major 47.
    This applies to earlier passes too, with no grandfathered simulation
    evidence. The signoff report credits design sources (T1 item 1), the
-   assembled layout (item 2), and repository hygiene (item 10). All three
-   grades come from repository attestations.
+   assembled layout (item 2), top-level LVS match (item 4), and repository
+   hygiene (item 10). The LVS report binds the match to the assembled GDS.
    [Tier report](../../manifests/sky130-droop-detector.signoff.json)
 
    For a local simulation the record header captures the executing ngspice.
-   For a batch job the header identifies the submitting host. The worker
-   report must identify engine 47 and the pinned models for every case
-   supporting a pass. A case with missing or off-pin provenance requires
-   an on-pin run before it can support a pass. A measured off-pin
+   For a batch job the header identifies the submitting host. Set the
+   top-level `"engine_version": "47"` in each qualifying `klt sim` request.
+   Keep each case's job ID and worker report. Check that
+   `environment.engine_host` is `worker`, that `environment.engine_version`
+   identifies major 47, and that the models actually used by that worker
+   match the [sky130A revision](../../sim/pdk.json). Use the worker's PDK
+   revision for runner-installed models or the model file hashes for staged
+   inputs. A case with missing or off-pin provenance requires an on-pin
+   run before it can support a pass. A measured off-pin
    FAIL stands as a disclosed FAIL at its recorded provenance until the
    revised design passes the row in a qualifying on-pin run. The full PVT
    campaign is tracked in [#34](https://github.com/2AMLogic/sky130-droop-detector/issues/34).
+   [klt sim request and worker-report fields](https://github.com/2AMLogic/klayout-tools/blob/c0f284c530e45adb9905e512d5aa385d705e390a/docs/cli/sim.md)
 
    **Spec row 1's rail-interface prerequisite remains unverified.** The
    November 15 `tb_rail_model_check` simulation (tt, 27 °C, 3.3 V) reported
@@ -131,8 +143,13 @@ corner. Those records span the resize.
 combinations failed the untrimmed ±27 mV, 3σ target in the November 6
 `tb_threshold_mc` simulation (pre-resize detector, worker engine 46, 27 °C,
 3.3 V, seed 20261105). The 20 mismatch-only cases had σ of 12.21–13.28 mV.
-Even a perfectly centered trip point needs σ ≤ 9 mV. At level 0 in `fs_mm`,
-the mean was 1.8329 V, 104.9 mV above the 1.728 V nominal and outside the
+Even a perfectly centered trip point needs σ ≤ 9 mV. The four `mc` cases
+requested both process and mismatch variation yet gave σ of only
+4.52–4.71 mV. The reason for the smaller spread remains unresolved. All four
+also failed the trip-accuracy grade. [Row 5 error budget, §4](../../design/row5-error-budget.md#4-contributors-b-c-d--process-corner-mismatch-systematic)
+
+At level 0 in `fs_mm`, the mean was 1.8329 V, 104.9 mV above the 1.728 V
+nominal and outside the
 ±54 mV fallback. This mean lies inside the normal rail window
 (1.764–1.836 V), so a falling rail could trigger a flag while still in
 regulation. Row 8 immunity at that corner requires a waveform test on
@@ -191,8 +208,11 @@ TLV840 (±36 mV). The simulated threshold-tap errors at this corner are
   the other three now have dated records at that version.
 - **Accept any major ≥ 47 as evidence for a pass.** The October 29, 2026
   operator ruling sets a major-version floor for the fleet. The `gf180-ldo`
-  runner implements it by admitting known majors ≥ 46. This detector proposes
-  exact-major matching for evidence acceptance so every current simulation-based
-  pass can be compared at major 47. The local bench drivers can still run
-  diagnostics on a later major and record its banner.
+  runner admits known majors ≥ 46 after its model-bin checks reproduced on
+  42 and 47. For this detector the three archived same-circuit comparisons
+  agree at tt. They cover smoke and the reference taps only. Cross-major
+  agreement on full-detector timing, immunity and statistical accuracy
+  remains unverified. Using 47 for every qualifying pass holds the simulator
+  major constant when comparing design revisions across those benches.
+  Local drivers can still run diagnostics on a later major and record its banner.
   [Fleet ruling recorded in `gf180-ldo` DR-0043](https://github.com/2AMLogic/gf180-ldo/blob/dd46a607efb88d9f268833da4de2e9d2b78cc0f8/spec/decision-records/DR-0043-ngspice-pin-is-a-major-version-floor-not-an-exact-version.md)

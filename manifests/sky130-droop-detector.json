@@ -10,9 +10,13 @@
       "file": "evidence/item2.json",
       "content_hash": "sha256:2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1"
     },
+    "4": {
+      "file": "layout/detector_top/lvs.report.json",
+      "content_hash": "sha256:2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1"
+    },
     "10": {
       "file": "evidence/item10.json",
-      "content_hash": "sha256:f50728952a1415a08274cfe4aa0a01c3c3c22b46bf3a0379724a488a48a82ebb"
+      "content_hash": "sha256:298da602b5557331daac2432fa508f50a85f1201cbb704154a02c1b67ac44c92"
     }
   }
 }
