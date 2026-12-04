@@ -154,7 +154,7 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt.txt` |
 | `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2026-11-14-tb_threshold_accuracy-tt.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (pre-dates the 2026-11-14 resizing) |
-| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` |
+| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` (historical sequence check on traces from before the November 14 flag-logic resize) |
 
 The November 6 `tb_threshold_mc` record documents the threshold-accuracy
 failure on the pre-resize detector. Issue #35 tracks the Monte Carlo

@@ -92,11 +92,12 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
 4. **Grade with the engine that ran the deck.** Every simulation-based pass
    claimed as current requires the pinned models and exactly ngspice major 47.
    This applies to earlier passes too, with no grandfathered simulation
-   evidence. The signoff report credits design sources (T1 item 1), the
-   assembled layout (item 2), top-level LVS match (item 4), repository hygiene
-   (item 10) and structural power delivery (item 11). The supply ERC and LVS
-   reports identify the same assembled GDS.
-   [Tier report](../../manifests/sky130-droop-detector.signoff.json)
+   evidence. The signoff report credits 6 of 11 T1 items. They cover design
+   sources (1), assembled layout (2), DRC clean within the evaluated deck
+   coverage (3), top-level LVS match (4), repository hygiene (10) and
+   structural power delivery (11). The supply ERC and LVS reports identify
+   the same assembled GDS. [Tier report](../../manifests/sky130-droop-detector.signoff.json)
+   and [DRC coverage and skipped rules](../../README.md#t1-evidence)
 
    Reviewers enforce the exact-major rule when accepting a simulation as
    evidence. The local drivers record the ngspice banner and allow diagnostic
@@ -199,15 +200,24 @@ cannot show that the perturbation was detected.
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
-**Row 8, W1 static immunity fails at level 0, `fs_mm`, 27 °C, 3.3 V.**
-On the resized detector, `tb_false_flag` running ngspice 47 with the pinned
-models observed a settled netlist-derived rail of 1.8101–1.8215 V, entirely
-inside the required 1.764–1.836 V window. The live and sticky outputs each
-reached 1.770 V during W1, above the 0.36 V maximum for an inactive flag.
-Levels 1–3 stayed below the limit. This single mismatch realization supplies
-a counterexample to W1 immunity. The later out-of-window load step is a
-separate, ungraded case. Repeat W1–W5 on the design revision under #34.
-[False-flag simulation record](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
+**The row 8 grid verdict remains open under #34.** At `tt`, 27 °C and
+3.3 V, the committed W1 run on the resized detector recorded a settled
+netlist-derived rail of 1.8004–1.8006 V. Level-0 live and sticky each peaked
+at 9.332 × 10⁻¹⁰ V. The row 8 process grid uses `tt`, `ff`, `ss`, `fs` and
+`sf`. The spec adds the mismatch sections for row 5.
+[November 14 W1 record](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt),
+[corner definitions](../target-spec.md#pvt-corner-box) and
+[W1–W5 qualification](https://github.com/2AMLogic/sky130-droop-detector/issues/34)
+
+A PR comment reports one `fs_mm` mismatch draw on the resized detector at
+27 °C and 3.3 V with ngspice 47 and the pinned models. During the 10–95 µs
+W1 interval the netlist-derived rail stayed at 1.8101–1.8215 V, inside the
+1.764–1.836 V window. Level-0 live and sticky each reached 1.770 V, above
+the 0.36 V limit. Levels 1–3 stayed below the limit. The later out-of-window
+load step was ungraded. The bench did not record the mismatch seed. Issue
+#295 tracks archiving the reported run.
+[Original simulation report](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
+and [record archival](https://github.com/2AMLogic/sky130-droop-detector/issues/295)
 
 The pre-resize ngspice-46 Monte Carlo record independently shows a level-0
 `fs_mm` mean comparator trip of 1.8329 V, 104.9 mV above the 1.728 V setting
@@ -217,9 +227,12 @@ mean. The interval from the window floor to the mean spans 68.9 mV of the
 DC trip distribution. The transient run above directly observes the external
 flags. [November 6 Monte Carlo record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
 
-At the high-supply corner, #83 also reports a simulated level-0 live output
-of 1.69708 V with the rail held at 1.800 V, at tt / 27 °C / 3.63 V, both
-before and after the resize. [High-supply probe](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
+At tt / 27 °C / 3.63 V, #83 reports a level-0 live output of 1.69708 V
+with the rail held at 1.800 V, both before and after the resize. That
+level-0 result is unverified corroboration from the issue. The committed
+high-supply headroom probe exercised level 3 with a behavioural rail.
+[Issue #83 probe](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
+and [level-3 record](../../sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt-3p63V-probe.txt)
 
 In the `tb_ref_droop` simulation at tt / 27 °C, a detector supply step
 from 3.30 to 2.97 V lowered the level-0 threshold tap (`vth`) from 1.72852
@@ -254,8 +267,7 @@ TLV840 (±36 mV). The simulated threshold-tap errors at this corner are
 
 - **Pin `47p1`.** The banner and the local record headers identify version 47.
 - **Widen the banner capture.** The banner itself omits the patch suffix.
-- **Select ngspice-46 in the bench drivers.** That would reproduce an older
-  environment while the nine existing records already identify version 47.
+- **Keep the pin at 46 and have `run.sh` select the still-installed `/home/ubuntu/.local/opt/ngspice-46`.** At the time of #87 the worker selected 47p1 on `PATH`, and nine local benches already had records at 47.
 - **Re-run all twelve local benches.** Nine already have records at 47 and
   the other three now have dated records at that version.
 - **Accept any major ≥ 47 as evidence for a pass.** The October 29, 2026
