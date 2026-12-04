@@ -207,7 +207,7 @@ The block manifest is
 [`manifests/sky130-droop-detector.json`](manifests/sky130-droop-detector.json)
 and the committed verdict of record is
 [`manifests/sky130-droop-detector.signoff.json`](manifests/sky130-droop-detector.signoff.json).
-The committed record grades **5 of 11 T1 items `met`**. The overall tier is
+The committed record grades **6 of 11 T1 items `met`**. The overall tier is
 still `null`.
 
 | T1 item | Input | Committed evidence |
@@ -217,6 +217,7 @@ still `null`.
 | 4 · LVS clean | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
 | 9 · Testbenches shipped | [Testbench inventory](sim/inventory.json) | [Item 9](evidence/item9.json) |
 | 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
+| 11 · Power delivery (structural) | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
 
 KLayout 0.30.13 matched all 66 devices, 39 nets and 8 pins, with zero errors
 and no unrecognized devices. The request checks MOS flavour and poly-resistor
@@ -226,7 +227,6 @@ length and width. The report lists 15 warnings, each explained in the
 The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
 LVS comparison, so the separate power-pin check reports
 `power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
-Structural power delivery is tracked in [#33](https://github.com/2AMLogic/sky130-droop-detector/issues/33).
 
 CI re-attests items 9 and 10 with `--check` and compares a fresh signoff
 record byte for byte with the committed verdict. To regenerate the record,
