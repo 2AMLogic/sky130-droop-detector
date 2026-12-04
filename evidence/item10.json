@@ -24,7 +24,7 @@
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:31139439ae04996cbb99e597f4b0c31bfed2d22914b82e613f9b2133113614cc"
+        "content_hash": "sha256:b10754d9433f639834b85e683dc30d3bed31144538e99e4fb380460056d77f88"
       },
       {
         "check": "present",
@@ -45,14 +45,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:945b3c0d2d055b6af921ec88da966d4107e1f8b2847dcd23e381a84d2b070bf3"
+        "content_hash": "sha256:cca43557e62d9bde3717fdc9b9f571742a0910f2a343fd6a91275e0132271d9f"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:3cde0d992635e8accdaa8613c7c01c512e3f0cc9528ff2789018612887ea4c33"
+        "content_hash": "sha256:a3c44917588bda863ccbefe3dcd170b4fb9b455e1af9c427561ec272cc394c9c"
       },
       {
         "check": "present",

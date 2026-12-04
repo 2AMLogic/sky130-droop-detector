@@ -63,6 +63,9 @@ jobs:
       - name: Check standalone block GDS pins against schematics
         run: python3 -I layout/check_ports.py
 
+      - name: Measure the detector_top stream and check the DR-003 area record
+        run: python3 -I layout/detector_top/measure_area.py --check
+
       - name: Re-run klt signoff and compare against the committed record
         run: |
           set -uo pipefail

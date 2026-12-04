@@ -83,8 +83,9 @@ monitored rail still requires characterization versus overdrive and corner.
 4. **Grade with the engine that ran the deck.** Every simulation-based pass
    claimed as current requires the pinned models and exactly ngspice major 47.
    This applies to earlier passes too, with no grandfathered simulation
-   evidence. The signoff report credits only T1 item 1 (design sources) and
-   item 10 (repository hygiene). Both grades come from repository attestations.
+   evidence. The signoff report credits design sources (T1 item 1), the
+   assembled layout (item 2), and repository hygiene (item 10). All three
+   grades come from repository attestations.
    [Tier report](../../manifests/sky130-droop-detector.signoff.json)
 
    For a local simulation the record header captures the executing ngspice.

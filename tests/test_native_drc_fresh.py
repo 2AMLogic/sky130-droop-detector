@@ -1,4 +1,4 @@
-"""PDK-free: every tracked layout/<block>/<block>.gds has a drc.native.report.json
+"""PDK-free: every tracked block GDS and the detector_top assembly have a native report
 whose recorded input hash (provenance.input.content_hash) is the sha256 of the
 committed GDS and whose top cell names the block. Detects a missing report or
 a report left behind by a regenerated GDS. It does not re-run the deck."""
@@ -20,10 +20,11 @@ gds_files = [root / p for p in tracked if p.stem == p.parent.name]
 errors = []
 if not gds_files:
     sys.exit("no tracked layout/<block>/<block>.gds found")
+gds_files.append(root / "layout/detector_top.gds")
 for gds in gds_files:
-    block = gds.parent.name
+    block = gds.stem
     rel = gds.relative_to(root)
-    report = gds.parent / "drc.native.report.json"
+    report = root / "layout" / block / "drc.native.report.json"
     if not gds.is_file():
         errors.append(f"{rel}: missing GDS")
         continue
