@@ -1,7 +1,8 @@
 # layout
 
 Per-block layouts are documented in [`comparator/`](comparator/README.md), [`flag_logic/`](flag_logic/README.md),
-and [`glitch_filter/`](glitch_filter/README.md). See the repo README for scope.
+[`glitch_filter/`](glitch_filter/README.md) and [`threshold_ref/`](threshold_ref/README.md); the assembly of the four
+into `detector_top` in [`detector_top/`](detector_top/README.md). See the repo README for scope.
 
 Every block directory carries what is needed to regenerate its GDS and
 re-check it, plus the reports that are its evidence of record. No block is
@@ -11,15 +12,15 @@ a `klayout.db` script) plus whatever small refinement the generator cannot
 express, such as fitting a capacitor landing or matching subckt port names.
 The repo README's status line and the
 `klt signoff` manifest stay the authority on tier state; this tree holds the
-per-block evidence the top-level assembly will cite.
+per-block evidence and the top-level assembly that cites it.
 
 | block | directory | state |
 | --- | --- | --- |
 | `comparator` | [`comparator/`](comparator/) | Curated DRC `clean`, strict LVS `match`. |
 | `glitch_filter` | [`glitch_filter/`](glitch_filter/) | Curated DRC `clean`, strict LVS `match`. Native DRC returned zero markers with `coverage_unknown`. |
 | `flag_logic` | [`flag_logic/`](flag_logic/) | Curated DRC `clean`, LVS `match`. |
-| `threshold_ref` | child of #30 | planned |
-| `detector_top` | not started | assembly of the four blocks; owns manifest item 2 |
+| `threshold_ref` | [`threshold_ref/`](threshold_ref/) | Curated DRC `clean`, strict LVS `match` (#212). |
+| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Bounding box 195.09 × 144.57 µm. |
 
 ## Shape of a block directory
 
@@ -66,11 +67,48 @@ Rules the block directories follow:
   README; see `glitch_filter/README.md`, "Upstream `klayout-tools`
   references".
 
+## detector_top
+
+The assembly is one instance of each verified block, placed and routed by
+`klt gen-compose` from `detector_top/compose.json` (existing-cell inputs,
+ports derived from the blocks' own pin labels) and finished by
+`detector_top/refine.py`, which reduces the top cell's labels to the eight
+ports of `design/detector_top.spice`. The stream is committed at
+`layout/detector_top.gds`, one level above the block directories.
+`check_ports.py` discovers the four standalone blocks. The native DRC freshness
+check also covers the assembly. Its sources and reports are in `detector_top/`.
+
+Install the [pinned layout producer](detector_top/README.md#reproduce), then run the
+build from the repository root. Exit 0 means every net routed, curated DRC was
+clean, LVS matched and both reports replayed successfully.
+
+```sh
+layout/detector_top/build.sh
+```
+
+- **Producer**: klt `0.9.3.dev7177+g8ee58cfe8783`, KLayout `0.30.13`, sky130A
+  open_pdks `f6eeac7d`; recorded in `detector_top/compose.report.json` and
+  `drc.report.json` (`provenance.klt_version`). The CI grader pin
+  (`.github/klt-version`, `0.8.0`) is separate: it grades the item-2
+  attestation of this stream, it did not produce it.
+- **SHA-256** of `layout/detector_top.gds`:
+  `2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1`
+  (the hash `manifests/sky130-droop-detector.json` pins for item 2).
+- **Geometry digest** (`klt stats --geometry-digest`, committed in
+  `detector_top/stats.report.json`):
+  `sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b`.
+- **Bounding box** measured on the layout spans x 1.35 … 196.44 µm and y 0 … 144.57 µm, giving
+  195.09 × 144.57 µm = 28,204.16 µm²; the spec row 12 figure recorded in
+  [`DR-003`](../spec/decision-records/DR-003-detector-area.md).
+- The original router reported `routed: true` when a via ladder's intermediate
+  pad merged with another net inside its own block. The pinned producer rejects
+  that landing. [Routing reproducer](https://github.com/2AMLogic/klayout-tools/issues/8716)
+
 ## Native DRC evidence
 
 The curated deck models 100 of 448 rules and misses `urpm.2`, `hvdifftap.15b`
 and `LU.*`. Each block therefore also commits `drc.native.report.json` from
-the installed PDK's own deck. All four ran with open_pdks `f6eeac7d`
+the installed PDK's own deck. The four blocks and the assembly ran with open_pdks `f6eeac7d`
 and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 
 | Block | Command | Deck | klt producer | Measured verdict |
@@ -79,18 +117,21 @@ and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 | `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
 | `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A.lydrc` (installed copy sets `FEOL = false`) | `f2aba876` | 0 markers, exit 4 `coverage_unknown` |
 | `threshold_ref` | `layout/drc-native-mr.sh threshold_ref` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `52bf5283` (dev build) | 0 markers, exit 4 `coverage_unknown` |
+| `detector_top` | `layout/drc-native-mr.sh detector_top` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `8ee58cfe` | 1 `capm.2b_a` in `glitch_filter`, exit 3 `violations` |
 
 - A zero-marker report describes only the deck and options that ran. The
   default `sky130A.lydrc` on `flag_logic` gives 1 `m3.3ab` + 1 `m4.5ab`
   (simulated-tool finding, not committed); `glitch_filter` under the
   `sky130A_mr.drc` options above gives 1 `capm.2b_a` (not committed, not
   fixed here).
+- The assembly report identifies the same capacitor spacing rule and the
+  originating cell. [Native DRC report](detector_top/drc.native.report.json)
 - Negative control: the pre-fix `flag_logic.gds` from `4b651d1` under the same
   command gives 199 markers (94 `urpm.2`, 105 `psdm.1`), exit 3.
 - The runner publishes only on exit 0/3/4 and a clean path scrub; a missing
   deck (exit 5), missing `klayout` or a scrub failure leaves the prior report.
 - CI runs `tests/test_native_drc_fresh.py` without a PDK. For each tracked
-  `layout/<block>/<block>.gds` it checks the report's top cell and
+  `layout/<block>/<block>.gds` and for `layout/detector_top.gds`, it checks the report's top cell and
   `provenance.input.content_hash`. Generated streams such as
   `glitch_filter.generated.gds` are outside this check.
 
