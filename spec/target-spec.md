@@ -170,9 +170,11 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
   awarded pass, requires evidence from exactly that major with the pinned
   models. For batch simulations, the worker report must identify both for
   every case supporting the pass. A case with missing or off-pin provenance
-  requires an on-pin run before it can support a pass. A measured off-pin FAIL
-  stands as a disclosed FAIL at its recorded provenance until a design change
-  passes the row in a qualifying on-pin run.
+  requires an on-pin run before it can support a pass. Preserve each off-pin FAIL with its recorded
+  provenance. A qualifying on-pin run of the same or revised design can
+  establish a current pass if it meets the full row and detects every required
+  negative control. For the same design, reconcile the results and document
+  what accounted for the earlier failure.
   The item 9 cold-start inventory (`sim/inventory.json`) and its attestation
   (`evidence/item9.json`) retain the earlier declaration of 46. The signoff
   manifest does not cite that attestation, so item 9 grades `unmet` pending the

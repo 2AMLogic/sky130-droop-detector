@@ -43,6 +43,7 @@ Run the rebuild and checks from the repository root with that environment active
 layout/detector_top/build.sh
 python3 -I layout/detector_top/measure_area.py --check  # requires klayout.db
 python3 -I layout/check_ports.py                     # the four blocks, unchanged
+python3 -I layout/test_refine.py                     # both refiners on synthetic streams
 klt extract layout/detector_top.gds --deck sky130 --top detector_top --top-cell-pins \
     -o /tmp/detector_top-extracted.spice             # eight pins, see below
 ```
@@ -135,8 +136,8 @@ eight pins, the schematic's port set.
   routing's RC is unmodelled here.
 - DR-003 measures the first assembly's drawn extents. Legal placement requires
   additional checks for spacing to neighbours, guard rings and keepouts.
-- Formal T1 item 3 and item 4 signoff citations are owned by #31 and #32; this directory
-  is their top-level input.
+- The T1 item 3 citation for the top-level DRC report is pending in
+  [#31](https://github.com/2AMLogic/sky130-droop-detector/issues/31).
 
 ## `klayout-tools` gaps filed
 

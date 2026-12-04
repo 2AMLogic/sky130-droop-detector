@@ -54,7 +54,8 @@ monitored rail still requires characterization versus overdrive and corner.
 The 3.1906 ns latency is the worst case at tt / 27 °C / 3.3 V in this bench.
 For #34, report the maximum rail-to-flag latency across the PVT box and identify
 its binding corner. Report minimum detected rail pulse width and detector idle
-current at the same conditions.
+current at the same conditions. At the rail input, report both the longest
+rejected pulse and the shortest detected pulse versus overdrive and corner.
 
 ## Decision
 
@@ -123,9 +124,11 @@ current at the same conditions.
    with the [pinned sky130A models](../../sim/pdk.json). Check the worker's
    PDK revision for runner-installed models or the file hashes for staged inputs.
    A case with missing or off-pin provenance requires an on-pin
-   run before it can support a pass. A measured off-pin
-   FAIL stands as a disclosed FAIL at its recorded provenance until the
-   revised design passes the row in a qualifying on-pin run. The full PVT
+   run before it can support a pass. Keep an off-pin FAIL in the record at
+   its original provenance. A qualifying run on the same or revised design
+   can establish a current pass when it meets the full row and detects each
+   required negative control. For a same-design reversal, document the cause
+   of the discrepancy. The full PVT
    campaign is tracked in [#34](https://github.com/2AMLogic/sky130-droop-detector/issues/34).
    [klt sim request and worker-report fields](https://github.com/2AMLogic/klayout-tools/blob/c0f284c530e45adb9905e512d5aa385d705e390a/docs/cli/sim.md)
 
@@ -173,21 +176,19 @@ effect of enabling additional variation. In #35, probe per-device σ with the
 requested `vary` modes to determine which variation actually reaches the
 devices. [Row 5 error budget, §4](../../design/row5-error-budget.md#4-contributors-b-c-d--process-corner-mismatch-systematic)
 
-At level 0 in `fs_mm`, the mean was 1.8329 V, 104.9 mV above the 1.728 V
-nominal and outside the
-±54 mV fallback. This mean lies inside the normal rail window
-(1.764–1.836 V), so a falling rail could trigger a flag while still in
-regulation. Row 8 immunity at that corner requires a waveform test on
-the revised detector. All 24 cases reached DR-002's minimum of 300 converged
-draws. In 14 cases the yield-fraction confidence interval missed the requested
-precision. In all four levels of `ss_mm`, `sf_mm` and `fs_mm`, the baseline
-mean already lay outside ±27 mV. Those twelve cases reported
+All 24 row 5 cases reached DR-002's minimum of 300 converged draws. In 14 cases
+the yield-fraction confidence interval missed the requested precision. At all
+four levels of `ss_mm`, `sf_mm` and `fs_mm`, the baseline mean already lay
+outside ±27 mV. Those twelve cases reported
 `neg_control=not_detected`. [November 6 record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
 
 The resize in `1dadde4` kept the `threshold_ref` devices, comparator input
 pair XM3/XM4 and bias leg XR1/XM1, and narrowed the XM5/XM6 mirror from
-4 to 2 µm per device. Re-measurement alone cannot correct the mismatch
-or corner spread. Issue #166 covers mismatch, process spread and detector-supply
+4 to 2 µm per device. At tt / 27 °C / 3.3 V the level-0 trip error fell
+from +19.37 to +13.37 mV. Those two tt runs give no revised `fs_mm` result.
+[Pre-resize trip](../../sim/tb_threshold_accuracy/records/2026-11-05-tb_threshold_accuracy-tt.txt)
+and [resized trip](../../sim/tb_threshold_accuracy/records/2026-11-14-tb_threshold_accuracy-tt.txt).
+Issue #166 covers mismatch, process spread and detector-supply
 compensation, including the 3.63 V corner. Once the revision lands, #35 must
 qualify it on-pin under DR-002. For each level and corner, compare the
 control's trip-voltage distribution with its own unperturbed baseline at the
@@ -198,8 +199,28 @@ cannot show that the perturbation was detected.
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
-The measured mean offset and the supply sensitivity are separate quantities.
-At level 0 in `fs_mm` the simulated mean was +104.9 mV at 3.3 V (see above).
+**Row 8, W1 static immunity fails at level 0, `fs_mm`, 27 °C, 3.3 V.**
+On the resized detector, `tb_false_flag` running ngspice 47 with the pinned
+models observed a settled netlist-derived rail of 1.8101–1.8215 V, entirely
+inside the required 1.764–1.836 V window. The live and sticky outputs each
+reached 1.770 V during W1, above the 0.36 V maximum for an inactive flag.
+Levels 1–3 stayed below the limit. This single mismatch realization supplies
+a counterexample to W1 immunity. The later out-of-window load step is a
+separate, ungraded case. Repeat W1–W5 on the design revision under #34.
+[False-flag simulation record](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
+
+The pre-resize ngspice-46 Monte Carlo record independently shows a level-0
+`fs_mm` mean comparator trip of 1.8329 V, 104.9 mV above the 1.728 V setting
+and outside the ±54 mV fallback. The 1.800 V nominal rail lies below that
+mean. The interval from the window floor to the mean spans 68.9 mV of the
+72 mV regulation window. That interval comes from the internal comparator's
+DC trip distribution. The transient run above directly observes the external
+flags. [November 6 Monte Carlo record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
+
+At the high-supply corner, #83 also reports a simulated level-0 live output
+of 1.69708 V with the rail held at 1.800 V, at tt / 27 °C / 3.63 V, both
+before and after the resize. [High-supply probe](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
+
 In the `tb_ref_droop` simulation at tt / 27 °C, a detector supply step
 from 3.30 to 2.97 V lowered the level-0 threshold tap (`vth`) from 1.72852
 to 1.65536 V, a drop of 73.16 mV over the 330 mV step (0.222 V/V).
@@ -211,10 +232,10 @@ shift (−73.16 mV at level 0) as its supply term.
 The [error budget](../../design/row5-error-budget.md#5-combined-budget-and-the-binding-case)
 combines the process/mismatch box with those tap shifts. Its §5 table
 puts the lower edge at −180.59, −177.53, −173.08 and −168.27 mV for levels
-0–3 at `sf_mm`, 2.97 V. These are **estimates constructed from two
-simulations**, not a measurement of that corner. They explain a different part
-of the standing FAIL than the +104.9 mV mean offset above, and neither is a
-statistical row 5 verdict.
+0–3 at `sf_mm`, 2.97 V. At the opposite supply limit, extending the measured
+tap slope linearly to 3.63 V projects the level-0 `fs_mm` upper 3σ edge at
+1.94339 V. Both supply-edge estimates combine separate simulations. A
+qualifying statistical result requires a full-detector run at that supply.
 
 The two appended ngspice-47 runs use an ideal comparator. At tt / 27 °C with
 the detector supply at 2.97 V, the reference-droop bench gives tap errors of

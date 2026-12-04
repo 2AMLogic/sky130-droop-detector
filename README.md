@@ -96,7 +96,8 @@ nominal, ±2% regulation window, 0–50 mA, per that repo's ratified spec at
 | Signoff | DRC + LVS clean | DRC + LVS clean, post-layout re-verified | — |
 
 Row 12 has no area budget. The assembled layout measures 195.09 × 144.57 µm
-before integration clearances. [DR-003](spec/decision-records/DR-003-detector-area.md)
+(28,204.16 µm²). Integration also requires spacing to adjacent geometry, guard
+rings and keepouts. [DR-003](spec/decision-records/DR-003-detector-area.md)
 
 Maturity ladder: spec ratified → schematic simulated across PVT against
 the rail model → layout DRC/LVS-clean → post-layout re-verification →
@@ -109,9 +110,8 @@ names its own stimulus. The one multi-section
 campaign committed so far is row 5's mismatch Monte Carlo
 (`sim/tb_threshold_mc/records/2026-11-06/record.txt`, simulated, process
 {tt, ss, ff, sf, fs}_mm + mc at 27 C), in which row 5 does not meet its
-±27 mV target. That record predates the 2026-11-14 sizing and is superseded
-for the current netlist pending #35's Monte Carlo campaign, so "schematic
-simulated across PVT" is not yet reached.
+±27 mV target. That failure stands at its pre-resize provenance. Issue #35
+tracks the qualifying Monte Carlo campaign for the current design.
 
 ## Tool flow
 
@@ -212,7 +212,7 @@ still `null`.
 | 2 · Layout | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
 | 4 · LVS clean | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
 | 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
-| 11 · Power delivery | [Supply-island and bulk-tie checks](verification/erc_supply.json) | [Supply ERC](verification/erc_supply.report.json) and [top-level LVS](layout/detector_top/lvs.report.json) |
+| 11 · Power delivery (structural) | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
 
 KLayout 0.30.13 matched all 66 devices, 39 nets and 8 pins, with zero errors
 and no unrecognized devices. The request checks MOS flavour and poly-resistor

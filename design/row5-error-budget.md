@@ -160,7 +160,7 @@ Level l0 (the row-8-critical level), all values mV:
 | `mc` | +19.57 | −0.38 | ±14.12 | +5.08 | +33.31 | −68.08 | −39.85 | 2.52× |
 
 The other three levels track l0 closely and are all over the band; worst-case
-magnitude per level, over the whole constructed box:
+magnitude per level, over the two tabulated supplies (2.97 and 3.3 V):
 
 | level | binding case | worst edge | vs ±27 mV |
 |---|---|---|---|
@@ -171,10 +171,12 @@ magnitude per level, over the whole constructed box:
 
 Two readings worth stating explicitly:
 
-- **The binding case is the low side, not the high side.** At `sf` the process
-  term and the 2.97 V supply term have the same sign and stack. The widely quoted
-  `fs_mm` +142.23 mV is the worst *upper* edge at 3.3 V, and it is not the worst
-  case.
+- **At 2.97 and 3.3 V, the largest magnitude is the low edge at `sf_mm`.**
+  The process and low-supply terms are both negative. Row 2 also requires
+  3.63 V. Extending the level-0 tap slope of +0.222 V/V to that supply adds
+  +73.16 mV to the +142.23 mV `fs_mm` upper 3σ edge at 3.3 V. The projected
+  trip is 1.728 V + 0.21539 V = **1.94339 V**, above the 1.836 V window
+  ceiling. Section 7 gives the extrapolation for all four levels.
 - **The +19.6 mV systematic offset currently helps the binding case.** It is
   positive and the binding edge is negative, so removing (d) in isolation makes
   the binding case *worse* (see §8). Any fix aimed at (d) alone must be argued
