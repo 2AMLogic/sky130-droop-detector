@@ -289,7 +289,6 @@ length and width. The report lists 15 warnings, each explained in the
 The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
 LVS comparison, so the separate power-pin check reports
 `power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
-Structural power delivery is tracked in [#33](https://github.com/2AMLogic/sky130-droop-detector/issues/33).
 
 CI re-attests items 9 and 10 with `--check` and compares a fresh signoff
 record byte for byte with the committed verdict. To regenerate the record,
