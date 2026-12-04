@@ -9,7 +9,11 @@ and the open-source xschem + ngspice flow.
 
 **The specification is ratified (PR #8). All five schematic blocks have netlists
 and single-corner simulations. The assembled layout matches the top-level
-schematic in LVS.** `design/` carries the
+schematic in LVS, and the curated `sky130` DRC deck reports zero violations
+for it; the native `sky130A_mr.drc` deck reports one marker, `capm.2b_a` in
+`glitch_filter`, tracked in #280 (reports under `layout/detector_top/`).**
+The full PVT corner sweep (#34) and post-layout verification (#36) are
+pending. `design/` carries the
 xschem schematic and the committed `klt netlist --block` output for
 `threshold_ref`, `comparator`, `glitch_filter`, `flag_logic` and the
 `detector_top` that instantiates them. Each of spec rows 1-11 has a committed
