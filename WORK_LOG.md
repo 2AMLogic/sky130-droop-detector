@@ -7,6 +7,12 @@ triage role. Newest first.
 
 ### 2026-12-04
 
+- **Issue #31** (closed): T1 item 3 (DRC clean): klt drc on the detector GDS with coverage disclosed
+- **PR #291**: feat(signoff): cite the top-level curated DRC clean for T1 item 3
+- **Issue #293** (closed): README T1 evidence table omits item 11 and says 5 of 11 met; the signoff record grades 6 of 11
+- **PR #294**: docs: align the T1 evidence table and layout caveats with signoff
+- **Issue #285** (closed): Share the GDS port-label rewrite between the two layout refiners
+- **PR #290**: refactor(layout): share the port-label rewrite between refiners
 - **Issue #33** (closed): T1 item 11 (power delivery): klt erc supply spec for the 3.3 V detector supply
 - **PR #286**: feat(signoff): verify detector supply islands and bulk ties
 - **Issue #281** (closed): Complete the README status paragraph with curated DRC and pending verification
