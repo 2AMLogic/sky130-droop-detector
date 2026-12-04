@@ -42,6 +42,7 @@ layout/glitch_filter/reprobe.sh      # the re-probe; exit 3 is the measurement
 klt drc --check layout/glitch_filter/drc.report.json --rerun
 klt lvs --check layout/glitch_filter/lvs.report.json --rerun
 python3 -I layout/check_ports.py glitch_filter  # GDS ports match the schematic
+python3 -I layout/test_refine.py                 # refine.py on synthetic streams (needs klayout.db)
 ```
 
 For the layout plan and curated DRC, the pinned klt recognises a PDK root
