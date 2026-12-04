@@ -136,8 +136,8 @@ eight pins, the schematic's port set.
   routing's RC is unmodelled here.
 - DR-003 measures the first assembly's drawn extents. Legal placement requires
   additional checks for spacing to neighbours, guard rings and keepouts.
-- Formal T1 item 3 and item 4 signoff citations are owned by #31 and #32; this directory
-  is their top-level input.
+- The T1 item 3 citation for the top-level DRC report is pending in
+  [#31](https://github.com/2AMLogic/sky130-droop-detector/issues/31).
 
 ## `klayout-tools` gaps filed
 
