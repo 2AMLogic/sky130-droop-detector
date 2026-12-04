@@ -51,8 +51,10 @@ In the November 14 standalone filter sweep at this corner, a 0.590 ns pulse
 was rejected and a 0.600 ns pulse passed. That sweep drives the filter at
 the comparator output. The guaranteed rejection width for a droop at the
 monitored rail still requires characterization versus overdrive and corner.
-For the PVT comparison in #34, report rail-to-flag latency, minimum detected
-rail pulse width and detector idle current at the same supply and corner.
+The 3.1906 ns latency is the worst case at tt / 27 °C / 3.3 V in this bench.
+For #34, report the maximum rail-to-flag latency across the PVT box and identify
+its binding corner. Report minimum detected rail pulse width and detector idle
+current at the same conditions.
 
 ## Decision
 
@@ -90,19 +92,37 @@ rail pulse width and detector idle current at the same supply and corner.
    claimed as current requires the pinned models and exactly ngspice major 47.
    This applies to earlier passes too, with no grandfathered simulation
    evidence. The signoff report credits design sources (T1 item 1), the
-   assembled layout (item 2), top-level LVS match (item 4), and repository
-   hygiene (item 10). The LVS report binds the match to the assembled GDS.
+   assembled layout (item 2), top-level LVS match (item 4), repository hygiene
+   (item 10) and structural power delivery (item 11). The supply ERC and LVS
+   reports identify the same assembled GDS.
    [Tier report](../../manifests/sky130-droop-detector.signoff.json)
 
-   For a local simulation the record header captures the executing ngspice.
+   Reviewers enforce the exact-major rule when accepting a simulation as
+   evidence. The local drivers record the ngspice banner and allow diagnostic
+   runs on other majors. The CI signoff job checks the committed attestations
+   and tier report. The reviewer compares the local banner with the pin.
    For a batch job the header identifies the submitting host. Set the
    top-level `"engine_version": "47"` in each qualifying `klt sim` request.
-   Keep each case's job ID and worker report. Check that
-   `environment.engine_host` is `worker`, that `environment.engine_version`
-   identifies major 47, and that the models actually used by that worker
-   match the [sky130A revision](../../sim/pdk.json). Use the worker's PDK
-   revision for runner-installed models or the model file hashes for staged
-   inputs. A case with missing or off-pin provenance requires an on-pin
+   For the four rail cases in #272 and each PVT case in #34, record the case,
+   job ID, `environment.engine_host` and `environment.engine_version`
+   together. Archive each worker report with its case entry.
+   The cold-start runner discards bench output. For a rail job in #272,
+   use its submitted request and job ID to recover the report and emit the
+   case entry. Run these commands for each of the four jobs.
+
+   ```sh
+   klt sim "$request" --backend batch --attach "$job_id" --format json > "$job_id.report.json" &&
+   jq -ce --arg point "$point" --arg job "$job_id" '
+     .environment | select(.remote.job_id == $job and .engine_host == "worker")
+     | {point: $point, job_id: .remote.job_id, engine_host, engine_version}
+     | select(.engine_version | strings | test("^[0-9]"))
+   ' "$job_id.report.json"
+   ```
+
+   Before crediting a spec pass, verify that the worker ran ngspice major 47
+   with the [pinned sky130A models](../../sim/pdk.json). Check the worker's
+   PDK revision for runner-installed models or the file hashes for staged inputs.
+   A case with missing or off-pin provenance requires an on-pin
    run before it can support a pass. A measured off-pin
    FAIL stands as a disclosed FAIL at its recorded provenance until the
    revised design passes the row in a qualifying on-pin run. The full PVT
@@ -120,7 +140,9 @@ rail pulse width and detector idle current at the same supply and corner.
    that the benches ran. Row 1 requires qualifying evidence that the rail
    model meets the interface bounds before a detector row can rely on it.
    [Rail-model record](../../sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt)
-   and [interface limits](../target-spec.md#interface-to-the-monitored-rail-from-sky130-ldo)
+   and [upstream load-transient qualification](https://github.com/2AMLogic/sky130-ldo/issues/345).
+   The [interface limits](../target-spec.md#interface-to-the-monitored-rail-from-sky130-ldo)
+   remain the requirements for the monitored rail.
 
    klayout-tools 0.8.0 is the release used for signoff. The November 6 Monte
    Carlo record identifies a 0.9.2 development build of the klt submission
@@ -145,24 +167,33 @@ combinations failed the untrimmed ±27 mV, 3σ target in the November 6
 3.3 V, seed 20261105). The 20 mismatch-only cases had σ of 12.21–13.28 mV.
 Even a perfectly centered trip point needs σ ≤ 9 mV. The four `mc` cases
 requested both process and mismatch variation yet gave σ of only
-4.52–4.71 mV. The reason for the smaller spread remains unresolved. All four
-also failed the trip-accuracy grade. [Row 5 error budget, §4](../../design/row5-error-budget.md#4-contributors-b-c-d--process-corner-mismatch-systematic)
+4.52–4.71 mV. All four also failed the trip-accuracy grade. The error budget
+uses the larger mismatch-only σ because the two families disagree about the
+effect of enabling additional variation. In #35, probe per-device σ with the
+requested `vary` modes to determine which variation actually reaches the
+devices. [Row 5 error budget, §4](../../design/row5-error-budget.md#4-contributors-b-c-d--process-corner-mismatch-systematic)
 
 At level 0 in `fs_mm`, the mean was 1.8329 V, 104.9 mV above the 1.728 V
 nominal and outside the
 ±54 mV fallback. This mean lies inside the normal rail window
 (1.764–1.836 V), so a falling rail could trigger a flag while still in
 regulation. Row 8 immunity at that corner requires a waveform test on
-the revised detector. At 300 draws per combination, item 6 also reported
-`sample_size=insufficient` in 14/24 cases and `neg_control=not_detected`
-in 12/24. [November 6 record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
+the revised detector. All 24 cases reached DR-002's minimum of 300 converged
+draws. In 14 cases the yield-fraction confidence interval missed the requested
+precision. In all four levels of `ss_mm`, `sf_mm` and `fs_mm`, the baseline
+mean already lay outside ±27 mV. Those twelve cases reported
+`neg_control=not_detected`. [November 6 record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
 
 The resize in `1dadde4` kept the `threshold_ref` devices, comparator input
 pair XM3/XM4 and bias leg XR1/XM1, and narrowed the XM5/XM6 mirror from
 4 to 2 µm per device. Re-measurement alone cannot correct the mismatch
-or corner spread. Issue #166 tracks the design revision. Once it lands,
-#35 must qualify it on-pin under DR-002 with converged sample sizes and a
-negative control that demonstrably fails the same grade.
+or corner spread. Issue #166 covers mismatch, process spread and detector-supply
+compensation, including the 3.63 V corner. Once the revision lands, #35 must
+qualify it on-pin under DR-002. For each level and corner, compare the
+control's trip-voltage distribution with its own unperturbed baseline at the
+same supply and temperature. Show a detectable shift in the intended direction
+as well as failure of the control on the ±27 mV grade. Two failing grades alone
+cannot show that the perturbation was detected.
 [Row 5 design revision](https://github.com/2AMLogic/sky130-droop-detector/issues/166),
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
