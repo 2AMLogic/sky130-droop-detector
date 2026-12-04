@@ -266,9 +266,9 @@ which the PDK's own `sky130A_mr.drc` deck flags once in `glitch_filter`
 ([native report](layout/detector_top/drc.native.report.json); the fix is
 tracked in
 [#280](https://github.com/2AMLogic/sky130-droop-detector/issues/280)).
-That native run is not a complete signoff either: the external engine reports
-its rule execution as unknown, and the run supplied neither of the deck's
-`seal` and `thr` globals, so groups gated on them may not have run.
+That native run is not a complete signoff either: the report marks coverage
+unknown (`unmeasured_rule_execution`) because the native engine did not
+measure per-rule execution.
 
 The curated report carries one voltage-domain warning. The stream draws `hvi`
 (`75/20`), and beyond `nwell.enclosed.hvi.1` no rule applies an hvi-specific
