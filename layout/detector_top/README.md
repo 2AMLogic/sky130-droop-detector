@@ -43,6 +43,7 @@ Run the rebuild and checks from the repository root with that environment active
 layout/detector_top/build.sh
 python3 -I layout/detector_top/measure_area.py --check  # requires klayout.db
 python3 -I layout/check_ports.py                     # the four blocks, unchanged
+python3 -I layout/test_refine.py                     # both refiners on synthetic streams
 klt extract layout/detector_top.gds --deck sky130 --top detector_top --top-cell-pins \
     -o /tmp/detector_top-extracted.spice             # eight pins, see below
 ```
