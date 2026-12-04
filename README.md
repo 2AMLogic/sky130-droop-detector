@@ -9,9 +9,10 @@ and the open-source xschem + ngspice flow.
 
 **The specification is ratified (PR #8). All five schematic blocks have netlists
 and single-corner simulations. The assembled layout matches the top-level
-schematic in LVS; the curated `sky130` DRC deck reports zero violations for it,
-and the native `sky130A_mr.drc` deck reports zero markers (status
-`coverage_unknown`; reports under `layout/detector_top/`).**
+schematic in LVS. The curated `sky130` DRC deck reports zero violations for it.
+The native `sky130A_mr.drc` deck reports zero markers with status
+`coverage_unknown`.** The [native report](layout/detector_top/drc.native.report.json)
+records the deck SHA-256 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`.
 The full PVT corner sweep (#34) and post-layout verification (#36) are
 pending. `design/` carries the
 xschem schematic and the committed `klt netlist --block` output for

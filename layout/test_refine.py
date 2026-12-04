@@ -17,7 +17,9 @@ and runs ``refine.py`` the way ``build.sh`` does:
 * two different detector ports duplicated: the diagnostic names the
   first port encountered twice;
 * the last port missing: both reject with their missing-port diagnostic
-  and write nothing.
+  and write nothing;
+* a missing via3 cut at the glitch_filter escape pad: the refiner rejects
+  the incomplete ladder and writes nothing.
 
 It then reads the two committed streams of record and requires each top
 cell's label set to be exactly its port list, which the rewrite maps to
@@ -55,7 +57,8 @@ BLOCKS = {
         "dir": LAYOUT / "glitch_filter",
         "committed": LAYOUT / "glitch_filter" / "glitch_filter.gds",
         "internal": ["RC", "RCB"],
-        "summary": "refine: extended met3 bottom plate by 0.245 um; renamed {renamed}; "
+        "summary": "refine: extended met3 bottom plate by 0.245 um; "
+        "lifted C0_TOP via ladder by 0.5 um; renamed {renamed}; "
         "dropped {n} internal-node label(s) -> {dst}",
     },
 }
@@ -96,7 +99,7 @@ def traversal_order(texts: list[tuple[str, int]]) -> list[tuple[str, int]]:
     return sorted(texts, key=lambda text: text[1])
 
 
-def write_input(path: Path, cell: str, texts: list[tuple[str, int]]) -> None:
+def write_input(path: Path, cell: str, texts: list[tuple[str, int]], *, missing_via3: bool) -> None:
     """Write a stream whose top cell carries ``texts``, two boxes and a labelled child cell."""
     layout = db.Layout()
     layout.dbu = 0.001
@@ -111,6 +114,14 @@ def write_input(path: Path, cell: str, texts: list[tuple[str, int]]) -> None:
     if cell == "glitch_filter":
         core = layout.create_cell(CORE)
         core.shapes(layout.layer(*PLATE)).insert(db.Box(0, 0, 10000, 10000))
+        core.shapes(layout.layer(89, 44)).insert(db.Box(500, 500, 9500, 9500))
+        met4 = layout.layer(71, 20)
+        core.shapes(met4).insert(db.Box(4790, 5210, 5210, 10500))  # escape stub
+        core.shapes(met4).insert(db.Box(4790, 10500, 5210, 10920))  # escape pad
+        for layer in ((67, 20), PLATE, (71, 20)):
+            top.shapes(layout.layer(*layer)).insert(db.Box(4755, 10465, 5245, 10955))
+        if not missing_via3:
+            top.shapes(layout.layer(70, 44)).insert(db.Box(4900, 10610, 5100, 10810))
         top.insert(db.CellInstArray(core.cell_index(), db.Trans()))
     for i, (string, layer) in enumerate(texts):
         text = db.Text(string, db.Trans(1000 * (i + 1), 15000))
@@ -166,7 +177,12 @@ def main() -> int:
             case_dir = work / f"{block}-{case}"
             case_dir.mkdir(exist_ok=True)
             module = refiners[block]
-            write_input(case_dir / "in.generated.gds", module.CELL, texts_for(module, block, case))
+            write_input(
+                case_dir / "in.generated.gds",
+                module.CELL,
+                texts_for(module, block, case),
+                missing_via3=(case == "missing_via3"),
+            )
             script = str(BLOCKS[block]["dir"] / "refine.py")
             return subprocess.run(
                 [sys.executable, script, "in.generated.gds", "out.gds"],
@@ -254,6 +270,16 @@ def main() -> int:
                 check(
                     boxes(layout, CORE, PLATE) == [db.Box(-245, 0, 10000, 10000)],
                     f"{block} valid: bottom plate not extended",
+                )
+                check(
+                    boxes(layout, cell, (70, 44)) == [db.Box(4900, 11110, 5100, 11310)],
+                    f"{block} valid: via3 cut did not follow the lifted pad",
+                )
+                missing_cut = run(block, "missing_via3")
+                check(
+                    missing_cut.returncode == 1 and "70/44" in missing_cut.stderr
+                    and not output(block, "missing_via3").exists(),
+                    f"{block} missing via3: exit {missing_cut.returncode}, stderr {missing_cut.stderr!r}",
                 )
             check(summary == want_summary, f"{block} valid: in-process summary {summary!r}")
             check(again == data, f"{block} valid: in-process run differs from the command line")

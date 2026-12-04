@@ -48,10 +48,13 @@ resistor implant marker (urpm), and the upper edge is the high-voltage marker
 (hvi). The nwell ends 0.40 µm inside that upper edge. The rectangle gives a
 lower bound for integration. The integrator must determine legal spacing to
 adjacent geometry, guard rings and keepouts, then verify the placed assembly.
-The curated DRC deck models only one hvi-dependent rule. The native deck
-reports no markers on this stream (its status is `coverage_unknown`); the
-one capacitor-spacing violation it used to report in `glitch_filter` was
-cleared in #280.
+A comparison with another detector would require a macro footprint measured
+with the same boundary and clearance conventions.
+The curated DRC deck models only one hvi-dependent rule. The native
+`sky130A_mr.drc` deck (SHA-256
+`caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`)
+reports zero markers on this stream with status `coverage_unknown`.
+Issue #280 cleared its previous capacitor-spacing marker in `glitch_filter`.
 [Curated DRC](../../layout/detector_top/drc.report.json) · [Native DRC](../../layout/detector_top/drc.native.report.json)
 
 The compose report gives the following placed block footprints.

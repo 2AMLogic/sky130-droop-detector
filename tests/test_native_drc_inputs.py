@@ -135,6 +135,43 @@ def executable_tmpdir():
 
 
 class NativeDrcInputs(unittest.TestCase):
+    def test_capm_clearance_guard_checks_rule_counts_and_deck_top(self):
+        blocks = ("glitch_filter", "detector_top")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for block in blocks:
+                directory = Path("layout") / block
+                (root / directory).mkdir(parents=True)
+                gds = (Path("layout") if block == "detector_top" else directory) / f"{block}.gds"
+                shutil.copy(ROOT / gds, root / gds)
+                report = directory / "drc.native.report.json"
+                shutil.copy(ROOT / report, root / report)
+            cmd = [sys.executable, "-I", ROOT / "tests/test_native_drc_capm_clearance.py", root]
+            subprocess.run(cmd, check=True)
+            for block in blocks:
+                path = root / "layout" / block / "drc.native.report.json"
+                original = path.read_bytes()
+                report = json.loads(original)
+                truncated = dict(report, rule_counts={"capm.2b_a": 1}, violation_count=1,
+                                 violations_truncated=True, violations=[])
+                missing_counts = report.copy()
+                del missing_counts["rule_counts"]
+                wrong_top = json.loads(original)
+                wrong_top["provenance"]["deck"]["options"]["top_cell"] = "flag_logic"
+                for case, data, detail in (
+                    ("truncated", truncated, "1 capm.2b_a"),
+                    ("missing counts", missing_counts, "rule_counts"),
+                    ("invalid counts", dict(report, rule_counts={"capm.2b_a": False}), "rule_counts"),
+                    ("wrong deck top", wrong_top, "top_cell"),
+                ):
+                    with self.subTest(block=block, case=case):
+                        path.write_text(json.dumps(data))
+                        result = subprocess.run(cmd, capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 1)
+                        self.assertIn(f"{block}:", result.stderr)
+                        self.assertIn(detail, result.stderr)
+                path.write_bytes(original)
+
     def test_generated_layouts_do_not_affect_freshness(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -1,7 +1,7 @@
 """PDK-free: the native sky130A_mr.drc reports of glitch_filter and detector_top
 record no capm.2b_a marker (#280). Each report must come from that deck with
-feol, beol and offgrid enabled, name its own top, and be bound by input hash to
-the committed GDS. It does not re-run the deck."""
+feol, beol and offgrid enabled, select its own top in the deck, and be bound
+by input hash to the committed GDS. Rule counts cover truncated marker lists."""
 import hashlib
 import json
 import sys
@@ -29,12 +29,18 @@ for block, gds in (
     deck = provenance.get("deck", {})
     if deck.get("name") != "sky130A_mr.drc":
         errors.append(f"{block}: native deck {deck.get('name')!r} is not sky130A_mr.drc")
-    for option in ("feol", "beol", "offgrid"):
+    expected_options = {"feol": "true", "beol": "true", "offgrid": "true", "top_cell": block}
+    for option, expected in expected_options.items():
         value = deck.get("options", {}).get(option)
-        if value != "true":
-            errors.append(f"{block}: deck option {option} is {value!r}, expected 'true'")
+        if value != expected:
+            errors.append(f"{block}: deck option {option} is {value!r}, expected {expected!r}")
     if report.get("top") != block:
         errors.append(f"{block}: native report top {report.get('top')!r} != {block!r}")
+    counts = report.get("rule_counts")
+    if not isinstance(counts, dict) or not all(type(n) is int and n >= 0 for n in counts.values()):
+        errors.append(f"{block}: expected rule_counts to map rule names to nonnegative integers")
+    elif counts.get("capm.2b_a", 0):
+        errors.append(f"{block}: rule_counts records {counts['capm.2b_a']} capm.2b_a marker(s)")
     markers = [v for v in report.get("violations", []) if v.get("rule") == "capm.2b_a"]
     if markers:
         errors.append(f"{block}: {len(markers)} capm.2b_a marker(s): {markers[0].get('bbox')}")

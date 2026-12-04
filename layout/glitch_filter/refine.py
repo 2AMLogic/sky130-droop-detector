@@ -56,7 +56,9 @@ PORTS = {
     "FLAG_F": "flag_f",
 }
 
+LI1 = (67, 20)
 MET3 = (70, 20)
+VIA3 = (70, 44)
 CAPM = (89, 44)
 MET4 = (71, 20)
 #: sky130A_mr.drc capm.2b_a: the plate is (capm and met3) sized by this
@@ -154,9 +156,9 @@ def lift_top_escape(layout: db.Layout, top: db.Cell) -> None:
                 points = lifted(path.each_point())
                 if points != list(path.each_point()):
                     shape.path = db.Path(points, path.width)
-    ladder = {layout.layer(*MET3), layout.layer(*MET4), layout.layer(67, 20)}
-    if not ladder <= lifted_layers:
-        raise SystemExit("no via ladder found on the C0_TOP escape pad")
+    for layer, datatype in (LI1, MET3, VIA3, MET4):
+        if layout.layer(layer, datatype) not in lifted_layers:
+            raise SystemExit(f"via ladder missing {layer}/{datatype} on the C0_TOP escape pad")
 
 
 def refine(src: str, dst: str) -> dict[str, int]:
