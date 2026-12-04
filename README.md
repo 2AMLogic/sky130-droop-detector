@@ -206,16 +206,80 @@ The block manifest is
 [`manifests/sky130-droop-detector.json`](manifests/sky130-droop-detector.json)
 and the committed verdict of record is
 [`manifests/sky130-droop-detector.signoff.json`](manifests/sky130-droop-detector.signoff.json).
-The committed record grades **5 of 11 T1 items `met`**. The overall tier is
+The committed record grades **7 of 11 T1 items `met`**. The overall tier is
 still `null`.
 
 | T1 item | Input | Committed evidence |
 | --- | --- | --- |
 | 1 · Design sources | [Source inventory](attest/item1.json) | [Item 1](evidence/item1.json) |
 | 2 · Layout | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
+| 3 · DRC clean | [Detector GDS](layout/detector_top.gds) | [Top-level DRC report](layout/detector_top/drc.report.json) |
 | 4 · LVS clean | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
 | 9 · Testbenches shipped | [Testbench inventory](sim/inventory.json) | [Item 9](evidence/item9.json) |
 | 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
+| 11 · Power delivery (structural) | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
+
+Item 3's `clean` was measured inside one deck, so the claim states what that
+deck did and did not check. The report's input is the committed GDS, the same
+hash items 2, 4 and 11 cite. Replaying it with
+`klt drc --check layout/detector_top/drc.report.json --rerun` on the producer
+toolchain pinned in the
+[layout results](layout/detector_top/README.md#reproduce) returns `match`
+(exit 0). The deck is `sky130`, content hash
+`sha256:a12234d5571813c9f89b3dc0ff8d2a42600ea72276c29cef92b4985e4ab0f20b`.
+It evaluated 100 rules and found no violations. The gaps are in the report's
+`coverage` block, and the signoff record repeats these three lists verbatim
+under item 3's `citation.coverage`.
+
+- `layers_in_stream_without_rules` (7): `67/5`, `67/23`, `68/5`, `69/5`,
+  `70/5`, `71/5`, `83/20`. The first six carry only labels in this stream
+  (`li1.label`, `li1.net` and `met1.label` to `met4.label` in the PDK's
+  `sky130A.lyp`). `83/20` carries 41 boxes and is the curated deck's own
+  extraction-only dummy-device marker, which no DRC rule reads.
+- `rules_skipped` (53): `areaid_re.ongrid.1`, `capm2.enclosing.via4.1`,
+  `capm2.separation.via4.1`, `capm2.space.1`, `capm2.width.1`,
+  `dnwell.angle.1`, `dnwell.ongrid.1`, `hvntm.angle.1`, `hvntm.ongrid.1`,
+  `hvtp.angle.1`, `hvtp.ongrid.1`, `hvtr.angle.1`, `hvtr.ongrid.1`,
+  `lvtn.angle.1`, `lvtn.ongrid.1`, `met4.enclosing.capm2.1`,
+  `met4.enclosing.via4.1`, `met5.angle.1`, `met5.area.1`,
+  `met5.enclosing.via4.1`, `met5.holes_area.1`, `met5.ongrid.1`,
+  `met5.space.1`, `met5.width.1`, `mf.angle.1`, `mf.ongrid.1`,
+  `ncm.angle.1`, `ncm.ongrid.1`, `nsm.angle.1`, `nsm.ongrid.1`,
+  `pad.angle.1`, `pad.ongrid.1`, `pwbm.angle.1`, `pwbm.ongrid.1`,
+  `pwde.angle.1`, `pwde.ongrid.1`, `pwell_rs.angle.1`, `pwell_rs.ongrid.1`,
+  `rpm.angle.1`, `rpm.ongrid.1`, `rpm.width.1`, `tunm.angle.1`,
+  `tunm.ongrid.1`, `uhvi.angle.1`, `uhvi.ongrid.1`, `vhvi.angle.1`,
+  `vhvi.ongrid.1`, `via4.angle.1`, `via4.ongrid.1`, `via4.space.1`,
+  `via4.width.1`, `vpp.angle.1`, `vpp.ongrid.1`. Each reads a layer the
+  stream does not draw. The report records each as `inapplicable` with reason
+  `no_applicable_geometry`, so the run is an unconditional `clean`, not
+  `clean_partial`.
+- `deck_scope` (23): `cap2m`, `capm`, `ct`, `difftap`, `li`, `licon`, `m1`,
+  `m2`, `m3`, `m4`, `m5`, `npc`, `nsdm`, `nwell`, `poly`, `psdm`, `rpm`,
+  `urpm`, `via`, `via2`, `via3`, `via4`, `x`. These are the rule-id families
+  the deck's rules claim to implement.
+
+The deck also lists 348 `unmodeled_rules`, foundry rule ids it does not
+transcribe, and a note that it does not check implant enclosure of diffusion
+and tap. It has no latch-up or ESD rule. One unmodeled rule is `capm.2b_a`,
+which the PDK's own `sky130A_mr.drc` deck flags once in `glitch_filter`
+([native report](layout/detector_top/drc.native.report.json); the fix is
+tracked in
+[#280](https://github.com/2AMLogic/sky130-droop-detector/issues/280)).
+That native run is not a complete signoff either: the external engine reports
+its rule execution as unknown, and the run supplied neither of the deck's
+`seal` and `thr` globals, so groups gated on them may not have run.
+
+The curated report carries one voltage-domain warning. The stream draws `hvi`
+(`75/20`), and beyond `nwell.enclosed.hvi.1` no rule applies an hvi-specific
+threshold, so geometry inside the marker is checked against general-case
+limits.
+
+The CI grader (the [pinned](.github/klt-version) klt) passes item 3 on
+`status: clean` alone. It reports the three lists and whether the GDS still
+hashes to the report's input, and refuses on neither.
+`tests/test_detector_top_layout.py` is the check that fails CI when a report
+no longer matches the committed GDS.
 
 KLayout 0.30.13 matched all 66 devices, 39 nets and 8 pins, with zero errors
 and no unrecognized devices. The request checks MOS flavour and poly-resistor
