@@ -58,6 +58,13 @@ Rules the block directories follow:
   port check (`python3 -I layout/check_ports.py [block ...]`); invoked with no
   arguments in CI, it discovers every tracked `layout/*/*.gds` and verifies its
   extracted top-cell pins against `design/<block>.spice`.
+- **One label rewrite.** The top-cell port-label rewrite both refiners run is
+  `layout/port_labels.py`: `detector_top/refine.py` reduces the router's labels
+  to the eight ports and rejects a duplicate, `glitch_filter/refine.py` renames
+  its four and drops the internal-node labels; each keeps its own port map,
+  validation and stream write, so a fix to the traversal lands in both.
+  `python3 -I layout/test_refine.py` (needs `klayout.db`; run in CI) exercises
+  both refiners on synthetic streams, duplicate and missing labels included.
 - **The schematic is read-only from here.** A layout finding that bears on
   the schematic is filed against the schematic's issue, never fixed by
   editing `design/`.
