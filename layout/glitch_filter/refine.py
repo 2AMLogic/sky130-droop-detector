@@ -28,9 +28,13 @@ Exit status is 0 on success, 1 on any precondition failure.
 
 from __future__ import annotations
 
+import os
 import sys
 
 import klayout.db as db
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import port_labels  # noqa: E402
 
 CELL = "glitch_filter"
 #: digest spelling (upper-cased net name) -> subckt port spelling
@@ -65,33 +69,7 @@ def refine(src: str, dst: str) -> dict[str, int]:
     top = tops[0]
     extend_bottom_plate(layout)
 
-    renamed: dict[str, int] = {}
-    dropped = 0
-    for layer_index in layout.layer_indexes():
-        shapes = top.shapes(layer_index)
-        labels = []
-        for shape in shapes.each():
-            if shape.is_text():
-                text = shape.text
-                labels.append((text.dup(), text.string))
-        if not labels:
-            continue
-        # Erasing shifts the container, so re-find the first remaining text
-        # shape on every pass instead of trusting a stale iterator.
-        for _ in labels:
-            for shape in shapes.each():
-                if shape.is_text():
-                    shapes.erase(shape)
-                    break
-        for text, name in labels:
-            port = PORTS.get(name)
-            if port is None:
-                dropped += 1
-                continue
-            renamed[name] = renamed.get(name, 0) + 1
-            text.string = port
-            shapes.insert(text)
-
+    renamed, dropped = port_labels.rewrite_port_labels(layout, top, PORTS)
     missing = sorted(set(PORTS) - set(renamed))
     if missing:
         raise SystemExit(f"no top-level label found for port(s) {missing}")
@@ -102,7 +80,7 @@ def refine(src: str, dst: str) -> dict[str, int]:
     options.gds2_write_timestamps = False
     options.write_context_info = False
     layout.write(dst, options)
-    return {"renamed": renamed, "dropped": dropped}
+    return {"renamed": renamed, "dropped": len(dropped)}
 
 
 def main(argv: list[str]) -> int:

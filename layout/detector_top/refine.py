@@ -29,9 +29,13 @@ Exit status is 0 on success, 1 on any precondition failure.
 
 from __future__ import annotations
 
+import os
 import sys
 
 import klayout.db as db
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import port_labels  # noqa: E402
 
 CELL = "detector_top"
 #: the ``.subckt detector_top`` port list of ``design/detector_top.spice``
@@ -56,34 +60,10 @@ def refine(src: str, dst: str) -> dict[str, int]:
         raise SystemExit(f"expected one top cell named {CELL!r}, found {names}")
     top = tops[0]
 
-    kept: dict[str, int] = {}
-    dropped: list[str] = []
-    for layer_index in layout.layer_indexes():
-        shapes = top.shapes(layer_index)
-        labels = []
-        for shape in shapes.each():
-            if shape.is_text():
-                text = shape.text
-                labels.append((text.dup(), text.string))
-        if not labels:
-            continue
-        # Erasing shifts the container, so re-find the first remaining text
-        # shape on every pass instead of trusting a stale iterator.
-        for _ in labels:
-            for shape in shapes.each():
-                if shape.is_text():
-                    shapes.erase(shape)
-                    break
-        for text, name in labels:
-            port = PORTS.get(name)
-            if port is None:
-                dropped.append(name)
-                continue
-            if port in kept:
-                raise SystemExit(f"top cell carries more than one '{port}' label")
-            kept[port] = kept.get(port, 0) + 1
-            text.string = port
-            shapes.insert(text)
+    kept, dropped = port_labels.rewrite_port_labels(layout, top, PORTS)
+    for port, count in kept.items():
+        if count > 1:
+            raise SystemExit(f"top cell carries more than one '{port}' label")
 
     missing = sorted(set(PORTS) - set(kept))
     if missing:
