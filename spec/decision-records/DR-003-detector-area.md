@@ -57,7 +57,7 @@ The compose report gives the following placed block footprints.
 
 | Block | Footprint (µm) | Bounding-box area (µm²) |
 | --- | --- | ---: |
-| `threshold_ref` (#210) | 114.21 × 51.59 | 5,892.09 |
+| `threshold_ref` (#212) | 114.21 × 51.59 | 5,892.09 |
 | `glitch_filter` (#210) | 44.745 × 16.435 | 735.38 |
 | `comparator` (#213) | 47.76 × 72.04 | 3,440.63 |
 | `flag_logic` (#211) | 141.68 × 89.97 | 12,746.95 |
