@@ -88,10 +88,10 @@ tt offset (§6), which contributor (d) already carries, so summing it here would
 double-count up to 0.52 mV. The column above is the difference of the record's
 own raw tap voltages, `vtrip @2.97 V − vtrip @3.3 V`.
 
-Same record: `vref_nom_v = 2.38932 V`, and `vref` itself moves −101.115 mV for
-the same step (≈ 0.306 V/V on the reference, ≈ 0.222 V/V referred to the trip
-point). DR-002's "Noted, not part of this change" cites ≈ 0.31 V/V — that is the
-`vref` figure, not the trip-point figure.
+On the same step the reference node `vref` falls 101.115 mV from 2.38932 V,
+giving the ≈ 0.306 V/V reference sensitivity cited as ≈ 0.31 V/V in DR-002.
+The level-0 threshold tap `vth` falls 73.16 mV, giving the ≈ 0.222 V/V tap
+sensitivity used for the level-0 supply term.
 
 **The monitored rail contributes nothing measurable.** Same record, monitored
 rail 1.8 → 0.9 V: `vref` shifts **−0.00352585 mV** DC (−0.004 mV during a 5 ns
@@ -160,7 +160,7 @@ Level l0 (the row-8-critical level), all values mV:
 | `mc` | +19.57 | −0.38 | ±14.12 | +5.08 | +33.31 | −68.08 | −39.85 | 2.52× |
 
 The other three levels track l0 closely and are all over the band; worst-case
-magnitude per level, over the whole constructed box:
+magnitude per level, over the two tabulated supplies (2.97 and 3.3 V):
 
 | level | binding case | worst edge | vs ±27 mV |
 |---|---|---|---|
@@ -171,10 +171,12 @@ magnitude per level, over the whole constructed box:
 
 Two readings worth stating explicitly:
 
-- **The binding case is the low side, not the high side.** At `sf` the process
-  term and the 2.97 V supply term have the same sign and stack. The widely quoted
-  `fs_mm` +142.23 mV is the worst *upper* edge at 3.3 V, and it is not the worst
-  case.
+- **At 2.97 and 3.3 V, the largest magnitude is the low edge at `sf_mm`.**
+  The process and low-supply terms are both negative. Row 2 also requires
+  3.63 V. Extending the level-0 tap slope of +0.222 V/V to that supply adds
+  +73.16 mV to the +142.23 mV `fs_mm` upper 3σ edge at 3.3 V. The projected
+  trip is 1.728 V + 0.21539 V = **1.94339 V**, above the 1.836 V window
+  ceiling. Section 7 gives the extrapolation for all four levels.
 - **The +19.6 mV systematic offset currently helps the binding case.** It is
   positive and the binding edge is negative, so removing (d) in isolation makes
   the binding case *worse* (see §8). Any fix aimed at (d) alone must be argued
@@ -214,15 +216,15 @@ pair — see §7.
 | Unmeasured contribution | Evidence it is absent | Bench that would measure it |
 |---|---|---|
 | **Temperature**, −40 °C and 125 °C | of the 38 committed record files under `sim/`, the 16 that state a temperature all read `27 C`; no record mentions −40 °C or 125 °C | `sim/tb_threshold_accuracy` corner grid (#34) and a `sim/tb_threshold_mc` re-run over the temperature axis of the PVT box (#35) |
-| **The high supply corner, 3.63 V** | no committed record mentions 3.63 V (the only tree hit is `sim/tb_rail_model_check/src/ldo_3v3in_1v8out.sch`, a source, not a record); `tb_ref_droop` measured the 3.3 → 2.97 V low side only | `sim/tb_ref_droop` extended to the 3.63 V corner spec row 2 requires — now owned by #83 |
+| **Full-detector static trip and mismatch distributions at 3.63 V** | The committed [level-3 headroom probe](../sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt-3p63V-probe.txt) tests transient assertion and quiet behaviour at `tt`, 27 °C. The static trip records cover 3.3 V and the mismatch campaign uses 3.3 V only. | `tb_threshold_accuracy` at 3.63 V (#83) and `tb_threshold_mc` at that supply (#35) |
 | **Split of mismatch (c) between reference/ladder and comparator input pair** | `tb_threshold_mc` varies `design/detector_top.spice` as a whole; sections are per level/corner and `source_corners` is `[]`, so there is no per-subcircuit attribution | a mismatch MC partitioned by subcircuit (reference/ladder vs `design/comparator.sch` input pair), e.g. per-block `vary` sections in `sim/tb_threshold_mc` |
 | **The comparator's *supply*-dependent offset** | `tb_ref_droop` reaches 2.97 V but with an ideal comparator; `tb_threshold_accuracy` uses the real comparator but only at 3.3 V; `tb_supply_headroom` runs 2.97 V transiently and records latency/assertion, never a static trip point | `sim/tb_threshold_accuracy` re-run at the supply corners (it already takes `VSUP`) — part of #83's scope |
 | **Process/mismatch box at any supply other than 3.3 V** | `tb_threshold_mc`'s request fixes `supply_v: {"Vdd": [3.3]}` (`gen_requests.py:30`) | `sim/tb_threshold_mc` with the supply as a corner axis (#35) |
 
-**The 3.63 V corner is plausibly the binding one and no committed record covers
-it.** Supply sensitivity is positive-going with supply and `fs` is also positive,
-so at 3.63 V/`fs` the two would *stack* rather than cancel as they do at
-2.97 V/`fs`. Extrapolating the measured two-point slope of §3 linearly:
+**The largest trip error may occur at 3.63 V.** Increasing the detector
+supply raises the tap voltage, and the `fs_mm` upper edge is already positive
+at 3.3 V. The table projects their combined effect by extending the
+two-point tap slope in §3 to 3.63 V.
 
 | level | (a) @ 3.63 V, extrapolated | `fs_mm` upper edge | vs ±27 mV |
 |---|---|---|---|

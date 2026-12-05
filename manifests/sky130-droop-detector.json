@@ -18,10 +18,6 @@
       "file": "layout/detector_top/lvs.report.json",
       "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900"
     },
-    "9": {
-      "file": "evidence/item9.json",
-      "content_hash": "sha256:2c824e5713b473b1b44a4b9b8db3040689727ffcdc5190feae5c4dd57436282a"
-    },
     "10": {
       "file": "evidence/item10.json",
       "content_hash": "sha256:43faf81598a43389367d6753f6cce5224a42847380ad0c8ce4a4f3c323924f0e"

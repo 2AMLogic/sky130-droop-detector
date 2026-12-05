@@ -97,7 +97,8 @@ nominal, ±2% regulation window, 0–50 mA, per that repo's ratified spec at
 | Signoff | DRC + LVS clean | DRC + LVS clean, post-layout re-verified | — |
 
 Row 12 has no area budget. The assembled layout measures 195.09 × 144.57 µm
-before integration clearances. [DR-003](spec/decision-records/DR-003-detector-area.md)
+(28,204.16 µm²). Integration also requires spacing to adjacent geometry, guard
+rings and keepouts. [DR-003](spec/decision-records/DR-003-detector-area.md)
 
 Maturity ladder: spec ratified → schematic simulated across PVT against
 the rail model → layout DRC/LVS-clean → post-layout re-verification →
@@ -110,9 +111,8 @@ names its own stimulus. The one multi-section
 campaign committed so far is row 5's mismatch Monte Carlo
 (`sim/tb_threshold_mc/records/2026-11-06/record.txt`, simulated, process
 {tt, ss, ff, sf, fs}_mm + mc at 27 C), in which row 5 does not meet its
-±27 mV target. That record predates the 2026-11-14 sizing and is superseded
-for the current netlist pending #35's Monte Carlo campaign, so "schematic
-simulated across PVT" is not yet reached.
+±27 mV target. That failure stands at its pre-resize provenance. Issue #35
+tracks the qualifying Monte Carlo campaign for the current design.
 
 ## Tool flow
 
@@ -142,8 +142,8 @@ reproduce into a scratch path, never over a committed record.
 | Bench | Command | Committed record |
 |---|---|---|
 | `sim/smoke` | `RECORD=/tmp/smoke.txt sim/smoke/run.sh` | `sim/smoke/records/2026-11-15-smoke-tt.txt` |
-| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt` (pre-dates the 2026-11-14 resizing) |
-| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt` (pre-dates the 2026-11-14 resizing) |
+| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2026-11-15-tb_threshold_select-tt.txt` |
+| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt` |
 | `sim/tb_rail_model_check` (batch fleet) | `RECORD=/tmp/rm.txt sim/tb_rail_model_check/run.sh` | `sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt` |
 | `sim/tb_comparator` | `RECORD=/tmp/tb_comparator.txt sim/tb_comparator/run.sh` | `sim/tb_comparator/records/2026-11-14-tb_comparator-tt.txt` |
 | `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt` |
@@ -155,14 +155,11 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt.txt` |
 | `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2026-11-14-tb_threshold_accuracy-tt.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (pre-dates the 2026-11-14 resizing) |
-| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` |
+| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` (historical sequence check on traces from before the November 14 flag-logic resize) |
 
-Rows marked *(pre-dates the 2026-11-14 resizing)* cite the newest record
-committed for that bench, but it was simulated before the row-6 resizing of
-2026-11-14 (`design/README.md`), so the netlists it exercised have since
-changed. A record simulated at the current netlists has not been committed for
-these benches yet; until one lands, treat these rows as historical evidence,
-not current measurements.
+The November 6 `tb_threshold_mc` record documents the threshold-accuracy
+failure on the pre-resize detector. Issue #35 tracks the Monte Carlo
+campaign on the revised netlist.
 
 `sim/rail_envelope` is a Python module used by the benches, with no runner of its own.
 `sim/tb_threshold_mc/run.sh` likewise submits its 36 requests to the batch fleet.
@@ -207,7 +204,7 @@ The block manifest is
 [`manifests/sky130-droop-detector.json`](manifests/sky130-droop-detector.json)
 and the committed verdict of record is
 [`manifests/sky130-droop-detector.signoff.json`](manifests/sky130-droop-detector.signoff.json).
-The committed record grades **7 of 11 T1 items `met`**. The overall tier is
+The committed record grades **6 of 11 T1 items `met`**. The overall tier is
 still `null`.
 
 | T1 item | Input | Committed evidence |
@@ -216,7 +213,6 @@ still `null`.
 | 2 · Layout | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
 | 3 · DRC clean | [Detector GDS](layout/detector_top.gds) | [Top-level DRC report](layout/detector_top/drc.report.json) |
 | 4 · LVS clean | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
-| 9 · Testbenches shipped | [Testbench inventory](sim/inventory.json) | [Item 9](evidence/item9.json) |
 | 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
 | 11 · Power delivery (structural) | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
 
@@ -293,6 +289,14 @@ length and width. The report lists 15 warnings, each explained in the
 The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
 LVS comparison, so the separate power-pin check reports
 `power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
+For item 11, the ERC report finds one island each for `vdd33` and `gnd` and
+zero findings on the declared checks, including the well and substrate ties.
+Both reports identify the same assembled GDS.
+
+Item 9 grades `unmet`. Its [inventory](sim/inventory.json) still declares
+ngspice 46, and the [attestation](evidence/item9.json) omits the executing
+engine version. [Issue #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
+tracks a cold start with ngspice 47 and worker provenance.
 
 CI re-attests items 9 and 10 with `--check` and compares a fresh signoff
 record byte for byte with the committed verdict. To regenerate the record,

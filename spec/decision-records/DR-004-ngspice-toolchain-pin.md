@@ -1,0 +1,282 @@
+# DR-004: ngspice toolchain pin re-anchored to 47
+
+- **Status**: **proposed** — becomes ratified when the operator merges the PR carrying it
+  (the ratify-by-merge path of DR-001).
+- **Date**: 2026-11-15
+- **Author**: Builder agent, implementing issue #87.
+- **Amends**: [DR-001](DR-001-target-spec-ratification.md), in its toolchain
+  provenance parenthetical. DR-001 and DR-002 continue to define the bounds,
+  thresholds and pass criteria.
+
+## Context
+
+At `dde826a`, [the toolchain pin](../../sim/toolchain.json) still said 46.
+Of the twelve **local ngspice** benches investigated in #87, nine already
+had ngspice-47 records from `1dadde4`. The other three were `smoke`,
+`tb_ref_droop` and `tb_threshold_select`. The batch rail-model and Monte
+Carlo benches are outside that count.
+
+### What moved
+
+Issue #87 compares the November 5 ngspice-46 records with ngspice-47p1
+reruns of the pre-resize design. Its rerun figures are reported in the issue.
+The November 14 ngspice-47 records come from `1dadde4`, which also resized
+the comparator and flag logic. The four pairs below have different
+`design/detector_top.spice` hashes (`0fca89f6…` and `c6307eb1…`).
+The 47p1 column gives historical context only. The rerun outputs were never
+archived, and the two committed columns span the resize, so the table
+cannot establish how much of any change came from ngspice. The three
+same-circuit comparisons in decision 3 are the archived evidence for the
+version change.
+[Original run report](https://github.com/2AMLogic/sky130-droop-detector/issues/87)
+
+SIMULATED at tt / 27 °C, with 3.3 V detector supply except for the indicated
+2.97 V headroom case. Each pair of record links names the testbench and its
+stimulus.
+
+| Testbench and quantity | Nov 5 record, ngspice-46 | #87 rerun, ngspice-47p1 (issue report) | Nov 14 record, ngspice-47 (resized design) | Committed records |
+|---|---:|---:|---:|---|
+| `tb_false_flag`, W1 settled rail, graded case (V) | 1.7955..1.7995 | 1.8004..1.8006 | 1.8004..1.8006 | [Nov 5](../../sim/tb_false_flag/records/2026-11-05-tb_false_flag-tt.txt) / [Nov 14](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt) |
+| `tb_false_flag`, reported load-step excursion (V) | 1.6061..1.9262 | 1.6074..1.9273 | 1.6074..1.9273 | [Nov 5](../../sim/tb_false_flag/records/2026-11-05-tb_false_flag-tt.txt) / [Nov 14](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt) |
+| `tb_latency`, row 6 level 2 high start / worst envelope latency (ns), 100 mV overdrive through the full flag path including the filter | 4.811 / 4.9594 | 4.810 / 4.9593 | 3.102 / 3.1906 | [Nov 5](../../sim/tb_latency/records/2026-11-05-tb_latency-tt.txt) / [Nov 14](../../sim/tb_latency/records/2026-11-14-tb_latency-tt.txt) |
+| `tb_supply_headroom`, level 1 live maximum at 2.97 V, zero sag (V) | 1.6158 | 1.6159 | 1.6447 | [Nov 5](../../sim/tb_supply_headroom/records/2026-11-05-tb_supply_headroom-tt.txt) / [Nov 14](../../sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt.txt) |
+| `tb_filter`, level 0 post-droop maximum (V) | 7.1589E-10 | 7.15889E-10 | −4.12708E-08 | [Nov 5](../../sim/tb_filter/records/2026-11-05-tb_filter-tt.txt) / [Nov 14](../../sim/tb_filter/records/2026-11-14-tb_filter-tt.txt) |
+| `tb_filter`, level 0 peak on `live` during a 2 ns droop (V) | 2.00465E-09 (unflagged) | Unreported | 1.48258 (flagged) | [Nov 5](../../sim/tb_filter/records/2026-11-05-tb_filter-tt.txt) / [Nov 14](../../sim/tb_filter/records/2026-11-14-tb_filter-tt.txt) |
+
+All three post-droop maxima are numerical zero at this scale (under 100 nV
+in magnitude against a 0.36 V VOL limit). During the 2 ns stretch pulse,
+the resized detector crossed the 1.44 V VOH threshold at level 0. Both
+committed filter records flag the graded 10 ns and 50 ns droops at every level.
+In the November 14 standalone filter sweep at this corner, a 0.590 ns pulse
+was rejected and a 0.600 ns pulse passed. That sweep drives the filter at
+the comparator output. The guaranteed rejection width for a droop at the
+monitored rail still requires characterization versus overdrive and corner.
+The 3.1906 ns latency is the worst case at tt / 27 °C / 3.3 V in this bench.
+For #34, report the maximum rail-to-flag latency across the PVT box and identify
+its binding corner. Report minimum detected rail pulse width and detector idle
+current at the same conditions. At the rail input, report both the longest
+rejected pulse and the shortest detected pulse versus overdrive and corner.
+
+## Decision
+
+1. **Pin ngspice 47.** The `ngspice` field in `sim/toolchain.json` is the
+   authoritative simulator major for local records and for every simulation
+   used to support a current pass. The item 9 attestation records exit 0 for
+   `bash sim/run_all.sh` and copies ngspice 46 from the inventory. The
+   [runner](../../sim/run_all.sh) discards the bench records, so the executing
+   simulator version is unknown.
+   CI checks the committed bench files and carries forward that local-only
+   exit status. The signoff manifest omits this attestation, and item 9
+   grades `unmet` (`no_evidence`). Issue #272 tracks a fresh cold start
+   with local engine provenance and worker reports for the four batch
+   rail-model cases. Item 9 is re-cited after the inventory, attestation
+   and signoff are updated together at 47.
+   [Item 9 inventory](../../sim/inventory.json), [attested evidence](../../evidence/item9.json)
+   and [cold-start follow-up](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
+2. **Use the version in the banner.** The 47p1 build prints `ngspice-47`.
+   The `pdk_record_header` function extracts `ngspice-[0-9.]*` from
+   `ngspice --version`, so the version component of the record stamp is
+   `47`. Patch-level build identity and solver configuration cannot be
+   recovered from that stamp. [Record header implementation](../../sim/lib/pdk_pin.sh)
+3. **Complete the three missing local records.** This PR appends the November
+   15 records for [tb_ref_droop](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
+   and [tb_threshold_select](../../sim/tb_threshold_select/records/2026-11-15-tb_threshold_select-tt.txt).
+   The [smoke record](../../sim/smoke/records/2026-11-15-smoke-tt.txt) came
+   from `402f298` on main. All three stamp `ngspice-47`, and their
+   `results:` sections match their respective ngspice-46 predecessors byte for
+   byte. For the two reference benches, only header comments changed in
+   `design/threshold_ref.spice` between runs. The netlist hashes differ, but
+   both simulator versions used the same circuit and pinned models at tt / 27 °C.
+   [Earlier reference-droop record](../../sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt)
+   and [earlier threshold-select record](../../sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt)
+4. **Grade with the engine that ran the deck.** Every simulation-based pass
+   claimed as current requires the pinned models and exactly ngspice major 47.
+   This applies to earlier passes too, with no grandfathered simulation
+   evidence. The signoff report credits 6 of 11 T1 items. They cover design
+   sources (1), assembled layout (2), DRC clean within the evaluated deck
+   coverage (3), top-level LVS match (4), repository hygiene (10) and
+   structural power delivery (11). The supply ERC and LVS reports identify
+   the same assembled GDS. [Tier report](../../manifests/sky130-droop-detector.signoff.json)
+   and [DRC coverage and skipped rules](../../README.md#t1-evidence)
+
+   Reviewers enforce the exact-major rule when accepting a simulation as
+   evidence. The local drivers record the ngspice banner and allow diagnostic
+   runs on other majors. The CI signoff job checks the committed attestations
+   and tier report. The reviewer compares the local banner with the pin.
+   For a batch job the header identifies the submitting host. Set the
+   top-level `"engine_version": "47"` in each qualifying `klt sim` request.
+   For the four rail cases in #272 and each PVT case in #34, record the case,
+   job ID, `environment.engine_host` and `environment.engine_version`
+   together. Archive each worker report with its case entry.
+   The cold-start runner discards bench output. For a rail job in #272,
+   use its submitted request and job ID to recover the report and emit the
+   case entry. Run these commands for each of the four jobs.
+
+   ```sh
+   klt sim "$request" --backend batch --attach "$job_id" --format json > "$job_id.report.json" &&
+   jq -ce --arg point "$point" --arg job "$job_id" '
+     .environment | select(.remote.job_id == $job and .engine_host == "worker")
+     | {point: $point, job_id: .remote.job_id, engine_host, engine_version}
+     | select(.engine_version | strings | test("^[0-9]"))
+   ' "$job_id.report.json"
+   ```
+
+   Before crediting a spec pass, verify that the worker ran ngspice major 47
+   with the [pinned sky130A models](../../sim/pdk.json). Check the worker's
+   PDK revision for runner-installed models or the file hashes for staged inputs.
+   A case with missing or off-pin provenance requires an on-pin
+   run before it can support a pass. Keep an off-pin FAIL in the record at
+   its original provenance. A qualifying run on the same or revised design
+   can establish a current pass when it meets the full row and detects each
+   required negative control. For a same-design reversal, document the cause
+   of the discrepancy. The full PVT
+   campaign is tracked in [#34](https://github.com/2AMLogic/sky130-droop-detector/issues/34).
+   [klt sim request and worker-report fields](https://github.com/2AMLogic/klayout-tools/blob/c0f284c530e45adb9905e512d5aa385d705e390a/docs/cli/sim.md)
+
+   **Spec row 1's rail-interface prerequisite remains unverified.** The
+   November 15 `tb_rail_model_check` simulation (tt, 27 °C, 3.3 V) reported
+   four ungraded LDO netlist cases for the 1↔50 mA step. At 0.33 µF,
+   peak excursion reached 193.01 mV at 0 Ω ESR and 177.27 mV at 500 mΩ
+   ESR, both above the 150 mV limit. All four cases exceeded the 20 µs
+   limit for recovery to ±1%, with times from 96.7 to 612.5 µs. The record
+   lists four job IDs and the submitter's `ngspice-47` banner. It omits the
+   executing workers' versions. A successful item 9 cold start establishes
+   that the benches ran. Row 1 requires qualifying evidence that the rail
+   model meets the interface bounds before a detector row can rely on it.
+   [Rail-model record](../../sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt)
+   and [upstream load-transient qualification](https://github.com/2AMLogic/sky130-ldo/issues/345).
+   The [interface limits](../target-spec.md#interface-to-the-monitored-rail-from-sky130-ldo)
+   remain the requirements for the monitored rail.
+
+   klayout-tools 0.8.0 is the release used for signoff. The November 6 Monte
+   Carlo record identifies a 0.9.2 development build of the klt submission
+   client, ngspice 46 on the worker, and klt 0.8.0 for yield analysis.
+   [Signoff pin](../../.github/klt-version)
+   and [Monte Carlo record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
+
+## Not relaxed
+
+The committed same-circuit 46/47 pairs for `smoke`, `tb_ref_droop` and
+`tb_threshold_select` have byte-identical `results:` sections. The broader
+claim that all twelve local benches exited zero with the same verdict comes
+from #87's unarchived 47p1 reruns on the pre-resize design. The November 5
+and 14 records show that both W1 rail ranges lie inside the 1.764..1.836 V
+normal window, both false-flag runs report zero flags in the graded cases,
+and both worst envelope latencies meet the row 6 target of < 5 ns at this
+corner. Those records span the resize.
+
+**Row 5 (threshold accuracy) remains a design FAIL.** All 24 level/section
+combinations failed the untrimmed ±27 mV, 3σ target in the November 6
+`tb_threshold_mc` simulation (pre-resize detector, worker engine 46, 27 °C,
+3.3 V, seed 20261105). The 20 mismatch-only cases had σ of 12.21–13.28 mV.
+Even a perfectly centered trip point needs σ ≤ 9 mV. The four `mc` cases
+requested both process and mismatch variation yet gave σ of only
+4.52–4.71 mV. All four also failed the trip-accuracy grade. The error budget
+uses the larger mismatch-only σ because the two families disagree about the
+effect of enabling additional variation. In #35, probe per-device σ with the
+requested `vary` modes to determine which variation actually reaches the
+devices. [Row 5 error budget, §4](../../design/row5-error-budget.md#4-contributors-b-c-d--process-corner-mismatch-systematic)
+
+All 24 row 5 cases reached DR-002's minimum of 300 converged draws. In 14 cases
+the yield-fraction confidence interval missed the requested precision. At all
+four levels of `ss_mm`, `sf_mm` and `fs_mm`, the baseline mean already lay
+outside ±27 mV. Those twelve cases reported
+`neg_control=not_detected`. [November 6 record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
+
+The resize in `1dadde4` kept the `threshold_ref` devices, comparator input
+pair XM3/XM4 and bias leg XR1/XM1, and narrowed the XM5/XM6 mirror from
+4 to 2 µm per device. At tt / 27 °C / 3.3 V the level-0 trip error fell
+from +19.37 to +13.37 mV. Those two tt runs give no revised `fs_mm` result.
+[Pre-resize trip](../../sim/tb_threshold_accuracy/records/2026-11-05-tb_threshold_accuracy-tt.txt)
+and [resized trip](../../sim/tb_threshold_accuracy/records/2026-11-14-tb_threshold_accuracy-tt.txt).
+Issue #166 covers mismatch, process spread and detector-supply
+compensation, including the 3.63 V corner. Once the revision lands, #35 must
+qualify it on-pin under DR-002. For each level and corner, compare the
+control's trip-voltage distribution with its own unperturbed baseline at the
+same supply and temperature. Show a detectable shift in the intended direction
+as well as failure of the control on the ±27 mV grade. Two failing grades alone
+cannot show that the perturbation was detected.
+[Row 5 design revision](https://github.com/2AMLogic/sky130-droop-detector/issues/166),
+[qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
+and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
+
+**The row 8 grid verdict remains open under #34.** At `tt`, 27 °C and
+3.3 V, the committed W1 run on the resized detector recorded a settled
+netlist-derived rail of 1.8004–1.8006 V. Level-0 live and sticky each peaked
+at 9.332 × 10⁻¹⁰ V. The row 8 process grid uses `tt`, `ff`, `ss`, `fs` and
+`sf`. The spec adds the mismatch sections for row 5.
+[November 14 W1 record](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt),
+[corner definitions](../target-spec.md#pvt-corner-box) and
+[W1–W5 qualification](https://github.com/2AMLogic/sky130-droop-detector/issues/34)
+
+A PR comment reports one `fs_mm` mismatch draw on the resized detector at
+27 °C and 3.3 V with ngspice 47 and the pinned models. During the 10–95 µs
+W1 interval the netlist-derived rail stayed at 1.8101–1.8215 V, inside the
+1.764–1.836 V window. Level-0 live and sticky each reached 1.770 V, above
+the 0.36 V limit. Levels 1–3 stayed below the limit. The later out-of-window
+load step was ungraded. The bench did not record the mismatch seed. Issue
+#295 tracks archiving the reported run.
+[Original simulation report](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
+and [record archival](https://github.com/2AMLogic/sky130-droop-detector/issues/295)
+
+The pre-resize ngspice-46 Monte Carlo record independently shows a level-0
+`fs_mm` mean comparator trip of 1.8329 V, 104.9 mV above the 1.728 V setting
+and outside the ±54 mV fallback. The 1.800 V nominal rail lies below that
+mean. The interval from the window floor to the mean spans 68.9 mV of the
+72 mV regulation window. That interval comes from the internal comparator's
+DC trip distribution. The transient run above directly observes the external
+flags. [November 6 Monte Carlo record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
+
+At tt / 27 °C / 3.63 V, #83 reports a level-0 live output of 1.69708 V
+with the rail held at 1.800 V, both before and after the resize. That
+level-0 result is unverified corroboration from the issue. The committed
+high-supply headroom probe exercised level 3 with a behavioural rail.
+[Issue #83 probe](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
+and [level-3 record](../../sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt-3p63V-probe.txt)
+
+In the `tb_ref_droop` simulation at tt / 27 °C, a detector supply step
+from 3.30 to 2.97 V lowered the level-0 threshold tap (`vth`) from 1.72852
+to 1.65536 V, a drop of 73.16 mV over the 330 mV step (0.222 V/V).
+The reference node (`vref`) fell 101.115 mV on that step (0.306 V/V).
+The row 5 error budget uses each tap's voltage
+shift (−73.16 mV at level 0) as its supply term.
+[Reference-droop record](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
+
+The [error budget](../../design/row5-error-budget.md#5-combined-budget-and-the-binding-case)
+combines the process/mismatch box with those tap shifts. Its §5 table
+puts the lower edge at −180.59, −177.53, −173.08 and −168.27 mV for levels
+0–3 at `sf_mm`, 2.97 V. At the opposite supply limit, extending the measured
+tap slope linearly to 3.63 V projects the level-0 `fs_mm` upper 3σ edge at
+1.94339 V. Both supply-edge estimates combine separate simulations. A
+qualifying statistical result requires a full-detector run at that supply.
+
+The two appended ngspice-47 runs use an ideal comparator. At tt / 27 °C with
+the detector supply at 2.97 V, the reference-droop bench gives tap errors of
+−72.64 to −67.16 mV relative to nominal across the four settings. All four
+fall outside both the ±27 mV target and the ±54 mV fallback band. This
+single-corner observation isolates the threshold taps' response to the detector
+supply. Both reference records explicitly withhold a statistical row 5 verdict.
+[Reference-droop record](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
+
+For scale, TI specifies ±2% falling-threshold accuracy for the 1.8 V
+TLV840 (±36 mV). The simulated threshold-tap errors at this corner are
+1.87–2.02 times that limit in magnitude.
+[TLV840 electrical characteristics](https://www.ti.com/lit/ds/symlink/tlv840.pdf)
+
+## Rejected alternatives
+
+- **Pin `47p1`.** The banner and the local record headers identify version 47.
+- **Widen the banner capture.** The banner itself omits the patch suffix.
+- **Keep the pin at 46 and have `run.sh` select the still-installed `/home/ubuntu/.local/opt/ngspice-46`.** At the time of #87 the worker selected 47p1 on `PATH`, and nine local benches already had records at 47.
+- **Re-run all twelve local benches.** Nine already have records at 47 and
+  the other three now have dated records at that version.
+- **Accept any major ≥ 47 as evidence for a pass.** The October 29, 2026
+  operator ruling sets a major-version floor for the fleet. The `gf180-ldo`
+  runner admits known majors ≥ 46 after its model-bin checks reproduced on
+  42 and 47. For this detector the three archived same-circuit comparisons
+  agree at tt. They cover smoke and the reference taps only. Cross-major
+  agreement on full-detector timing, immunity and statistical accuracy
+  remains unverified. Using 47 for every qualifying pass holds the simulator
+  major constant when comparing design revisions across those benches.
+  Local drivers can still run diagnostics on a later major and record its banner.
+  [Fleet ruling recorded in `gf180-ldo` DR-0043](https://github.com/2AMLogic/gf180-ldo/blob/dd46a607efb88d9f268833da4de2e9d2b78cc0f8/spec/decision-records/DR-0043-ngspice-pin-is-a-major-version-floor-not-an-exact-version.md)
