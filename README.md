@@ -9,9 +9,10 @@ and the open-source xschem + ngspice flow.
 
 **The specification is ratified (PR #8). All five schematic blocks have netlists
 and single-corner simulations. The assembled layout matches the top-level
-schematic in LVS, and the curated `sky130` DRC deck reports zero violations
-for it; the native `sky130A_mr.drc` deck reports one marker, `capm.2b_a` in
-`glitch_filter`, tracked in #280 (reports under `layout/detector_top/`).**
+schematic in LVS. The curated `sky130` DRC deck reports zero violations for it.
+The native `sky130A_mr.drc` deck reports zero markers with status
+`coverage_unknown`.** The [native report](layout/detector_top/drc.native.report.json)
+records the deck SHA-256 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`.
 The full PVT corner sweep (#34) and post-layout verification (#36) are
 pending. `design/` carries the
 xschem schematic and the committed `klt netlist --block` output for
@@ -261,14 +262,17 @@ under item 3's `citation.coverage`.
 
 The deck also lists 348 `unmodeled_rules`, foundry rule ids it does not
 transcribe, and a note that it does not check implant enclosure of diffusion
-and tap. It has no latch-up or ESD rule. One unmodeled rule is `capm.2b_a`,
-which the PDK's own `sky130A_mr.drc` deck flags once in `glitch_filter`
-([native report](layout/detector_top/drc.native.report.json); the fix is
-tracked in
-[#280](https://github.com/2AMLogic/sky130-droop-detector/issues/280)).
-That native run is not a complete signoff either: the report marks coverage
-unknown (`unmeasured_rule_execution`) because the native engine did not
-measure per-rule execution.
+and tap. It has no latch-up or ESD rule. One unmodeled rule is `capm.2b_a`.
+The PDK's own `sky130A_mr.drc` deck flagged it once in `glitch_filter` on the
+pre-fix stream; the fix
+([#280](https://github.com/2AMLogic/sky130-droop-detector/issues/280)) lifts
+the via ladder clear of the plate, and the
+[native report](layout/detector_top/drc.native.report.json) now records zero
+markers. That native run is not a complete signoff either: the report marks
+coverage unknown (`unmeasured_rule_execution`) because the native engine did
+not measure per-rule execution. It also warns `deck_globals_not_supplied`
+(`seal`, `thr`); here that is benign, because an unsupplied `$seal` falls to
+`SEAL = true` and `$thr` only sets the thread count.
 
 The curated report carries one voltage-domain warning. The stream draws `hvi`
 (`75/20`), and beyond `nwell.enclosed.hvi.1` no rule applies an hvi-specific

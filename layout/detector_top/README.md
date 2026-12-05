@@ -17,7 +17,7 @@ discovers `layout/*/*.gds` and would otherwise read the assembly as a block.
 | `compose.report.json` | `klt gen-compose` response: per-block placement, derived ports (with the `flag_in` landing search), per-net routes |
 | `lvs.json` / `lvs.report.json` | `klt lvs` request (inline extraction vs `design/detector_top.spice`) and report |
 | `drc.report.json` | `klt drc --deck sky130 --pdk sky130A --top detector_top`, `status: clean` |
-| `drc.native.report.json` | Native `sky130A_mr.drc` run on the same GDS, with one `capm.2b_a` marker in `glitch_filter`. |
+| `drc.native.report.json` | Native `sky130A_mr.drc` run on the same GDS: zero markers, status `coverage_unknown`. |
 | `measure_area.py` | Remeasures the DR-003 table from the GDS. Pass `--check` to check the table and stats report. |
 | `economy.report.json` | Plan-view utilization, whitespace and edge margins from `klt economy`. |
 | `stats.report.json` / `cells.report.json` | `klt stats --geometry-digest` and `klt cells` on the committed stream (bounding box, digest, cell hierarchy) |
@@ -52,8 +52,8 @@ The committed GDS reproduced byte for byte in a separate checkout on that toolch
 The compose and curated DRC reports also record local PDK installation metadata.
 Geometry digest
 (`klt stats --geometry-digest`):
-`sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b`;
-SHA-256 of the stream: `2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1`.
+`sha256:ae7eb8c5c478c55bad6b501db207faf4de9e53782773b564bb71d4b6ba986a1b`;
+SHA-256 of the stream: `db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900`.
 Bounding box x 1.35 … 196.44 µm, y 0 … 144.57 µm (195.09 × 144.57 µm); see
 [DR-003](../../spec/decision-records/DR-003-detector-area.md) for the spec row 12 figure.
 
@@ -124,10 +124,16 @@ eight pins, the schematic's port set.
   values, base-class notes and the eight anchored pins.
 - **Native DRC.** From the repository root, `layout/drc-native-mr.sh detector_top`
   runs the installed `sky130A_mr.drc` with FEOL, BEOL and off-grid checks under
-  standalone KLayout 0.30.12. It exits 3 and records one `capm.2b_a` capacitor
-  spacing marker in `glitch_filter`. Replay with
+  standalone KLayout 0.30.12. It exits 4 (`coverage_unknown`) and records zero
+  markers. The pre-fix stream from `9b1d50e` (SHA-256 `2c5b9f21…`) under the
+  same command recorded one `capm.2b_a` capacitor spacing marker in
+  `glitch_filter`, 0.825 µm against the deck's 1.2 µm minimum; that block's
+  `refine.py` now lifts the via ladder clear of the plate (#280). The
+  `coverage_unknown` status is the deck's: klt cannot establish which native
+  rules executed, so the zero describes only this deck with these options.
+  Replay with
   `klt drc --check layout/detector_top/drc.native.report.json --rerun` returns
-  `match` (exit 0) for that violation verdict.
+  `match` (exit 0) for that verdict.
 
 ## Not done / caveats
 

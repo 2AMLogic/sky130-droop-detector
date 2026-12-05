@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 56/56 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 57/57 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 56,
-    "passed_count": 56,
+    "check_count": 57,
+    "passed_count": 57,
     "checks": [
       {
         "check": "present",
@@ -45,14 +45,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:646cee4b4b89193f3fa50bf30251776cff2f8251acafc87f959666a318d90073"
+        "content_hash": "sha256:2602efd40b6663aa8ca88ed88149654159a9806c5318cf0ae98c20f7ca51df1f"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:36e8d17def50b31b3337e2f3cfb1a27b4c7cf5f2ca8c6bd8d5bb2f73c49643f7"
+        "content_hash": "sha256:a67e98814cd6c7983100042dabdc58ec4ca398d3168689ae2f6c96561ee0ff46"
       },
       {
         "check": "present",
@@ -675,6 +675,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "native-drc-capm-clearance-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_native_drc_capm_clearance.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "detector-top-layout-guard",
         "argv": [
           "python3",
@@ -697,7 +710,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:298da602b5557331daac2432fa508f50a85f1201cbb704154a02c1b67ac44c92"
+      "content_hash": "sha256:43faf81598a43389367d6753f6cce5224a42847380ad0c8ce4a4f3c323924f0e"
     }
   }
 }

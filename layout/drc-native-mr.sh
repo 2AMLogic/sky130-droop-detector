@@ -6,12 +6,13 @@
 # verdict (clean / violations / coverage_unknown) and the report is published.
 # Any other failure (missing deck, missing klayout, path-scrub failure) exits
 # non-zero and leaves a previously committed report untouched.
-# glitch_filter keeps its own runner (sky130A.lydrc): glitch_filter/drc-native.sh.
+# glitch_filter's documented entry point (glitch_filter/drc-native.sh) execs
+# this runner, so both commands regenerate the same canonical block report.
 set -euo pipefail
 
 block="${1:?usage: drc-native-mr.sh <block>}"
 case "$block" in
-  comparator|flag_logic|threshold_ref) gds="$block.gds" ;;
+  comparator|flag_logic|glitch_filter|threshold_ref) gds="$block.gds" ;;
   detector_top) gds="../detector_top.gds" ;;
   *) echo "unsupported block: $block" >&2; exit 2 ;;
 esac
