@@ -109,6 +109,7 @@ eight pins, the schematic's port set.
   layers). `klt drc --check drc.report.json --rerun` exits 0 (`match`).
   The deck reads the high-voltage marker for one DRC rule, `nwell.enclosed.hvi.1`.
   Other checks inside hvi use general-case thresholds.
+  [T1 item 3](../../README.md#t1-evidence) cites this report and lists its coverage limits.
 - **LVS**: `match`, 0 errors, 66/66 devices, 39/39 nets, 8/8 pins;
   `body_verification: verified` (54 inspected, 0 findings); `power_connectivity:
   unchecked`, the `subckt-call` form's recorded reason (its power pins take part in the
@@ -142,8 +143,6 @@ eight pins, the schematic's port set.
   routing's RC is unmodelled here.
 - DR-003 measures the first assembly's drawn extents. Legal placement requires
   additional checks for spacing to neighbours, guard rings and keepouts.
-- The T1 item 3 citation for the top-level DRC report is pending in
-  [#31](https://github.com/2AMLogic/sky130-droop-detector/issues/31).
 
 ## `klayout-tools` gaps filed
 

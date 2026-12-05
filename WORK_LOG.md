@@ -7,6 +7,20 @@ triage role. Newest first.
 
 ### 2026-12-04
 
+- **Issue #31** (closed): T1 item 3 (DRC clean): klt drc on the detector GDS with coverage disclosed
+- **PR #291**: feat(signoff): cite the top-level curated DRC clean for T1 item 3
+- **Issue #293** (closed): README T1 evidence table omits item 11 and says 5 of 11 met; the signoff record grades 6 of 11
+- **PR #294**: docs: align the T1 evidence table and layout caveats with signoff
+- **Issue #285** (closed): Share the GDS port-label rewrite between the two layout refiners
+- **PR #290**: refactor(layout): share the port-label rewrite between refiners
+- **Issue #33** (closed): T1 item 11 (power delivery): klt erc supply spec for the 3.3 V detector supply
+- **PR #286**: feat(signoff): verify detector supply islands and bulk ties
+- **Issue #281** (closed): Complete the README status paragraph with curated DRC and pending verification
+- **PR #287**: docs: add the DRC deck result and pending verification to the README
+- **Issue #257** (closed): Guard detector_top curated DRC and LVS reports against the committed GDS
+- **PR #284**: test: verify detector_top DRC and LVS evidence against the GDS
+- **Issue #32** (closed): T1 item 4 (LVS clean): klt lvs of the detector GDS vs the top netlist
+- **PR #283**: feat(signoff): cite the top-level LVS match for T1 item 4
 - **Issue #30** (closed): T1 item 2 (layout): generated detector layout with area recorded
 - **Issue #214** (closed): Layout 5/5 (detector_top): top assembly, DRC/LVS check, row 12 area DR and T1 item 2 signoff
 - **PR #255**: feat: assemble detector_top from the four verified blocks
