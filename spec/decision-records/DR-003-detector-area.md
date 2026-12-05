@@ -32,10 +32,10 @@ extraction. Its width times height includes the space between blocks and the out
 | Bounding box (µm) | x 1.350 … 196.440, y 0.000 … 144.570 |
 | Width × height | 195.09 µm × 144.57 µm |
 | **Row 12 bounding-box area** | **28,204.16 µm²** |
-| Drawn area, summed over instances and layers (`total.area_um2`) | 32,675.85 µm² |
-| Drawn area, merged within each layer (`total.merged_area_um2`) | 32,146.22 µm² |
+| Drawn area, summed over instances and layers (`total.area_um2`) | 32,676.14 µm² |
+| Drawn area, merged within each layer (`total.merged_area_um2`) | 32,146.43 µm² |
 | Drawn area / bounding-box area (`total.density`) | 1.159 |
-| Stream SHA-256 (`layout/detector_top.gds`) | `2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1` |
+| Stream SHA-256 (`layout/detector_top.gds`) | `db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900` |
 
 The bounding box corresponds to `bbox_um` in `layout/detector_top/stats.report.json`.
 The drawn-area readings sum the physical area of each shape at each placement.
@@ -48,8 +48,17 @@ resistor implant marker (urpm), and the upper edge is the high-voltage marker
 (hvi). The nwell ends 0.40 µm inside that upper edge. The rectangle gives a
 lower bound for integration. The integrator must determine legal spacing to
 adjacent geometry, guard rings and keepouts, then verify the placed assembly.
-The curated DRC deck models only one hvi-dependent rule. The native deck
-reports one capacitor-spacing violation in `glitch_filter`.
+A comparison with another detector would require a macro footprint measured
+with the same boundary and clearance conventions.
+The curated DRC deck models only one hvi-dependent rule. The native
+`sky130A_mr.drc` deck (SHA-256
+`caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`)
+reports zero markers on this stream with status `coverage_unknown`. The
+report ran on standalone KLayout 0.30.12 and records `klayout_version_mismatch`
+against the 0.30.13 that built the stream. It also warns
+`deck_globals_not_supplied` (`seal`, `thr`), which is benign here: an unsupplied
+`$seal` falls to `SEAL = true` and `$thr` only sets the thread count.
+Issue #280 cleared its previous capacitor-spacing marker in `glitch_filter`.
 [Curated DRC](../../layout/detector_top/drc.report.json) · [Native DRC](../../layout/detector_top/drc.native.report.json)
 
 The compose report gives the following placed block footprints.
@@ -57,7 +66,7 @@ The compose report gives the following placed block footprints.
 
 | Block | Footprint (µm) | Bounding-box area (µm²) |
 | --- | --- | ---: |
-| `threshold_ref` (#210) | 114.21 × 51.59 | 5,892.09 |
+| `threshold_ref` (#212) | 114.21 × 51.59 | 5,892.09 |
 | `glitch_filter` (#210) | 44.745 × 16.435 | 735.38 |
 | `comparator` (#213) | 47.76 × 72.04 | 3,440.63 |
 | `flag_logic` (#211) | 141.68 × 89.97 | 12,746.95 |
@@ -97,7 +106,7 @@ in the table above. CI runs this test after installing its pinned klt package.
 
 The producer was klt `0.9.3.dev7177+g8ee58cfe8783` with KLayout Python
 `0.30.13`. The assembly used open_pdks `f6eeac7d` (sky130A). The geometry
-digest in the stats report is `sha256:b784a6642b4768a0724699d64a09a2055dcf227cae3d8115acd742d057b3bf2b`.
+digest in the stats report is `sha256:ae7eb8c5c478c55bad6b501db207faf4de9e53782773b564bb71d4b6ba986a1b`.
 T1 item 2 records the build command and the byte hash from an independent
 regeneration. A future floorplan supersedes this record with a new decision.
 [Stats report](../../layout/detector_top/stats.report.json) · [Item 2 evidence](../../evidence/item2.json)
