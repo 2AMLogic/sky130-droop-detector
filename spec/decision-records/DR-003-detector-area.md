@@ -53,7 +53,11 @@ with the same boundary and clearance conventions.
 The curated DRC deck models only one hvi-dependent rule. The native
 `sky130A_mr.drc` deck (SHA-256
 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`)
-reports zero markers on this stream with status `coverage_unknown`.
+reports zero markers on this stream with status `coverage_unknown`. The
+report ran on standalone KLayout 0.30.12 and records `klayout_version_mismatch`
+against the 0.30.13 that built the stream. It also warns
+`deck_globals_not_supplied` (`seal`, `thr`), which is benign here: an unsupplied
+`$seal` falls to `SEAL = true` and `$thr` only sets the thread count.
 Issue #280 cleared its previous capacitor-spacing marker in `glitch_filter`.
 [Curated DRC](../../layout/detector_top/drc.report.json) · [Native DRC](../../layout/detector_top/drc.native.report.json)
 

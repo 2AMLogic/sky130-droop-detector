@@ -12,7 +12,7 @@
     },
     "3": {
       "file": "layout/detector_top/drc.report.json",
-      "content_hash": "sha256:2c5b9f21e1298f3da286cf2686702dda7d3770ec17b2ff90223353e12540d7f1"
+      "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900"
     },
     "4": {
       "file": "layout/detector_top/lvs.report.json",

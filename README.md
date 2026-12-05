@@ -262,14 +262,17 @@ under item 3's `citation.coverage`.
 
 The deck also lists 348 `unmodeled_rules`, foundry rule ids it does not
 transcribe, and a note that it does not check implant enclosure of diffusion
-and tap. It has no latch-up or ESD rule. One unmodeled rule is `capm.2b_a`,
-which the PDK's own `sky130A_mr.drc` deck flags once in `glitch_filter`
-([native report](layout/detector_top/drc.native.report.json); the fix is
-tracked in
-[#280](https://github.com/2AMLogic/sky130-droop-detector/issues/280)).
-That native run is not a complete signoff either: the report marks coverage
-unknown (`unmeasured_rule_execution`) because the native engine did not
-measure per-rule execution.
+and tap. It has no latch-up or ESD rule. One unmodeled rule is `capm.2b_a`.
+The PDK's own `sky130A_mr.drc` deck flagged it once in `glitch_filter` on the
+pre-fix stream; the fix
+([#280](https://github.com/2AMLogic/sky130-droop-detector/issues/280)) lifts
+the via ladder clear of the plate, and the
+[native report](layout/detector_top/drc.native.report.json) now records zero
+markers. That native run is not a complete signoff either: the report marks
+coverage unknown (`unmeasured_rule_execution`) because the native engine did
+not measure per-rule execution. It also warns `deck_globals_not_supplied`
+(`seal`, `thr`); here that is benign, because an unsupplied `$seal` falls to
+`SEAL = true` and `$thr` only sets the thread count.
 
 The curated report carries one voltage-domain warning. The stream draws `hvi`
 (`75/20`), and beyond `nwell.enclosed.hvi.1` no rule applies an hvi-specific
