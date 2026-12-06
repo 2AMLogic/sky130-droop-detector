@@ -77,7 +77,11 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    The `pdk_record_header` function extracts `ngspice-[0-9.]*` from
    `ngspice --version`, so the version component of the record stamp is
    `47`. Patch-level build identity and solver configuration cannot be
-   recovered from that stamp. [Record header implementation](../../sim/lib/pdk_pin.sh)
+   recovered from that stamp: both appended records came from a 47p1 host
+   and are stamped `47`, so banner-versus-pin cannot detect a different 47.x
+   build. Whoever accepts a simulation as evidence therefore records the full
+   `ngspice --version` block of the executing host (a worker report for a
+   batch job) beside the captured major. [Record header implementation](../../sim/lib/pdk_pin.sh)
 3. **Complete the three missing local records.** This PR appends the November
    15 records for [tb_ref_droop](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
    and [tb_threshold_select](../../sim/tb_threshold_select/records/2026-11-15-tb_threshold_select-tt.txt).
@@ -148,6 +152,13 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    The [interface limits](../target-spec.md#interface-to-the-monitored-rail-from-sky130-ldo)
    remain the requirements for the monitored rail.
 
+   The exact-major pin scopes to ngspice only. The klt build is not pinned by
+   this rule: `sim/toolchain.json` pins klt 0.8.0, while the two appended
+   records stamp a 0.9.2 development build of the submission client. A record
+   may be produced by another klt build. The `klt yield` figures that grade
+   row 5, however, are admissible only from the pinned klt 0.8.0, and the
+   record states which build computed them.
+
    klayout-tools 0.8.0 is the release used for signoff. The November 6 Monte
    Carlo record identifies a 0.9.2 development build of the klt submission
    client, ngspice 46 on the worker, and klt 0.8.0 for yield analysis.
@@ -200,22 +211,32 @@ cannot show that the perturbation was detected.
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
-**The row 8 grid verdict remains open under #34.** At `tt`, 27 °C and
-3.3 V, the committed W1 run on the resized detector recorded a settled
-netlist-derived rail of 1.8004–1.8006 V. Level-0 live and sticky each peaked
-at 9.332 × 10⁻¹⁰ V. The row 8 process grid uses `tt`, `ff`, `ss`, `fs` and
-`sf`. The spec adds the mismatch sections for row 5.
+**Row 8 has a measured on-pin FAIL at `fs_mm`; the full grid verdict remains
+open under #34.** At `tt`, 27 °C and 3.3 V, the committed W1 run on the
+resized detector recorded a settled netlist-derived rail of 1.8004–1.8006 V.
+Level-0 live and sticky each peaked at 9.332 × 10⁻¹⁰ V. The row 8 process
+grid uses `tt`, `ff`, `ss`, `fs` and `sf`. The spec adds the mismatch sections
+for row 5.
 [November 14 W1 record](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt),
 [corner definitions](../target-spec.md#pvt-corner-box) and
 [W1–W5 qualification](https://github.com/2AMLogic/sky130-droop-detector/issues/34)
 
-A PR comment reports one `fs_mm` mismatch draw on the resized detector at
-27 °C and 3.3 V with ngspice 47 and the pinned models. During the 10–95 µs
-W1 interval the netlist-derived rail stayed at 1.8101–1.8215 V, inside the
-1.764–1.836 V window. Level-0 live and sticky each reached 1.770 V, above
-the 0.36 V limit. Levels 1–3 stayed below the limit. The later out-of-window
-load step was ungraded. The bench did not record the mismatch seed. Issue
-#295 tracks archiving the reported run.
+A PR comment reports one `fs_mm` run (the repository's false-flag bench on the
+resized detector, ngspice 47, pinned models, 27 °C, 3.3 V, one mismatch draw)
+that **fails row 8 on the pin**. All twelve graded W1–W5 envelope cases
+asserted a flag: the maximum `live` over the four levels was 1.796 V
+(2.101–2.175 V in W3 and W5 up-steps) against the 0.36 V VOL limit. Sticky
+level 0 (1.796 V) and level 1 (1.889 V) flagged over the envelope run; levels
+2 and 3 did not. On the netlist-derived W1 interval the rail stayed at
+1.8101–1.8215 V, inside the 1.764–1.836 V window, and level-0 live and sticky
+each reached 1.770 V; levels 1–3 stayed below the limit. The driver exited 4
+(flags in graded cases). The later out-of-window load step is ungraded. This
+is a measured, on-pin FAIL at `fs_mm`, and it stays in the record per
+decision 4. It is one corner and one draw, so it does not by itself grade the
+whole grid. The bench did not record the mismatch seed, and the run is only a
+PR comment. Issue #295 tracks archiving it and re-running with a recorded
+seed; **that archive and re-run are still outstanding**, and the rule in
+decision 4 is ratified here without resting on a reproducible row 8 result.
 [Original simulation report](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
 and [record archival](https://github.com/2AMLogic/sky130-droop-detector/issues/295)
 
@@ -247,7 +268,8 @@ combines the process/mismatch box with those tap shifts. Its §5 table
 puts the lower edge at −180.59, −177.53, −173.08 and −168.27 mV for levels
 0–3 at `sf_mm`, 2.97 V. At the opposite supply limit, extending the measured
 tap slope linearly to 3.63 V projects the level-0 `fs_mm` upper 3σ edge at
-1.94339 V. Both supply-edge estimates combine separate simulations. A
+1.94339 V. That figure is an extrapolation, not a measurement; #83's direct
+probe reads +65.57 mV against the extrapolated +73.16 mV. Both supply-edge estimates combine separate simulations. A
 qualifying statistical result requires a full-detector run at that supply.
 
 The two appended ngspice-47 runs use an ideal comparator. At tt / 27 °C with

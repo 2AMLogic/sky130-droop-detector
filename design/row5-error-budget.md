@@ -176,7 +176,9 @@ Two readings worth stating explicitly:
   3.63 V. Extending the level-0 tap slope of +0.222 V/V to that supply adds
   +73.16 mV to the +142.23 mV `fs_mm` upper 3σ edge at 3.3 V. The projected
   trip is 1.728 V + 0.21539 V = **1.94339 V**, above the 1.836 V window
-  ceiling. Section 7 gives the extrapolation for all four levels.
+  ceiling. This is an extrapolation, not a measurement (§7): #83's direct
+  probe reads +65.57 mV against the extrapolated +73.16 mV, and is itself not
+  a committed record. Section 7 gives the extrapolation for all four levels.
 - **The +19.6 mV systematic offset currently helps the binding case.** It is
   positive and the binding edge is negative, so removing (d) in isolation makes
   the binding case *worse* (see §8). Any fix aimed at (d) alone must be argued
