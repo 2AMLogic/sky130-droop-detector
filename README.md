@@ -29,8 +29,9 @@ keys. That record predates the 2026-11-14 sizing — its recorded netlist hash
 no longer matches `design/detector_top.spice` — so for the current netlist it
 is superseded pending #35's Monte Carlo campaign (see `design/README.md`,
 "Records superseded by this sizing").
-[`ROADMAP.md`](ROADMAP.md) tracks what comes next. Every figure here is
-simulated, never measured, with its corner and testbench named in its record.
+[`ROADMAP.md`](ROADMAP.md) states what comes later and what is not planned,
+and points to the signoff record for status. Every figure here is simulated,
+never measured, with its corner and testbench named in its record.
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified

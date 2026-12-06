@@ -5,6 +5,15 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #298**: chore(loom): resync installed Loom to v0.20.92
+- **Issue #280** (closed): glitch_filter layout: clear the native-deck capm.2b_a (met3 bottom plate to met3 spacing) marker
+- **PR #292**: fix(layout): lift the glitch_filter via ladder clear of capm.2b_a
+- **Issue #256** (closed): DR-003 cites #210 for threshold_ref, and spec/README.md's record index still omits DR-002
+- **PR #278**: docs: cite #212 for threshold_ref in the DR-003 footprint table
+- **PR #289**: chore(loom): resync installed Loom to v0.20.87
+
 ### 2026-12-04
 
 - **Issue #31** (closed): T1 item 3 (DRC clean): klt drc on the detector GDS with coverage disclosed
