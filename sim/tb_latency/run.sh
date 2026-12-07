@@ -60,12 +60,7 @@ for lv in "${LEVELS[@]}"; do read -r ln lnom s0 s1 <<<"$lv"
   case_text "ideal_${ln}" 1.8 "$lnom" "$s0" "$s1" 1p 1.00001e-7
 done
 
-sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $work/cases.ctl" -e "d}" "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
-ngspice_run "$work/tb.spice" "$work/ngspice.log"
-if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
-if grep -Eqi '(^| )(tl|voh|vol) +.*failed|measure.*failed' "$work/ngspice.log"; then
-  echo "FAIL: a .meas failed (no crossing found); log:" >&2; cat "$work/ngspice.log" >&2; exit 3; fi
-require_results "$work/ngspice.log" "${keys[@]}"
+detector_cases_run "$net" "$work/cases.ctl" 'tl|voh|vol' "${keys[@]}"
 
 pdk_model_files tt "$work/files"
 rec="${RECORD:-/dev/stdout}"
