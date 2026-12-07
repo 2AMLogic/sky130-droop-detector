@@ -2,6 +2,7 @@
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRUB_SCRIPT = ROOT / "layout" / "scrub_native_drc_report.py"
+KLT_PY_HELPER = ROOT / "layout" / "klt-python.sh"
 MR_BLOCKS = ("comparator", "flag_logic", "glitch_filter", "threshold_ref", "detector_top")
 
 
@@ -41,10 +43,15 @@ def find_absolute_path_fields(payload):
     )
 
 
-def write_stub_klt(path: Path) -> None:
-    """Write a stub klt CLI driven by environment variables."""
+def write_stub_klt(path: Path, shebang: str = f"#!{sys.executable}") -> None:
+    """Write a stub klt CLI driven by environment variables.
+
+    ``shebang`` is the launcher's first line, the one the klt-interpreter
+    lookup reads: a direct path by default, ``#!/usr/bin/env python3`` for a
+    uvx/pipx-style launcher that names no interpreter path.
+    """
     path.write_text(
-        f"#!{sys.executable}\n"
+        f"{shebang}\n"
         + """
 import json
 import os
@@ -74,7 +81,7 @@ else:
 
 
 def setup_runner_workspace(root: Path) -> tuple[Path, Path, Path, dict[str, str]]:
-    """Copy both runners and the scrubber, and point them at the workspace stubs."""
+    """Copy both runners, the scrubber and the interpreter helper, pointed at the workspace stubs."""
     pkg_root = root / "stub_pkg"
     install_stub_env_provenance(pkg_root)
     write_stub_klt(root / "klt")
@@ -82,6 +89,7 @@ def setup_runner_workspace(root: Path) -> tuple[Path, Path, Path, dict[str, str]
     layout_dir = root / "layout"
     layout_dir.mkdir()
     shutil.copy(SCRUB_SCRIPT, layout_dir / SCRUB_SCRIPT.name)
+    shutil.copy(KLT_PY_HELPER, layout_dir / KLT_PY_HELPER.name)
     mr_runner = layout_dir / "drc-native-mr.sh"
     shutil.copy(ROOT / "layout" / "drc-native-mr.sh", mr_runner)
     for block in MR_BLOCKS:
@@ -132,6 +140,29 @@ def executable_tmpdir():
         if not os.statvfs(candidate).f_flag & os.ST_NOEXEC:
             return tempfile.TemporaryDirectory(dir=candidate, prefix=".drc-inputs-")
     raise unittest.SkipTest("no executable temporary directory available")
+
+
+def env_without_klt() -> dict[str, str]:
+    """The environment with every PATH entry that offers an executable ``klt`` removed."""
+    kept = [
+        entry
+        for entry in os.environ["PATH"].split(os.pathsep)
+        if not os.access(os.path.join(entry or ".", "klt"), os.X_OK)
+    ]
+    path = os.pathsep.join(kept)
+    lookup_tools = all(shutil.which(tool, path=path) for tool in ("head", "sed"))
+    if shutil.which("klt", path=path) or not lookup_tools:
+        raise unittest.SkipTest("cannot build a PATH without klt on this host")
+    return dict(os.environ, PATH=path)
+
+
+def tree_state(root: Path) -> dict[str, tuple[int, int]]:
+    """Size and mtime of every file under ``root``, keyed by relative path."""
+    return {
+        str(path.relative_to(root)): (path.stat().st_size, path.stat().st_mtime_ns)
+        for path in root.rglob("*")
+        if path.is_file()
+    }
 
 
 class NativeDrcInputs(unittest.TestCase):
@@ -409,6 +440,99 @@ class NativeDrcInputs(unittest.TestCase):
                 self.assertIn(str(deck_abs), call)
                 self.assertIn("--pdk-root", call)
                 self.assertIn(str(pdk), call)
+
+    def test_klt_interpreter_helper_resolves_klt_python_or_falls_back(self):
+        """One lookup behind KLAYOUT_DB_PY: klt's own interpreter when its
+        launcher names one, python3 when its ``#!`` names none, and no klt on
+        PATH aborts the sourcing script at the lookup."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout_dir, _, _, env = setup_runner_workspace(root)
+            probe = [
+                "bash", "-euo", "pipefail", "-c",
+                'source "$1"; printf "%s" "$KLAYOUT_DB_PY"', "bash",
+                str(layout_dir / KLT_PY_HELPER.name),
+            ]
+
+            direct = subprocess.run(probe, env=env, capture_output=True, text=True)
+            self.assertEqual(direct.returncode, 0, direct.stderr)
+            self.assertEqual(direct.stdout, sys.executable)
+
+            write_stub_klt(root / "klt", shebang="#!/usr/bin/env python3")
+            env_shebang = subprocess.run(probe, env=env, capture_output=True, text=True)
+            self.assertEqual(env_shebang.returncode, 0, env_shebang.stderr)
+            self.assertEqual(env_shebang.stdout, "python3")
+
+            missing = subprocess.run(
+                probe, env=dict(env, PATH=env_without_klt()["PATH"]), capture_output=True, text=True
+            )
+            self.assertEqual(missing.returncode, 1, missing.stderr)
+            self.assertEqual(missing.stdout, "")
+
+    def test_runner_falls_back_to_python3_under_an_env_shebang_klt(self):
+        """A klt launcher installed by uvx or pipx starts with
+        ``#!/usr/bin/env python3``, which names no interpreter path: the runner
+        then runs its klayout.db steps under python3 from PATH."""
+        with executable_tmpdir() as tmp:
+            root = Path(tmp)
+            layout_dir, mr_runner, _, env = setup_runner_workspace(root)
+            write_stub_klt(root / "klt", shebang="#!/usr/bin/env python3")
+            # python3 first on PATH: a shim that logs every invocation before
+            # running the real interpreter.
+            log = root / "python3-calls.log"
+            shim = root / "python3"
+            shim.write_text(
+                "#!/bin/sh\n"
+                f'echo "$*" >> {shlex.quote(str(log))}\n'
+                f'exec {shlex.quote(sys.executable)} "$@"\n'
+            )
+            shim.chmod(0o755)
+
+            pdk = root / "pdk"
+            committed, data, _, mr_env = unscrubbed_committed_report("comparator", pdk)
+            src = root / "comparator_raw.json"
+            src.write_text(json.dumps(data, indent=2) + "\n")
+            res = subprocess.run(
+                ["bash", mr_runner, "comparator"],
+                check=False,
+                env=dict(env, **mr_env, STUB_REPORT_SRC=str(src)),
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 4, res.stderr)
+            self.assertEqual(
+                (layout_dir / "comparator" / "drc.native.report.json").read_bytes(),
+                committed,
+            )
+            self.assertIn(f"{layout_dir / SCRUB_SCRIPT.name} --deck", log.read_text())
+
+    def test_layout_scripts_abort_at_the_klt_lookup_without_klt(self):
+        """No klt on PATH: every script that resolves klt's interpreter exits 1
+        at the lookup, before it reads a stream or touches a report."""
+        env = env_without_klt()
+        # A scratch copy: a lookup that stopped aborting would let a build
+        # script redirect into its own reports, which must not be the
+        # repository's.
+        with tempfile.TemporaryDirectory() as tmp:
+            layout = Path(tmp) / "layout"
+            shutil.copytree(ROOT / "layout", layout)
+            before = tree_state(layout)
+            for script, args in (
+                ("drc-native-mr.sh", ["comparator"]),
+                ("threshold_ref/build.sh", []),
+                ("glitch_filter/build.sh", []),
+                ("detector_top/build.sh", []),
+            ):
+                with self.subTest(script=script):
+                    res = subprocess.run(
+                        ["bash", str(layout / script), *args],
+                        check=False,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(res.returncode, 1, res.stderr)
+            self.assertEqual(tree_state(layout), before)
 
 
 if __name__ == "__main__":

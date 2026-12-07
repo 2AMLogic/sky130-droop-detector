@@ -30,8 +30,8 @@ Run with klt's own Python (the interpreter named on the ``#!`` line of the
 ``klt`` launcher) so the same ``klayout.db`` build that wrote the GDS rewrites
 it:
 
-    KLT_PY="$(head -n1 "$(command -v klt)" | sed 's/^#!//')"
-    "$KLT_PY" refine.py glitch_filter.generated.gds glitch_filter.gds
+    source ../klt-python.sh
+    "$KLAYOUT_DB_PY" refine.py glitch_filter.generated.gds glitch_filter.gds
 
 Exit status is 0 on success, 1 on any precondition failure.
 """

@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 58/58 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 34/34 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 58,
-    "passed_count": 58,
+    "check_count": 34,
+    "passed_count": 34,
     "checks": [
       {
         "check": "present",
@@ -52,21 +52,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:2c5d21353a52f7ff673f4f3dc25ee68d0d501bd9823643bff36dd5cf5cf53aac"
+        "content_hash": "sha256:b578e6fdcdc4f66fdeecb2ae605c39415804fe69edd5bc80c23b459a3f4b4b41"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:a8a99f452ad921eebedb3c7d69c7f82e12f454f3be7781d891a527dbc2c88631"
+        "content_hash": "sha256:3ee4c7f880bcd62c519f7892fa468ef7a733e713d25716561eabf869766fa8ee"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:d5d0a689ef27275b4d9d2be8489ccf4b69121a83115b9a62ac6d4cf00d26a987"
+        "content_hash": "sha256:ae0327a62715777658a0989d15b39e5b4e7d0f1edcb28b44cf30f7a4e5d311fa"
       },
       {
         "check": "present",
@@ -189,45 +189,6 @@
       {
         "check": "command",
         "role": "audit",
-        "name": "lib-ngspice-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/lib/ngspice_run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "lib-pdk-pin-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/lib/pdk_pin.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "lib-levels-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/lib/levels.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
         "name": "levels-load-validation",
         "argv": [
           "python3",
@@ -241,309 +202,11 @@
       {
         "check": "command",
         "role": "audit",
-        "name": "rail-envelope-rail-envelope-compiles",
-        "argv": [
-          "python3",
-          "-I",
-          "-m",
-          "py_compile",
-          "sim/rail_envelope/rail_envelope.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "run-all-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/run_all.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "smoke-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/smoke/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
         "name": "smoke-results-validation",
         "argv": [
           "python3",
           "-I",
           "tests/test_smoke_results.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "comparator-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_comparator/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "false-flag-gen-envelope-ff-compiles",
-        "argv": [
-          "python3",
-          "-I",
-          "-m",
-          "py_compile",
-          "sim/tb_false_flag/gen_envelope_ff.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "false-flag-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_false_flag/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "filter-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_filter/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "flag-logic-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_flag_logic/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "iq-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_iq/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "latency-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_latency/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "min-width-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_min_width/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "rail-model-check-gen-envelope-compiles",
-        "argv": [
-          "python3",
-          "-I",
-          "-m",
-          "py_compile",
-          "sim/tb_rail_model_check/gen_envelope.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "rail-model-check-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_rail_model_check/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "ref-droop-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_ref_droop/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "supply-headroom-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_supply_headroom/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "threshold-accuracy-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_threshold_accuracy/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "threshold-mc-build-yield-compiles",
-        "argv": [
-          "python3",
-          "-I",
-          "-m",
-          "py_compile",
-          "sim/tb_threshold_mc/build_yield.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "threshold-mc-gen-requests-compiles",
-        "argv": [
-          "python3",
-          "-I",
-          "-m",
-          "py_compile",
-          "sim/tb_threshold_mc/gen_requests.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "threshold-mc-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_threshold_mc/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "threshold-select-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "sim/tb_threshold_select/run.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "verification-flag-logic-check-compiles",
-        "argv": [
-          "python3",
-          "-I",
-          "-m",
-          "py_compile",
-          "verification/flag_logic/check.py"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "verification-flag-logic-run-syntax",
-        "argv": [
-          "bash",
-          "-n",
-          "verification/flag_logic/run.sh"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -583,6 +246,19 @@
           "python3",
           "-I",
           "tests/test_require_results.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "detector-cases-run-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_detector_cases_run.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -717,7 +393,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:8a9e5fab3361fbf68dea38064abab41e50ab78d80acae5a79146e4acf92204b3"
+      "content_hash": "sha256:00fd5bbb97a20b5b02c9939ef3adf68dd2d9e6f11a44adfe2942b4708d59183f"
     }
   }
 }
