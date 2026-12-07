@@ -6,8 +6,8 @@
 - **Author**: Builder agent, implementing issue #87.
 - **Amends**: [DR-001](DR-001-target-spec-ratification.md) for simulator
   provenance and [DR-002, decision 2](DR-002-threshold-accuracy-statistical-form.md)
-  for row 5. Each negative control must both fail the grade and show a
-  detectable trip-voltage shift relative to its matched baseline.
+  for row 5. Each negative control must fail the ±27 mV grade and raise the
+  mean trip voltage above its baseline under the [paired-draw test](#row-5-negative-control-grade).
 
 ## Context
 
@@ -190,6 +190,38 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    [Signoff pin](../../.github/klt-version)
    and [Monte Carlo record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
 
+### Row 5 negative-control grade
+
+Shortening XR2, the resistor from `vref` to the top ladder tap, should raise
+each selected tap voltage. The detector should therefore trip at a **higher**
+rail voltage on the same falling sweep. Change only XR2's length. Match the
+unperturbed detector's select code, supply, temperature, process section and
+variation mode. Each `*_mm` baseline needs its own section with
+`vary=mismatch`. Each `mc` baseline needs a perturbed `mc`, `vary=both`
+control. The generator currently pairs all 36 `mc` groups with `tt_mm`,
+`vary=mismatch` controls. That comparison also changes the sampled population.
+Correct those pairings before running #35 for qualification.
+[Ladder netlist](../../design/threshold_ref.spice) and
+[request generator](../../sim/tb_threshold_mc/gen_requests.py)
+
+Before the run, fix the seed and draw count (N ≥ 300) for each group. Use
+the same random draws in both decks. Pair by sample index and retain both
+trip voltages and the worker-reported seeds. For each pair the effective
+seeds must match for every enabled variation source. Missing, duplicated,
+unconverged or unmatchable draws leave the group unqualified.
+For each pair compute `dᵢ = Vtrip(control, i) − Vtrip(baseline, i)`
+in mV. With `s_d` the sample standard deviation of the N differences, the
+one-sided 95% lower confidence bound on their mean is
+`L = mean(d) − t(0.95, N−1) × s_d / √N`, using the 95th percentile of
+Student's t distribution with N−1 degrees of freedom.
+
+Report N, the mean shift, `s_d`, L and the control's DR-002 untrimmed ±27 mV, 3σ
+grade for each group. Detection requires **both L > 0 mV and a failing
+control grade**. A bound of zero or less leaves the shift undetected. The
+November 6 level-0 `mc` yield report gives 10/300 control draws inside the
+band and marks yield degradation detected. It reports no signed trip shift.
+[Archived yield report](../../sim/tb_threshold_mc/records/2026-11-06/klt-yield.json)
+
 ## Not relaxed
 
 The committed same-circuit 46/47 pairs for `smoke`, `tb_ref_droop` and
@@ -227,11 +259,7 @@ from +19.37 to +13.37 mV. Those two tt runs give no revised `fs_mm` result.
 and [resized trip](../../sim/tb_threshold_accuracy/records/2026-11-14-tb_threshold_accuracy-tt.txt).
 Issue #166 covers mismatch, process spread and detector-supply
 compensation, including the 3.63 V corner. Once the revision lands, #35 must
-qualify it on-pin under DR-002. For each level and corner, compare the
-control's trip-voltage distribution with its own unperturbed baseline at the
-same supply and temperature. Show a detectable shift in the intended direction
-as well as failure of the control on the ±27 mV grade. Two failing grades alone
-cannot show that the perturbation was detected.
+qualify it on-pin under DR-002 and apply the paired-draw test at every corner.
 [Row 5 design revision](https://github.com/2AMLogic/sky130-droop-detector/issues/166),
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)

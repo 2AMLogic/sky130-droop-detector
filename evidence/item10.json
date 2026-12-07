@@ -94,7 +94,7 @@
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:11ddd36fb2aba9bc7bead5603150dc6b5fe8174c3ddb720747da6b5e567c41aa"
+        "content_hash": "sha256:4923fd43c168efdcd411493c342116b841d8d495b52121d3410cf1b426a97dc8"
       },
       {
         "check": "command",

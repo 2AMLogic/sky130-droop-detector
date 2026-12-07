@@ -162,8 +162,11 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
   at lines 730–838 and 1378. Both mechanisms grade row 5, and the pass criterion
   (3σ, N ≥ 300 per corner, fixed seed, negative control, untrimmed) is fixed
   by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md).
-  [DR-004](decision-records/DR-004-ngspice-toolchain-pin.md) requires the
-  failing control to show a detectable trip shift against its matched baseline.
+  Each shortened-XR2 control must fail the ±27 mV grade and raise mean trip
+  voltage against its own baseline at the same level, supply, temperature,
+  process section and variation mode. The one-sided 95% lower bound on the
+  paired control-minus-baseline mean shift must exceed zero.
+  [DR-004 control grading rule](decision-records/DR-004-ngspice-toolchain-pin.md#row-5-negative-control-grade)
 - **PDK/ngspice pin: landed, #4.** `sim/pdk.json` pins open_pdks
   `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`sky130A`, installed with
   `ciel`). The authoritative simulator pin is ngspice 47 in `sim/toolchain.json`.
