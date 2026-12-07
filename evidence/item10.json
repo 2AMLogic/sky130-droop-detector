@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 57/57 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 58/58 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 57,
-    "passed_count": 57,
+    "check_count": 58,
+    "passed_count": 58,
     "checks": [
       {
         "check": "present",
@@ -52,14 +52,14 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:469211d468c6d665fb2d2e6519dca9fe5e09acc63def3c0993745fbad71e9a2a"
+        "content_hash": "sha256:4cf547ec3cba835d9e38833f75cfb0ad38a8d5ca3ab04b75ff343a5516098d6c"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:d5d0a689ef27275b4d9d2be8489ccf4b69121a83115b9a62ac6d4cf00d26a987"
+        "content_hash": "sha256:ae0327a62715777658a0989d15b39e5b4e7d0f1edcb28b44cf30f7a4e5d311fa"
       },
       {
         "check": "present",
@@ -584,6 +584,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "detector-cases-run-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_detector_cases_run.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "item10-inventory-coverage-guard",
         "argv": [
           "python3",
@@ -710,7 +723,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:43faf81598a43389367d6753f6cce5224a42847380ad0c8ce4a4f3c323924f0e"
+      "content_hash": "sha256:301803df5883d4865506553c7270e2ca80f5d2db3d859fa82aaa3221d2344ac0"
     }
   }
 }
