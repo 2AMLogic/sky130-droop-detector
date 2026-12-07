@@ -283,8 +283,9 @@ thread-policy change before its runner declared its netlist) and
 `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt`, the only
 record committed for its bench (besides its negative controls), which is
 what establishes its freshness. Smoke's hashless pair ranks by date, the
-only basis it has: README cites the 2026-11-15 record. Since 2026-11-15
-their runners declare their netlists, so later records carry hashes. Re-run at this
+only basis it has; README cites the newer 2026-12-07 record, which carries
+a matching `netlist_sha256`. Since 2026-11-15 their runners declare their
+netlists, so later records carry hashes. Re-run at this
 sizing on 2026-11-14: `tb_supply_headroom`, `tb_latency`, `tb_iq`,
 `tb_comparator`, `tb_min_width`, `tb_filter`, `tb_flag_logic`,
 `tb_false_flag`, `tb_threshold_accuracy`. **Not** re-run:
