@@ -22,11 +22,21 @@ Carlo benches are outside that count.
 Issue #87 compares the November 5 ngspice-46 records with ngspice-47p1
 reruns of the pre-resize design. Its rerun figures are reported in the issue.
 The November 14 ngspice-47 records come from `1dadde4`, which also resized
-the comparator and flag logic. The four pairs below have different
+the comparator and flag logic. The stages that changed are the comparator
+tail (multiplier 4 to 6), the comparator mirror XM5/XM6 (W 4 to 2 µm), the
+comparator second-stage and output inverters XM7–XM10 (widths halved), the
+flag-logic input inverter and output inverters (widths doubled) and the
+flag-logic `vlim` reservoir XC1 (10 × 10 to 14 × 14 µm). The comparator
+input pair, the bias leg, the `threshold_ref` devices, the limiter string and
+the glitch-filter netlist (header comments only) did not change. The
+[sizing account](https://github.com/2AMLogic/sky130-droop-detector/commit/1dadde4f79d7822e69bdb1b76b239c168421448a)
+is in the commit message. The four pairs below have different
 `design/detector_top.spice` hashes (`0fca89f6…` and `c6307eb1…`).
 The 47p1 column gives historical context only. The rerun outputs were never
 archived, and the two committed columns span the resize, so the table
-cannot establish how much of any change came from ngspice. The three
+cannot establish how much of any change came from ngspice. The two
+whole-detector runs likewise cannot apportion the 2 ns filter-pulse result
+or the latency improvement among the circuit changes listed above. The three
 same-circuit comparisons in decision 3 are the archived evidence for the
 version change.
 [Original run report](https://github.com/2AMLogic/sky130-droop-detector/issues/87)
@@ -242,7 +252,13 @@ detector at `fs_mm`, 27 °C and 3.3 V with ngspice 47 and the pinned models.
 All twelve graded envelope cases flagged against the 0.36 V limit. Nine had a
 maximum live output of 1.796 V across the four levels. W3 reached 2.101 V,
 the ideal W5 up-step reached 2.118 V and the envelope W5 up-step reached
-2.175 V, the overall maximum. Sticky levels 0 and 1 reached 1.796 V and
+2.175 V, the overall maximum. These are simulated output excursions at the
+additional `fs_mm` corner, and they exceed the 1.95 V output ceiling in
+[the interface spec](../target-spec.md#output-rows-10-and-the-consumer-interface)
+by 151, 168 and 225 mV respectively. The generated envelope deck has four
+detector instances and no explicit output-load capacitor, so the spec's
+100 fF consumer-load assumption is not part of that run. The loaded
+interface is therefore not qualified here. The netlist-derived W1 result of 1.770 V is separate. Sticky levels 0 and 1 reached 1.796 V and
 1.889 V respectively. Levels 2 and 3 stayed below the limit.
 
 The driver launches the netlist-derived stimulus in a separate ngspice
@@ -311,7 +327,7 @@ TLV840 (±36 mV). The simulated threshold-tap errors at this corner are
 - **Pin `47p1`.** The banner and the local record headers identify version 47.
 - **Use the banner to infer a patch suffix.** Even the full banner of the
   47p1 build reports `ngspice-47`.
-- **Keep the pin at 46 and have `run.sh` select the still-installed `/home/ubuntu/.local/opt/ngspice-46`.** At the time of #87 the worker selected 47p1 on `PATH`, and nine local benches already had records at 47.
+- **Keep the pin at 46 and have `run.sh` select the installed ngspice 46 binary.** At the time of #87 the worker selected 47p1 on `PATH`, and nine local benches already had records at 47.
 - **Re-run all twelve local benches.** Nine already have records at 47 and
   the other three now have dated records at that version.
 - **Accept any major ≥ 47 as evidence for a pass.** The October 29, 2026
