@@ -94,7 +94,7 @@
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:4923fd43c168efdcd411493c342116b841d8d495b52121d3410cf1b426a97dc8"
+        "content_hash": "sha256:34082a029d1c5dd6a9ac31e8b1b360d970ad68aaee7a5230c581082a5ed4677a"
       },
       {
         "check": "command",
@@ -698,11 +698,14 @@
         "exit_status": 0,
         "passed": true
       }
-    ]
+    ],
+    "description": "Repo hygiene for sky130-droop-detector: top-level docs, license, CI workflow and spec exist; JSON pins parse; every tracked shell script (.sh) under sim/ and verification/ is syntactically valid and every tracked .py under sim/ and verification/ compiles; the inventory-coverage guard (tests/test_item10_coverage.py) requires every tracked .sh/.py under sim/, verification/ and tests/ to be declared in this inventory; the local-ngspice thread policy has a single source (tests/test_thread_policy.py). PDK-free checks only; the row-5 error-budget note's tables re-derive from the committed records they cite (tests/check_row5_budget.py). The row-5 Monte Carlo bench is checked without a PDK: its requests cover the whole ratified corner box and its collection keeps every group in its own coordinates (tests/test_threshold_mc_requests.py, tests/test_threshold_mc_collect.py). Every committed layout GDS has a native DRC report whose input hash matches it (tests/test_native_drc_fresh.py). The native sky130A_mr.drc reports of glitch_filter and detector_top record no capm.2b_a marker (tests/test_native_drc_capm_clearance.py). The shared threshold-table reader fails closed on a malformed or non-numeric table and still hands the drivers the four ratified rows (tests/test_levels_load.py)."
   },
   "provenance": {
-    "klt_version": "0.8.0",
-    "klayout_version": null,
+    "klt_version": "0.10.1.dev779+g2a47560fb31d",
+    "klt_git_commit": "2a47560fb31dd492f0821b326f25a843449c508e",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@2a47560fb31dd492f0821b326f25a843449c508e",
+    "klayout_version": "0.30.13",
     "pdk": null,
     "deck": null,
     "input": {
