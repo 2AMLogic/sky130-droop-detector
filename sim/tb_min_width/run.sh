@@ -56,12 +56,7 @@ EOF
   done
 done
 
-sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $work/cases.ctl" -e "d}" "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
-ngspice_run "$work/tb.spice" "$work/ngspice.log"
-if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
-if grep -Eqi '(^| )(wid|lmax|vol) +.*failed|measure.*failed' "$work/ngspice.log"; then
-  echo "FAIL: a .meas failed (no crossing found); log:" >&2; cat "$work/ngspice.log" >&2; exit 3; fi
-require_results "$work/ngspice.log" "${keys[@]}"
+detector_cases_run "$net" "$work/cases.ctl" 'wid|lmax|vol' "${keys[@]}"
 # Stimulus fidelity: the measured width at the threshold crossings must be within 2 % of the case width.
 for lv in "${LEVELS[@]}"; do read -r ln _ <<<"$lv"; for w in "${WIDTHS[@]}"; do
   awk -v m="$(get r7_${ln}_w${w}_wid_ns)" -v w="$w" 'BEGIN{exit !(m>=0.98*w && m<=1.02*w)}' \

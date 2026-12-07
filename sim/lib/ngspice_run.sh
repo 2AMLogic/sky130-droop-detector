@@ -96,3 +96,22 @@ result_of() {
 
 # get <key>: result_of on the log of the last ngspice_run.
 get() { result_of "$RESULT_LOG" "$1"; }
+
+# detector_cases_run <netlist> <cases> <meas> <key>...: render, run and validate the
+# shared DUT fixture sim/lib/detector_top_cases.spice for tb_latency, tb_min_width and
+# tb_supply_headroom. <cases> is the driver's own .control snippet, inserted at
+# __CASES__; $lib (pdk_pin_resolve) and <netlist> fill the placeholders. The deck and
+# log are $work/tb.spice and $work/ngspice.log; RESULT_LOG stays set for get. After the
+# run, in order: NEGCTL_DROP_KEY deletes its nominated result line; a failed .meas named
+# in the <meas> alternation fails with the whole log; require_results checks <key>....
+# Needs $sim, $lib and $work.
+detector_cases_run() {
+  local net="$1" cases="$2" meas="$3"; shift 3
+  sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $cases" -e "d}" \
+    "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
+  ngspice_run "$work/tb.spice" "$work/ngspice.log"
+  if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
+  if grep -Eqi "(^| )($meas) +.*failed|measure.*failed" "$work/ngspice.log"; then
+    echo "FAIL: a .meas failed (no crossing found); log:" >&2; cat "$work/ngspice.log" >&2; exit 3; fi
+  require_results "$work/ngspice.log" "$@"
+}

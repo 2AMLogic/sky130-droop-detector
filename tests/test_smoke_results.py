@@ -1,14 +1,15 @@
 """Exercise the smoke driver's validate-then-record path end to end, without ngspice or a PDK.
 
-sim/smoke/run.sh checks three measurement lines in the ngspice log and copies
-them into its record. Until issue #244 the check was an unanchored prefix match
-(`^<key> *= *[0-9.eE+-]+`), so `-nan` and `1.2oops` passed, and the results
-section came from a second, broader grep that copied every `RESULT` / `tphl` /
-`tplh` line -- a malformed duplicate, or a similarly named key, even when the
-first check had passed. The driver now validates the first line of each key
-against the complete number grammar require_results uses (anchored to the whole
-line; the native targ=/trig= timing suffix is allowed on the delay lines) and
-builds the results section from exactly those three validated lines.
+sim/smoke/run.sh validates three RESULT lines in the ngspice log with the shared
+require_results (sim/lib/ngspice_run.sh) and copies the validated values into
+its record. The deck echoes every measurement as `RESULT <key> = <value>`
+(sim/smoke/smoke.spice), the one line grammar every other bench uses, so the
+number grammar, first-line-wins and lookalike-key rules are
+tests/test_require_results.py's. What is smoke's own, and checked here: the
+results section is written from exactly the three validated values in key order,
+a missing or malformed key exits 3 naming the key and leaves the record
+destination absent or as it was, and the native `.meas` printout that still
+shares the log neither stands in for a RESULT line nor reaches the record.
 
 The real sim/smoke/run.sh is run with ngspice, klt and jq stubbed on PATH
 (stubs first, so a host tool cannot answer) and a fake PDK root laid out the
@@ -16,9 +17,9 @@ way pdk_pin_resolve expects, so the production validation and record-writing
 path is what gets exercised, including the RECORD destination on failure.
 No PDK, no real ngspice, no klt, no jq needed.
 
-Fixtures: the results section of sim/smoke/records/2026-11-15-smoke-tt.txt is
-the positive fixture and must come back byte for byte; the negative cases start
-from it and omit a key or corrupt its value.
+Fixtures: the results section of the committed smoke record is the positive
+fixture and must come back byte for byte; the negative cases start from it and
+omit a key or corrupt its value.
 """
 
 import json
@@ -32,12 +33,15 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DRIVER = ROOT / "sim/smoke/run.sh"
 PIN = ROOT / "sim/pdk.json"
-COMMITTED = ROOT / "sim/smoke/records/2026-11-15-smoke-tt.txt"
+COMMITTED = ROOT / "sim/smoke/records/2026-12-07-smoke-tt.txt"
 RESULTS = b"results:\n"
-RESULT_KEY = "RESULT id_nfet_ua"
-KEYS = (RESULT_KEY, "tphl", "tplh")
+KEYS = ("id_nfet_ua", "tphl", "tplh")
+NATIVE = {
+    "tphl": b"tphl                =  4.83433e-11 targ=  1.09834e-09 trig=  1.05000e-09\n",
+    "tplh": b"tplh                =  5.75619e-11 targ=  6.20756e-09 trig=  6.15000e-09\n",
+}
 PREVIOUS = b"previous record\n"
-MALFORMED = ("-nan", "1.2oops", "1.2e", "", " ", "1\x002", "1\x00")
+MALFORMED = ("-nan", "1.2oops", "", "1\x002", "1 V", "1\r")
 
 NGSPICE_STUB = """\
 #!/bin/sh
@@ -79,11 +83,11 @@ def committed_results():
 
 
 def committed_by_key():
-    """The committed measurement lines keyed by their required key, exactly as they
+    """The committed record's RESULT lines keyed by their key, exactly as they
     stood in the ngspice log (the record's two-space indent removed)."""
     by_key = {}
     for line in committed_results().splitlines(keepends=True)[1:]:
-        key = next(k for k in KEYS if line.startswith(b"  " + k.encode() + b" "))
+        key = next(k for k in KEYS if line.startswith(b"  RESULT " + k.encode() + b" ="))
         by_key[key] = line[2:]
     assert set(by_key) == set(KEYS), "committed fixture must carry all three keys"
     return by_key
@@ -97,6 +101,11 @@ def log_from(by_key, order=KEYS):
 def section(by_key):
     """The results section the driver must write for these lines."""
     return RESULTS + b"".join(b"  " + by_key[k] for k in KEYS)
+
+
+def result_line(key, value):
+    """A fixture log line as the deck's `echo "RESULT <key> = $&<key>"` prints it."""
+    return f"RESULT {key} = {value}\n".encode()
 
 
 def executable_tmpdir():
@@ -167,17 +176,22 @@ class SmokeResultsTest(unittest.TestCase):
         # The section is in key order whatever order the log prints them in.
         self.check_recorded(log_from(by_key, order=reversed(KEYS)), committed_results())
 
-    def test_complete_numbers_are_recorded_verbatim(self):
+    def test_native_meas_printout_neither_stands_in_nor_is_recorded(self):
         by_key = committed_by_key()
-        for key in KEYS:
-            lines = [f"{key} = {value}\n" for value in
-                     ("0", "-1.5", "+2", ".5", "3.", "1e-9", "-4.2E+3", "1.234567e-09")]
-            if key != RESULT_KEY:
-                lines += [f"{key}   =   4.8e-11 targ= 1.0e-09 trig= 9.5e-10\n", f"{key} = 4.8e-11\n"]
-            for line in lines:
-                with self.subTest(key=key, line=line.rstrip("\n")):
-                    changed = {**by_key, key: line.encode()}
-                    self.check_recorded(log_from(changed), section(changed))
+        # ngspice's own `.meas` printout for a delay is not a RESULT line: with the
+        # echo missing, it does not satisfy the key.
+        for key, native in NATIVE.items():
+            with self.subTest(key=key, standing_in=True):
+                self.check_rejected(log_from({**by_key, key: native}), key)
+        # Ahead of or after the echo, ahead of or after the other keys, it is ignored.
+        tphl, tplh, id_nfet = by_key["tphl"], by_key["tplh"], by_key["id_nfet_ua"]
+        for where, log in (
+            ("before", b"".join(NATIVE.values()) + log_from(by_key)),
+            ("after", log_from(by_key) + b"".join(NATIVE.values())),
+            ("interleaved", NATIVE["tphl"] + tphl + NATIVE["tplh"] + tplh + id_nfet),
+        ):
+            with self.subTest(native=where):
+                self.check_recorded(log, committed_results())
 
     def test_missing_or_malformed_key_fails_closed(self):
         by_key = committed_by_key()
@@ -185,57 +199,16 @@ class SmokeResultsTest(unittest.TestCase):
             others = {k: v for k, v in by_key.items() if k != key}
             with self.subTest(key=key, line="omitted"):
                 self.check_rejected(log_from(others), key)
-            lines = [f"{key} = {value}\n" for value in MALFORMED]
-            if key != RESULT_KEY:
-                lines += [f"{key} = {value} targ= 1.0e-09 trig= 9.5e-10\n" for value in MALFORMED]
-                lines += [f"{key} = 4.8e-11{suffix}\n" for suffix in
-                          (" targ= 1.0e-09", " targ= 1.0e-09 trig=", " targ= abc trig= 1.0e-09",
-                           " targ= 1\x002 trig= 1.0e-09")]
-            for line in lines:
-                with self.subTest(key=key, line=line.rstrip("\n")):
-                    self.check_rejected(log_from({**others, key: line.encode()}), key)
+            for value in MALFORMED:
+                with self.subTest(key=key, value=value):
+                    self.check_rejected(log_from({**others, key: result_line(key, value)}), key)
 
     def test_rejected_log_leaves_no_record_behind(self):
         by_key = committed_by_key()
         for key in KEYS:
             with self.subTest(key=key):
-                self.check_rejected(log_from({**by_key, key: f"{key} = -nan\n".encode()}), key, record=None)
-
-    def test_first_measurement_decides(self):
-        by_key = committed_by_key()
-        for key in KEYS:
-            good, bad = by_key[key], f"{key} = -nan\n".encode()
-            # A malformed duplicate after a valid first line never reaches the record.
-            with self.subTest(key=key, order="valid first"):
-                self.check_recorded(log_from({**by_key, key: good + bad}), section(by_key))
-            # A well-formed duplicate never stands in for a malformed first line,
-            # including when horizontal whitespace (tab/spaces) precedes '=' or a NUL is embedded.
-            for label, first in (
-                ("space-eq malformed", bad),
-                ("tab-eq malformed", f"{key}\t= -nan\n".encode()),
-                ("mixed-blank-eq malformed", f"{key} \t= -nan\n".encode()),
-                ("no-space-eq malformed", f"{key}=-nan\n".encode()),
-                ("tab-eq numeric", f"{key}\t= 4.8e-11\n".encode()),
-                ("nul-embedded", f"{key} = 1\x002\n".encode()),
-            ):
-                with self.subTest(key=key, order=label):
-                    self.check_rejected(log_from({**by_key, key: first + good}), key)
-
-    def test_similar_keys_are_neither_accepted_nor_recorded(self):
-        by_key = committed_by_key()
-        # A similarly named key does not satisfy a missing one ...
-        for key, lookalike in ((RESULT_KEY, "RESULT id_nfet_ua_live = 7\n"),
-                               ("tphl", "tphl_slow = 4.8e-11 targ= 1.0e-09 trig= 9.5e-10\n"),
-                               ("tplh", "xtplh = 4.8e-11\n")):
-            with self.subTest(key=key, lookalike=lookalike.rstrip("\n")):
-                others = {k: v for k, v in by_key.items() if k != key}
-                self.check_rejected(log_from({**others, key: lookalike.encode()}), key)
-        # ... and never reaches the record next to the real ones, before or after them.
-        extras = b"RESULT id_nfet_ua_live = 7\nRESULT other = 1\ntphl_slow = -nan\nxtplh = 1\n"
-        real = log_from(by_key)
-        for where, log in (("before", extras + real), ("after", real + extras)):
-            with self.subTest(extras=where):
-                self.check_recorded(log, committed_results())
+                malformed = {**by_key, key: result_line(key, "-nan")}
+                self.check_rejected(log_from(malformed), key, record=None)
 
 
 if __name__ == "__main__":

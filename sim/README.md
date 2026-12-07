@@ -8,7 +8,9 @@ evidence.
 - `lib/pdk_pin.sh` — shared PDK-pin gate (`pdk_pin_resolve`, `pdk_model_files`)
   sourced by the bench drivers; exits 2 on any pin or PDK failure.
 - `lib/ngspice_run.sh` — shared ngspice run / result-check helpers (`sim_workdir`,
-  `ngspice_run`, `sim_thread_cap`, `require_results`, `result_of`, `get`). It is also
+  `ngspice_run`, `sim_thread_cap`, `require_results`, `result_of`, `get`; and
+  `detector_cases_run`, which renders, runs and validates the shared
+  `lib/detector_top_cases.spice` for the three dynamic benches). It is also
   the single source of the local-ngspice thread policy: `SIM_NGSPICE_THREADS` (one
   thread), which `ngspice_run` forces into every deck it runs. No bench sets a thread
   count of its own — `tests/test_thread_policy.py` fails if one does, and that check
@@ -23,10 +25,11 @@ evidence.
 - `lib/detector_top_cases.spice` — the shared case deck (DUT fixture) of
   `design/detector_top.spice` for the three dynamic benches `tb_latency`,
   `tb_min_width` and `tb_supply_headroom` (spec rows 6, 7, 2). It is a
-  template: each driver reads it from here the way it reads `lib/pdk_pin.sh`,
-  fills in the pinned model lib and the netlist, and generates its own cases
-  into the `.control` block at `__CASES__`. No bench keeps a copy of the
-  fixture, so a pin or load change there is one edit, not three.
+  template: each driver hands `detector_cases_run` (`lib/ngspice_run.sh`) its own
+  cases, measurement names and result keys, and that one helper fills in the pinned
+  model lib and the netlist, inserts the cases into the `.control` block at
+  `__CASES__`, runs the deck and validates the log. No bench keeps a copy of the
+  fixture or of that block, so a change to either is one edit, not three.
 - `smoke/` — one-command check that the pinned PDK and toolchain run:
   `sim/smoke/run.sh`. It fails closed on a missing or mismatched PDK
   revision. Smoke is tt / 27 C / 1.8 V by design; PVT corners belong to the

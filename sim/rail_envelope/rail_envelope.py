@@ -59,3 +59,28 @@ def w3_noise(t0, dur):
         terms.append(f"0.0015*sin(2*pi*{fmt(fk)}*(time-{fmt(t0)})+{fmt(ph)})")
     taper = f"sin(pi*(time-{fmt(t0)})/{fmt(dur)})"
     return f"(u(time-{fmt(t0)})-u(time-{fmt(t0 + dur)}))*{taper}*({'+'.join(terms)})"
+
+
+def append_w2_w3(p):
+    """Append W2 and W3 to the PWL and return (name, start, end, tone) per case.
+
+    Each window ends before its trailing GAP. The PWL ends after the final GAP.
+    """
+    cases = []
+    for name, freq, cycles in (
+        ("w2_1k", 1e3, 1),
+        ("w2_100k", 1e5, 5),
+        ("w2_10m", 1e7, 20),
+    ):
+        start = p.t
+        duration = cycles / freq
+        p.hold(duration)
+        cases.append((name, start, p.t, w2_tone(start, duration, freq)))
+        p.hold(GAP)
+
+    start = p.t
+    duration = 20e-6
+    p.hold(duration)
+    cases.append(("w3", start, p.t, w3_noise(start, duration)))
+    p.hold(GAP)
+    return cases

@@ -16,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rail_envelope"))
-from rail_envelope import NOM, WIN_LO, WIN_HI, GAP, Pwl, fmt, w2_tone, w3_noise  # noqa: E402
+from rail_envelope import GAP, NOM, WIN_HI, WIN_LO, Pwl, append_w2_w3, fmt  # noqa: E402
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib", "levels.json")) as _levels_f:
     LEVELS = {row["label"]: row["v"] for row in json.load(_levels_f)["levels"]}   # row 4 trips, select order
@@ -73,28 +73,13 @@ def main(outdir, negctl_mv):
     p.ramp(1e-6, NOM)
     rest()
 
-    # ---- W2: +-1 % sinusoid, 1 kHz .. 10 MHz --------------------------------
-    for tag, f, cycles in (("1k", 1e3, 1), ("100k", 1e5, 5), ("10m", 1e7, 20)):
-        t0 = p.t
-        dur = cycles / f
-        p.hold(dur)
-        tones.append(w2_tone(t0, dur, f))
-        window(f"W2 {tag}", t0, t0 + dur)
-        m_min(f"w2_{tag}_vmin", t0, t0 + dur, lo=WIN_LO - SLACK, hi=WIN_HI + SLACK)
-        m_max(f"w2_{tag}_vmax", t0, t0 + dur, lo=WIN_LO - SLACK, hi=WIN_HI + SLACK)
-        m_pp(f"w2_{tag}_pp", t0, t0 + dur, 0.034)      # stimulus fidelity: really +-1 %
-        rest()
-
-    # ---- W3: bounded pseudo-noise, 16 incommensurate tones -------------------
-    t0 = p.t
-    dur = 20e-6
-    p.hold(dur)
-    tones.append(w3_noise(t0, dur))
-    window("W3", t0, t0 + dur)
-    m_min("w3_vmin", t0, t0 + dur, lo=WIN_LO - SLACK, hi=WIN_HI + SLACK)
-    m_max("w3_vmax", t0, t0 + dur, lo=WIN_LO - SLACK, hi=WIN_HI + SLACK)
-    m_pp("w3_pp", t0, t0 + dur, 0.01)                  # stimulus fidelity: noise is present
-    rest()
+    # ---- W2 ripple and W3 noise: rail bounds and minimum peak-to-peak swing ----
+    for name, t0, t1, tone in append_w2_w3(p):
+        tones.append(tone)
+        window(name.capitalize().replace("_", " "), t0, t1)
+        m_min(f"{name}_vmin", t0, t1, lo=WIN_LO - SLACK, hi=WIN_HI + SLACK)
+        m_max(f"{name}_vmax", t0, t1, lo=WIN_LO - SLACK, hi=WIN_HI + SLACK)
+        m_pp(f"{name}_pp", t0, t1, 0.01 if name == "w3" else 0.034)
 
     # ---- W4: slow excursion to the window edge, 1 us edges --------------------
     t0 = p.t

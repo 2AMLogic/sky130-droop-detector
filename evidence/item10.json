@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 32/32 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 33/33 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 32,
-    "passed_count": 32,
+    "check_count": 33,
+    "passed_count": 33,
     "checks": [
       {
         "check": "present",
@@ -45,21 +45,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:10113f571816d637107c4a494d4d2ea07e15e4912d8be34daa2329d7e453ef6a"
+        "content_hash": "sha256:ff867231389e60110070af1a03d26d9632de80ba9c14746c3997241492f789a9"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:ec7d3d76e6e4382eb240931d79660648306479b6e6c8ba4523cc1a967fbce0de"
+        "content_hash": "sha256:79d0839562e04c1ffca4a88ae706dd983b8d4e588f9b5cc598c7c37467179aa3"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:d5d0a689ef27275b4d9d2be8489ccf4b69121a83115b9a62ac6d4cf00d26a987"
+        "content_hash": "sha256:ae0327a62715777658a0989d15b39e5b4e7d0f1edcb28b44cf30f7a4e5d311fa"
       },
       {
         "check": "present",
@@ -247,6 +247,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "detector-cases-run-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_detector_cases_run.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "item10-inventory-coverage-guard",
         "argv": [
           "python3",
@@ -373,7 +386,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:22716eaea1f87b199fe21a61c25dcdbe3c609372abc69c2484b8e3fd84c11071"
+      "content_hash": "sha256:8e7385867501efa0f0383726231a7b79a252fe2a0bfeccd44cbe9d23a85cbf6f"
     }
   }
 }
