@@ -19,22 +19,21 @@ in some combinations, and summing magnitudes would misreport which case binds.
 
 ## 1. Provenance of this snapshot
 
-This is a **historical reading of committed evidence as of 2026-11-14**, not a
-live claim about the current schematics.
+This budget combines **historical pre-resize detector results** with a
+December 7 ngspice-47 rerun of the reference-droop bench.
 
 | Record | Date | Netlist it measures | `netlist_sha256` |
 |---|---|---|---|
 | `sim/tb_threshold_mc/records/2026-11-06/record.txt` | 2026-11-06 | `design/detector_top.spice` | `0fca89f6…d7d95f` |
 | `sim/tb_threshold_accuracy/records/2026-11-05-tb_threshold_accuracy-tt.txt` | 2026-11-05 | `design/detector_top.spice` | `0fca89f6…d7d95f` |
-| `sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt` | 2026-10-23 | `design/threshold_ref.spice` | `e3c2fa06…0205ae` |
+| `sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt` | 2026-12-07 | `design/threshold_ref.spice` | `3bbe5a2a…617ab` |
 
-Both netlist shas above match the netlists committed on `main` at `2c5fdfc`, so the figures
-are live-valid against that tree. **They will go stale**: #77 (PR #84) revises
-`design/comparator.sch` and `design/flag_logic.sch` and regenerates
-`design/detector_top.spice`. When that lands, `0fca89f6…` no longer exists and
-contributor (d) in particular has to be re-read — see §6, where most of (d) is
-attributed to the comparator. `sim/` is append-only evidence; re-read it, do not
-edit this note's figures in place.
+The two detector records match the pre-resize `design/detector_top.spice`
+at `2c5fdfc`. The December reference record matches the current
+`design/threshold_ref.spice`, and its result section reproduces the October 23
+and November 15 records byte for byte. The combined budget describes the
+pre-resize detector. A budget for the resized detector needs fresh
+full-detector static trip and Monte Carlo results.
 
 ## 2. Decomposition convention
 
@@ -68,7 +67,7 @@ summed signed.
 ## 3. Contributor (a) — detector-supply sensitivity
 
 SIMULATED; testbench `sim/tb_ref_droop`; corner **tt, 27 °C**; stimulus ideal
-sources; record `sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt`.
+sources. Record `sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt`.
 Detector supply 3.3 → 2.97 V. The bench's trip point is the selected tap voltage
 `vth` read with a bench-side **ideal comparator** — `sim/tb_ref_droop/tb_ref_droop.spice`
 says so in its own comment, `ideal-comparator trip = selected tap voltage` — so
@@ -204,7 +203,7 @@ is a reference error that the tap ladder passes through unchanged: the same
 2.97 V, constant to 4.3 × 10⁻⁶, so the ladder and select mux contribute
 essentially none of the supply shift. Two different blocks own the two
 systematic terms. Caveats: the two records are
-dated 2026-10-23 and 2026-11-05, measure different netlists (`threshold_ref` vs
+dated 2026-12-07 and 2026-11-05, measure different netlists (`threshold_ref` vs
 `detector_top`), ran different `klt` versions, and used different stimuli (DC
 operating points vs a 250 µs ramp); the attribution is a difference of two
 benches, not a single measurement of the comparator offset.

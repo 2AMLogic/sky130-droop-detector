@@ -90,9 +90,9 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    run also stores the full output of `ngspice --version` in the indented
    `ngspice_version_banner:` block of the same bench record. To credit a pass,
    inspect the block for the executing build's reported version and build
-   details, and check its major against the short stamp and the pin. A failed
-   version probe leaves the run ineligible for a pass. A record with only
-   the stamp can support a historical major-version comparison.
+   details, and check its major against the short stamp and the pin. The local
+   driver exits before emitting a record if it cannot read the simulator version.
+   A record with only the stamp can support a historical major-version comparison.
    For a batch run, use the executing worker's report as described in decision 4.
    [Record header implementation](../../sim/lib/pdk_pin.sh)
 3. **Complete the three missing local records.** This PR appends the November
@@ -104,18 +104,15 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    byte. All three retain only the short simulator stamp and serve as historical
    major-version comparisons. The two reference records also predate the
    `ngspice_threads:` header added in `402f298`. The smoke record includes it.
-   Re-running the current driver therefore reproduces the results with a
-   different provenance header. For the two reference benches, only header
-   comments changed in `design/threshold_ref.spice` between runs. Both
-   simulator versions used the same circuit and pinned models at tt / 27 °C
-   despite the different netlist hashes.
-   **Exception to decision 4's de-grandfathering:** `tests/check_row5_budget.py`
-   deliberately keeps reading the ngspice-46 `2026-10-23-tb_ref_droop` record
-   that [design/row5-error-budget.md](../../design/row5-error-budget.md) §1
-   names, because the budget's `netlist_sha256` provenance is tied to that
-   record's `threshold_ref.spice` hash. The ngspice-47 `2026-11-15` record
-   gives byte-identical `results:` (the same −73.16 mV tap term), so no figure
-   moves; it is cited as the in-pin corroboration, not the derivation source.
+   The December 7
+   [reference-droop](../../sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt)
+   and [threshold-select](../../sim/tb_threshold_select/records/2026-12-07-tb_threshold_select-tt.txt)
+   reruns store the full ngspice-47 banner and reproduce both result sections
+   byte for byte. Only header comments changed in `design/threshold_ref.spice`
+   since the October runs. The circuit and pinned models are the same at
+   tt / 27 °C. The [row 5 error budget](../../design/row5-error-budget.md)
+   now derives the supply term from the December reference record, whose
+   netlist hash matches the current source.
    [Earlier reference-droop record](../../sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt)
    and [earlier threshold-select record](../../sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt)
 4. **Grade with the engine that ran the deck.** Every simulation-based pass
@@ -130,8 +127,10 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
 
    Reviewers enforce the exact-major rule when accepting a simulation as
    evidence. For local records use decision 2. The drivers allow diagnostic
-   runs on other majors. The CI signoff job checks the committed attestations
-   and tier report.
+   runs on other majors. The CI signoff job runs the
+   [local record guard](../../tests/test_record_ngspice_pin.py), which checks
+   archived local stamps against the pin and preserves the named historical
+   ngspice-46 records. CI also checks the committed attestations and tier report.
    For a batch job the header identifies the submitting host. Set the
    top-level `"engine_version": "47"` in each qualifying `klt sim` request.
    For the four rail cases in #272 and each PVT case in #34, record the case,
@@ -140,6 +139,8 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    The cold-start runner discards bench output. For a rail job in #272,
    use its submitted request and job ID to recover the report and emit a
    candidate case entry for review. Run these commands for each of the four jobs.
+   The jq expression pre-filters worker identity and the version token.
+   Inspect the full banner separately.
 
    ```sh
    klt sim "$request" --backend batch --attach "$job_id" --format json > "$job_id.report.json" &&
@@ -186,8 +187,8 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    remain the requirements for the monitored rail.
 
    The exact-major pin scopes to ngspice only. The klt build is not pinned by
-   this rule: `sim/toolchain.json` pins klt 0.8.0, while the two appended
-   records stamp a 0.9.2 development build of the submission client. A record
+   this rule. `sim/toolchain.json` pins klt 0.8.0, and the December reference
+   records stamp the local 0.9.2 development build. A record
    may be produced by another klt build. The `klt yield` figures that grade
    row 5, however, are admissible only from the pinned klt 0.8.0, and the
    record states which build computed them.
@@ -202,15 +203,19 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
 
 Shortening XR2, the resistor from `vref` to the top ladder tap, should raise
 each selected tap voltage. The detector should therefore trip at a **higher**
-rail voltage on the same falling sweep. Change only XR2's length. Match the
-unperturbed detector's select code, supply, temperature, process section and
+rail voltage on the same falling sweep. Shorten XR2 by 6.073 µm, which
+is expected to raise the selected tap by about 30 mV at nominal conditions.
+Match the unperturbed detector's select code, supply, temperature, process section and
 variation mode. Each `*_mm` baseline needs its own section with
 `vary=mismatch`. Each `mc` baseline needs a perturbed `mc`, `vary=both`
-control. The generator currently pairs all 36 `mc` groups with `tt_mm`,
-`vary=mismatch` controls. That comparison also changes the sampled population.
-Correct those pairings before running #35 for qualification.
-[Ladder netlist](../../design/threshold_ref.spice) and
-[request generator](../../sim/tb_threshold_mc/gen_requests.py)
+control. The generator and its CI test currently pair all 36 `mc` groups with
+`tt_mm`, `vary=mismatch` controls, which changes the sampled population.
+Those 36 groups are ineligible for qualification with the existing pairing.
+Update the generator and its test in #35 before launching the campaign.
+[Ladder netlist](../../design/threshold_ref.spice),
+[request generator](../../sim/tb_threshold_mc/gen_requests.py),
+[request test](../../tests/test_threshold_mc_requests.py) and
+[qualification campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 
 Before the run, fix the seed and draw count (N ≥ 300) for each group. Use
 the same random draws in both decks. Pair by sample index and retain both
@@ -339,7 +344,7 @@ to 1.65536 V, a drop of 73.16 mV over the 330 mV step (0.222 V/V).
 The reference node (`vref`) fell 101.115 mV on that step (0.306 V/V).
 The row 5 error budget uses each tap's voltage
 shift (−73.16 mV at level 0) as its supply term.
-[Reference-droop record](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
+[Reference-droop record](../../sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt)
 
 The [error budget](../../design/row5-error-budget.md#5-combined-budget-and-the-binding-case)
 combines the process/mismatch box with those tap shifts. Its §5 table
@@ -350,13 +355,13 @@ tap slope linearly to 3.63 V projects the level-0 `fs_mm` upper 3σ edge at
 probe reads +65.57 mV against the extrapolated +73.16 mV. Both supply-edge estimates combine separate simulations. A
 qualifying statistical result requires a full-detector run at that supply.
 
-The two appended ngspice-47 runs use an ideal comparator. At tt / 27 °C with
+Both December ngspice-47 runs use an ideal comparator. At tt / 27 °C with
 the detector supply at 2.97 V, the reference-droop bench gives tap errors of
 −72.64 to −67.16 mV relative to nominal across the four settings. All four
 fall outside both the ±27 mV target and the ±54 mV fallback band. This
 single-corner observation isolates the threshold taps' response to the detector
 supply. Both reference records explicitly withhold a statistical row 5 verdict.
-[Reference-droop record](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
+[Reference-droop record](../../sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt)
 
 For scale, TI specifies ±2% falling-threshold accuracy for the 1.8 V
 TLV840 (±36 mV). The simulated threshold-tap errors at this corner are

@@ -46,8 +46,7 @@ MALFORMED = ("-nan", "1.2oops", "", "1\x002", "1 V", "1\r")
 NGSPICE_STUB = """\
 #!/bin/sh
 # Test double for tests/test_smoke_results.py: the batch form copies the fixture
-# log to the -o target instead of simulating; --version must satisfy
-# pdk_record_header's `ngspice-[0-9.]*` grep.
+# log to the -o target instead of simulating. The header also calls --version.
 case "$1" in
   --version) echo "ngspice-47.1 (stub for tests/test_smoke_results.py)" ;;
   -b) [ "$2" = -o ] || exit 2; cat "$SMOKE_FIXTURE_LOG" > "$3" ;;

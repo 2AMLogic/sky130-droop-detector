@@ -45,7 +45,12 @@ NGSPICE_STUB = """\
 #!/bin/sh
 # Test double for tests/test_record_header_threads.py.
 case "$1" in
-  --version) printf '%s\\n' '***' '** ngspice-47.1 : test build' '** test solver' '***' ;;
+  --version)
+    case "${VERSION_PROBE_MODE:-ok}" in
+      failed) exit 1 ;;
+      invalid) echo 'no version available' ;;
+      *) printf '%s\\n' '***' '** ngspice-47.1 : test build' '** test solver' '***' ;;
+    esac ;;
 esac
 exit 0
 """
@@ -103,13 +108,14 @@ def build_scratch(tmp):
     return bin_dir, work
 
 
-def run_case(tmp, case_body):
+def run_case(tmp, case_body, probe_mode="ok"):
     """One fresh bash process: source both libs, run the case body, then call
     pdk_record_header."""
     bin_dir, work = build_scratch(tmp)
     script = (DRIVER_PRE + case_body + DRIVER_END).format(
         lib=root / "sim" / "lib", bin=bin_dir, fakeroot=tmp / "fakeroot", work=work)
-    env = dict(os.environ, PATH=f"{bin_dir}:{os.environ.get('PATH', '')}")
+    env = dict(os.environ, PATH=f"{bin_dir}:{os.environ.get('PATH', '')}",
+               VERSION_PROBE_MODE=probe_mode)
     proc = subprocess.run(["bash", "-c", script], env=env,
                           capture_output=True, text=True, timeout=120, cwd=root)
     return proc, work
@@ -157,6 +163,14 @@ with tempfile.TemporaryDirectory(prefix="record-header-threads-case2-") as d:
         errors.append("case 2 (after ngspice_run): SIM_NGSPICE_THREADS was never "
                       "captured from the sourcing shell -- ngspice_run failed before "
                       f"the driver reached the capture line.\nstderr:\n{proc.stderr.rstrip()}")
+
+for probe_mode in ("failed", "invalid"):
+    with tempfile.TemporaryDirectory(prefix="record-header-probe-") as d:
+        proc, _ = run_case(pathlib.Path(d), DRIVER_CASE2_BODY, probe_mode)
+        if (proc.returncode != 2 or proc.stdout
+                or "could not determine the local ngspice version" not in proc.stderr):
+            errors.append(f"{probe_mode} local version probe emitted a record or failed "
+                          f"without a pin diagnostic: {proc!r}")
 
 if errors:
     sys.exit("ngspice_threads record-header coupling broken:\n" + "\n".join(errors))

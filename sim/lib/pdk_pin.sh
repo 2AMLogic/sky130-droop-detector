@@ -41,13 +41,18 @@ pdk_model_files() {
 # unreadable triple path exits 2, so a record never carries an incomplete hash list.
 # Needs $KLT, $got, $root and $work/files (pdk_pin_resolve + pdk_model_files).
 pdk_record_header() {
-  local banner stamp
+  local banner stamp='' version='(^|[[:space:]])(ngspice-[0-9]+([.][0-9]+)*)([[:space:]:]|$)'
   banner=$(ngspice --version 2>&1) || banner=
-  stamp=$(grep -m1 -oE 'ngspice-[0-9]+([.][0-9]+)*' <<< "$banner") || stamp=
-  printf 'ngspice: %s\n' "${stamp:-unavailable}"
-  if [[ -n ${SIM_NGSPICE_THREADS_USED:-} && -n $stamp ]]; then
-    printf 'ngspice_version_banner:\n'
+  if [[ $banner =~ $version ]]; then stamp=${BASH_REMATCH[2]}; fi
+  if [[ -n ${SIM_NGSPICE_THREADS_USED:-} ]]; then
+    if [[ -z ${stamp:-} ]]; then
+      echo "FAIL: could not determine the local ngspice version" >&2
+      exit 2
+    fi
+    printf 'ngspice: %s\nngspice_version_banner:\n' "$stamp"
     sed 's/^/  /' <<< "$banner"
+  elif [[ -n ${stamp:-} ]]; then
+    printf 'ngspice: %s\n' "$stamp"
   fi
   # ngspice_threads: the thread policy ngspice_run actually applied to the deck, so a
   # record states it instead of leaving the reader to resolve the commit and read

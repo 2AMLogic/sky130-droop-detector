@@ -19,7 +19,8 @@ Run from the repository root. `generate.py` invokes `klt gen` on `PATH` and uses
 (`klt`'s own interpreter provides it; `uvx --with klayout python layout/comparator/generate.py` also works when `klt` is on `PATH`).
 
 ```sh
-"$(head -1 "$(command -v klt)" | cut -c3-)" layout/comparator/generate.py
+source layout/klt-python.sh
+"$KLAYOUT_DB_PY" layout/comparator/generate.py
 klt stats layout/comparator/comparator.gds --geometry-digest
 python3 -I layout/check_ports.py comparator
 klt drc layout/comparator/comparator.gds --deck sky130 --pdk sky130A --top comparator \

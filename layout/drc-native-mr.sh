@@ -20,10 +20,7 @@ esac
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$script_dir/$block"
 
-KLT_PY="$(head -n1 "$(command -v klt)" | sed 's/^#!//')"
-if [ ! -x "$KLT_PY" ]; then
-  KLT_PY=python3
-fi
+source "$script_dir/klt-python.sh"
 
 # Ask the same resolver used for DRC provenance which variant is active.
 pdk_args=(--pdk sky130A)
@@ -33,8 +30,8 @@ fi
 pdk=$(klt pdk find "${pdk_args[@]}" --format json) || exit 5
 # Read the resolver JSON with the Python stdlib (the guard prerequisites are
 # Bash, Git and Python only; jq is not one of them).
-pdk_root=$("$KLT_PY" -c 'import json, sys; print(json.load(sys.stdin)["root"])' <<<"$pdk") || exit 5
-klayout_dir=$("$KLT_PY" -c 'import json, sys; print(json.load(sys.stdin)["assets"]["klayout"])' <<<"$pdk") || { echo "sky130A has no KLayout assets" >&2; exit 5; }
+pdk_root=$("$KLAYOUT_DB_PY" -c 'import json, sys; print(json.load(sys.stdin)["root"])' <<<"$pdk") || exit 5
+klayout_dir=$("$KLAYOUT_DB_PY" -c 'import json, sys; print(json.load(sys.stdin)["assets"]["klayout"])' <<<"$pdk") || { echo "sky130A has no KLayout assets" >&2; exit 5; }
 deck="$klayout_dir/drc/sky130A_mr.drc"
 [[ -f "$deck" && -r "$deck" ]] || { echo "missing or unreadable deck: $deck" >&2; exit 5; }
 
@@ -47,7 +44,7 @@ klt drc --engine klayout "${pdk_args[@]}" --deck-file "$deck" \
   -o "$tmp_report" "$gds" > /dev/null || rc=$?
 case "$rc" in 0|3|4) ;; *) exit "$rc" ;; esac
 
-"$KLT_PY" "$script_dir/scrub_native_drc_report.py" \
+"$KLAYOUT_DB_PY" "$script_dir/scrub_native_drc_report.py" \
   --deck "$deck" --pdk-root "$pdk_root" -- "$tmp_report"
 mv -- "$tmp_report" drc.native.report.json
 
