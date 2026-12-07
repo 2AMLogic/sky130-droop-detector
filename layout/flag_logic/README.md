@@ -19,7 +19,8 @@ Run from the repository root. `generate.py` only needs the `klayout` Python modu
 (`uvx --with klayout python layout/flag_logic/generate.py` also works).
 
 ```sh
-"$(head -1 "$(command -v klt)" | cut -c3-)" layout/flag_logic/generate.py
+source layout/klt-python.sh
+"$KLAYOUT_DB_PY" layout/flag_logic/generate.py
 klt stats layout/flag_logic/flag_logic.gds --geometry-digest
 python3 -I layout/check_ports.py flag_logic
 klt drc layout/flag_logic/flag_logic.gds --deck sky130 --pdk sky130A --top flag_logic \

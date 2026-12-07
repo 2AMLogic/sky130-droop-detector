@@ -31,7 +31,8 @@ ComparatorSizing (and overridable via CLI flags) so future schematic resizes
 (e.g. #167/#168) regenerate cleanly without rewriting placement or routing.
 
 Usage (from repo root, using klt's Python or any Python with klayout + klt on PATH):
-    "$(head -1 "$(command -v klt)" | cut -c3-)" layout/comparator/generate.py
+    source layout/klt-python.sh
+    "$KLAYOUT_DB_PY" layout/comparator/generate.py
 """
 
 from __future__ import annotations

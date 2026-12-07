@@ -16,14 +16,7 @@ set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# klt is a Python launcher; its interpreter carries the klayout.db build that
-# wrote the GDS, so refine.py runs under that same interpreter.
-KLT_PY="$(head -n1 "$(command -v klt)" | sed 's/^#!//')"
-if [ -x "$KLT_PY" ]; then
-  KLAYOUT_DB_PY="$KLT_PY"
-else
-  KLAYOUT_DB_PY=python3
-fi
+source ../klt-python.sh
 
 echo "klt: $(klt --version)"
 echo "klayout.db interpreter: $KLAYOUT_DB_PY"
