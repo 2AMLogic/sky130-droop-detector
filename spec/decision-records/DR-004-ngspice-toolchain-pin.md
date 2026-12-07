@@ -6,7 +6,8 @@
 - **Author**: Builder agent, implementing issue #87.
 - **Amends**: [DR-001](DR-001-target-spec-ratification.md) for simulator
   provenance and [DR-002, decision 2](DR-002-threshold-accuracy-statistical-form.md)
-  for row 5. Each negative control must fail the ±27 mV grade and raise the
+  for row 5. Each negative control must fail the DR-002 3σ grade for the band
+  being claimed (±54 mV fallback, ±27 mV target, ±13.5 mV stretch) and raise the
   mean trip voltage above its baseline under the [paired-draw test](#row-5-negative-control-grade).
 
 ## Context
@@ -215,11 +216,16 @@ one-sided 95% lower confidence bound on their mean is
 `L = mean(d) − t(0.95, N−1) × s_d / √N`, using the 95th percentile of
 Student's t distribution with N−1 degrees of freedom.
 
-Report N, the mean shift, `s_d`, L and the control's DR-002 untrimmed ±27 mV, 3σ
-grade for each group. Detection requires **both L > 0 mV and a failing
-control grade**. A bound of zero or less leaves the shift undetected. The
+Report N, the mean shift, `s_d`, L and the control's DR-002 untrimmed 3σ grade
+for each group, against the band being claimed: ±54 mV for a fallback claim,
+±27 mV for target, ±13.5 mV for stretch. A control that fails ±27 mV but passes
+±54 mV does not count as detected under a fallback claim. Detection requires
+**both L > 0 mV (the band-independent direction test) and a control that fails
+the band being claimed**. A bound of zero or less leaves the shift undetected. The
 November 6 level-0 `mc` yield report gives 10/300 control draws inside the
-band and marks yield degradation detected. It reports no signed trip shift.
+band and marks yield degradation detected. It reports no signed trip shift. The reducer, `sim/tb_threshold_mc/build_yield.py`,
+likewise computes no signed shift or lower bound today; #35 must extend it to
+emit them before any run is credited.
 [Archived yield report](../../sim/tb_threshold_mc/records/2026-11-06/klt-yield.json)
 
 ## Not relaxed

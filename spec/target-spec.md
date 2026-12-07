@@ -162,7 +162,8 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
   at lines 730–838 and 1378. Both mechanisms grade row 5, and the pass criterion
   (3σ, N ≥ 300 per corner, fixed seed, negative control, untrimmed) is fixed
   by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md).
-  Each shortened-XR2 control must fail the ±27 mV grade and raise mean trip
+  Each shortened-XR2 control must fail the DR-002 3σ grade for the band being
+  claimed (±54 mV fallback, ±27 mV target, ±13.5 mV stretch) and raise mean trip
   voltage against its own baseline at the same level, supply, temperature,
   process section and variation mode. The one-sided 95% lower bound on the
   paired control-minus-baseline mean shift must exceed zero.
