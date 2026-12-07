@@ -22,7 +22,8 @@ guard needs.
   case 2: after ngspice_run over a trivial .control deck, exactly one line,
           valued with the sourced library's own SIM_NGSPICE_THREADS (captured
           from the sourcing shell, not hard-coded here, so a thread-policy
-          change cannot turn this guard into a false statement).
+          change cannot turn this guard into a false statement). Only this
+          local record may include the executing binary's multiline banner.
 
 ngspice and klt are stubbed on PATH (stubs first, so a host tool cannot
 answer); the PDK is faked through $got/$root as pdk_pin_resolve would set
@@ -43,10 +44,8 @@ FIELD = "ngspice_threads:"
 NGSPICE_STUB = """\
 #!/bin/sh
 # Test double for tests/test_record_header_threads.py.
-# --version must satisfy pdk_record_header's `ngspice-[0-9.]*` grep;
-# the batch form must exit 0 so ngspice_run does not trip ngspice_log_fail.
 case "$1" in
-  --version) echo "ngspice-47.1 (stub for tests/test_record_header_threads.py)" ;;
+  --version) printf '%s\\n' '***' '** ngspice-47.1 : test build' '** test solver' '***' ;;
 esac
 exit 0
 """
@@ -140,10 +139,16 @@ errors = []
 with tempfile.TemporaryDirectory(prefix="record-header-threads-case1-") as d:
     proc, _ = run_case(pathlib.Path(d), DRIVER_CASE1_BODY)
     errors += check("case 1 (no ngspice_run call)", proc, NONE_VALUE)
+    if "ngspice_version_banner:" in proc.stdout:
+        errors.append("a batch record presented the submitter's banner as local execution evidence")
 
 # Case 2: after ngspice_run -> the field must carry the library's thread count.
 with tempfile.TemporaryDirectory(prefix="record-header-threads-case2-") as d:
     proc, work = run_case(pathlib.Path(d), DRIVER_CASE2_BODY)
+    expected_header = ("ngspice: ngspice-47.1\nngspice_version_banner:\n"
+                       "  ***\n  ** ngspice-47.1 : test build\n  ** test solver\n  ***\n")
+    if expected_header not in proc.stdout:
+        errors.append("the local record omitted the version stamp or part of the executing banner")
     expected_file = work / "expected_threads.txt"
     if expected_file.is_file():
         expected = expected_file.read_text(encoding="utf-8").strip()

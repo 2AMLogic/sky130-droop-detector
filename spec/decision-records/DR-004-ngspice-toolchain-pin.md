@@ -4,9 +4,10 @@
   (the ratify-by-merge path of DR-001).
 - **Date**: 2026-11-15
 - **Author**: Builder agent, implementing issue #87.
-- **Amends**: [DR-001](DR-001-target-spec-ratification.md), in its toolchain
-  provenance parenthetical. DR-001 and DR-002 continue to define the bounds,
-  thresholds and pass criteria.
+- **Amends**: [DR-001](DR-001-target-spec-ratification.md) for simulator
+  provenance and [DR-002, decision 2](DR-002-threshold-accuracy-statistical-form.md)
+  for row 5. Each negative control must both fail the grade and show a
+  detectable trip-voltage shift relative to its matched baseline.
 
 ## Context
 
@@ -73,24 +74,30 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    and signoff are updated together at 47.
    [Item 9 inventory](../../sim/inventory.json), [attested evidence](../../evidence/item9.json)
    and [cold-start follow-up](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
-2. **Use the version in the banner.** The 47p1 build prints `ngspice-47`.
-   The `pdk_record_header` function extracts `ngspice-[0-9.]*` from
-   `ngspice --version`, so the version component of the record stamp is
-   `47`. Patch-level build identity and solver configuration cannot be
-   recovered from that stamp: both appended records came from a 47p1 host
-   and are stamped `47`, so banner-versus-pin cannot detect a different 47.x
-   build. Whoever accepts a simulation as evidence therefore records the full
-   `ngspice --version` block of the executing host (a worker report for a
-   batch job) beside the captured major. [Record header implementation](../../sim/lib/pdk_pin.sh)
+2. **Keep the executing simulator's version banner.** The 47p1 build prints
+   `ngspice-47`. That short stamp identifies the reported major. A new local
+   run also stores the full output of `ngspice --version` in the indented
+   `ngspice_version_banner:` block of the same bench record. To credit a pass,
+   inspect the block for the executing build's reported version and build
+   details, and check its major against the short stamp and the pin. A failed
+   version probe leaves the run ineligible for a pass. A record with only
+   the stamp can support a historical major-version comparison.
+   For a batch run, use the executing worker's report as described in decision 4.
+   [Record header implementation](../../sim/lib/pdk_pin.sh)
 3. **Complete the three missing local records.** This PR appends the November
    15 records for [tb_ref_droop](../../sim/tb_ref_droop/records/2026-11-15-tb_ref_droop-tt.txt)
    and [tb_threshold_select](../../sim/tb_threshold_select/records/2026-11-15-tb_threshold_select-tt.txt).
    The [smoke record](../../sim/smoke/records/2026-11-15-smoke-tt.txt) came
    from `402f298` on main. All three stamp `ngspice-47`, and their
    `results:` sections match their respective ngspice-46 predecessors byte for
-   byte. For the two reference benches, only header comments changed in
-   `design/threshold_ref.spice` between runs. The netlist hashes differ, but
-   both simulator versions used the same circuit and pinned models at tt / 27 °C.
+   byte. All three retain only the short simulator stamp and serve as historical
+   major-version comparisons. The two reference records also predate the
+   `ngspice_threads:` header added in `402f298`. The smoke record includes it.
+   Re-running the current driver therefore reproduces the results with a
+   different provenance header. For the two reference benches, only header
+   comments changed in `design/threshold_ref.spice` between runs. Both
+   simulator versions used the same circuit and pinned models at tt / 27 °C
+   despite the different netlist hashes.
    [Earlier reference-droop record](../../sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt)
    and [earlier threshold-select record](../../sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt)
 4. **Grade with the engine that ran the deck.** Every simulation-based pass
@@ -104,37 +111,45 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    and [DRC coverage and skipped rules](../../README.md#t1-evidence)
 
    Reviewers enforce the exact-major rule when accepting a simulation as
-   evidence. The local drivers record the ngspice banner and allow diagnostic
+   evidence. For local records use decision 2. The drivers allow diagnostic
    runs on other majors. The CI signoff job checks the committed attestations
-   and tier report. The reviewer compares the local banner with the pin.
+   and tier report.
    For a batch job the header identifies the submitting host. Set the
    top-level `"engine_version": "47"` in each qualifying `klt sim` request.
    For the four rail cases in #272 and each PVT case in #34, record the case,
-   job ID, `environment.engine_host` and `environment.engine_version`
-   together. Archive each worker report with its case entry.
+   job ID, executing engine, major and worker banner together. Archive each
+   worker report with its case entry.
    The cold-start runner discards bench output. For a rail job in #272,
-   use its submitted request and job ID to recover the report and emit the
-   case entry. Run these commands for each of the four jobs.
+   use its submitted request and job ID to recover the report and emit a
+   candidate case entry for review. Run these commands for each of the four jobs.
 
    ```sh
    klt sim "$request" --backend batch --attach "$job_id" --format json > "$job_id.report.json" &&
    jq -ce --arg point "$point" --arg job "$job_id" '
      .environment | select(.remote.job_id == $job and .engine_host == "worker")
-     | {point: $point, job_id: .remote.job_id, engine_host, engine_version}
-     | select(.engine_version | strings | test("^[0-9]"))
+     | select(.engine == "ngspice" and .engine_version == "47" and .engine_build.probe == "ok")
+     | .engine_build.version_banner as $banner
+     | select($banner | strings | test("\\bngspice-47\\b.*[[:space:]]+[^[:space:]]"; "m"))
+     | {point: $point, job_id: .remote.job_id, engine_host, engine, engine_version, version_banner: $banner}
    ' "$job_id.report.json"
    ```
 
-   Before crediting a spec pass, verify that the worker ran ngspice major 47
-   with the [pinned sky130A models](../../sim/pdk.json). Check the worker's
-   PDK revision for runner-installed models or the file hashes for staged inputs.
-   A case with missing or off-pin provenance requires an on-pin
-   run before it can support a pass. Keep an off-pin FAIL in the record at
-   its original provenance. A qualifying run on the same or revised design
-   can establish a current pass when it meets the full row and detects each
-   required negative control. For a same-design reversal, document the cause
-   of the discrepancy. The full PVT
-   campaign is tracked in [#34](https://github.com/2AMLogic/sky130-droop-detector/issues/34).
+   Before crediting a pass, inspect `environment.engine_build.version_banner`
+   in the saved worker report. It must contain the complete version block.
+   A null, abbreviated or truncated banner leaves the case unqualified, even
+   if the job succeeded and the worker reported major 47. Verify the worker's
+   [pinned sky130A models](../../sim/pdk.json) from its PDK revision for
+   runner-installed models or the file hashes for staged inputs.
+
+   Preserve every failure with its original provenance. A current pass requires
+   the full row and detection of every required negative control. To reverse
+   a failure on the same design, also rerun the failing case on-pin and show
+   it passes, or identify and demonstrate a specific defect that invalidates
+   the original result. Match its stimulus, corner, level and seed or
+   statistical sample as applicable. A passing draw with a different seed
+   leaves the original failure open. For a revised design, identify the
+   revision and qualify the full row on that revision.
+   [Full PVT campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/34) and
    [klt sim request and worker-report fields](https://github.com/2AMLogic/klayout-tools/blob/c0f284c530e45adb9905e512d5aa385d705e390a/docs/cli/sim.md)
 
    **Spec row 1's rail-interface prerequisite remains unverified.** The
@@ -211,9 +226,10 @@ cannot show that the perturbation was detected.
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
-**Row 8 has a measured on-pin FAIL at `fs_mm`; the full grid verdict remains
-open under #34.** At `tt`, 27 °C and 3.3 V, the committed W1 run on the
-resized detector recorded a settled netlist-derived rail of 1.8004–1.8006 V.
+**The W1–W5 simulation failed at the additional `fs_mm` corner. Row 8's
+specified grid still awaits qualification under #34.** At `tt`, 27 °C and
+3.3 V, the committed W1 run on the resized detector recorded a settled
+netlist-derived rail of 1.8004–1.8006 V.
 Level-0 live and sticky each peaked at 9.332 × 10⁻¹⁰ V. The row 8 process
 grid uses `tt`, `ff`, `ss`, `fs` and `sf`. The spec adds the mismatch sections
 for row 5.
@@ -221,24 +237,29 @@ for row 5.
 [corner definitions](../target-spec.md#pvt-corner-box) and
 [W1–W5 qualification](https://github.com/2AMLogic/sky130-droop-detector/issues/34)
 
-A PR comment reports one `fs_mm` run (the repository's false-flag bench on the
-resized detector, ngspice 47, pinned models, 27 °C, 3.3 V, one mismatch draw)
-that **fails row 8 on the pin**. All twelve graded W1–W5 envelope cases
-asserted a flag: the maximum `live` over the four levels was 1.796 V
-(2.101–2.175 V in W3 and W5 up-steps) against the 0.36 V VOL limit. Sticky
-level 0 (1.796 V) and level 1 (1.889 V) flagged over the envelope run; levels
-2 and 3 did not. On the netlist-derived W1 interval the rail stayed at
-1.8101–1.8215 V, inside the 1.764–1.836 V window, and level-0 live and sticky
-each reached 1.770 V; levels 1–3 stayed below the limit. The driver exited 4
-(flags in graded cases). The later out-of-window load step is ungraded. This
-is a measured, on-pin FAIL at `fs_mm`, and it stays in the record per
-decision 4. It is one corner and one draw, so it does not by itself grade the
-whole grid. The bench did not record the mismatch seed, and the run is only a
-PR comment. Issue #295 tracks archiving it and re-running with a recorded
-seed; **that archive and re-run are still outstanding**, and the rule in
-decision 4 is ratified here without resting on a reproducible row 8 result.
-[Original simulation report](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
-and [record archival](https://github.com/2AMLogic/sky130-droop-detector/issues/295)
+A PR comment contains the unarchived simulation record for the resized
+detector at `fs_mm`, 27 °C and 3.3 V with ngspice 47 and the pinned models.
+All twelve graded envelope cases flagged against the 0.36 V limit. Nine had a
+maximum live output of 1.796 V across the four levels. W3 reached 2.101 V,
+the ideal W5 up-step reached 2.118 V and the envelope W5 up-step reached
+2.175 V, the overall maximum. Sticky levels 0 and 1 reached 1.796 V and
+1.889 V respectively. Levels 2 and 3 stayed below the limit.
+
+The driver launches the netlist-derived stimulus in a separate ngspice
+process. During its graded W1 interval the rail stayed at 1.8101–1.8215 V,
+inside the 1.764–1.836 V window. Level-0 live and sticky each reached
+1.770 V. Levels 1–3 stayed below the limit. The later out-of-window load
+step is ungraded. The driver exited 4 for flags in graded cases. Neither
+process recorded a seed, so the two stimuli cannot be attributed to a common
+mismatch draw. [Bench driver](../../sim/tb_false_flag/run.sh) and
+[original simulation report](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
+
+Issue #295 covers archiving that record and linking it here. A separately
+seeded run remains outstanding. It would give a replayable observation but
+cannot recover the historical draws. The major-version decision rests on
+the twelve local bench stamps and the three same-circuit comparisons in
+decision 3. It awards no row 8 pass and needs no inference about mismatch
+frequency from the `fs_mm` run. [Archival scope of #295](https://github.com/2AMLogic/sky130-droop-detector/issues/295)
 
 The pre-resize ngspice-46 Monte Carlo record independently shows a level-0
 `fs_mm` mean comparator trip of 1.8329 V, 104.9 mV above the 1.728 V setting
@@ -288,7 +309,8 @@ TLV840 (±36 mV). The simulated threshold-tap errors at this corner are
 ## Rejected alternatives
 
 - **Pin `47p1`.** The banner and the local record headers identify version 47.
-- **Widen the banner capture.** The banner itself omits the patch suffix.
+- **Use the banner to infer a patch suffix.** Even the full banner of the
+  47p1 build reports `ngspice-47`.
 - **Keep the pin at 46 and have `run.sh` select the still-installed `/home/ubuntu/.local/opt/ngspice-46`.** At the time of #87 the worker selected 47p1 on `PATH`, and nine local benches already had records at 47.
 - **Re-run all twelve local benches.** Nine already have records at 47 and
   the other three now have dated records at that version.

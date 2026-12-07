@@ -34,13 +34,21 @@ pdk_model_files() {
 }
 
 # pdk_record_header [<key> <path> <display>]...: print the provenance block of a record:
-# the ngspice / ngspice_threads / klt / pdk_sources lines, one "<key>: <sha256 of path>  <display>" line per
+# the local version stamp (and full banner for a local run), thread count, klt and
+# pdk_sources, one "<key>: <sha256 of path>  <display>" line per
 # triple (netlists, checkers; in the given order), then model_files_sha256 with the hash of
 # every model file listed in $work/files. Fail-closed: an unreadable model file or an
 # unreadable triple path exits 2, so a record never carries an incomplete hash list.
 # Needs $KLT, $got, $root and $work/files (pdk_pin_resolve + pdk_model_files).
 pdk_record_header() {
-  echo "ngspice: $(ngspice --version | grep -m1 -o 'ngspice-[0-9.]*')"
+  local banner stamp
+  banner=$(ngspice --version 2>&1) || banner=
+  stamp=$(grep -m1 -oE 'ngspice-[0-9]+([.][0-9]+)*' <<< "$banner") || stamp=
+  printf 'ngspice: %s\n' "${stamp:-unavailable}"
+  if [[ -n ${SIM_NGSPICE_THREADS_USED:-} && -n $stamp ]]; then
+    printf 'ngspice_version_banner:\n'
+    sed 's/^/  /' <<< "$banner"
+  fi
   # ngspice_threads: the thread policy ngspice_run actually applied to the deck, so a
   # record states it instead of leaving the reader to resolve the commit and read
   # ngspice_run.sh. Coupling: SIM_NGSPICE_THREADS_USED is set by sim/lib/ngspice_run.sh;

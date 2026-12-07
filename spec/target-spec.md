@@ -161,20 +161,20 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
   `sky130-ldo`'s DR-004 read at its own pin, where those sections are listed
   at lines 730–838 and 1378. Both mechanisms grade row 5, and the pass criterion
   (3σ, N ≥ 300 per corner, fixed seed, negative control, untrimmed) is fixed
-  here by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md),
-  not by the testbench record.
+  by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md).
+  [DR-004](decision-records/DR-004-ngspice-toolchain-pin.md) requires the
+  failing control to show a detectable trip shift against its matched baseline.
 - **PDK/ngspice pin: landed, #4.** `sim/pdk.json` pins open_pdks
   `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`sky130A`, installed with
   `ciel`). The authoritative simulator pin is ngspice 47 in `sim/toolchain.json`.
   Every simulation-based pass claimed as current, including a previously
   awarded pass, requires evidence from exactly that major with the pinned
-  models. For batch simulations, the worker report must identify both for
-  every case supporting the pass. A case with missing or off-pin provenance
-  requires an on-pin run before it can support a pass. Preserve each off-pin FAIL with its recorded
-  provenance. A qualifying on-pin run of the same or revised design can
-  establish a current pass if it meets the full row and detects every required
-  negative control. For the same design, reconcile the results and document
-  what accounted for the earlier failure.
+  models. Inspect the executing simulator's full version banner in the local
+  bench record or each supporting batch worker report. Preserve each FAIL
+  with its provenance. A pass requires the full row and every required
+  negative control. On the same design, also reproduce the original failing
+  conditions on-pin and show a pass, or demonstrate a specific defect that
+  invalidates that result. A different passing draw leaves the failure open.
   The item 9 cold-start inventory (`sim/inventory.json`) and its attestation
   (`evidence/item9.json`) retain the earlier declaration of 46. The signoff
   manifest does not cite that attestation, so item 9 grades `unmet` pending the
