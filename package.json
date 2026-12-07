@@ -3,7 +3,6 @@
   "description": "Loom-managed workspace with AI development orchestration",
   "private": true,
   "scripts": {
-    "worktree:return": "./.loom/scripts/worktree-return.sh",
     "check:ci": "python3 -I .github/run_guards.py",
     "check:all": "npm run --silent check:ci && RECORD=/dev/null ./sim/smoke/run.sh",
     "test": "npm run --silent check:all"
