@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-06
+
+- **PR #302**: docs: trim ROADMAP.md to direction plus status pointers
+
 ### 2026-12-05
 
 - **PR #298**: chore(loom): resync installed Loom to v0.20.92
