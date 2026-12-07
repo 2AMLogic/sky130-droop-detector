@@ -65,6 +65,13 @@ Rules the block directories follow:
   validation and stream write, so a fix to the traversal lands in both.
   `python3 -I layout/test_refine.py` (needs `klayout.db`; run in CI) exercises
   both refiners on synthetic streams, duplicate and missing labels included.
+- **One interpreter lookup.** Every script and documented recipe that runs a
+  `klayout.db` step under klt's own Python takes the interpreter from
+  `layout/klt-python.sh`: `source` it, then run the step as
+  `"$KLAYOUT_DB_PY" <script>`. The helper reads the interpreter off the `klt`
+  launcher's `#!` line and falls back to `python3` when that line names none
+  (`#!/usr/bin/env python3`, a uvx or pipx launcher), so the lookup lives in
+  one file.
 - **The schematic is read-only from here.** A layout finding that bears on
   the schematic is filed against the schematic's issue, never fixed by
   editing `design/`.
