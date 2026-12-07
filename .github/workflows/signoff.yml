@@ -33,29 +33,17 @@ jobs:
 
       # PDK-free guards under tests/: every tracked .py there is a
       # standalone, stdlib-only guard whose docstring says what it checks.
-      # They are discovered from the index, never listed by hand, so a guard
-      # added under tests/ runs here and in package.json's check:ci with no
-      # per-file edit to either (it still needs a checks[] entry in
-      # attest/item10.json; the inventory-coverage guard among them fails
-      # until it has one). Needs only bash, git and the pinned python3.
-      # Runs ahead of the klt re-attestations so a coverage failure there
-      # cannot skip it. NUL-delimited, so names are passed as literal args.
-      # Fail-closed: an empty guard list is an error, and every guard runs
-      # before the step exits non-zero if any failed.
+      # This step and package.json's check:ci both call the one runner
+      # .github/run_guards.py, which discovers the guards from the index,
+      # never listed by hand, so a guard added under tests/ runs here and
+      # locally with no per-file edit to either (it still needs a checks[]
+      # entry in attest/item10.json; the inventory-coverage guard among them
+      # fails until it has one). The runner is fail-closed: an empty guard
+      # list is an error, and every guard runs before it exits non-zero if
+      # any failed. Needs only git and the pinned python3. Runs ahead of the
+      # klt re-attestations so a coverage failure there cannot skip it.
       - name: Run PDK-free guards under tests/
-        run: |
-          set -euo pipefail
-          list=$(mktemp)
-          git ls-files -z ':(glob)tests/**/*.py' > "$list" || { echo "::error::git ls-files failed"; exit 1; }
-          mapfile -d '' -t guards < "$list"
-          [ "${#guards[@]}" -gt 0 ] || { echo "::error::no tracked tests/**/*.py guards found"; exit 1; }
-          rc=0
-          for f in "${guards[@]}"; do
-            echo "::group::$f"
-            if ! python3 -I "$f"; then rc=1; echo "::error::$f failed"; fi
-            echo "::endgroup::"
-          done
-          exit "$rc"
+        run: python3 -I .github/run_guards.py
 
       - name: Install pinned klt
         run: pip install "klayout-tools==$(tr -d '[:space:]' < .github/klt-version)"
