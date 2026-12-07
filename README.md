@@ -104,8 +104,9 @@ rings and keepouts. [DR-003](spec/decision-records/DR-003-detector-area.md)
 Maturity ladder: spec ratified → schematic simulated across PVT against
 the rail model → layout DRC/LVS-clean → post-layout re-verification →
 shuttle seat → measured silicon. **Current position: spec ratified; each of
-spec rows 1-11 simulated at corner tt, 27 C with a committed record, and the
-full PVT corner sweep still pending.** Rows 1, 2, 6, 7, 8, 9 and 10 are driven by
+spec rows 1-11 simulated at corner tt, 27 C with a committed record (the
+batch records behind rows 1 and 5 ran worker ngspice 46 or an unrecorded
+version; see DR-004), and the full PVT corner sweep still pending.** Rows 1, 2, 6, 7, 8, 9 and 10 are driven by
 the behavioural rail envelope; rows 3, 4, 5 and 11 use an ideal source by
 design — a static trip point or a quiescent-current bias — and every record
 names its own stimulus. The one multi-section

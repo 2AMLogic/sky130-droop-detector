@@ -109,6 +109,13 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    comments changed in `design/threshold_ref.spice` between runs. Both
    simulator versions used the same circuit and pinned models at tt / 27 °C
    despite the different netlist hashes.
+   **Exception to decision 4's de-grandfathering:** `tests/check_row5_budget.py`
+   deliberately keeps reading the ngspice-46 `2026-10-23-tb_ref_droop` record
+   that [design/row5-error-budget.md](../../design/row5-error-budget.md) §1
+   names, because the budget's `netlist_sha256` provenance is tied to that
+   record's `threshold_ref.spice` hash. The ngspice-47 `2026-11-15` record
+   gives byte-identical `results:` (the same −73.16 mV tap term), so no figure
+   moves; it is cited as the in-pin corroboration, not the derivation source.
    [Earlier reference-droop record](../../sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt)
    and [earlier threshold-select record](../../sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt)
 4. **Grade with the engine that ran the deck.** Every simulation-based pass

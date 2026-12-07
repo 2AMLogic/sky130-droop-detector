@@ -248,6 +248,12 @@ corroboration only. Committing it is #83's acceptance criterion.
 Taken at the binding case of §5: **level l0, `sf_mm`, detector supply 2.97 V,
 lower edge −180.59 mV**. Against a −27 mV bound, **153.59 mV must come out.**
 
+This is sized against the **measured** 2.97 V low edge, not the extrapolated
+3.63 V high edge of §7: the high edge (+215.39 mV at l0, so 188.39 mV to
+remove) is a projection from a two-point slope, and §7 itself says to treat it
+as a reason to run the bench. If a committed 3.63 V record confirms it, the
+requirement grows to 188.39 mV and this section must be re-sized against it.
+
 One contributor eliminated entirely at a time:
 
 | remove entirely | remaining edge | fits ±27 mV? |
