@@ -17,7 +17,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rail_envelope"))
-from rail_envelope import NOM, WIN_LO, WIN_HI, GAP, Pwl, fmt, w2_tone, w3_noise  # noqa: E402
+from rail_envelope import GAP, NOM, WIN_HI, WIN_LO, Pwl, append_w2_w3, fmt  # noqa: E402
 
 
 def main(out, negctl_mv):
@@ -40,21 +40,9 @@ def main(out, negctl_mv):
         cases.append((f"w1_{tag}", t0, p.t))
     ramp(1e-6, NOM)
     hold(GAP)
-    # W2
-    for tag, f, cyc in (("1k", 1e3, 1), ("100k", 1e5, 5), ("10m", 1e7, 20)):
-        t0 = p.t
-        dur = cyc / f
-        hold(dur)
-        tones.append(w2_tone(t0, dur, f))
-        cases.append((f"w2_{tag}", t0, t0 + dur))
-        hold(GAP)
-    # W3
-    t0 = p.t
-    dur = 20e-6
-    hold(dur)
-    tones.append(w3_noise(t0, dur))
-    cases.append(("w3", t0, t0 + dur))
-    hold(GAP)
+    for name, t0, t1, tone in append_w2_w3(p):
+        cases.append((name, t0, t1))
+        tones.append(tone)
     # W4 (negative control pushes the excursion below the window)
     t0 = p.t
     low = WIN_LO - negctl_mv * 1e-3
