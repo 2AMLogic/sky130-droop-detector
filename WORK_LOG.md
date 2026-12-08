@@ -5,6 +5,28 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-08
+
+- **PR #321**: chore(loom): resync installed Loom to v0.20.112
+
+### 2026-12-07
+
+- **PR #320**: chore(loom): resync installed Loom to v0.20.108
+- **PR #316**: refactor: discover item-10 script syntax checks from the git index
+- **Issue #307** (closed): Drop the 25 per-file syntax entries in attest/item10.json: let tests/test_item10_coverage.py discover and run them from the git index
+- **PR #319**: refactor: share the klt-interpreter lookup in layout/klt-python.sh
+- **Issue #304** (closed): Dedupe the klt-interpreter lookup copied into four layout scripts and six doc recipes: three spellings, and the documented one has no fallback
+- **PR #318**: refactor: share the detector case-deck runner across three benches
+- **Issue #313** (closed): Share the detector case-deck runner across the three dynamic benches
+- **PR #315**: refactor(smoke): validate smoke results with the shared require_results
+- **Issue #306** (closed): Replace smoke_results in sim/smoke/run.sh with the shared require_results: the last hand-rolled result validator, a verbatim copy of the number grammar
+- **PR #317**: refactor: generate W2 and W3 from one rail-envelope schedule
+- **Issue #312** (closed): Share the W2 ripple and W3 noise schedule between the rail-model and false-flag benches
+- **PR #314**: chore(loom): resync installed Loom to v0.20.103
+- **Issue #303** (closed): Remove the dangling worktree:return script from package.json: Loom retired its target on 2026-11-01 and nothing calls it
+- **Issue #163** (closed): Remove ROADMAP.md status sections: a stale hand-kept copy of the signoff manifest and work plan
+- **PR #305**: chore: drop the dangling worktree:return script from package.json
+
 ### 2026-12-06
 
 - **PR #302**: docs: trim ROADMAP.md to direction plus status pointers
