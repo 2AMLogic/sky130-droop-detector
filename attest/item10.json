@@ -8,6 +8,7 @@
     "LICENSE",
     "CLAUDE.md",
     ".github/workflows/signoff.yml",
+    ".github/run_guards.py",
     ".github/klt-version",
     "spec/target-spec.md",
     "sim/README.md",
