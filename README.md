@@ -185,8 +185,9 @@ committed alongside the passing ones):
 `npm run check:ci` runs every tracked guard under `tests/`: each `.py` there is
 a standalone, stdlib-only, PDK-free check, and the list comes from the git
 index (`git ls-files`), so a new guard runs in CI and here without a
-per-file edit. `npm run check:all` runs them and then the smoke bench with
-`RECORD=/dev/null`; `npm test` is the same as `check:all`.
+per-file edit; both call the same runner, `.github/run_guards.py`.
+`npm run check:all` runs them and then the smoke bench with `RECORD=/dev/null`;
+`npm test` is the same as `check:all`.
 
 ## Repo layout
 

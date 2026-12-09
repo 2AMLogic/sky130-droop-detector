@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 34/34 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 34,
-    "passed_count": 34,
+    "check_count": 35,
+    "passed_count": 35,
     "checks": [
       {
         "check": "present",
@@ -22,9 +22,16 @@
       {
         "check": "present",
         "role": "hygiene",
+        "path": ".github/run_guards.py",
+        "passed": true,
+        "content_hash": "sha256:117e5cb763deb8e5fffe479a14ff773197f5d3dab11b5e62a43fb2b563df3aaf"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:5344b0c0d536e638f3f2062bb3b46ea1de52d6c3fc3d7c7dc345f42f1339317b"
+        "content_hash": "sha256:22b8574541db9f51f8d104643977f8ddf863c99b3a300804303a5cb47d931fa3"
       },
       {
         "check": "present",
@@ -45,14 +52,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:8d2f5c7db8eb538d51c797e36496887863293f439aa13a4c16589dda42bde95a"
+        "content_hash": "sha256:a53de88f7b9d2b94ea8a357591f4609a28dbebaf42e93360e6759f65fe3153b1"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:ec56cc587c2dfd28112b18b1e65a67836574bc331cb8b23266667f8dc58a5f13"
+        "content_hash": "sha256:0245fb450dcf90f8a8daae6ce8df3ebbc693954dca645977e1b84bc47bd8989b"
       },
       {
         "check": "present",
@@ -399,7 +406,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:c5ed3baa95d19250b4781937e01f4b5e9a0b7cf660972ffb0c8a159013f7cde5"
+      "content_hash": "sha256:3fcf7ef131f67917b3f2c9f4847a3028fb65cb51009c35b952263b0d5ffff548"
     }
   }
 }
