@@ -1,0 +1,7 @@
+{
+  "sim/tb_false_flag/records/2026-12-10-tb_false_flag-tt-3p63V-offpin-42.txt": {
+    "ngspice": "42",
+    "sha256": "98742dacbb8d405c8d14878d40d9eba65c0e83ca52a80623038e363e4085a639",
+    "failure": "verdict (this corner, graded cases only): FLAGS ASSERTED"
+  }
+}

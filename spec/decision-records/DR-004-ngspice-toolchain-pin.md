@@ -142,7 +142,16 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    runs on other majors. The CI signoff job runs the
    [local record guard](../../tests/test_record_ngspice_pin.py), which checks
    archived local stamps against the pin and preserves the named historical
-   ngspice-46 records. CI also checks the committed attestations and tier report.
+   ngspice-46 records. To archive a new off-pin failure, save the complete
+   driver record under a new dated filename in the bench's `records/`
+   directory. In the [off-pin failure register](../../sim/off-pin-failures.json),
+   enter its repository-relative path, executing ngspice major, SHA-256 of
+   the original file, and the exact result line that shows the failure.
+   Review the failed criterion and the full simulator banner against the record.
+   Stage both files and run `python3 -I tests/test_record_ngspice_pin.py`.
+   The exception covers only those bytes at that path. A registered record
+   is historical failure evidence only. Every current pass still requires
+   the pinned major and models. CI also checks the committed attestations and tier report.
    For a batch job the header identifies the submitting host. Set the
    top-level `"engine_version": "47"` in each qualifying `klt sim` request.
    For the four rail cases in #272 and each PVT case in #34, record the case,
@@ -309,9 +318,22 @@ qualify it on-pin under DR-002 and apply the paired-draw test at every corner.
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
-**Row 8's specified grid awaits qualification under #34.** At `tt`, 27 °C and
-3.3 V, the committed W1 run on the resized detector recorded a settled
-netlist-derived rail of 1.8004–1.8006 V.
+**Row 8 fails W1 at a required corner.** At `tt`, 27 °C and 3.63 V, the
+resized detector asserted both level-0 outputs during the graded 10–95 µs
+interval, after clear and before the load step. With ngspice 47 and the
+pinned sky130A models, the netlist-derived rail stayed at 1.79750–1.79999 V,
+inside the 1.764–1.836 V window. Live and sticky each peaked at 1.69708 V
+against the 0.36 V false-flag limit. A repeat with 100 fF to ground on
+each of the eight outputs gave the same rail range and level-0 peaks.
+The complete stock driver exited 4. The loaded repeat covered the
+netlist-derived deck. Issue #83 tracks the high-supply design problem and
+#34 covers the remaining W1–W5 grid.
+[December 10 stock record](../../sim/tb_false_flag/records/2026-12-10-tb_false_flag-tt-3p63V.txt),
+[stock and loaded W1 measurements](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7597656713)
+and [high-supply design issue](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
+
+At `tt`, 27 °C and 3.3 V, the committed W1 run on the resized detector
+recorded a settled netlist-derived rail of 1.8004–1.8006 V.
 Level-0 live and sticky each peaked at 9.332 × 10⁻¹⁰ V. The row 8 process
 grid uses `tt`, `ff`, `ss`, `fs` and `sf`. The spec adds the mismatch sections
 for row 5.
@@ -359,10 +381,10 @@ mean. The interval from the window floor to the mean spans 68.9 mV of the
 DC trip distribution. The transient run above directly observes the external
 flags. [November 6 Monte Carlo record](../../sim/tb_threshold_mc/records/2026-11-06/record.txt)
 
-At tt / 27 °C / 3.63 V, #83 reports a level-0 live output of 1.69708 V
-with the rail held at 1.800 V, both before and after the resize. That
-level-0 result is unverified corroboration from the issue. The committed
-high-supply headroom probe exercised level 3 with a behavioural rail.
+The earlier #83 probe held the rail at 1.800 V and reported a level-0 live
+output of 1.69708 V before and after the resize. The December 10 W1 run
+above independently reproduces the assertion on the resized detector.
+The November 14 high-supply headroom probe exercised level 3 with a behavioural rail.
 [Issue #83 probe](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
 and [level-3 record](../../sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt-3p63V-probe.txt)
 
