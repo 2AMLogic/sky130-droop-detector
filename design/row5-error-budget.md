@@ -68,10 +68,13 @@ summed signed.
 
 SIMULATED; testbench `sim/tb_ref_droop`; corner **tt, 27 °C**; stimulus ideal
 sources. Record `sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt`.
-Detector supply 3.3 → 2.97 V. The bench's trip point is the selected tap voltage
-`vth` read with a bench-side **ideal comparator** — `sim/tb_ref_droop/tb_ref_droop.spice`
-says so in its own comment, `ideal-comparator trip = selected tap voltage` — so
-this term is the **reference-and-ladder** part of the supply sensitivity only.
+The bench steps detector supply from 3.3 to 2.97 V and reports the selected
+tap voltage `vth` with an ideal comparator. At both supplies, asserted select
+bits stay at 3.30 V for codes 01–11. The full-detector Monte Carlo deck drives
+asserted bits at the applied supply, so they would be 2.97 V at the low-supply
+point. Code 00 holds both bits at ground in both fixtures.
+[Reference deck](../sim/tb_ref_droop/tb_ref_droop.spice) and
+[Monte Carlo deck](../sim/tb_threshold_mc/tb_threshold_mc.spice)
 
 | level | Δvtrip, 3.3 → 2.97 V | as % of 1.8 V | implied slope |
 |---|---|---|---|
@@ -80,22 +83,21 @@ this term is the **reference-and-ladder** part of the supply sensitivity only.
 | l2 (1.638 V) | −69.33 mV | −3.852 % | +210.1 mV/V |
 | l3 (1.584 V) | −67.03 mV | −3.724 % | +203.1 mV/V |
 
-The record itself states each 2.97 V trip point *against nominal* — its `delta`
-field reads −72.64 / −71.32 / −69.24 / −67.16 mV (l0–l3). That field is **not**
-the column above: it is the pure supply change **plus** the reference-and-ladder
-tt offset (§6), which contributor (d) already carries, so summing it here would
-double-count up to 0.52 mV. The column above is the difference of the record's
-own raw tap voltages, `vtrip @2.97 V − vtrip @3.3 V`.
+The record's `delta` field reads −72.64 / −71.32 / −69.24 / −67.16 mV against
+nominal (l0–l3). That difference includes the reference-and-ladder tt offset
+(§6), which contributor (d) already carries. Subtracting the two raw tap
+voltages, `vtrip @2.97 V − vtrip @3.3 V`, avoids double-counting up to 0.52 mV.
 
 On the same step the reference node `vref` falls 101.115 mV from 2.38932 V,
 giving the ≈ 0.306 V/V reference sensitivity cited as ≈ 0.31 V/V in DR-002.
 The level-0 threshold tap `vth` falls 73.16 mV, giving the ≈ 0.222 V/V tap
 sensitivity used for the level-0 supply term.
 
-**The monitored rail contributes nothing measurable.** Same record, monitored
-rail 1.8 → 0.9 V: `vref` shifts **−0.00352585 mV** DC (−0.004 mV during a 5 ns
-edge). Four orders of magnitude below any other term, so the monitored-rail
-coupling is not carried as a contributor below.
+When the monitored rail drops from 1.8 to 0.9 V, the bench reports a
+`vref` shift of −0.00352585 mV DC and −0.004 mV during a 5 ns edge. In this
+fixture, the rail drives only an ideal comparator with no feedback to the
+reference or tap. Monitored-rail coupling through the connected comparator
+remains unmeasured in the full detector and is omitted from the budget.
 
 ## 4. Contributors (b), (c), (d) — process corner, mismatch, systematic
 
@@ -142,10 +144,11 @@ a `sim/tb_threshold_mc` re-run with a per-device sigma sanity probe, which is
 
 Signed sum per level/corner, both band edges, at the two detector supplies for
 which a measurement exists. **Superposition is an assumption here**: (a) was
-measured on `design/threshold_ref.spice` alone at tt with an ideal comparator,
-while (b)–(d) were measured on `design/detector_top.spice` at 3.3 V. No
-committed record measures the process/mismatch box *at* 2.97 V, so the 2.97 V
-columns are a **constructed combination of two records, not a measurement.**
+measured on `design/threshold_ref.spice` alone at tt with an ideal comparator
+and the fixed select bias in §3. Terms (b)–(d) came from
+`design/detector_top.spice` at 3.3 V. The 2.97 V columns combine those
+simulations. Full-detector process and mismatch results at 2.97 V are due
+in #35.
 
 Level l0 (the row-8-critical level), all values mV:
 
@@ -183,34 +186,28 @@ Two readings worth stating explicitly:
   the binding case *worse* (see §8). Any fix aimed at (d) alone must be argued
   against the low-side edge, not the tt offset.
 
-## 6. Where the error actually lives
+## 6. Residual between the reference tap and the full-detector trip
 
-The two benches together attribute contributor (d) without any new simulation.
-`sim/tb_ref_droop` measures the reference and tap ladder with an **ideal**
-comparator; `sim/tb_threshold_accuracy` measures the **real** detector. Both at
-tt / 27 °C / 3.3 V. The difference is the comparator's systematic input offset:
+At tt / 27 °C / 3.3 V, `tb_ref_droop` reads the unloaded DC tap with an ideal
+comparator. `tb_threshold_accuracy` records the rail voltage when the external
+`live` flag crosses 0.9 V during a downward ramp. The table subtracts the tap
+error from the full-detector trip error, both relative to nominal.
 
-| level | reference + ladder (`tb_ref_droop`) | full detector (`tb_threshold_accuracy`) | comparator's share |
+| level | reference + ladder (`tb_ref_droop`) | full detector (`tb_threshold_accuracy`) | trip residual |
 |---|---|---|---|
-| l0 | +0.52 mV | +19.37 mV | **+18.85 mV** (97.3 % of (d)) |
-| l1 | +0.30 mV | +19.03 mV | +18.73 mV (98.4 %) |
-| l2 | +0.09 mV | +18.63 mV | +18.54 mV (99.5 %) |
-| l3 | −0.13 mV | +18.25 mV | +18.38 mV (100.7 %) |
+| l0 | +0.52 mV | +19.37 mV | +18.85 mV |
+| l1 | +0.30 mV | +19.03 mV | +18.73 mV |
+| l2 | +0.09 mV | +18.63 mV | +18.54 mV |
+| l3 | −0.13 mV | +18.25 mV | +18.38 mV |
 
-So **(d) is a comparator offset, not a reference or ladder error**, while (a)
-is a reference error that the tap ladder passes through unchanged: the same
-`tb_ref_droop` record gives `vth`/`vref` = 0.723436 at 3.3 V and 0.723432 at
-2.97 V, constant to 4.3 × 10⁻⁶, so the ladder and select mux contribute
-essentially none of the supply shift. Two different blocks own the two
-systematic terms. Caveats: the two records are
-dated 2026-12-07 and 2026-11-05, measure different netlists (`threshold_ref` vs
-`detector_top`), ran different `klt` versions, and used different stimuli (DC
-operating points vs a 250 µs ramp); the attribution is a difference of two
-benches, not a single measurement of the comparator offset.
+The residual can include tap loading, comparator input offset and effects of
+the downstream filter and flag logic. Isolating input offset requires probing
+the differential input voltage at the comparator output transition. The
+mismatch contribution also remains unpartitioned (§7).
 
-This split applies to the **systematic** term only. It says nothing about how the
-*mismatch* term (c) divides between the reference/ladder and the comparator input
-pair — see §7.
+For code 00 in the supply-step fixture, the ratio `vth`/`vref` is 0.723436 at
+3.3 V and 0.723432 at 2.97 V. The unloaded tap voltage follows the reference
+voltage at those two points.
 
 ## 7. What no committed record measures
 
@@ -219,13 +216,14 @@ pair — see §7.
 | **Temperature**, −40 °C and 125 °C | of the 38 committed record files under `sim/`, the 16 that state a temperature all read `27 C`; no record mentions −40 °C or 125 °C | `sim/tb_threshold_accuracy` corner grid (#34) and a `sim/tb_threshold_mc` re-run over the temperature axis of the PVT box (#35) |
 | **Full-detector static trip and mismatch distributions at 3.63 V** | The committed [level-3 headroom probe](../sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt-3p63V-probe.txt) tests transient assertion and quiet behaviour at `tt`, 27 °C. The static trip records cover 3.3 V and the mismatch campaign uses 3.3 V only. | `tb_threshold_accuracy` at 3.63 V (#83) and `tb_threshold_mc` at that supply (#35) |
 | **Split of mismatch (c) between reference/ladder and comparator input pair** | `tb_threshold_mc` varies `design/detector_top.spice` as a whole; sections are per level/corner and `source_corners` is `[]`, so there is no per-subcircuit attribution | a mismatch MC partitioned by subcircuit (reference/ladder vs `design/comparator.sch` input pair), e.g. per-block `vary` sections in `sim/tb_threshold_mc` |
-| **The comparator's *supply*-dependent offset** | `tb_ref_droop` reaches 2.97 V but with an ideal comparator; `tb_threshold_accuracy` uses the real comparator but only at 3.3 V; `tb_supply_headroom` runs 2.97 V transiently and records latency/assertion, never a static trip point | `sim/tb_threshold_accuracy` re-run at the supply corners (it already takes `VSUP`) — part of #83's scope |
+| **The comparator's supply-dependent input offset** | `tb_ref_droop` uses an ideal comparator. `tb_threshold_accuracy` measures the external flag crossing at 3.3 V, and `tb_supply_headroom` measures transient latency and assertion. | Probe the differential voltage at the comparator inputs at the comparator output transition across the supply corners. A full-detector trip sweep (#83) would separately measure the external flag response. |
+| **Monitored-rail coupling through the comparator** | The monitored rail in `tb_ref_droop` drives an ideal comparator with no feedback to the tap. | Monitor the tap during a rail step with the real comparator connected and the detector supply held fixed. |
 | **Process/mismatch box at 2.97 and 3.63 V** | The [November 6 Monte Carlo record](../sim/tb_threshold_mc/records/2026-11-06/record.txt) covers 3.3 V only, at 27 °C. | The [request generator](../sim/tb_threshold_mc/gen_requests.py) includes 2.97, 3.30 and 3.63 V. Simulation results at the two outer supplies are still due in #35. |
 
 **The largest trip error may occur at 3.63 V.** Increasing the detector
 supply raises the tap voltage, and the `fs_mm` upper edge is already positive
 at 3.3 V. The table projects their combined effect by extending the
-two-point tap slope in §3 to 3.63 V.
+two-point tap slopes from the fixed-select fixture in §3 to 3.63 V.
 
 | level | (a) @ 3.63 V, extrapolated | `fs_mm` upper edge | vs ±27 mV |
 |---|---|---|---|
@@ -349,6 +347,5 @@ confirms `measurement_count: 24`, `sample_count: 7200` (24 × 300).
   "generated from the detector supply" can meet row 5 untrimmed. §3 and §7 are
   its direct inputs.
 - **#77 / PR #84** — revises the comparator and regenerates
-  `design/detector_top.spice`. §6 attributes 97–101 % of contributor (d) to the
-  comparator, so (d) is the term most likely to move when #84 lands. Re-read it
-  against the new netlist sha rather than carrying these figures forward.
+  `design/detector_top.spice`. Re-evaluate the full-detector systematic trip
+  error (d) against the revised netlist.

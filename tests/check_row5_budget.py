@@ -287,8 +287,7 @@ def derive(nominals, mc, ref_nom, ref_sup, acc):
                 for i in LEVELS for c in CORNERS}
     dv["acc_delta"] = acc
     dv["ref_delta"] = {i: (ref_nom[i][0] - ref_nom[i][1]) * 1000 for i in LEVELS}
-    dv["share"] = {i: dv["acc_delta"][i] - dv["ref_delta"][i] for i in LEVELS}
-    dv["share_pct"] = {i: dv["share"][i] / dv["acc_delta"][i] * 100 for i in LEVELS}
+    dv["trip_residual"] = {i: dv["acc_delta"][i] - dv["ref_delta"][i] for i in LEVELS}
     dv["a363"] = {i: dv["slope"][i] * (SUP_HI - SUP_LO) for i in LEVELS}
     dv["edges"] = {}
     for i in LEVELS:
@@ -333,7 +332,7 @@ def check_s3(sec, dv):
         check("S3 l%d pct_of_1v8" % i, r[c_pct], dv["a_pct"][i])
         check("S3 l%d slope" % i, r[c_s], dv["slope"][i])
     check_anchor("S3 prose delta-field quote", sec,
-                 r"its `delta` field reads ([+-][0-9.]+) / ([+-][0-9.]+) /"
+                 r"The record's `delta` field reads ([+-][0-9.]+) / ([+-][0-9.]+) /"
                  r" ([+-][0-9.]+) / ([+-][0-9.]+) mV",
                  [dv["_ref_sup"][i][2] for i in LEVELS])
 
@@ -396,19 +395,15 @@ def check_s5(sec, dv):
 
 
 def check_s6(sec, dv):
-    t = find_table(6, sec, "share", len(LEVELS), 4)
-    c_ref, c_full, c_share = col(t, "reference + ladder"), col(t, "full detector"), col(t, "share")
+    t = find_table(6, sec, "trip residual", len(LEVELS), 4)
+    c_ref = col(t, "reference + ladder")
+    c_full = col(t, "full detector")
+    c_residual = col(t, "trip residual")
     for i in LEVELS:
         r = row(t, "l%d" % i)
         check("S6 l%d ref_ladder" % i, r[c_ref], dv["ref_delta"][i])
         check("S6 l%d full_detector" % i, r[c_full], dv["acc_delta"][i])
-        cell = norm(r[c_share])
-        m = re.search(r"\(([0-9.]+) %", cell)
-        if not m:
-            die("section 6 share cell for l%d lacks '(N %% ...)': %r"
-                % (i, r[c_share]))
-        check("S6 l%d share" % i, cell, dv["share"][i])
-        check("S6 l%d share_pct" % i, m.group(1) + " %", dv["share_pct"][i])
+        check("S6 l%d trip residual" % i, r[c_residual], dv["trip_residual"][i])
 
 
 def check_s7(sec, dv):

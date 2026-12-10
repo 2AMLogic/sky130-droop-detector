@@ -62,16 +62,18 @@ in magnitude against a 0.36 V VOL limit). At tt / 27 °C / 3.3 V with a
 minimum by 42.58 mV. Levels 1–3 stayed below VOH. Row 7 requires the live
 flag to assert at every level and corner. At the same corner and load,
 the dedicated rail-to-live bench tested 2, 10 and 50 ns at 100 mV overdrive.
-Level 0 detected all three widths, leaving its rejection width unmeasured.
-For levels 1–3, 2 ns was the longest tested pulse rejected and 10 ns the
-shortest detected. The all-level 2 ns stretch remains unmet at this corner.
+Level 0 reached the 1.44 V live-output high threshold at all three widths.
+For levels 1–3, the 2 ns pulses missed that threshold, and 10 ns was the
+shortest tested width to reach it. The all-level 2 ns stretch remains unmet
+at this corner.
 [Row 7 width sweep](../../sim/tb_min_width/records/2026-11-14-tb_min_width-tt.txt)
 
 Both committed filter records flag the graded 10 ns and 50 ns droops at every level.
 In the November 14 standalone filter sweep at this corner, a 0.590 ns pulse
 was rejected and a 0.600 ns pulse passed. That sweep drives the filter at
-the comparator output. The guaranteed rejection width for a droop at the
-monitored rail still requires characterization versus overdrive and corner.
+the comparator output. Qualifying end-to-end rejection of a droop at the
+monitored rail requires checking both live and sticky versus pulse width,
+overdrive and corner.
 The 3.1906 ns latency is the worst case at tt / 27 °C / 3.3 V in this bench.
 Qualifying the row 6 target of < 5 ns requires #34 to report the maximum
 rail-to-flag latency across the PVT box and identify its binding corner.
@@ -384,9 +386,11 @@ qualifying statistical result requires a full-detector run at that supply.
 Both December ngspice-47 runs use an ideal comparator. At tt / 27 °C with
 the detector supply at 2.97 V, the reference-droop bench gives tap errors of
 −72.64 to −67.16 mV relative to nominal across the four settings. All four
-fall outside both the ±27 mV target and the ±54 mV fallback band. This
-single-corner observation isolates the threshold taps' response to the detector
-supply. Both reference records explicitly withhold a statistical row 5 verdict.
+fall outside both the ±27 mV target and the ±54 mV fallback band. The
+reference bench holds asserted select bits at 3.30 V for codes 01–11. The
+detector Monte Carlo deck would drive those bits at the applied 2.97 V.
+Code 00 holds both bits at ground in either fixture. Both reference records
+explicitly withhold a statistical row 5 verdict.
 [Reference-droop record](../../sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt)
 
 For scale, TI specifies ±2% falling-threshold accuracy for the 1.8 V
