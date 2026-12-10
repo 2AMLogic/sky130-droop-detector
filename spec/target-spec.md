@@ -163,10 +163,11 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
   (3σ, N ≥ 300 per corner, fixed seed, negative control, untrimmed) is fixed
   by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md).
   Each shortened-XR2 control must fail the DR-002 3σ grade for the band being
-  claimed (±54 mV fallback, ±27 mV target, ±13.5 mV stretch) and raise mean trip
-  voltage against its own baseline at the same level, supply, temperature,
-  process section and variation mode. The one-sided 95% lower bound on the
-  paired control-minus-baseline mean shift must exceed zero.
+  claimed. Pair the control with its own baseline at the same level, supply,
+  temperature, process section and variation mode. The one-sided 95% lower
+  bound on the paired control-minus-baseline mean trip shift must exceed the
+  full width of the claimed band (108 mV for fallback, 54 mV for target,
+  27 mV for stretch).
   [DR-004 control grading rule](decision-records/DR-004-ngspice-toolchain-pin.md#row-5-negative-control-grade)
 - **PDK/ngspice pin: landed, #4.** `sim/pdk.json` pins open_pdks
   `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`sky130A`, installed with

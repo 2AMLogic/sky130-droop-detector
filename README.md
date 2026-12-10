@@ -97,9 +97,11 @@ nominal, ±2% regulation window, 0–50 mA, per that repo's ratified spec at
 | Area | unspecified | unspecified | — |
 | Signoff | DRC + LVS clean | DRC + LVS clean, post-layout re-verified | — |
 
-Row 12 has no area budget. The assembled layout measures 195.09 × 144.57 µm
-(28,204.16 µm²). Integration also requires spacing to adjacent geometry, guard
-rings and keepouts. [DR-003](spec/decision-records/DR-003-detector-area.md)
+Row 12 has no area budget. The bounding box of all non-text layout geometry,
+including routes and process markers, measures 195.09 × 144.57 µm
+(28,204.16 µm²). This is a lower bound for placement. Integrators must
+allow for spacing to adjacent geometry, guard rings and keepouts.
+[DR-003 boundary and clearance](spec/decision-records/DR-003-detector-area.md)
 
 Maturity ladder: spec ratified → schematic simulated across PVT against
 the rail model → layout DRC/LVS-clean → post-layout re-verification →

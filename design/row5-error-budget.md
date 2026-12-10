@@ -244,14 +244,18 @@ corroboration only. Committing it is #83's acceptance criterion.
 
 ## 8. Reduction needed to fit ±27 mV at 3σ
 
-Taken at the binding case of §5: **level l0, `sf_mm`, detector supply 2.97 V,
-lower edge −180.59 mV**. Against a −27 mV bound, **153.59 mV must come out.**
+Section 5 projects the worst case in its table at **level l0, `sf_mm`,
+detector supply 2.97 V, lower edge −180.59 mV**. The sum combines the
+pre-resize detector's −107.43 mV lower 3σ edge at 3.3 V with the −73.16 mV
+typical-corner tap shift from the ideal-comparator bench (§3). If that sum
+predicts the full-detector edge, then against a −27 mV bound, **153.59 mV
+must come out**. The sum omits the comparator's supply-dependent offset and
+assumes the 3.3 V mismatch spread also applies at 2.97 V.
 
-This is sized against the **measured** 2.97 V low edge, not the extrapolated
-3.63 V high edge of §7: the high edge (+215.39 mV at l0, so 188.39 mV to
-remove) is a projection from a two-point slope, and §7 itself says to treat it
-as a reason to run the bench. If a committed 3.63 V record confirms it, the
-requirement grows to 188.39 mV and this section must be re-sized against it.
+At 3.63 V, §7 projects an upper edge of +215.39 mV at l0, or 188.39 mV
+above the upper bound. Establishing which corner sets the redesign target
+requires full-detector Monte Carlo trip distributions at both 2.97 V and
+3.63 V across the required levels, process sections and temperatures (#35).
 
 One contributor eliminated entirely at a time:
 
@@ -300,8 +304,8 @@ in those issues.
 
 ## 9. Reading the record's two validity flags correctly
 
-Both flags in `sim/tb_threshold_mc/records/2026-11-06/record.txt` are easy to
-misreport as DR-002 shortfalls. Neither is one.
+The November 6 record reports separate checks on sample count, yield precision
+and negative-control detection.
 
 - **`sample_size=insufficient` (14 of 24 sections) is not a DR-002 shortfall.**
   DR-002 §1 requires N ≥ 300 per corner, and the sibling `klt-yield.json`'s
@@ -314,13 +318,17 @@ misreport as DR-002 shortfalls. Neither is one.
   `vtrip_l0_tt_mm`: ±0.0528 observed, `required_n: 7910`). The campaign is
   adequately sampled for the 3σ bound DR-002 grades; it is under-sampled only
   for a tight *yield-fraction* estimate, which row 5 does not ask for.
-- **`neg_control=not_detected` (12 of 24 — exactly the `ss`/`sf`/`fs` sections at
-  every level) is a floor artifact, not an inert harness.** In each of those 12
-  sections the *nominal* yield is already 0.000–0.013 while the control's is
-  0.033–0.057: there is no headroom left to degrade. The control does show
-  degradation in all 12 sections that have headroom (`tt`/`ff`/`mc`: nominal
-  0.70–0.98 → control 0.033–0.057). DR-002 §2 asks for a control that *fails the
-  grade*, and it fails in all 24.
+- **Historical yield comparison.** At each level the November 6 run used
+  that level's shortened-XR2 `tt_mm` mismatch control for all six baseline
+  sections. The `ss_mm`, `sf_mm` and `fs_mm` baselines already had yields
+  of 0.000–0.013 against control yields of 0.033–0.057. All twelve comparisons
+  reported `neg_control=not_detected`. The twelve `tt_mm`, `ff_mm` and `mc`
+  comparisons reported yield degradation. The record gives no paired
+  lower confidence bound for the trip shift, so all 24 groups lack control
+  credit. To qualify a group, #35 needs a paired control from the same level,
+  supply, temperature, process section and variation mode. The control must
+  fail the claimed 3σ grade and clear the paired-shift threshold in the
+  [DR-004 grading rule](../spec/decision-records/DR-004-ngspice-toolchain-pin.md#row-5-negative-control-grade).
 
 All 24 sections also read `normality.verdict: consistent` (Anderson–Darling),
 which is what makes quoting a 3σ bound from `sd` legitimate at all.

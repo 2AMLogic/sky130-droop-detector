@@ -60,9 +60,12 @@ All three post-droop maxima are numerical zero at this scale (under 100 nV
 in magnitude against a 0.36 V VOL limit). At tt / 27 °C / 3.3 V with a
 100 fF load, the level-0 peak on the 2 ns pulse cleared the 1.44 V VOH
 minimum by 42.58 mV. Levels 1–3 stayed below VOH. Row 7 requires the live
-flag to assert at every level and corner. The dedicated minimum-width bench
-also missed 2 ns at levels 1–3 at tt, so the level-0 crossing gives no
-credit toward the row 7 stretch. [Row 7 width sweep](../../sim/tb_min_width/records/2026-11-14-tb_min_width-tt.txt)
+flag to assert at every level and corner. At the same corner and load,
+the dedicated rail-to-live bench tested 2, 10 and 50 ns at 100 mV overdrive.
+Level 0 detected all three widths, leaving its rejection width unmeasured.
+For levels 1–3, 2 ns was the longest tested pulse rejected and 10 ns the
+shortest detected. The all-level 2 ns stretch remains unmet at this corner.
+[Row 7 width sweep](../../sim/tb_min_width/records/2026-11-14-tb_min_width-tt.txt)
 
 Both committed filter records flag the graded 10 ns and 50 ns droops at every level.
 In the November 14 standalone filter sweep at this corner, a 0.590 ns pulse
