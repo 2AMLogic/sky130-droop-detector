@@ -7,8 +7,9 @@
 - **Amends**: [DR-001](DR-001-target-spec-ratification.md) for simulator
   provenance and [DR-002, decision 2](DR-002-threshold-accuracy-statistical-form.md)
   for row 5. Each negative control must fail the DR-002 3σ grade for the band
-  being claimed (±54 mV fallback, ±27 mV target, ±13.5 mV stretch) and raise the
-  mean trip voltage above its baseline under the [paired-draw test](#row-5-negative-control-grade).
+  being claimed (±54 mV fallback, ±27 mV target, ±13.5 mV stretch). The
+  [paired-draw test](#row-5-negative-control-grade) checks the upward trip
+  shift against the full width of that band.
 
 ## Context
 
@@ -50,22 +51,28 @@ stimulus.
 |---|---:|---:|---:|---|
 | `tb_false_flag`, W1 settled rail, graded case (V) | 1.7955..1.7995 | 1.8004..1.8006 | 1.8004..1.8006 | [Nov 5](../../sim/tb_false_flag/records/2026-11-05-tb_false_flag-tt.txt) / [Nov 14](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt) |
 | `tb_false_flag`, reported load-step excursion (V) | 1.6061..1.9262 | 1.6074..1.9273 | 1.6074..1.9273 | [Nov 5](../../sim/tb_false_flag/records/2026-11-05-tb_false_flag-tt.txt) / [Nov 14](../../sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt) |
-| `tb_latency`, row 6 level 2 high start / worst envelope latency (ns), 100 mV overdrive through the full flag path including the filter | 4.811 / 4.9594 | 4.810 / 4.9593 | 3.102 / 3.1906 | [Nov 5](../../sim/tb_latency/records/2026-11-05-tb_latency-tt.txt) / [Nov 14](../../sim/tb_latency/records/2026-11-14-tb_latency-tt.txt) |
+| `tb_latency`, row 6 level 2 high start / worst envelope latency (ns), 100 mV overdrive through the full flag path including the filter, tt / 27 °C / 3.3 V | 4.811 / 4.9594 | 4.810 / 4.9593 | 3.102 / 3.1906 | [Nov 5](../../sim/tb_latency/records/2026-11-05-tb_latency-tt.txt) / [Nov 14](../../sim/tb_latency/records/2026-11-14-tb_latency-tt.txt) |
 | `tb_supply_headroom`, level 1 live maximum at 2.97 V, zero sag (V) | 1.6158 | 1.6159 | 1.6447 | [Nov 5](../../sim/tb_supply_headroom/records/2026-11-05-tb_supply_headroom-tt.txt) / [Nov 14](../../sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt.txt) |
 | `tb_filter`, level 0 post-droop maximum (V) | 7.1589E-10 | 7.15889E-10 | −4.12708E-08 | [Nov 5](../../sim/tb_filter/records/2026-11-05-tb_filter-tt.txt) / [Nov 14](../../sim/tb_filter/records/2026-11-14-tb_filter-tt.txt) |
 | `tb_filter`, level 0 peak on `live` during a 2 ns droop (V) | 2.00465E-09 (unflagged) | Unreported | 1.48258 (flagged) | [Nov 5](../../sim/tb_filter/records/2026-11-05-tb_filter-tt.txt) / [Nov 14](../../sim/tb_filter/records/2026-11-14-tb_filter-tt.txt) |
 
 All three post-droop maxima are numerical zero at this scale (under 100 nV
-in magnitude against a 0.36 V VOL limit). During the 2 ns stretch pulse,
-the resized detector crossed the 1.44 V VOH threshold at level 0. Both
-committed filter records flag the graded 10 ns and 50 ns droops at every level.
+in magnitude against a 0.36 V VOL limit). At tt / 27 °C / 3.3 V with a
+100 fF load, the level-0 peak on the 2 ns pulse cleared the 1.44 V VOH
+minimum by 42.58 mV. Levels 1–3 stayed below VOH. Row 7 requires the live
+flag to assert at every level and corner. The dedicated minimum-width bench
+also missed 2 ns at levels 1–3 at tt, so the level-0 crossing gives no
+credit toward the row 7 stretch. [Row 7 width sweep](../../sim/tb_min_width/records/2026-11-14-tb_min_width-tt.txt)
+
+Both committed filter records flag the graded 10 ns and 50 ns droops at every level.
 In the November 14 standalone filter sweep at this corner, a 0.590 ns pulse
 was rejected and a 0.600 ns pulse passed. That sweep drives the filter at
 the comparator output. The guaranteed rejection width for a droop at the
 monitored rail still requires characterization versus overdrive and corner.
 The 3.1906 ns latency is the worst case at tt / 27 °C / 3.3 V in this bench.
-For #34, report the maximum rail-to-flag latency across the PVT box and identify
-its binding corner. Report minimum detected rail pulse width and detector idle
+Qualifying the row 6 target of < 5 ns requires #34 to report the maximum
+rail-to-flag latency across the PVT box and identify its binding corner.
+Report minimum detected rail pulse width and detector idle
 current at the same conditions. At the rail input, report both the longest
 rejected pulse and the shortest detected pulse versus overdrive and corner.
 
@@ -183,8 +190,9 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
    model meets the interface bounds before a detector row can rely on it.
    [Rail-model record](../../sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt)
    and [upstream load-transient qualification](https://github.com/2AMLogic/sky130-ldo/issues/345).
-   The [interface limits](../target-spec.md#interface-to-the-monitored-rail-from-sky130-ldo)
-   remain the requirements for the monitored rail.
+   The detector inherits the 150 mV and 20 µs limits from `sky130-ldo`.
+   Their competitiveness is an upstream LDO question. This block checks
+   whether its rail model meets the [inherited interface limits](../target-spec.md#interface-to-the-monitored-rail-from-sky130-ldo).
 
    The exact-major pin scopes to ngspice only. The klt build is not pinned by
    this rule. `sim/toolchain.json` pins klt 0.8.0, and the December reference
@@ -203,15 +211,28 @@ rejected pulse and the shortest detected pulse versus overdrive and corner.
 
 Shortening XR2, the resistor from `vref` to the top ladder tap, should raise
 each selected tap voltage. The detector should therefore trip at a **higher**
-rail voltage on the same falling sweep. Shorten XR2 by 6.073 µm, which
-is expected to raise the selected tap by about 30 mV at nominal conditions.
+rail voltage on the same falling sweep. The historical control shortened XR2
+from 94.073 to 88 µm, for an expected tap shift of about +30 mV at nominal
+conditions. That estimate alone cannot size the control for all three bands.
+
+For a claim of ±B, size the control to raise the full-detector trip by more
+than 2B. A compliant baseline mean can be as low as −B relative to its
+setting, so a shift of exactly 2B could still leave the control on the +B
+boundary. To cover that worst case, design for **>108 mV for fallback,
+>54 mV for target and >27 mV for stretch**. Before collecting qualifying draws, select and
+record the XR2 length for the claimed band using loaded detector sweeps at
+the required levels and corners. Keep that length fixed for the campaign.
+Only the ±1.5% target supports the competitive accuracy comparison. The
+±3% fallback is a separate qualification grade. [Market review](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7569817886)
+
 Match the unperturbed detector's select code, supply, temperature, process section and
 variation mode. Each `*_mm` baseline needs its own section with
 `vary=mismatch`. Each `mc` baseline needs a perturbed `mc`, `vary=both`
 control. The generator and its CI test currently pair all 36 `mc` groups with
 `tt_mm`, `vary=mismatch` controls, which changes the sampled population.
 Those 36 groups are ineligible for qualification with the existing pairing.
-Update the generator and its test in #35 before launching the campaign.
+Update the generator and its test in #35 to use the selected length and
+matched variation modes before launching the campaign.
 [Ladder netlist](../../design/threshold_ref.spice),
 [request generator](../../sim/tb_threshold_mc/gen_requests.py),
 [request test](../../tests/test_threshold_mc_requests.py) and
@@ -232,12 +253,13 @@ Report N, the mean shift, `s_d`, L and the control's DR-002 untrimmed 3σ grade
 for each group, against the band being claimed: ±54 mV for a fallback claim,
 ±27 mV for target, ±13.5 mV for stretch. A control that fails ±27 mV but passes
 ±54 mV does not count as detected under a fallback claim. Detection requires
-**both L > 0 mV (the band-independent direction test) and a control that fails
-the band being claimed**. A bound of zero or less leaves the shift undetected. The
+**both L > 2B and a control that fails the claimed DR-002 grade**.
+Equality or a smaller lower bound leaves the control undetected. The
 November 6 level-0 `mc` yield report gives 10/300 control draws inside the
-band and marks yield degradation detected. It reports no signed trip shift. The reducer, `sim/tb_threshold_mc/build_yield.py`,
-likewise computes no signed shift or lower bound today; #35 must extend it to
-emit them before any run is credited.
+band and marks yield degradation detected. It reports no signed trip shift.
+Issue #35 must extend the reducer, `sim/tb_threshold_mc/build_yield.py`, to
+emit the signed shift and its lower bound and to check L against the claimed
+band's full width before crediting a run.
 [Archived yield report](../../sim/tb_threshold_mc/records/2026-11-06/klt-yield.json)
 
 ## Not relaxed
@@ -282,8 +304,7 @@ qualify it on-pin under DR-002 and apply the paired-draw test at every corner.
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
-**The W1–W5 simulation failed at the additional `fs_mm` corner. Row 8's
-specified grid still awaits qualification under #34.** At `tt`, 27 °C and
+**Row 8's specified grid awaits qualification under #34.** At `tt`, 27 °C and
 3.3 V, the committed W1 run on the resized detector recorded a settled
 netlist-derived rail of 1.8004–1.8006 V.
 Level-0 live and sticky each peaked at 9.332 × 10⁻¹⁰ V. The row 8 process
@@ -293,8 +314,8 @@ for row 5.
 [corner definitions](../target-spec.md#pvt-corner-box) and
 [W1–W5 qualification](https://github.com/2AMLogic/sky130-droop-detector/issues/34)
 
-A PR comment contains the unarchived simulation record for the resized
-detector at `fs_mm`, 27 °C and 3.3 V with ngspice 47 and the pinned models.
+The December 4 record captures a separate run of the resized detector at the
+additional `fs_mm` corner, 27 °C and 3.3 V, with ngspice 47 and the pinned models.
 All twelve graded envelope cases flagged against the 0.36 V limit. Nine had a
 maximum live output of 1.796 V across the four levels. W3 reached 2.101 V,
 the ideal W5 up-step reached 2.118 V and the envelope W5 up-step reached
@@ -304,24 +325,26 @@ additional `fs_mm` corner, and they exceed the 1.95 V output ceiling in
 by 151, 168 and 225 mV respectively. The generated envelope deck has four
 detector instances and no explicit output-load capacitor, so the spec's
 100 fF consumer-load assumption is not part of that run. The loaded
-interface is therefore not qualified here. The netlist-derived W1 result of 1.770 V is separate. Sticky levels 0 and 1 reached 1.796 V and
-1.889 V respectively. Levels 2 and 3 stayed below the limit.
+interface is therefore not qualified here. Over the envelope run, sticky
+levels 0 and 1 reached 1.796 V and 1.889 V respectively. Levels 2 and 3
+stayed below the 0.36 V false-flag limit.
 
 The driver launches the netlist-derived stimulus in a separate ngspice
 process. During its graded W1 interval the rail stayed at 1.8101–1.8215 V,
 inside the 1.764–1.836 V window. Level-0 live and sticky each reached
 1.770 V. Levels 1–3 stayed below the limit. The later out-of-window load
 step is ungraded. The driver exited 4 for flags in graded cases. Neither
-process recorded a seed, so the two stimuli cannot be attributed to a common
-mismatch draw. [Bench driver](../../sim/tb_false_flag/run.sh) and
+process recorded a seed. Each result describes only its observed realization,
+and the two draws cannot be replayed or assumed to match.
+[Archived December 4 bench record](../../sim/tb_false_flag/records/2026-12-04-tb_false_flag-fs_mm.txt),
+[bench driver](../../sim/tb_false_flag/run.sh) and
 [original simulation report](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
 
-Issue #295 covers archiving that record and linking it here. A separately
-seeded run remains outstanding. It would give a replayable observation but
+A separately seeded run remains outstanding. It would give a replayable observation but
 cannot recover the historical draws. The major-version decision rests on
 the twelve local bench stamps and the three same-circuit comparisons in
 decision 3. It awards no row 8 pass and needs no inference about mismatch
-frequency from the `fs_mm` run. [Archival scope of #295](https://github.com/2AMLogic/sky130-droop-detector/issues/295)
+frequency from the `fs_mm` run.
 
 The pre-resize ngspice-46 Monte Carlo record independently shows a level-0
 `fs_mm` mean comparator trip of 1.8329 V, 104.9 mV above the 1.728 V setting

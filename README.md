@@ -156,12 +156,12 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2026-11-14-tb_min_width-tt.txt` |
 | `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt.txt` |
 | `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2026-11-14-tb_threshold_accuracy-tt.txt` |
-| `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (pre-dates the 2026-11-14 resizing) |
+| `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
 | `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` (historical sequence check on traces from before the November 14 flag-logic resize) |
 
-The November 6 `tb_threshold_mc` record documents the threshold-accuracy
-failure on the pre-resize detector. Issue #35 tracks the Monte Carlo
-campaign on the revised netlist.
+The November 6 Monte Carlo run and the November 5 flag-logic traces
+both exercised the design before the November 14 resize. Issue #35 tracks
+the threshold-accuracy campaign on the revised netlist.
 
 `sim/rail_envelope` is a Python module used by the benches, with no runner of its own.
 `sim/tb_threshold_mc/run.sh` likewise submits its 36 requests to the batch fleet.
