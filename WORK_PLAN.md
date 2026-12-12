@@ -4,12 +4,12 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-08T11:55:14Z (snapshot; compare against live labels)_
+_Generated: 2026-12-12T01:29:12Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#311**: refactor: route signoff CI and check:ci through one guard runner *(held: champion merge-risk hold)*
+- **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -41,13 +41,13 @@ _None._
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
 - **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail — open PR #93 (held)
-- **#87**: sim/toolchain.json pins ngspice 46 but the host runs 47p1, and four benches' numbers move — open PR #98 (approved)
+- **#87**: sim/toolchain.json pins ngspice 46 but the host runs 47p1, and four benches' numbers move — open PR #98 (held)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
-- **#309**: Share one PDK-free guard runner between signoff and npm
+_None._
 
 ## PRs Awaiting Review
 
@@ -59,9 +59,9 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence — closes #87
+- **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence — closes #87 *(held: champion ratification hold)*
 - **#192**: chore(loom): resync to 0.20.44 and land the pricing.json rate card
-- **#311**: refactor: route signoff CI and check:ci through one guard runner — closes #309 *(held: champion merge-risk hold)*
+- **#323**: chore(loom): resync installed Loom to v0.20.125
 
 ## Proposed
 
@@ -90,7 +90,7 @@ _None._
 | Very important | 1 |
 | Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 10 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 3 |
