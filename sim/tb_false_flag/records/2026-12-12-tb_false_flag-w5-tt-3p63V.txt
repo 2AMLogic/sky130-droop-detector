@@ -1,0 +1,67 @@
+label: SIMULATED (not measured); testbench sim/tb_false_flag/gen_envelope_ff.py; tt, 3.63 V detector supply, 27 C
+stimulus: stock W1–W5 behavioural envelope (assumption), four select codes, negative-control push 0 mV
+load: stock deck and 100 fF to ground on each of the eight outputs
+seed: nominal tt model section, with no mismatch draw
+ngspice: ngspice-47
+ngspice_version_banner:
+  ******
+  ** ngspice-47 : Circuit level simulation program
+  ** Compiled with KLU Direct Linear Solver
+  ** The U. C. Berkeley CAD Group
+  ** Copyright 1985-1994, Regents of the University of California.
+  ** Copyright 2001-2026, The ngspice team.
+  ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+  ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+  ** Creation Date: Fri Nov 13 23:19:32 UTC 2026
+  ******
+ngspice_threads: 1
+klt: klt 0.9.2.dev111+g978f7464fae1
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: c6307eb13bb46c8c3d150dbf57605ec9716e35da9f6c8b69191695a79740ee93  design/detector_top.spice
+generator_sha256: 07e39727519baebe2ea3471dbc7807171fd0ff7691136e70ed8c3895cd6ceeb8  sim/tb_false_flag/gen_envelope_ff.py
+rail_envelope_sha256: 67df8cfce59dc1697a340791d60811b58e907a080a9f33c129ce4f291f49ef44  sim/rail_envelope/rail_envelope.py
+model_files_sha256:
+  48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  sky130A/libs.tech/combined/sky130.lib.spice
+  1079c5af023f59628e61e4749be70e94d165c9dde71b93b8da63cbf7a857f35f  sky130A/libs.tech/combined/continuous/parameters_fet_tt.spice
+  bc2401ac75547b56a48cf11c1ab5dedb37c72d518a8ef3d5abf5d2cdea083be6  sky130A/libs.tech/combined/continuous/parameters_res_nom.spice
+  74a1f0933e3220061816ba11b15a2192760a1c95e250e67ffd1bde6b8a5e5ae9  sky130A/libs.tech/combined/continuous/parameters_cap_nom.spice
+  ac9df6f40a23e46d0aa65268e3006915e6da4e398017b562afbd17ce1d9e171f  sky130A/libs.tech/combined/continuous/models_global.spice
+  1adf908f0c00903a8056215e59fec1e548ccfeef02ac539e08dcde0e73a54361  sky130A/libs.tech/combined/continuous/models_fet.spice
+  dddf98199f127049c8f4386ee3e2e173a9098d0a4916be93055eb394d2a4555d  sky130A/libs.tech/combined/continuous/models_bjt.spice
+  afdcf7595bee58671b42d06647dc525da132e03d0891589d86af296f93bdaebf  sky130A/libs.tech/combined/continuous/models_diodes.spice
+  d406fec360a7a35e473b7ce260c5b5f0ad75c95faa26d1d24fb2aa32d2f1ae6f  sky130A/libs.tech/combined/continuous/models_resistors.spice
+  c31dc25abbb8948f2cbc0173e2dcd6eeaabb621d8d3aa7f017c15a89486293df  sky130A/libs.tech/combined/continuous/models_capacitors.spice
+  a1855dbd79d8a8aa1335aa4b99086c14a629bca1cf77250313bf6aa9719a72b9  sky130A/libs.tech/combined/corners/tt.spice
+  658f71e2e534f48984ca055aa3c73982dedc3e52abdaf16b324576dc0fdb62ac  sky130A/libs.tech/combined/corners/tt/specialized_cells.spice
+  27fc61d71d8b34bfc54421c9a7b251dedb7e9eb18d2949c998363b7582be7f4a  sky130A/libs.tech/combined/rescap/res_typical__cap_typical.spice
+  8857d79fd6ff76382e41703fa80608c3ec580ed93bf5dc21a82b4438cb0891f7  sky130A/libs.tech/combined/rescap/res_typical__cap_typical__lin.spice
+
+Results
+  w5_env_up uses 1 ns edges and a 0.001104431–0.001104472 s measurement window.
+  w5_ideal_up uses 1 ps edges and a 0.001104902001–0.001104942002 s measurement window.
+  Output readings are maxima within each window. Sticky can retain an assertion from an earlier stimulus.
+  The row 10 output ceiling is 1.95 V. The row 8 false-flag limit is 0.36 V.
+
+Stock deck
+  case        | rail range (V) | live L0–L3 (V)                               | sticky L0–L3 (V)
+  w5_env_up   | 1.8..1.836     | 2.06655  9.19693E-10  9.17168E-10  9.17874E-10 | 1.82733  1.69708  9.16026E-10  9.16088E-10
+  w5_ideal_up | 1.8..1.836     | 2.09011  3.90399E-09  4.57291E-09  5.07608E-09 | 1.82573  1.69708  1.3163E-09  1.36161E-09
+
+100 fF per output
+  case        | rail range (V) | live L0–L3 (V)                               | sticky L0–L3 (V)
+  w5_env_up   | 1.8..1.836     | 1.80635  9.18793E-10  9.16827E-10  9.16698E-10 | 1.80088  1.69708  9.15995E-10  9.15987E-10
+  w5_ideal_up | 1.8..1.836     | 1.80161  1.46889E-09  1.61489E-09  1.69607E-09 | 1.80039  1.69708  9.75705E-10  9.81575E-10
+
+Reproduction
+  Run python3 -I sim/tb_false_flag/gen_envelope_ff.py <scratch>/w5.spice 0.
+  Set the generator's PDK lib, design/detector_top.spice, process, temperature and supply
+  using the same substitutions as the envelope leg of sim/tb_false_flag/run.sh.
+  For the loaded condition, insert a 100f capacitor from each l0–l3 and st0–st3 node
+  to ground before .control. Run the whole envelope with its original clear pulse.
+  In .control, before quit, copy the W5 up-step live .meas statements for levels 0–3
+  with distinct measurement names and v(st0)–v(st3) in place of v(l0)–v(l3).
+  Keep the original from/to bounds and use the paired live/sticky measurements.
+  Apply sim_thread_cap from sim/lib/ngspice_run.sh. Send source <deck> and quit to
+  ngspice -p. The command pipe loads the deck directly and retains the thread cap.
+
+Coverage is the two W5 up-step windows at the stated corner.

@@ -57,7 +57,7 @@ NGSPICE_STUB = r"""#!/usr/bin/env python3
 # Test double for tests/test_detector_cases_run.py: the batch form (-b -o <log>
 # <deck>) copies the deck to $DCR_CAPTURE and writes one numeric RESULT line per key
 # the deck echoes instead of simulating, plus the failed measurement $DCR_FAIL names,
-# if any; --version must satisfy pdk_record_header's `ngspice-[0-9.]*` grep.
+# if any. The record header also calls --version.
 import os, re, sys
 if sys.argv[1] == "--version":
     print("ngspice-47.1 (stub for tests/test_detector_cases_run.py)")

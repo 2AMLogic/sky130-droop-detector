@@ -18,13 +18,9 @@
       "file": "layout/detector_top/lvs.report.json",
       "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900"
     },
-    "9": {
-      "file": "evidence/item9.json",
-      "content_hash": "sha256:2c824e5713b473b1b44a4b9b8db3040689727ffcdc5190feae5c4dd57436282a"
-    },
     "10": {
       "file": "evidence/item10.json",
-      "content_hash": "sha256:00fd5bbb97a20b5b02c9939ef3adf68dd2d9e6f11a44adfe2942b4708d59183f"
+      "content_hash": "sha256:3fcf7ef131f67917b3f2c9f4847a3028fb65cb51009c35b952263b0d5ffff548"
     },
     "11": [
       {

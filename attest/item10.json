@@ -105,6 +105,14 @@
       ]
     },
     {
+      "name": "local-record-ngspice-pin",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/test_record_ngspice_pin.py"
+      ]
+    },
+    {
       "name": "ngspice-result-validation",
       "argv": [
         "python3",
