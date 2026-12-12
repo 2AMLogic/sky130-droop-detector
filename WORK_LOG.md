@@ -5,6 +5,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-09
+
+- **PR #311**: refactor: route signoff CI and check:ci through one guard runner
+- **Issue #309** (closed): Share one PDK-free guard runner between signoff and npm
+
 ### 2026-12-08
 
 - **PR #321**: chore(loom): resync installed Loom to v0.20.112
