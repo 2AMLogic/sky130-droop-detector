@@ -75,6 +75,9 @@ the comparator output. Qualifying end-to-end rejection of a droop at the
 monitored rail requires checking both live and sticky versus pulse width,
 overdrive and corner.
 The 3.1906 ns latency is the worst case at tt / 27 °C / 3.3 V in this bench.
+The resized `tb_iq` simulation at the same corner and a 1.8 V DC rail
+recorded 42.757–47.576 µA across the four codes, with code 00 drawing the
+most. [November 14 idle-current record](../../sim/tb_iq/records/2026-11-14-tb_iq-tt.txt)
 Qualifying the row 6 target of < 5 ns requires #34 to report the maximum
 rail-to-flag latency across the PVT box and identify its binding corner.
 Report minimum detected rail pulse width and detector idle
@@ -318,19 +321,41 @@ qualify it on-pin under DR-002 and apply the paired-draw test at every corner.
 [qualifying Monte Carlo campaign](https://github.com/2AMLogic/sky130-droop-detector/issues/35)
 and [row 5 grading criteria](DR-002-threshold-accuracy-statistical-form.md)
 
-**Row 8 fails W1 at a required corner.** At `tt`, 27 °C and 3.63 V, the
-resized detector asserted both level-0 outputs during the graded 10–95 µs
-interval, after clear and before the load step. With ngspice 47 and the
-pinned sky130A models, the netlist-derived rail stayed at 1.79750–1.79999 V,
-inside the 1.764–1.836 V window. Live and sticky each peaked at 1.69708 V
+**Row 8 fails at a required corner.** At `tt`, 27 °C and 3.63 V, the
+December 10 stock `tb_false_flag` run recorded live peaks at or above
+0.36 V in 11 of 12 graded envelope cases, spanning W1–W5. Only static W1
+at 1.836 V kept live below the limit. The bench measured sticky across the
+full envelope run, with levels 0 and 1 above the limit.
+
+In the same run, the resized detector asserted both level-0 outputs during
+the graded 10–95 µs interval, after clear and before the load step. With
+ngspice 47 and the pinned sky130A models, the netlist-derived rail stayed
+at 1.79750–1.79999 V, inside the 1.764–1.836 V window.
+Live and sticky each peaked at 1.69708 V
 against the 0.36 V false-flag limit. A repeat with 100 fF to ground on
 each of the eight outputs gave the same rail range and level-0 peaks.
-The complete stock driver exited 4. The loaded repeat covered the
-netlist-derived deck. Issue #83 tracks the high-supply design problem and
-#34 covers the remaining W1–W5 grid.
+The complete stock driver exited 4. Issue #83 tracks the high-supply
+design problem and #34 covers the remaining W1–W5 grid.
 [December 10 stock record](../../sim/tb_false_flag/records/2026-12-10-tb_false_flag-tt-3p63V.txt),
 [stock and loaded W1 measurements](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7597656713)
 and [high-supply design issue](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
+
+**Row 10 output ceiling.** In the December 10 unloaded envelope run at
+`tt`, 27 °C and 3.63 V, the 1 ns-edge and 1 ps-edge W5 up-steps drove
+live to 2.067 and 2.090 V, respectively, above the 1.95 V ceiling. The
+December 12 repeat applied 100 fF to ground on every live and sticky
+output. Both loaded up-steps stayed within the ceiling across the four
+select codes during the W5 measurement windows.
+
+| W5 up-step | Loaded peak live (V) | Loaded peak sticky (V) |
+|---|---:|---:|
+| 1 ns edges | 1.80635 | 1.80088 |
+| 1 ps edges | 1.80161 | 1.80039 |
+
+The rail stayed between 1.800 and 1.836 V in both windows. Level 0 still
+exceeded the 0.36 V false-flag limit. Full PVT qualification for the
+loaded interface remains open under #34.
+[December 12 W5 ceiling record](../../sim/tb_false_flag/records/2026-12-12-tb_false_flag-w5-tt-3p63V.txt)
 
 At `tt`, 27 °C and 3.3 V, the committed W1 run on the resized detector
 recorded a settled netlist-derived rail of 1.8004–1.8006 V.
@@ -350,15 +375,21 @@ the ideal W5 up-step reached 2.118 V and the envelope W5 up-step reached
 additional `fs_mm` corner, and they exceed the 1.95 V output ceiling in
 [the interface spec](../target-spec.md#output-rows-10-and-the-consumer-interface)
 by 151, 168 and 225 mV respectively. The generated envelope deck has four
-detector instances and no explicit output-load capacitor, so the spec's
-100 fF consumer-load assumption is not part of that run. The loaded
-interface is therefore not qualified here. Over the envelope run, sticky
+detector instances with unloaded outputs. Over the envelope run, sticky
 levels 0 and 1 reached 1.796 V and 1.889 V respectively. Levels 2 and 3
 stayed below the 0.36 V false-flag limit.
 
-The driver launches the netlist-derived stimulus in a separate ngspice
-process. During its graded W1 interval the rail stayed at 1.8101–1.8215 V,
-inside the 1.764–1.836 V window. Level-0 live and sticky each reached
+A separate December 12 simulation at `fs_mm`, 27 °C and 3.3 V applied
+100 fF per output and set the ngspice random seed to 42 before loading the
+deck. Across all select codes, both W5 up-step windows reached a maximum
+of 1.77392 V on live and 1.78640 V on sticky. Both values are below the
+1.95 V ceiling. This one mismatch realization provides two loaded
+diagnostic cases. It cannot recover the December 4 draw.
+[December 12 loaded mismatch record](../../sim/tb_false_flag/records/2026-12-12-tb_false_flag-w5-fs_mm-3p3V.txt)
+
+On December 4, the driver launched the netlist-derived stimulus in a
+separate ngspice process. During the graded W1 interval the rail stayed
+at 1.8101–1.8215 V, inside the 1.764–1.836 V window. Level-0 live and sticky each reached
 1.770 V. Levels 1–3 stayed below the limit. The later out-of-window load
 step is ungraded. The driver exited 4 for flags in graded cases. Neither
 process recorded a seed. Each result describes only its observed realization,
