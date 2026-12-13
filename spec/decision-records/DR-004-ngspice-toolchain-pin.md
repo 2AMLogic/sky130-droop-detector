@@ -337,7 +337,7 @@ each of the eight outputs gave the same rail range and level-0 peaks.
 The complete stock driver exited 4. Issue #83 tracks the high-supply
 design problem and #34 covers the remaining W1–W5 grid.
 [December 10 stock record](../../sim/tb_false_flag/records/2026-12-10-tb_false_flag-tt-3p63V.txt),
-[stock and loaded W1 measurements](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7597656713)
+[December 13 loaded W1 record](../../sim/tb_false_flag/records/2026-12-13-tb_false_flag-w1-tt-3p63V-100ff.txt)
 and [high-supply design issue](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
 
 **Row 10 output ceiling.** In the December 10 unloaded envelope run at
@@ -387,6 +387,23 @@ of 1.77392 V on live and 1.78640 V on sticky. Both values are below the
 diagnostic cases. It cannot recover the December 4 draw.
 [December 12 loaded mismatch record](../../sim/tb_false_flag/records/2026-12-12-tb_false_flag-w5-fs_mm-3p3V.txt)
 
+Reproduce the W1 and W5 output measurements from the repository root with
+ngspice 47 on `PATH` and the pinned sky130A models installed.
+
+```sh
+VSUP=3.63 sim/tb_false_flag/run_output_diagnostics.sh w1
+VSUP=3.63 sim/tb_false_flag/run_output_diagnostics.sh w5
+VSUP=3.63 LOAD_FF=0 sim/tb_false_flag/run_output_diagnostics.sh w5
+PROC=fs_mm SEED=42 sim/tb_false_flag/run_output_diagnostics.sh w5
+```
+
+The driver defaults to 27 °C, `tt`, 3.3 V and 100 fF to ground on each
+of the eight outputs. W1 reports the 10–95 µs interval of the netlist-derived
+testbench. W5 runs the full behavioural envelope and reports live and sticky
+maxima for each code in both up-step windows. Sticky can retain an assertion
+from an earlier stimulus. The driver sets the optional seed before sourcing
+the deck and prints the simulator banner and model hashes with each result.
+
 On December 4, the driver launched the netlist-derived stimulus in a
 separate ngspice process. During the graded W1 interval the rail stayed
 at 1.8101–1.8215 V, inside the 1.764–1.836 V window. Level-0 live and sticky each reached
@@ -398,11 +415,10 @@ and the two draws cannot be replayed or assumed to match.
 [bench driver](../../sim/tb_false_flag/run.sh) and
 [original simulation report](https://github.com/2AMLogic/sky130-droop-detector/pull/98#issuecomment-7408232479)
 
-A separately seeded run remains outstanding. It would give a replayable observation but
-cannot recover the historical draws. The major-version decision rests on
-the twelve local bench stamps and the three same-circuit comparisons in
-decision 3. It awards no row 8 pass and needs no inference about mismatch
-frequency from the `fs_mm` run.
+A seeded netlist-derived W1 run at `fs_mm` remains outstanding. The
+major-version decision rests on the twelve local bench stamps and the
+three same-circuit comparisons in decision 3. Row 8 retains its failing
+grade. The pin decision is independent of mismatch frequency at `fs_mm`.
 
 The pre-resize ngspice-46 Monte Carlo record independently shows a level-0
 `fs_mm` mean comparator trip of 1.8329 V, 104.9 mV above the 1.728 V setting
