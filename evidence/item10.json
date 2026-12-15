@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 34/34 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 34,
-    "passed_count": 34,
+    "check_count": 35,
+    "passed_count": 35,
     "checks": [
       {
         "check": "present",
@@ -52,14 +52,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:b578e6fdcdc4f66fdeecb2ae605c39415804fe69edd5bc80c23b459a3f4b4b41"
+        "content_hash": "sha256:06b1d303acb9967d5146edf858f4373cfff2dcd7591dd3bbcc5170c001eb95f3"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:3ee4c7f880bcd62c519f7892fa468ef7a733e713d25716561eabf869766fa8ee"
+        "content_hash": "sha256:0245fb450dcf90f8a8daae6ce8df3ebbc693954dca645977e1b84bc47bd8989b"
       },
       {
         "check": "present",
@@ -94,14 +94,14 @@
         "role": "hygiene",
         "path": "sim/toolchain.json",
         "passed": true,
-        "content_hash": "sha256:b48e853b1dfdeb3ff3086846f6d1f34ba44ae82fa4323dcaf4544c2429065ea0"
+        "content_hash": "sha256:e8be2e189855591fb899359dfc21aecc2f57459d7ddf2cd82b70c8db8538a4ee"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:24995150f62bc69ab4ea120ebc26bd91d1c0c3f4d81f53f3f0c6b1e8dc7b1238"
+        "content_hash": "sha256:8bc51d11ade1fe2d37272230a259f96ec36e29fcfbea28efe1bd5a17088b5224"
       },
       {
         "check": "command",
@@ -233,6 +233,19 @@
           "python3",
           "-I",
           "tests/test_record_header_threads.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "local-record-ngspice-pin",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_record_ngspice_pin.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -393,7 +406,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:00fd5bbb97a20b5b02c9939ef3adf68dd2d9e6f11a44adfe2942b4708d59183f"
+      "content_hash": "sha256:3fcf7ef131f67917b3f2c9f4847a3028fb65cb51009c35b952263b0d5ffff548"
     }
   }
 }

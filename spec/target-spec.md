@@ -36,7 +36,7 @@ record). Rows are copied, not re-derived; the cited commit, not that repo's
 | Load | 0–50 mA | same, "Load" row |
 | Load transient | 1↔50 mA step, ~1 µs edges: peak excursion ≤ 150 mV, recover to ±1% in ≤ 20 µs, over the ratified C_out/ESR window | same, "Load transient" row |
 | C_out / ESR window | 0.33–4.7 µF, 0–500 mΩ, no minimum ESR, ceramic-stable | same, "Load transient" row note, DR-002 |
-| Corner naming | process {tt, ff, ss, fs, sf} bound to the identically-named `.lib` sections of `libs.tech/combined/sky130.lib.spice` | same, "Verification corners", DR-004 |
+| Corner naming | process {tt, ff, ss, fs, sf} bound to the identically-named `.lib` sections of `libs.tech/combined/sky130.lib.spice` | same, "Verification corners", `sky130-ldo` DR-004 |
 
 Derived from these rows (arithmetic, mine, not the LDO's):
 
@@ -161,12 +161,33 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
   `sky130-ldo`'s DR-004 read at its own pin, where those sections are listed
   at lines 730–838 and 1378. Both mechanisms grade row 5, and the pass criterion
   (3σ, N ≥ 300 per corner, fixed seed, negative control, untrimmed) is fixed
-  here by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md),
-  not by the testbench record.
+  by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md).
+  Each shortened-XR2 control must fail the DR-002 3σ grade for the band being
+  claimed. Pair the control with its own baseline at the same level, supply,
+  temperature, process section and variation mode. The one-sided 95% lower
+  bound on the paired control-minus-baseline mean trip shift must exceed the
+  full width of the claimed band (108 mV for fallback, 54 mV for target,
+  27 mV for stretch).
+  [DR-004 control grading rule](decision-records/DR-004-ngspice-toolchain-pin.md#row-5-negative-control-grade)
 - **PDK/ngspice pin: landed, #4.** `sim/pdk.json` pins open_pdks
   `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`sky130A`, installed with
-  `ciel`); `sim/toolchain.json` pins ngspice 46, xschem 3.4.7 and
-  klayout-tools 0.7.0. Every graded row runs against that pin. Note that
+  `ciel`). The authoritative simulator pin is ngspice 47 in `sim/toolchain.json`.
+  Every simulation-based pass claimed as current, including a previously
+  awarded pass, requires evidence from exactly that major with the pinned
+  models. Inspect the executing simulator's full version banner in the local
+  bench record or each supporting batch worker report. Preserve each FAIL
+  with its provenance. A pass requires the full row and every required
+  negative control. On the same design, also reproduce the original failing
+  conditions on-pin and show a pass, or demonstrate a specific defect that
+  invalidates that result. A different passing draw leaves the failure open.
+  The item 9 cold-start inventory (`sim/inventory.json`) and its attestation
+  (`evidence/item9.json`) retain the earlier declaration of 46. The signoff
+  manifest does not cite that attestation, so item 9 grades `unmet` pending the
+  [fresh cold start in #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272).
+  The schematic netlister is xschem 3.4.7. CI uses klayout-tools 0.8.0 for
+  signoff. Simulation records identify the klt client used for each run.
+  [`sky130-droop-detector` DR-004](decision-records/DR-004-ngspice-toolchain-pin.md)
+
   `sky130-ldo@aaaae71` is pinned to open_pdks
   `c6d73a35f524070e85faff4a6a9eef49553ebc2b` (its `sim/pdk.json`); the
   combined `.lib` file is identical between the two pins but the FET model
