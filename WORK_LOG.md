@@ -3,7 +3,28 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ## Entries
+
+### 2026-12-16
+
+- **PR #326**: chore(loom): resync installed Loom to v0.20.144
+- **PR #325**: chore(loom): resync installed Loom to v0.20.136
+- **Issue #100** (closed): sim/toolchain.json's klayout_tools_note describes a host klt (0.7.1.dev1765) that is three dev-series behind the one records now stamp
+- **Issue #295** (closed): DR-004's row 8 W1 counterexample cites a PR comment, not a committed sim/ record
+
+### 2026-12-15
+
+- **PR #98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence
+- **Issue #274** (closed): Point the README bench table to the ngspice 47 reference records after #98
+- **Issue #87** (closed): sim/toolchain.json pins ngspice 46 but the host runs 47p1, and four benches' numbers move
+
+### 2026-12-13
+
+- **PR #323**: chore(loom): resync installed Loom to v0.20.125
 
 ### 2026-12-09
 
@@ -298,9 +319,3 @@ triage role. Newest first.
 - **Issue #10** (closed): Wire check:ci to sim/smoke/run.sh instead of placeholder exit 0
 - **Issue #5** (closed): T1 item 10: add CI and a klt signoff block manifest as the verdict of record
 - **Issue #12** (closed): Fix vacuous tphl/tplh check in sim/smoke/run.sh (fail-open despite fail-closed claim)
-
-### 2026-10-17
-
-- **PR #7**: feat(sim): pin PDK revision and add fail-closed ngspice smoke bench
-- **PR #1**: chore(loom): Install Loom 0.19.1181
-- **Issue #4** (closed): Pin the sky130 PDK and ngspice toolchain and commit a smoke simulation (T1 item 9 groundwork)
