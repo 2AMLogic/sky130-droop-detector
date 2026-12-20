@@ -9,6 +9,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-18
+
+- **PR #327**: Bump Repo Skills 0.26.1 -> 0.29.20
+
 ### 2026-12-16
 
 - **PR #326**: chore(loom): resync installed Loom to v0.20.144
