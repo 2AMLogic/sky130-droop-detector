@@ -2,6 +2,21 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-21
+
+- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
+
+### 2026-10-20
+
+- **PR #8**: docs: propose droop-detector target spec, DR-001 and reuse ledger
+- **PR #11**: feat(ci): run ngspice smoke from check:ci, check:all and test
+- **PR #6**: ci: grade T1 tier state with klt signoff against a committed verdict of record
+- **PR #13**: fix(sim): check each smoke result key separately
+- **Issue #2** (closed): Draft and ratify the target spec
+- **Issue #9** (closed): Demonstrate signoff CI gate going red on a stale verdict record
+- **Issue #10** (closed): Wire check:ci to sim/smoke/run.sh instead of placeholder exit 0
+- **Issue #5** (closed): T1 item 10: add CI and a klt signoff block manifest as the verdict of record
+- **Issue #12** (closed): Fix vacuous tphl/tplh check in sim/smoke/run.sh (fail-open despite fail-closed claim)
 ### 2026-10-17
 
 - **PR #7**: feat(sim): pin PDK revision and add fail-closed ngspice smoke bench
