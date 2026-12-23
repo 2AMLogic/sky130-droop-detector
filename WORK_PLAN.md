@@ -4,7 +4,7 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T18:13:51Z (snapshot; compare against live labels)_
+_Generated: 2026-12-23T17:51:17Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -27,7 +27,7 @@ _None._
 - **#166**: Row 5 design revision: cut mismatch ≥27%, reduce corner spread, add supply compensation (fix the design, not the spec) *(held)*
 - **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(held)*
-- **#177**: Collect the code-00 baseline and input-pair trial on a batch submit host *(held)*
+- **#177**: Collect the code-00 baseline and input-pair trial on a batch submit host
 
 ## Ready
 
@@ -67,7 +67,7 @@ Issues carrying `loom:curated`.
 - **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail *(curated)*
 - **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing *(curated)* *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(curated)* *(held)*
-- **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)* *(held)*
+- **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -86,7 +86,7 @@ _None._
 | Important | 7 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
-| Held, no other bucket | 7 |
+| Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 5 |
