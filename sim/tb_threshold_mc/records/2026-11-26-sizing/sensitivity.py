@@ -83,7 +83,6 @@ for instance, *nets, block in instances(lines):
             raise ValueError(f"unsupported DC device {block}/{name}: {model}")
 
 control = [
-    "set num_threads=1",
     "set numdgt=12",
     "set measureprec=12",
     "set noaskquit",
@@ -143,6 +142,11 @@ with tempfile.TemporaryDirectory() as tmp:
                 "",
             ]
         )
+    )
+    policy = Path(__file__).resolve().parents[3] / "lib" / "ngspice_run.sh"
+    subprocess.run(
+        ["bash", "-c", '. "$1"; sim_thread_cap "$2"', "bash", str(policy), str(deck)],
+        check=True,
     )
     run = subprocess.run(
         ["ngspice", "-b", str(deck)],

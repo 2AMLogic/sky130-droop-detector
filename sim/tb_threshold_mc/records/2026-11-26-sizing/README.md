@@ -1,5 +1,7 @@
 # Code-00 mismatch sizing, 2026-11-26
 
+The fleet result of this trial is the [2026-12-23 fleet comparison](../2026-12-23-fleet-comparison/README.md); the sizing decision built on it is the [2026-12-23 record](../2026-12-23-sizing/README.md).
+
 **SIMULATED, pre-layout.** Widening comparator M3/M4 to 16 µm at L = 0.5 µm is the candidate for the fleet run. The local first-order prediction is σ = 8.318 mV (3σ = 24.96 mV), with 12 µm² of additional gate area. The signed nominal trip error is still +12.43 mV. The batch upload from this worker failed because the `batch-runner-submit` profile was unavailable. The current-netlist Monte Carlo baseline, candidate mean, sample σ and statistical control verdict are pending. The trial geometry is in [input-pair.patch](input-pair.patch).
 
 ## Variance by device group
@@ -45,6 +47,8 @@ Local simulations used ngspice 47, one thread, open_pdks `f6eeac7dad085ffcc829cc
 - For each MOS instance, perturb BSIM4 `delvto` by ±0.05 times the model's σ. The 5 V NMOS and PMOS coefficients are 8.2 and 12 mV·µm respectively, divided by √(W·L·mult).
 - For each xhigh resistor, the relative body σ is 0.0464/√(W·L·mult). Each head has relative σ = 0.063/√(W·mult). At fixed terminal voltages, a fractional increase ε in resistance changes the branch current by −ε·I to first order. A DC test source across each element applies that derivative using its nominal current at the trip. With the actual R2 body model perturbed by ±1σ, the two DC crossings on main were 1.7394884 and 1.7432569 V. Their half-difference is −1.8843 mV, matching the current-injection estimate.
 - Each perturbation uses a descending 10 µV DC step around the crossing. Capacitors are open at DC. Repeating the width-only calculation at ±0.10σ gives 8.31835 mV total, versus 8.31836 mV at ±0.05σ.
+
+When this record landed on main (2026-12-23), `sensitivity.py` stopped writing `set num_threads=1` into its own deck and takes the cap from `sim/lib/ngspice_run.sh` through `sim_thread_cap`, as `tests/test_thread_policy.py` requires. Re-running it reproduced all 84 terms of both the baseline and the 16/0.5 µm columns exactly.
 
 To reproduce a column, export that geometry's block and top with xschem and run the following command. `TOP` is the top netlist, `LIB` is the pinned combined `sky130.lib.spice`, and `OUT` is a CSV filename. The adjacent log contains the DC crossings and tap voltages.
 

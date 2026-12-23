@@ -349,3 +349,10 @@ confirms `measurement_count: 24`, `sample_count: 7200` (24 × 300).
 - **#77 / PR #84** — revises the comparator and regenerates
   `design/detector_top.spice`. Re-evaluate the full-detector systematic trip
   error (d) against the revised netlist.
+- **#167** — the input-pair sizing this note's conclusion calls for. Widening
+  comparator `M3`/`M4` from 4 to 16 um at L = 0.5 um cut the code-00 mismatch
+  σ at `tt_mm`, 27 °C, 3.3 V from 11.784 to 8.237 mV (−30.1 %, SIMULATED on
+  the batch fleet, seed 20261105, 300 draws), clearing the 27 % floor of §8
+  at that one corner. The ladder was left alone: it carries 3.6 % of the trip
+  variance. Record: `sim/tb_threshold_mc/records/2026-12-23-sizing/README.md`.
+  The tables above still derive from the 2026-11-06 record and are unchanged.
