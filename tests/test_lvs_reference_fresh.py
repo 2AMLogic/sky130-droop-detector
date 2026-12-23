@@ -6,9 +6,11 @@ nothing bound the schematic side: a regenerated design/<block>.spice that leaves
 untouched keeps `status: match` in a report whose environment.reference_sha256 now names a
 superseded netlist, and CI stays green. This guard requires that hash to be the sha256 of
 the committed netlist the sibling lvs.json names (reference.netlist, relative to the block
-directory) and that the report's own reference.path names the same file. It does not
-re-run the deck. Fails closed: zero discovered reports, a report without
-reference_sha256, and a missing or unreadable lvs.json or netlist are all failures.
+directory) and that the report's own repo-scoped reference.path names the same file. Both
+paths are resolved strictly, as the filesystem would open them, and lvs.json and the
+resolved netlist must be in the git index. It does not re-run the deck. Fails closed: zero
+discovered reports, a report without reference_sha256 or a repo-scoped reference.path, and
+a missing, untracked or unreadable lvs.json or netlist are all failures.
 
 A divergence the project has chosen to carry is recorded in ALLOWANCES, dated and keyed
 to the block and both hashes. It applies only while all three still match, so the next
@@ -58,6 +60,12 @@ def field(obj, *keys):
     return obj
 
 
+def resolve(path):
+    """The file that opening path would reach; raises if it cannot be opened."""
+    path.stat()  # rejects "file/..", which resolve() alone can accept
+    return path.resolve(strict=True)
+
+
 def shape_error(entry):
     if not isinstance(entry, dict):
         return f"allowance {entry!r} is not an object"
@@ -73,10 +81,10 @@ def shape_error(entry):
     return f"allowance for {entry['block']}: date {entry['date']!r} is not YYYY-MM-DD"
 
 
-index = subprocess.check_output(
-    ["git", "ls-files", "-z", "--", ":(glob)layout/*/lvs.report.json"], cwd=repo
-)
-reports = sorted(os.fsdecode(p) for p in index.split(b"\0") if p)
+index = subprocess.check_output(["git", "ls-files", "-z"], cwd=repo)
+tracked = {os.fsdecode(p) for p in index.split(b"\0") if p}
+reports = sorted(p for p in tracked
+                 if len(Path(p).parts) == 3 and Path(p).match("layout/*/lvs.report.json"))
 if not reports:
     sys.exit("no tracked layout/<block>/lvs.report.json found")
 
@@ -93,30 +101,52 @@ for rel in reports:
     if not (isinstance(recorded, str) and recorded):
         errors.append(f"{rel}: missing environment.reference_sha256")
         continue
+    request_rel = f"layout/{block}/lvs.json"
+    if request_rel not in tracked:
+        errors.append(f"{rel}: {request_rel} is not tracked by git")
+        continue
     try:
-        request = json.loads((root / "layout" / block / "lvs.json").read_bytes())
+        request = json.loads((root / request_rel).read_bytes())
         netlist_rel = request["reference"]["netlist"]
         if not (isinstance(netlist_rel, str) and netlist_rel):
             raise KeyError("reference.netlist")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         errors.append(f"{rel}: lvs.json does not name a reference netlist ({exc})")
         continue
-    netlist = Path(os.path.normpath(root / "layout" / block / netlist_rel))
+    try:
+        netlist = resolve(root / "layout" / block / netlist_rel)
+    except (OSError, ValueError) as exc:
+        errors.append(f"{rel}: {block}: cannot resolve reference.netlist {netlist_rel!r}: {exc}")
+        continue
     if not netlist.is_relative_to(root):
         errors.append(f"{rel}: reference.netlist {netlist_rel!r} leaves the repository")
+        continue
+    netlist_name = netlist.relative_to(root).as_posix()
+    if netlist_name not in tracked:
+        errors.append(f"{rel}: {block}: netlist {netlist_name} is not tracked by git")
         continue
     try:
         current = hashlib.sha256(netlist.read_bytes()).hexdigest()
     except OSError as exc:
-        errors.append(f"{rel}: cannot read netlist {netlist.relative_to(root)}: {exc.strerror}")
+        errors.append(f"{rel}: cannot read netlist {netlist_name}: {exc.strerror}")
         continue
-    if field(report, "reference", "scope") == "repo":
-        named = field(report, "reference", "path")
-        if isinstance(named, str) and Path(os.path.normpath(root / named)) != netlist:
-            errors.append(f"{rel}: reference.path names {named}, not the netlist lvs.json "
-                          f"names ({netlist.relative_to(root)})")
+    scope = field(report, "reference", "scope")
+    named = field(report, "reference", "path")
+    if not (scope == "repo" and isinstance(named, str) and named):
+        errors.append(f"{rel}: {block}: reference must be a repo-scoped, nonempty path, "
+                      f"got scope {scope!r} and path {named!r}")
+        continue
+    try:
+        same = resolve(root / named) == netlist
+    except (OSError, ValueError) as exc:
+        errors.append(f"{rel}: {block}: cannot resolve reference.path {named!r}: {exc}")
+        continue
+    if not same:
+        errors.append(f"{rel}: {block}: reference.path names {named}, not the netlist "
+                      f"lvs.json names ({netlist_name})")
+        continue
     if recorded != current:
-        divergences.append((rel, block, recorded, current, netlist.relative_to(root)))
+        divergences.append((rel, block, recorded, current, netlist_name))
 
 used = set()
 for rel, block, recorded, current, netlist in divergences:
