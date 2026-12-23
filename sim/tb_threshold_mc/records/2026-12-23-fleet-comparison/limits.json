@@ -1,0 +1,19 @@
+{
+ "confidence": 0.95,
+ "measurements": {
+  "vtrip_l0_baseline_tt_mm": {
+   "min": 1.701,
+   "max": 1.755,
+   "target_sigma": 3,
+   "min_converged_samples": 300,
+   "spec_row": "5"
+  },
+  "vtrip_l0_wide_tt_mm": {
+   "min": 1.701,
+   "max": 1.755,
+   "target_sigma": 3,
+   "min_converged_samples": 300,
+   "spec_row": "5"
+  }
+ }
+}

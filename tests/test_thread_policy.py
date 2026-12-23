@@ -11,6 +11,13 @@ satisfied by deleting the policy entirely:
      second copy in a bench can only disagree with it.
   2. sim/lib/ngspice_run.sh must still define SIM_NGSPICE_THREADS and still force it
      into every deck it runs, so the policy is actually applied and not merely absent.
+
+One artefact kind is exempt from the first half: the `klt sim` worker reports frozen in a
+record (`sim/<bench>/records/.../reports/.../*.report.json`). Their
+`environment.ngspice_init` block records the thread pin the runner applied, which is the
+provenance records are asked to carry (#107), not a knob: nothing reads it back to run a
+deck. `sim/` results are append-only, so the report is kept unedited. Decks, drivers and
+any other JSON, including other files in a record, are still scanned.
 """
 import os, pathlib, re, subprocess, sys
 
@@ -20,6 +27,9 @@ HELPER = "sim/lib/ngspice_run.sh"
 # `set num_threads=...` (deck or generated deck text) or any OMP_NUM_THREADS mention.
 SETTING = re.compile(r"num_threads\s*=|OMP_NUM_THREADS")
 
+# Frozen worker reports inside a record: provenance, not a knob (see the docstring).
+FROZEN_REPORT = re.compile(r"sim/[^/]+/records/(?:[^/]+/)*reports/(?:[^/]+/)*[^/]+\.report\.json")
+
 out = subprocess.check_output(["git", "ls-files", "-z", "--", "sim/"], cwd=root)
 tracked = [os.fsdecode(p) for p in out.split(b"\0") if p]
 offenders = []
@@ -28,6 +38,8 @@ for rel in tracked:
     # sim/README.md is required to describe the policy, so .md is documentation rather than
     # a second knob. A deck in sim/lib/ (the shared *.spice template) is NOT exempt.
     if (rel.startswith("sim/lib/") and not rel.endswith(".spice")) or rel.endswith(".md"):
+        continue
+    if FROZEN_REPORT.fullmatch(rel):
         continue
     try:
         text = (root / rel).read_text(encoding="utf-8", errors="replace")
