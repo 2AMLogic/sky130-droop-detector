@@ -9,6 +9,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-23
+
+- **PR #335**: docs: record code-00 fleet comparison of main and width-only input pair
+- **Issue #177** (closed): Collect the code-00 baseline and input-pair trial on a batch submit host
+
 ### 2026-12-22
 
 - **PR #332**: chore(loom): resync installed Loom to v0.20.165
@@ -305,11 +310,4 @@ triage role. Newest first.
 
 - **PR #24**: refactor(sim): generate rail-model point inputs from one template
 - **Issue #23** (closed): Simplify: generate the four netlist-form request/wrapper files in run.sh instead of committing copies
-
-### 2026-10-23
-
-- **PR #20**: feat(sim): add rail-model check bench (envelope bounds + LDO netlist form)
-- **PR #19**: feat: add threshold reference schematic with select and ref-droop benches
-- **Issue #17** (closed): Rail model bench: netlist-derived LDO rail and behavioural envelope, checked against the interface rows (sim/tb_rail_model_check)
-- **Issue #18** (closed): Threshold reference and 4-level tap network: first schematic with tb_ref_droop and tb_threshold_select at tt
 
