@@ -2,7 +2,7 @@
 """Check the four fleet reports of the issue-167 sizing comparison and build the `klt yield` inputs.
 usage: analyze.py [--records DIR]
 Writes draws.csv, samples.json, limits.json and fleet.json next to this file and prints the checks and statistics.
-Fails closed (exit 3) on a missing/short/non-finite/mismatched sample or a worker identity that differs."""
+Fails closed (exit 1) on a missing/short/non-finite/mismatched sample or a worker identity that differs."""
 import csv, hashlib, json, math, pathlib, statistics, sys
 
 N = 300
