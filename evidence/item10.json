@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 35/35 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 36/36 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 35,
-    "passed_count": 35,
+    "check_count": 36,
+    "passed_count": 36,
     "checks": [
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:bda41257222cf5f8e9c00d23dacb8a738c4f5590414e56f88f07b9de4a10598b"
+        "content_hash": "sha256:bf6c110109f970b11f61bb8629e107d60278eb14f9483366c239c16e623a91e2"
       },
       {
         "check": "present",
@@ -393,6 +393,19 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "lvs-reference-fresh-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_lvs_reference_fresh.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -406,7 +419,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3fcf7ef131f67917b3f2c9f4847a3028fb65cb51009c35b952263b0d5ffff548"
+      "content_hash": "sha256:3fb34726aa54e9f5eaa990af3a1b9f6ad2d5d31551d03b7af55737c3bf8aaf23"
     }
   }
 }
