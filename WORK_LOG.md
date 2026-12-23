@@ -11,6 +11,8 @@ triage role. Newest first.
 
 ### 2026-12-23
 
+- **PR #337**: fix: widen comparator input pair to cut trip-point mismatch
+- **Issue #167** (closed): Reduce trip-point mismatch through ladder and comparator input-pair sizing
 - **PR #335**: docs: record code-00 fleet comparison of main and width-only input pair
 - **Issue #177** (closed): Collect the code-00 baseline and input-pair trial on a batch submit host
 
