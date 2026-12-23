@@ -19,12 +19,12 @@ C {devices/lab_pin.sym} 260 -30 0 0 {name=p8 sig_type=std_logic lab=tl}
 C {devices/lab_pin.sym} 220 0 0 0 {name=p9 sig_type=std_logic lab=nb}
 C {devices/lab_pin.sym} 260 30 0 0 {name=p10 sig_type=std_logic lab=gnd}
 C {devices/lab_pin.sym} 260 0 0 0 {name=p11 sig_type=std_logic lab=gnd}
-C {sky130_fd_pr/nfet_g5v0d10v5.sym} 400 0 0 0 {name=M3 L=0.5 W=4 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 400 0 0 0 {name=M3 L=0.5 W=16 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
 C {devices/lab_pin.sym} 420 -30 0 0 {name=p12 sig_type=std_logic lab=d1}
 C {devices/lab_pin.sym} 380 0 0 0 {name=p13 sig_type=std_logic lab=vth}
 C {devices/lab_pin.sym} 420 30 0 0 {name=p14 sig_type=std_logic lab=tl}
 C {devices/lab_pin.sym} 420 0 0 0 {name=p15 sig_type=std_logic lab=gnd}
-C {sky130_fd_pr/nfet_g5v0d10v5.sym} 520 0 0 0 {name=M4 L=0.5 W=4 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 520 0 0 0 {name=M4 L=0.5 W=16 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
 C {devices/lab_pin.sym} 540 -30 0 0 {name=p16 sig_type=std_logic lab=o1}
 C {devices/lab_pin.sym} 500 0 0 0 {name=p17 sig_type=std_logic lab=vmon}
 C {devices/lab_pin.sym} 540 30 0 0 {name=p18 sig_type=std_logic lab=tl}

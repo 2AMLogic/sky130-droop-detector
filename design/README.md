@@ -28,8 +28,15 @@
   `M2` `mult` 4 -> 6, PMOS mirror `M5`/`M6` W 4 -> 2, second-stage inverter
   `M7`/`M8` W 8/1 -> 4/0.5 (ratio held, so its trip point and therefore the
   comparator's input offset barely move), output inverter `M9`/`M10` W 8/4 ->
-  4/2. The input pair `M3`/`M4` (W=4, L=0.5) and the bias leg `R1`/`M1` are
-  unchanged. See *Row 6 sizing* below for the measurements behind each change.
+  4/2; the bias leg `R1`/`M1` is unchanged. The input pair `M3`/`M4` then
+  went from W=4 to W=16 at L=0.5 for row 5 mismatch (#167, 2026-12-23): at
+  the fixed tail current the wider pair halves each input device's threshold
+  mismatch, and the fleet-measured code-00 σ fell 30 % (SIMULATED, tt_mm /
+  27 C / 3.3 V, 300 draws). It also made the comparator about 0.5 ns slower,
+  so the 2.97 V latency that the row 6 sizing had brought under 5 ns is
+  5.75-5.78 ns again. See *Row 6 sizing* below for the measurements behind
+  the earlier changes and
+  `sim/tb_threshold_mc/records/2026-12-23-sizing/README.md` for this one.
 - `comparator.spice` — committed `klt netlist --block` output, same staleness
   command as above with `comparator` in place of `threshold_ref`.
 
@@ -264,6 +271,45 @@ the sets actually run). Record:
   by 6.3 mV and cannot fix it: the cause is `threshold_ref`'s supply
   coefficient. Filed as #83.
 
+### Input-pair sizing for row 5 mismatch (#167, 2026-12-23)
+
+Every figure here is **SIMULATED**. The fleet record is tt_mm / 27 C / 3.3 V,
+code 00, 300 mismatch draws from seed 20261105 on the batch fleet; the local
+records are single corner tt / 27 C with ngspice-47. The full comparison,
+including the per-device variance split that selected the pair over the
+ladder, is `sim/tb_threshold_mc/records/2026-12-23-sizing/README.md`.
+
+The row 5 error budget (`row5-error-budget.md` §8) requires device mismatch to
+shrink by at least 27 % before any untrimmed route to ±27 mV at 3σ can close.
+The input pair carried 48 % of the code-00 trip variance and the ladder 4 %,
+so the pair was widened: `M3`/`M4` W 4 -> 16 at L=0.5, 12 um² of gate area,
+every other device unchanged. The committed `detector_top.spice` is the
+netlist the fleet measured.
+
+| code 00, tt_mm, 27 C, 3.3 V | pair 4/0.5 um | pair 16/0.5 um |
+|---|---|---|
+| σ (mV) | 11.784 | 8.237 (−30.1 %) |
+| 3σ, mean centered (mV) | 35.352 | 24.711 (fits ±27 mV by 2.289 mV) |
+| signed mean error (mV) | +13.616 | +12.593 |
+| upper 3σ excursion untrimmed (mV) | +48.968 | +37.304 (10.304 mV over) |
+
+**The cost is row 6 at the 2.97 V supply.** The wider pair loads `d1` and
+`o1` with four times the drain area and runs at a lower overdrive for the same
+tail current, which is the mechanism behind the W=12 rejection tabulated
+above. Comparator-only latency rose 0.885 -> 1.396 ns at the 1.728 V tap.
+Whole detector, `tb_supply_headroom`, 2.97 V, l0..l3: **4.668 / 4.696 / 4.725 /
+4.742 -> 5.754 / 5.762 / 5.780 / 5.784 ns**, so the row 6 sizing above no
+longer holds its target at that supply. At 3.3 V the row 6 target still holds
+(`tb_latency` worst 3.191 -> 3.869 ns, ideal step 3.542 -> 4.241 ns). The
+other rows did not change tier: Iq 46.738 / 44.091 / 43.309 / 42.971 uA at
+codes 00/01/10/11, all under 50 uA; 10 and 50 ns droops still assert at every
+level and the 2 ns stretch, which only l0 reached before, is now reached by
+none; `tb_false_flag` still reports zero flags. The 2 ns change is a
+consequence of the same slower first stage and is reported, not graded.
+
+The layout was not touched: `layout/comparator` and `layout/detector_top`
+still draw the 4 um pair, so their LVS reports name superseded netlists.
+
 ### Records superseded by this sizing
 
 `sim/` is append-only. A record usually carries the hash of the netlist it
@@ -293,3 +339,13 @@ sizing on 2026-11-14: `tb_supply_headroom`, `tb_latency`, `tb_iq`,
 is out of scope here and belongs to #35), and `tb_ref_droop` /
 `tb_threshold_select`, which exercise `threshold_ref.spice` only and are
 unaffected.
+
+Re-run on 2026-12-23 at the input-pair sizing above (`detector_top.spice`
+`e033d5e3…`): `tb_supply_headroom`, `tb_latency`, `tb_iq`, `tb_comparator`,
+`tb_min_width`, `tb_filter`, `tb_flag_logic`, `tb_false_flag` and
+`tb_threshold_accuracy`, each under `records/2026-12-23-<bench>-tt.txt`. The
+2026-11-14 records of those nine benches name `c6307eb1…` and are superseded
+for the detector. The code-00 mismatch before and after is the fleet record
+`sim/tb_threshold_mc/records/2026-12-23-fleet-comparison/README.md`; the
+full corner campaign (`tb_threshold_mc`, 216 groups) is #166's and has not
+been re-run on this netlist.
