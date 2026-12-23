@@ -1,0 +1,31 @@
+{
+  "layout": {
+    "file": "comparator.gds",
+    "deck": "sky130",
+    "top": "comparator",
+    "declared_pins": [
+      "vmon",
+      "vth",
+      "vdd33",
+      "gnd",
+      "flag"
+    ]
+  },
+  "reference": {
+    "netlist": "../../design/comparator.spice",
+    "top": "comparator",
+    "form": "subckt-call",
+    "deck": "sky130"
+  },
+  "options": {
+    "anchor_top_level_pins": true,
+    "combine_devices": true,
+    "compare_mos_flavour": true,
+    "compare_parameters": {
+      "res_xhigh_po": [
+        "L",
+        "W"
+      ]
+    }
+  }
+}

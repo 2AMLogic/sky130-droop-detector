@@ -8,19 +8,21 @@ same W3 pseudo-noise, same W4 / W5 edges); that bench checks the envelope agains
 bounds, this one applies it to the detector. W5 is applied twice: with the 1 ns edges of
 the envelope and as an ideal step (1 ps edges), the additional case.
 
-usage: gen_envelope_ff.py OUT.spice [NEGCTL_MV]
+usage: gen_envelope_ff.py OUT.spice [NEGCTL_MV] [--w5-sticky]
   NEGCTL_MV  push the W4 excursion NEGCTL_MV below the 1.764 V window edge, so the detector
              must flag: the negative control that proves the bench can see a flag.
+  --w5-sticky  also measure each sticky output in the two W5 up-step windows.
 Placeholders __PDK_LIB__ __PROC__ __TEMP__ __VSUP__ __NETLIST__ are left for run.sh.
 """
+import argparse
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rail_envelope"))
-from rail_envelope import NOM, WIN_LO, WIN_HI, GAP, Pwl, fmt, w2_tone, w3_noise  # noqa: E402
+from rail_envelope import GAP, NOM, WIN_HI, WIN_LO, Pwl, append_w2_w3, fmt  # noqa: E402
 
 
-def main(out, negctl_mv):
+def main(out, negctl_mv, w5_sticky=False):
     p = Pwl()
     tones = []
     cases = []          # (name, t0, t1)
@@ -40,21 +42,9 @@ def main(out, negctl_mv):
         cases.append((f"w1_{tag}", t0, p.t))
     ramp(1e-6, NOM)
     hold(GAP)
-    # W2
-    for tag, f, cyc in (("1k", 1e3, 1), ("100k", 1e5, 5), ("10m", 1e7, 20)):
-        t0 = p.t
-        dur = cyc / f
-        hold(dur)
-        tones.append(w2_tone(t0, dur, f))
-        cases.append((f"w2_{tag}", t0, t0 + dur))
-        hold(GAP)
-    # W3
-    t0 = p.t
-    dur = 20e-6
-    hold(dur)
-    tones.append(w3_noise(t0, dur))
-    cases.append(("w3", t0, t0 + dur))
-    hold(GAP)
+    for name, t0, t1, tone in append_w2_w3(p):
+        cases.append((name, t0, t1))
+        tones.append(tone)
     # W4 (negative control pushes the excursion below the window)
     t0 = p.t
     low = WIN_LO - negctl_mv * 1e-3
@@ -101,6 +91,7 @@ def main(out, negctl_mv):
     s += [".control", f"tran 5n {fmt(tstop)} 0 20n"]
     s.append(f'meas tran start_live_max max v(l0) from=7u to=11u')
     for name, a, b in cases:
+        measure_sticky = w5_sticky and name in ("w5_env_up", "w5_ideal_up")
         s.append(f"meas tran {name}_vmin min v(rail) from={fmt(a)} to={fmt(b)}")
         s.append(f'echo "RESULT {name}_vmin = $&{name}_vmin"')
         s.append(f"meas tran {name}_vmax max v(rail) from={fmt(a)} to={fmt(b)}")
@@ -108,6 +99,11 @@ def main(out, negctl_mv):
         for i in range(4):
             s.append(f"meas tran {name}_live_l{i} max v(l{i}) from={fmt(a)} to={fmt(b)}")
             s.append(f'echo "RESULT {name}_live_l{i} = $&{name}_live_l{i}"')
+        if measure_sticky:
+            for i in range(4):
+                key = f"{name}_sticky_l{i}"
+                s.append(f"meas tran {key} max v(st{i}) from={fmt(a)} to={fmt(b)}")
+                s.append(f'echo "RESULT {key} = $&{key}"')
     for i in range(4):
         s.append(f"meas tran sticky_l{i} max v(st{i}) from=7u to={fmt(tstop)}")
         s.append(f'echo "RESULT sticky_l{i} = $&sticky_l{i}"')
@@ -117,4 +113,9 @@ def main(out, negctl_mv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.0)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("out")
+    parser.add_argument("negctl_mv", nargs="?", type=float, default=0.0)
+    parser.add_argument("--w5-sticky", action="store_true")
+    args = parser.parse_args()
+    main(args.out, args.negctl_mv, args.w5_sticky)

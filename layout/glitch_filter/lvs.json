@@ -1,0 +1,23 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout",
+  "layout": {
+    "file": "glitch_filter.gds",
+    "deck": "sky130",
+    "top": "glitch_filter"
+  },
+  "reference": {
+    "netlist": "../../design/glitch_filter.spice",
+    "top": "glitch_filter",
+    "form": "subckt-call",
+    "deck": "sky130"
+  },
+  "options": {
+    "anchor_top_level_pins": true,
+    "compare_mos_flavour": true,
+    "compare_parameters": {
+      "sky130_fd_pr__model__cap_mim": ["A", "P"],
+      "res_xhigh_po": ["L", "W"]
+    }
+  }
+}

@@ -1,12 +1,13 @@
 # Work Plan
 
-Roadmap generated from GitHub label state by the Guide triage role. Only the
-region between the markers is machine-generated and overwritten each time.
+The Guide generates the backlog snapshot below from GitHub labels. See
+[ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
+_Generated: 2026-12-23T17:51:17Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
-Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — only a human merge decision is missing.
+Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 _None._
 
@@ -14,31 +15,37 @@ _None._
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#30**: T1 item 2 (layout): generated detector layout with area recorded
+- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#35**: T1 item 6 (Monte Carlo): tb_threshold_mc klt yield campaign on threshold accuracy (row 5)
-- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail
-- **#87**: sim/toolchain.json pins ngspice 46 but the host runs 47p1, and four benches' numbers move
-- **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing
-- **#169**: Grade threshold Monte Carlo separately at each detector supply and temperature
+- **#34**: T1 item 5 (corner verification): klt sim over the PVT corner box for rows 2-11 *(held)*
+- **#35**: T1 item 6 (Monte Carlo): tb_threshold_mc klt yield campaign on threshold accuracy (row 5) *(held)*
+- **#90**: Compensate the threshold reference's supply term so code 00 stays below the 1.764 V window edge at 3.63 V *(held)*
+- **#166**: Row 5 design revision: cut mismatch ≥27%, reduce corner spread, add supply compensation (fix the design, not the spec) *(held)*
+- **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing *(held)*
+- **#168**: Measure and reduce the systematic sf/fs trip-point spread *(held)*
+- **#177**: Collect the code-00 baseline and input-pair trial on a batch submit host
 
 ## Ready
 
-Human-approved issues ready for implementation (`loom:issue`).
+Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail
+_None._
+
+## Issues with Open PRs (Not Dispatchable)
+
+`loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
+
+- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail — open PR #93 (held)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
-- **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing
-- **#169**: Grade threshold Monte Carlo separately at each detector supply and temperature
-- **#173**: Regenerate the WORK_PLAN.md marker region from the Guide renderer
+_None._
 
 ## PRs Awaiting Review
 
@@ -48,26 +55,23 @@ _None._
 
 ## Approved (Awaiting Merge)
 
-PRs that passed review and are queued for Champion auto-merge (`loom:pr`).
+PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#98**: spec: re-anchor the local ngspice pin to 47 and document its simulation evidence
+_None._
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#30**: T1 item 2 (layout): generated detector layout with area recorded *(curated)*
-- **#35**: T1 item 6 (Monte Carlo): tb_threshold_mc klt yield campaign on threshold accuracy (row 5) *(curated)*
+- **#35**: T1 item 6 (Monte Carlo): tb_threshold_mc klt yield campaign on threshold accuracy (row 5) *(curated)* *(held)*
 - **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail *(curated)*
-- **#87**: sim/toolchain.json pins ngspice 46 but the host runs 47p1, and four benches' numbers move *(curated)*
-- **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing *(curated)*
-- **#168**: Measure and reduce the systematic sf/fs trip-point spread *(curated)*
-- **#169**: Grade threshold Monte Carlo separately at each detector supply and temperature *(curated)*
-- **#173**: Regenerate the WORK_PLAN.md marker region from the Guide renderer *(curated)*
+- **#167**: Reduce trip-point mismatch through ladder and comparator input-pair sizing *(curated)* *(held)*
+- **#168**: Measure and reduce the systematic sf/fs trip-point spread *(curated)* *(held)*
+- **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#163**: Remove ROADMAP.md status sections: a stale hand-kept copy of the signoff manifest and work plan *(hermit)*
+_None._
 
 ## Epics
 
@@ -79,12 +83,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 5 |
-| Ready (`loom:issue`) | 1 |
-| In Progress (`loom:building`) | 3 |
+| Important | 7 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 0 |
+| Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 8 |
-| Architect / Hermit proposals | 1 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 5 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

@@ -1,0 +1,167 @@
+{
+  "schema": "klt.gen_compose.request/1",
+  "pdk": { "variant": "sky130A" },
+  "blocks": [
+    {
+      "id": "ref",
+      "placed_cell_name": "threshold_ref",
+      "cell": {
+        "gds_path": "../threshold_ref/threshold_ref.gds",
+        "cell_name": "threshold_ref",
+        "ports_from_labels": {
+          "layers": [{ "layer": 68, "datatype": 5 }],
+          "names": ["s0", "s1", "vdd33", "gnd", "vth"]
+        }
+      }
+    },
+    {
+      "id": "cmp",
+      "placed_cell_name": "comparator",
+      "cell": {
+        "gds_path": "../comparator/comparator.gds",
+        "cell_name": "comparator",
+        "ports_from_labels": {
+          "layers": [{ "layer": 68, "datatype": 5 }],
+          "names": ["vmon", "vth", "vdd33", "gnd", "flag"]
+        }
+      }
+    },
+    {
+      "id": "filt",
+      "placed_cell_name": "glitch_filter",
+      "cell": {
+        "gds_path": "../glitch_filter/glitch_filter.gds",
+        "cell_name": "glitch_filter",
+        "ports_from_labels": {
+          "layers": [
+            { "layer": 68, "datatype": 5 },
+            { "layer": 67, "datatype": 5 },
+            { "layer": 69, "datatype": 5 }
+          ],
+          "names": [
+            { "name": "flag_in", "access": { "up_to": "metal4" } },
+            "vdd33",
+            "gnd",
+            "flag_f"
+          ]
+        }
+      }
+    },
+    {
+      "id": "logic",
+      "placed_cell_name": "flag_logic",
+      "cell": {
+        "gds_path": "../flag_logic/flag_logic.gds",
+        "cell_name": "flag_logic",
+        "ports_from_labels": {
+          "layers": [{ "layer": 68, "datatype": 5 }],
+          "names": ["clr", "live", "sticky"]
+        },
+        "ports": [
+          { "name": "gnd", "x_um": 1.8, "y_um": 2.4, "layer": { "layer": 68, "datatype": 20 } },
+          { "name": "vdd33", "x_um": 2.9, "y_um": 1.8, "layer": { "layer": 68, "datatype": 20 } },
+          { "name": "live_in", "x_um": 6.3, "y_um": 0.6, "layer": { "layer": 68, "datatype": 20 } }
+        ]
+      }
+    }
+  ],
+  "placement": {
+    "strategy": "explicit",
+    "order": ["ref", "filt", "cmp", "logic"],
+    "target_bbox_um": {
+      "ref": { "x": 4.0, "y": 0.0 },
+      "filt": { "x": 4.0, "y": 54.6 },
+      "cmp": { "x": 4.0, "y": 72.5 },
+      "logic": { "x": 54.76, "y": 54.6 }
+    }
+  },
+  "connectivity": [
+    {
+      "net": "vth",
+      "layer_role": "metal4",
+      "width_um": 0.3,
+      "pins": [{ "block": "ref", "port": "vth" }, { "block": "cmp", "port": "vth" }],
+      "waypoints_um": [[1.5, 11.88], [1.5, 88.14]]
+    },
+    {
+      "net": "flag",
+      "layer_role": "metal4",
+      "width_um": 0.3,
+      "pins": [{ "block": "cmp", "port": "flag" }, { "block": "filt", "port": "flag_in" }],
+      "waypoints_um": [[29.2, 91.34], [29.2, 55.865]]
+    },
+    {
+      "net": "flag_f",
+      "layer_role": "metal4",
+      "width_um": 0.3,
+      "pins": [{ "block": "filt", "port": "flag_f" }, { "block": "logic", "port": "live_in" }],
+      "waypoints_um": [[52.9, 56.735], [52.9, 106.67]]
+    },
+    {
+      "net": "vdd33",
+      "layer_role": "metal4",
+      "width_um": 0.5,
+      "pins": [
+        { "block": "ref", "port": "vdd33" },
+        { "block": "cmp", "port": "vdd33" },
+        { "block": "filt", "port": "vdd33" },
+        { "block": "logic", "port": "vdd33" }
+      ],
+      "legs": [
+        {
+          "from_pin": { "block": "cmp", "port": "vdd33" },
+          "to_pin": { "block": "filt", "port": "vdd33" },
+          "waypoints_um": [[34.5, 92.18], [34.5, 58.685]]
+        },
+        {
+          "from_pin": { "block": "filt", "port": "vdd33" },
+          "to_pin": { "block": "ref", "port": "vdd33" },
+          "waypoints_um": [[30.135, 9.93]]
+        },
+        {
+          "from_pin": { "block": "cmp", "port": "vdd33" },
+          "to_pin": { "block": "logic", "port": "vdd33" },
+          "waypoints_um": [[42.345, 92.18], [42.345, 110.0], [56.16, 110.0]]
+        }
+      ]
+    },
+    {
+      "net": "gnd",
+      "layer_role": "metal5",
+      "width_um": 0.5,
+      "pins": [
+        { "block": "ref", "port": "gnd" },
+        { "block": "cmp", "port": "gnd" },
+        { "block": "filt", "port": "gnd" },
+        { "block": "logic", "port": "gnd" }
+      ],
+      "legs": [
+        {
+          "from_pin": { "block": "cmp", "port": "gnd" },
+          "to_pin": { "block": "filt", "port": "gnd" },
+          "waypoints_um": [[19.8, 86.02], [19.8, 68.135]]
+        },
+        {
+          "from_pin": { "block": "filt", "port": "gnd" },
+          "to_pin": { "block": "ref", "port": "gnd" },
+          "waypoints_um": [[2.0, 68.135], [2.0, 17.73]]
+        },
+        {
+          "from_pin": { "block": "cmp", "port": "gnd" },
+          "to_pin": { "block": "logic", "port": "gnd" },
+          "waypoints_um": [[49.0, 86.02], [49.0, 108.47]]
+        }
+      ]
+    }
+  ],
+  "pins": [
+    { "net": "vmon", "block": "cmp", "port": "vmon" },
+    { "net": "s0", "block": "ref", "port": "s0" },
+    { "net": "s1", "block": "ref", "port": "s1" },
+    { "net": "clr", "block": "logic", "port": "clr" },
+    { "net": "live", "block": "logic", "port": "live" },
+    { "net": "sticky", "block": "logic", "port": "sticky" }
+  ],
+  "routing": { "layer_role": "metal4", "width_um": 0.3 },
+  "options": { "cell_name": "detector_top", "output": "composed.generated.gds" }
+}

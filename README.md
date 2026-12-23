@@ -7,8 +7,14 @@ nanoseconds when the rail falls below a programmed threshold — designed by
 AI agents driving [klayout-tools](https://github.com/2AMLogic/klayout-tools)
 and the open-source xschem + ngspice flow.
 
-**Status: specification ratified (PR #8); all five schematic blocks netlisted
-and simulated at a single corner; layout not started.** `design/` carries the
+**The specification is ratified (PR #8). All five schematic blocks have netlists
+and single-corner simulations. The assembled layout matches the top-level
+schematic in LVS. The curated `sky130` DRC deck reports zero violations for it.
+The native `sky130A_mr.drc` deck reports zero markers with status
+`coverage_unknown`.** The [native report](layout/detector_top/drc.native.report.json)
+records the deck SHA-256 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`.
+The full PVT corner sweep (#34) and post-layout verification (#36) are
+pending. `design/` carries the
 xschem schematic and the committed `klt netlist --block` output for
 `threshold_ref`, `comparator`, `glitch_filter`, `flag_logic` and the
 `detector_top` that instantiates them. Each of spec rows 1-11 has a committed
@@ -22,9 +28,10 @@ target there: `sim/tb_threshold_mc/records/2026-11-06/record.txt` reads
 keys. That record predates the 2026-11-14 sizing — its recorded netlist hash
 no longer matches `design/detector_top.spice` — so for the current netlist it
 is superseded pending #35's Monte Carlo campaign (see `design/README.md`,
-"Records superseded by this sizing"). `layout/` holds only a README.
-[`ROADMAP.md`](ROADMAP.md) tracks what comes next. Every figure here is
-simulated, never measured, with its corner and testbench named in its record.
+"Records superseded by this sizing").
+[`ROADMAP.md`](ROADMAP.md) states what comes later and what is not planned,
+and points to the signoff record for status. Every figure here is simulated,
+never measured, with its corner and testbench named in its record.
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified
@@ -87,23 +94,29 @@ nominal, ±2% regulation window, 0–50 mA, per that repo's ratified spec at
 | Glitch filter | rejects comparator pulses shorter than a designed width | same; must pass the minimum-width droop, delay counted in latency | — |
 | Output | sticky digital flag + clear | same, plus a live (non-sticky) flag | — |
 | Quiescent current | < 100 µA | < 50 µA | < 20 µA |
-| Area | deferred (no floorplan yet) | deferred | — |
+| Area | unspecified | unspecified | — |
 | Signoff | DRC + LVS clean | DRC + LVS clean, post-layout re-verified | — |
+
+Row 12 has no area budget. The bounding box of all non-text layout geometry,
+including routes and process markers, measures 195.09 × 144.57 µm
+(28,204.16 µm²). This is a lower bound for placement. Integrators must
+allow for spacing to adjacent geometry, guard rings and keepouts.
+[DR-003 boundary and clearance](spec/decision-records/DR-003-detector-area.md)
 
 Maturity ladder: spec ratified → schematic simulated across PVT against
 the rail model → layout DRC/LVS-clean → post-layout re-verification →
 shuttle seat → measured silicon. **Current position: spec ratified; each of
-spec rows 1-11 simulated at corner tt, 27 C with a committed record, and the
-full PVT corner sweep still pending.** Rows 1, 2, 6, 7, 8, 9 and 10 are driven by
+spec rows 1-11 simulated at corner tt, 27 C with a committed record (the
+batch records behind rows 1 and 5 ran worker ngspice 46 or an unrecorded
+version; see DR-004), and the full PVT corner sweep still pending.** Rows 1, 2, 6, 7, 8, 9 and 10 are driven by
 the behavioural rail envelope; rows 3, 4, 5 and 11 use an ideal source by
 design — a static trip point or a quiescent-current bias — and every record
 names its own stimulus. The one multi-section
 campaign committed so far is row 5's mismatch Monte Carlo
 (`sim/tb_threshold_mc/records/2026-11-06/record.txt`, simulated, process
 {tt, ss, ff, sf, fs}_mm + mc at 27 C), in which row 5 does not meet its
-±27 mV target. That record predates the 2026-11-14 sizing and is superseded
-for the current netlist pending #35's Monte Carlo campaign, so "schematic
-simulated across PVT" is not yet reached.
+±27 mV target. That failure stands at its pre-resize provenance. Issue #35
+tracks the qualifying Monte Carlo campaign for the current design.
 
 ## Tool flow
 
@@ -132,9 +145,9 @@ reproduce into a scratch path, never over a committed record.
 
 | Bench | Command | Committed record |
 |---|---|---|
-| `sim/smoke` | `RECORD=/tmp/smoke.txt sim/smoke/run.sh` | `sim/smoke/records/2026-11-15-smoke-tt.txt` |
-| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2026-10-23-tb_threshold_select-tt.txt` (pre-dates the 2026-11-14 resizing) |
-| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2026-10-23-tb_ref_droop-tt.txt` (pre-dates the 2026-11-14 resizing) |
+| `sim/smoke` | `RECORD=/tmp/smoke.txt sim/smoke/run.sh` | `sim/smoke/records/2026-12-07-smoke-tt.txt` |
+| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2026-12-07-tb_threshold_select-tt.txt` |
+| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt` |
 | `sim/tb_rail_model_check` (batch fleet) | `RECORD=/tmp/rm.txt sim/tb_rail_model_check/run.sh` | `sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt` |
 | `sim/tb_comparator` | `RECORD=/tmp/tb_comparator.txt sim/tb_comparator/run.sh` | `sim/tb_comparator/records/2026-11-14-tb_comparator-tt.txt` |
 | `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2026-11-14-tb_false_flag-tt.txt` |
@@ -145,18 +158,15 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2026-11-14-tb_min_width-tt.txt` |
 | `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2026-11-14-tb_supply_headroom-tt.txt` |
 | `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2026-11-14-tb_threshold_accuracy-tt.txt` |
-| `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (pre-dates the 2026-11-14 resizing) |
-| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` |
+| `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
+| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` (historical sequence check on traces from before the November 14 flag-logic resize) |
 
-Rows marked *(pre-dates the 2026-11-14 resizing)* cite the newest record
-committed for that bench, but it was simulated before the row-6 resizing of
-2026-11-14 (`design/README.md`), so the netlists it exercised have since
-changed. A record simulated at the current netlists has not been committed for
-these benches yet; until one lands, treat these rows as historical evidence,
-not current measurements.
+The November 6 Monte Carlo run and the November 5 flag-logic traces
+both exercised the design before the November 14 resize. Issue #35 tracks
+the threshold-accuracy campaign on the revised netlist.
 
 `sim/rail_envelope` is a Python module used by the benches, with no runner of its own.
-`sim/tb_threshold_mc/run.sh` likewise submits its 12 requests to the batch fleet.
+`sim/tb_threshold_mc/run.sh` likewise submits its 36 requests to the batch fleet.
 `sim/tb_rail_model_check/run.sh` is different in kind: its netlist-form grid
 is four `klt sim --batch-set` requests that run on the Spot batch fleet, never
 as local `ngspice` loops, so it needs batch-fleet access. Its behavioural
@@ -177,8 +187,9 @@ committed alongside the passing ones):
 `npm run check:ci` runs every tracked guard under `tests/`: each `.py` there is
 a standalone, stdlib-only, PDK-free check, and the list comes from the git
 index (`git ls-files`), so a new guard runs in CI and here without a
-per-file edit. `npm run check:all` runs them and then the smoke bench with
-`RECORD=/dev/null`; `npm test` is the same as `check:all`.
+per-file edit; both call the same runner, `.github/run_guards.py`.
+`npm run check:all` runs them and then the smoke bench with `RECORD=/dev/null`;
+`npm test` is the same as `check:all`.
 
 ## Repo layout
 
@@ -198,19 +209,103 @@ The block manifest is
 [`manifests/sky130-droop-detector.json`](manifests/sky130-droop-detector.json)
 and the committed verdict of record is
 [`manifests/sky130-droop-detector.signoff.json`](manifests/sky130-droop-detector.signoff.json).
-Items without cited evidence are honestly `unmet` (`tier: null`); the
-committed record grades **2 of 11 T1 items `met`** — items 1 and 10. Item 1
-(design sources) is attested by `klt signoff --attest 1` from
-[`attest/item1.json`](attest/item1.json) into
-[`evidence/item1.json`](evidence/item1.json). Item 10 (repo hygiene) is
-attested the same way by `klt signoff --attest 10` from
-[`attest/item10.json`](attest/item10.json) into
-[`evidence/item10.json`](evidence/item10.json), and item 10 is the one CI
-re-runs with `--check`; item 1's evidence is committed but not re-attested in
-CI.
-The `klayout-tools` version is pinned in
-[`.github/klt-version`](.github/klt-version); CI fails if the record drifts
-from a fresh render. To regenerate it:
+The committed record grades **6 of 11 T1 items `met`**. The overall tier is
+still `null`.
+
+| T1 item | Input | Committed evidence |
+| --- | --- | --- |
+| 1 · Design sources | [Source inventory](attest/item1.json) | [Item 1](evidence/item1.json) |
+| 2 · Layout | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
+| 3 · DRC clean | [Detector GDS](layout/detector_top.gds) | [Top-level DRC report](layout/detector_top/drc.report.json) |
+| 4 · LVS clean | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
+| 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
+| 11 · Power delivery (structural) | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
+
+Item 3's `clean` was measured inside one deck, so the claim states what that
+deck did and did not check. The report's input is the committed GDS, the same
+hash items 2, 4 and 11 cite. Replaying it with
+`klt drc --check layout/detector_top/drc.report.json --rerun` on the producer
+toolchain pinned in the
+[layout results](layout/detector_top/README.md#reproduce) returns `match`
+(exit 0). The deck is `sky130`, content hash
+`sha256:a12234d5571813c9f89b3dc0ff8d2a42600ea72276c29cef92b4985e4ab0f20b`.
+It evaluated 100 rules and found no violations. The gaps are in the report's
+`coverage` block, and the signoff record repeats these three lists verbatim
+under item 3's `citation.coverage`.
+
+- `layers_in_stream_without_rules` (7): `67/5`, `67/23`, `68/5`, `69/5`,
+  `70/5`, `71/5`, `83/20`. The first six carry only labels in this stream
+  (`li1.label`, `li1.net` and `met1.label` to `met4.label` in the PDK's
+  `sky130A.lyp`). `83/20` carries 41 boxes and is the curated deck's own
+  extraction-only dummy-device marker, which no DRC rule reads.
+- `rules_skipped` (53): `areaid_re.ongrid.1`, `capm2.enclosing.via4.1`,
+  `capm2.separation.via4.1`, `capm2.space.1`, `capm2.width.1`,
+  `dnwell.angle.1`, `dnwell.ongrid.1`, `hvntm.angle.1`, `hvntm.ongrid.1`,
+  `hvtp.angle.1`, `hvtp.ongrid.1`, `hvtr.angle.1`, `hvtr.ongrid.1`,
+  `lvtn.angle.1`, `lvtn.ongrid.1`, `met4.enclosing.capm2.1`,
+  `met4.enclosing.via4.1`, `met5.angle.1`, `met5.area.1`,
+  `met5.enclosing.via4.1`, `met5.holes_area.1`, `met5.ongrid.1`,
+  `met5.space.1`, `met5.width.1`, `mf.angle.1`, `mf.ongrid.1`,
+  `ncm.angle.1`, `ncm.ongrid.1`, `nsm.angle.1`, `nsm.ongrid.1`,
+  `pad.angle.1`, `pad.ongrid.1`, `pwbm.angle.1`, `pwbm.ongrid.1`,
+  `pwde.angle.1`, `pwde.ongrid.1`, `pwell_rs.angle.1`, `pwell_rs.ongrid.1`,
+  `rpm.angle.1`, `rpm.ongrid.1`, `rpm.width.1`, `tunm.angle.1`,
+  `tunm.ongrid.1`, `uhvi.angle.1`, `uhvi.ongrid.1`, `vhvi.angle.1`,
+  `vhvi.ongrid.1`, `via4.angle.1`, `via4.ongrid.1`, `via4.space.1`,
+  `via4.width.1`, `vpp.angle.1`, `vpp.ongrid.1`. Each reads a layer the
+  stream does not draw. The report records each as `inapplicable` with reason
+  `no_applicable_geometry`, so the run is an unconditional `clean`, not
+  `clean_partial`.
+- `deck_scope` (23): `cap2m`, `capm`, `ct`, `difftap`, `li`, `licon`, `m1`,
+  `m2`, `m3`, `m4`, `m5`, `npc`, `nsdm`, `nwell`, `poly`, `psdm`, `rpm`,
+  `urpm`, `via`, `via2`, `via3`, `via4`, `x`. These are the rule-id families
+  the deck's rules claim to implement.
+
+The deck also lists 348 `unmodeled_rules`, foundry rule ids it does not
+transcribe, and a note that it does not check implant enclosure of diffusion
+and tap. It has no latch-up or ESD rule. One unmodeled rule is `capm.2b_a`.
+The PDK's own `sky130A_mr.drc` deck flagged it once in `glitch_filter` on the
+pre-fix stream; the fix
+([#280](https://github.com/2AMLogic/sky130-droop-detector/issues/280)) lifts
+the via ladder clear of the plate, and the
+[native report](layout/detector_top/drc.native.report.json) now records zero
+markers. That native run is not a complete signoff either: the report marks
+coverage unknown (`unmeasured_rule_execution`) because the native engine did
+not measure per-rule execution. It also warns `deck_globals_not_supplied`
+(`seal`, `thr`); here that is benign, because an unsupplied `$seal` falls to
+`SEAL = true` and `$thr` only sets the thread count.
+
+The curated report carries one voltage-domain warning. The stream draws `hvi`
+(`75/20`), and beyond `nwell.enclosed.hvi.1` no rule applies an hvi-specific
+threshold, so geometry inside the marker is checked against general-case
+limits.
+
+The CI grader (the [pinned](.github/klt-version) klt) passes item 3 on
+`status: clean` alone. It reports the three lists and whether the GDS still
+hashes to the report's input, and refuses on neither.
+`tests/test_detector_top_layout.py` is the check that fails CI when a report
+no longer matches the committed GDS.
+
+KLayout 0.30.13 matched all 66 devices, 39 nets and 8 pins, with zero errors
+and no unrecognized devices. The request checks MOS flavour and poly-resistor
+length and width. The report lists 15 warnings, each explained in the
+[layout results](layout/detector_top/README.md#results-klt-sky130-curated-deck).
+
+The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
+LVS comparison, so the separate power-pin check reports
+`power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
+For item 11, the ERC report finds one island each for `vdd33` and `gnd` and
+zero findings on the declared checks, including the well and substrate ties.
+Both reports identify the same assembled GDS.
+
+Item 9 grades `unmet`. Its [inventory](sim/inventory.json) still declares
+ngspice 46, and the [attestation](evidence/item9.json) omits the executing
+engine version. [Issue #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
+tracks a cold start with ngspice 47 and worker provenance.
+
+CI re-attests items 9 and 10 with `--check` and compares a fresh signoff
+record byte for byte with the committed verdict. To regenerate the record,
+use the [CI grader pin](.github/klt-version).
 
 ```
 uvx --from "klayout-tools==$(cat .github/klt-version)" klt signoff --manifest manifests/sky130-droop-detector.json --format json > manifests/sky130-droop-detector.signoff.json

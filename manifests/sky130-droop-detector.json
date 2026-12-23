@@ -6,13 +6,31 @@
       "file": "evidence/item1.json",
       "content_hash": "sha256:3e2914d9849a3c33b5bb2fea021457b72ada307283b3c9965a6f088538e8b59f"
     },
-    "9": {
-      "file": "evidence/item9.json",
-      "content_hash": "sha256:2c824e5713b473b1b44a4b9b8db3040689727ffcdc5190feae5c4dd57436282a"
+    "2": {
+      "file": "evidence/item2.json",
+      "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900"
+    },
+    "3": {
+      "file": "layout/detector_top/drc.report.json",
+      "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900"
+    },
+    "4": {
+      "file": "layout/detector_top/lvs.report.json",
+      "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900"
     },
     "10": {
       "file": "evidence/item10.json",
-      "content_hash": "sha256:142dcb61a4469715521a2ab9da054593267278e6b8a1b1808400aa76c495c019"
-    }
+      "content_hash": "sha256:3fcf7ef131f67917b3f2c9f4847a3028fb65cb51009c35b952263b0d5ffff548"
+    },
+    "11": [
+      {
+        "file": "verification/erc_supply.report.json",
+        "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900"
+      },
+      {
+        "file": "layout/detector_top/lvs.report.json",
+        "content_hash": "sha256:db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900"
+      }
+    ]
   }
 }
