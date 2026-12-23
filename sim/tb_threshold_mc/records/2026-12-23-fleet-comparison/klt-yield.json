@@ -1,0 +1,293 @@
+{
+  "samples": "samples.json",
+  "limits": "limits.json",
+  "source": {
+    "kind": "sample-set",
+    "netlist": null,
+    "monte_carlo": null,
+    "sample_count": 600
+  },
+  "schema_version": 1,
+  "confidence": 0.95,
+  "target_ci_halfwidth": 0.01,
+  "min_samples": 2,
+  "status": "fail",
+  "measurement_count": 2,
+  "measurements": [
+    {
+      "name": "vtrip_l0_baseline_tt_mm",
+      "unit": "V",
+      "n": 300,
+      "errored": 0,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "min": 1.701,
+        "max": 1.755,
+        "target_sigma": 3.0,
+        "min_converged_samples": 300
+      },
+      "source_corners": [],
+      "distribution": {
+        "model": "normal",
+        "mean": 1.741616166666666,
+        "stddev": 0.011783846106815862,
+        "min": 1.70874,
+        "max": 1.77322,
+        "median": 1.741285,
+        "skewness": -0.1503204581525994,
+        "excess_kurtosis": -0.3751055401662957,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.62074344944774,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "consistent"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 0.8433333333333334,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.7971688875873402,
+            "high": 0.8825596521730821
+          },
+          "n": 300
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 0.8716915904034697,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.841223244389105,
+            "high": 0.9021599364178343
+          },
+          "n": 300
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": 0.7637574284676295,
+        "cpk": 0.3785926714706078,
+        "cpk_confidence_interval": {
+          "low": 0.330182883204754,
+          "high": 0.42700245973646167
+        },
+        "sigma_to_spec": 1.1357780144118235,
+        "sigma_to_spec_confidence_interval": {
+          "low": 0.9905486496142619,
+          "high": 1.281007379209385
+        },
+        "limiting_side": "upper"
+      },
+      "sample_size": {
+        "n": 300,
+        "observed_ci_halfwidth": 0.042695382292870954,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 5076,
+        "required_n_for_target": null,
+        "verdict": "insufficient",
+        "method": "normal-approximation",
+        "variance_reduced": null
+      },
+      "negative_control": {
+        "description": "ladder segment XR2 L=88 (was 94.073), tt_mm mismatch MC, same seed/N",
+        "n": 300,
+        "errored": 0,
+        "failed_unmeasurable": 0,
+        "censored": 0,
+        "yield": {
+          "empirical": {
+            "method": "clopper-pearson",
+            "estimate": 0.07333333333333333,
+            "confidence": 0.95,
+            "confidence_interval": {
+              "low": 0.04652566438478538,
+              "high": 0.10892446451689636
+            },
+            "n": 300
+          },
+          "normal": {
+            "method": "normal-delta",
+            "estimate": 0.07040502286099308,
+            "confidence": 0.95,
+            "confidence_interval": {
+              "low": 0.04837108392800715,
+              "high": 0.09243896179397901
+            },
+            "n": 300
+          },
+          "variance_reduced": null
+        },
+        "nominal_empirical_estimate": 0.8433333333333334,
+        "degradation_detected": true,
+        "verdict": "detected"
+      },
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "sigma_target": {
+        "k": 3.0,
+        "sigma_to_spec": 1.1357780144118235,
+        "lower_bound": 0.9905486496142619,
+        "gate": "lower_bound",
+        "met": false
+      },
+      "converged_n": {
+        "n_requested": 300,
+        "n_converged": 300,
+        "min_converged_samples": 300,
+        "verdict": "sufficient"
+      },
+      "status": "fail",
+      "warnings": [
+        "measurement 'vtrip_l0_baseline_tt_mm': N = 300 resolves the yield only to +/-0.0427 at 95% confidence; 5076 samples are needed for the requested +/-0.01",
+        "measurement 'vtrip_l0_baseline_tt_mm': sigma_to_spec lower bound 0.9905 is below target_sigma 3"
+      ]
+    },
+    {
+      "name": "vtrip_l0_wide_tt_mm",
+      "unit": "V",
+      "n": 300,
+      "errored": 0,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "min": 1.701,
+        "max": 1.755,
+        "target_sigma": 3.0,
+        "min_converged_samples": 300
+      },
+      "source_corners": [],
+      "distribution": {
+        "model": "normal",
+        "mean": 1.7405930333333344,
+        "stddev": 0.00823690624854868,
+        "min": 1.71715,
+        "max": 1.75838,
+        "median": 1.7406350000000002,
+        "skewness": -0.17177773201732774,
+        "excess_kurtosis": -0.3596411160264168,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.555900943822489,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "consistent"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 0.9766666666666667,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.9525174349702192,
+            "high": 0.990568497938205
+          },
+          "n": 300
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 0.9598602037495586,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.9443062790291135,
+            "high": 0.9754141284700037
+          },
+          "n": 300
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": 1.0926432483780844,
+        "cpk": 0.5830249947385278,
+        "cpk_confidence_interval": {
+          "low": 0.5229721536655212,
+          "high": 0.6430778358115343
+        },
+        "sigma_to_spec": 1.7490749842155833,
+        "sigma_to_spec_confidence_interval": {
+          "low": 1.5689164609965636,
+          "high": 1.929233507434603
+        },
+        "limiting_side": "upper"
+      },
+      "sample_size": {
+        "n": 300,
+        "observed_ci_halfwidth": 0.019025531483992886,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 876,
+        "required_n_for_target": null,
+        "verdict": "insufficient",
+        "method": "normal-approximation",
+        "variance_reduced": null
+      },
+      "negative_control": {
+        "description": "ladder segment XR2 L=88 (was 94.073), tt_mm mismatch MC, same seed/N",
+        "n": 300,
+        "errored": 0,
+        "failed_unmeasurable": 0,
+        "censored": 0,
+        "yield": {
+          "empirical": {
+            "method": "clopper-pearson",
+            "estimate": 0.03333333333333333,
+            "confidence": 0.95,
+            "confidence_interval": {
+              "low": 0.016098167562620162,
+              "high": 0.060445322201263474
+            },
+            "n": 300
+          },
+          "normal": {
+            "method": "normal-delta",
+            "estimate": 0.0236390932968494,
+            "confidence": 0.95,
+            "confidence_interval": {
+              "low": 0.012768949234820397,
+              "high": 0.0345092373588784
+            },
+            "n": 300
+          },
+          "variance_reduced": null
+        },
+        "nominal_empirical_estimate": 0.9766666666666667,
+        "degradation_detected": true,
+        "verdict": "detected"
+      },
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "sigma_target": {
+        "k": 3.0,
+        "sigma_to_spec": 1.7490749842155833,
+        "lower_bound": 1.5689164609965636,
+        "gate": "lower_bound",
+        "met": false
+      },
+      "converged_n": {
+        "n_requested": 300,
+        "n_converged": 300,
+        "min_converged_samples": 300,
+        "verdict": "sufficient"
+      },
+      "status": "fail",
+      "warnings": [
+        "measurement 'vtrip_l0_wide_tt_mm': N = 300 resolves the yield only to +/-0.0190 at 95% confidence; 876 samples are needed for the requested +/-0.01",
+        "measurement 'vtrip_l0_wide_tt_mm': sigma_to_spec lower bound 1.5689 is below target_sigma 3"
+      ]
+    }
+  ],
+  "warnings": []
+}

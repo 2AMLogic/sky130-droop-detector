@@ -1,0 +1,31 @@
+samples: samples.json
+limits: limits.json
+source: sample-set  samples_analyzed: 600
+confidence: 0.95  target_ci_halfwidth: 0.01
+status: fail  measurements: 2
+
+vtrip_l0_baseline_tt_mm [V]  status: fail  N: 300
+  limits: min(>=)=1.701 max(<=)=1.755 target_yield=-
+  fit (normal): mean=1.74162 stddev=0.0117838 normality=consistent
+  yield (empirical, clopper-pearson): 0.843333 [0.797169, 0.882560] at 95%, N=300
+  yield (normal, normal-delta): 0.871692 [0.841223, 0.902160] at 95%, N=300
+  capability: cp=0.7638 cpk=0.3786 [0.3302, 0.4270] sigma_to_spec=1.1358 limiting=upper
+  sigma target: k=3 sigma_to_spec=1.1358 lower_bound=0.9905 -> NOT met
+  converged N: 300 of 300 requested (min 300) -> sufficient
+  sample size: insufficient (N=300, required>=5076, observed +/-0.042695 vs target +/-0.01)
+  negative control (ladder segment XR2 L=88 (was 94.073), tt_mm mismatch MC, same seed/N): detected -- yield 0.073333 [0.046526, 0.108924] vs nominal 0.843333, N=300
+  warning: measurement 'vtrip_l0_baseline_tt_mm': N = 300 resolves the yield only to +/-0.0427 at 95% confidence; 5076 samples are needed for the requested +/-0.01
+  warning: measurement 'vtrip_l0_baseline_tt_mm': sigma_to_spec lower bound 0.9905 is below target_sigma 3
+
+vtrip_l0_wide_tt_mm [V]  status: fail  N: 300
+  limits: min(>=)=1.701 max(<=)=1.755 target_yield=-
+  fit (normal): mean=1.74059 stddev=0.00823691 normality=consistent
+  yield (empirical, clopper-pearson): 0.976667 [0.952517, 0.990568] at 95%, N=300
+  yield (normal, normal-delta): 0.959860 [0.944306, 0.975414] at 95%, N=300
+  capability: cp=1.0926 cpk=0.5830 [0.5230, 0.6431] sigma_to_spec=1.7491 limiting=upper
+  sigma target: k=3 sigma_to_spec=1.7491 lower_bound=1.5689 -> NOT met
+  converged N: 300 of 300 requested (min 300) -> sufficient
+  sample size: insufficient (N=300, required>=876, observed +/-0.019026 vs target +/-0.01)
+  negative control (ladder segment XR2 L=88 (was 94.073), tt_mm mismatch MC, same seed/N): detected -- yield 0.033333 [0.016098, 0.060445] vs nominal 0.976667, N=300
+  warning: measurement 'vtrip_l0_wide_tt_mm': N = 300 resolves the yield only to +/-0.0190 at 95% confidence; 876 samples are needed for the requested +/-0.01
+  warning: measurement 'vtrip_l0_wide_tt_mm': sigma_to_spec lower bound 1.5689 is below target_sigma 3
