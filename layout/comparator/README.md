@@ -1,7 +1,7 @@
 # comparator layout (sky130A)
 
 Block layout of `design/comparator.spice` (`subckt comparator`, ports `vmon vth vdd33 gnd flag`),
-issue #213, part of #30. Layout evidence is from `klt drc` / `klt lvs`; nothing here is a simulated figure.
+issue #213, part of #30. Layout evidence is from `klt drc` / `klt lvs` / `klt extract`; nothing here is a simulated figure.
 
 ## Files
 
@@ -12,6 +12,7 @@ issue #213, part of #30. Layout evidence is from `klt drc` / `klt lvs`; nothing 
 | `drc.report.json` | `klt drc` report (`--deck sky130 --pdk sky130A --top comparator`), `status: clean` |
 | `lvs.json` | `klt lvs` request (inline extraction vs `design/comparator.spice`) |
 | `lvs.report.json` | `klt lvs` report, `status: match` (regenerated 2026-12-24 with the pair at W=16; see Results) |
+| `extract.report.json` | `klt extract` census (`--deck sky130 --top comparator --no-netlist`), `status: extracted`; source of the extract-hygiene counts (Results) |
 
 ## Reproduce
 
@@ -26,9 +27,16 @@ python3 -I layout/check_ports.py comparator
 klt drc layout/comparator/comparator.gds --deck sky130 --pdk sky130A --top comparator \
     --format json -o layout/comparator/drc.report.json
 klt lvs layout/comparator/lvs.json --format json -o layout/comparator/lvs.report.json
+klt extract layout/comparator/comparator.gds --deck sky130 --top comparator --no-netlist \
+    --format json > layout/comparator/extract.report.json
 klt drc --check layout/comparator/drc.report.json --rerun
 klt lvs --check layout/comparator/lvs.report.json --rerun
+klt extract --check layout/comparator/extract.report.json --rerun
 ```
+
+The extract report is taken from stdout because `--no-netlist` (which keeps a `comparator.spice` out of the tree) refuses
+`-o`. Leave `--pdk` off it: with `--pdk`, `--check --rerun` reports `drifted` on an unchanged report
+(2AMLogic/klayout-tools#10892).
 
 Geometry digest of the committed GDS (`klt 0.9.3.dev6657+g1383e8136faf`, `sky130A` open_pdks `f6eeac7d`):
 `sha256:bd92bc3d0225ca18f88aaf591db770085621ee08c30661f40ff4514050c43b81` (bbox `47.76 x 84.04 µm`).
@@ -80,8 +88,14 @@ as CLI flags on `generate.py`. Placement and routing are derived dynamically fro
   `body_verification: verified`, `power_connectivity: unchecked` (subckt-call reference carries explicit `vdd33`/`gnd`
   pins that participate in the ordinary compare); `klt lvs --check layout/comparator/lvs.report.json --rerun`
   exits 0 (`match`).
-- **Extract hygiene**: 10 dummy MOSFETs cleanly dropped via the deck's dummy marker, 0 unbiased PMOS bodies, 0
-  single-terminal nets, 0 dead metal shapes.
+- **Extract hygiene** (`extract.report.json`, from `klt extract layout/comparator/comparator.gds --deck sky130 --top
+  comparator --no-netlist --format json` with klt `0.10.11.dev996+gb83f9a0a2bd5`, KLayout 0.30.14, a newer klt than the
+  LVS report's; `klt extract --check layout/comparator/extract.report.json --rerun` exits 0 (`match`)): 10 dummy MOSFETs
+  cleanly dropped via the deck's dummy marker (`dummy_devices_dropped`, the 4 + 4 + 2 flanking units of `xm34_diff`,
+  `xm56_load` and `xm12_tail`), 0 unbiased PMOS bodies (`unbiased_pmos_body_nets` is empty), 0 single-terminal nets
+  (`single_terminal_nets` is empty), 0 dead metal shapes (`dead_metal_summary`: 0 `clusters`, 0 `shapes`). The report's one
+  `warnings[]` entry is the same layer 95/20 `ignored_layers` disclosure `lvs.report.json` carries. These four counts are
+  not in `lvs.report.json`; `klt extract` is their producer.
 
 ## Not done / caveats
 
