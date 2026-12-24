@@ -11,6 +11,8 @@ triage role. Newest first.
 
 ### 2026-12-24
 
+- **PR #349**: docs(layout): back comparator extract-hygiene counts with a report
+- **Issue #348** (closed): layout/comparator/README.md: 'Extract hygiene' counts cite no committed report
 - **PR #347**: fix(layout): redraw the comparator pair at W=16 so LVS matches
 - **Issue #344** (closed): Layout: redraw the comparator input pair at W=16 so comparator and detector_top LVS match again
 - **PR #345**: test: record LVS mismatch and regrade signoff items 4 and 11
