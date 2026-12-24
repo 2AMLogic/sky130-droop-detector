@@ -11,6 +11,7 @@ triage role. Newest first.
 
 ### 2026-12-24
 
+- **PR #352**: chore(loom): resync installed Loom to v0.20.176
 - **PR #349**: docs(layout): back comparator extract-hygiene counts with a report
 - **Issue #348** (closed): layout/comparator/README.md: 'Extract hygiene' counts cite no committed report
 - **PR #347**: fix(layout): redraw the comparator pair at W=16 so LVS matches
