@@ -308,7 +308,11 @@ none; `tb_false_flag` still reports zero flags. The 2 ns change is a
 consequence of the same slower first stage and is reported, not graded.
 
 The layout was not touched: `layout/comparator` and `layout/detector_top`
-still draw the 4 um pair, so their LVS reports name superseded netlists.
+still draw the 4 um pair. Their LVS reports were re-run against this netlist on
+2026-12-24 (#342) and record `mismatch` with 8 errors each: the pair's `w_um`
+(4 drawn against 16 in the netlist) and the pins and nets around it that the
+comparer could not pair. T1 items 4 and 11 grade `unmet` on those reports
+until the pair is redrawn (#344).
 
 ### Records superseded by this sizing
 

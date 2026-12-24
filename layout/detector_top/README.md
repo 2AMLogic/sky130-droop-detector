@@ -12,10 +12,10 @@ discovers `layout/*/*.gds` and would otherwise read the assembly as a block.
 | File | What |
 | --- | --- |
 | `compose.json` | the `klt gen-compose` request: the four existing cells, their placement, connectivity, routing planes and waypoints, and the six signal-port labels (provenance of the GDS) |
-| `build.sh` | Rebuilds the assembly, records stats, cells and economy, and replays curated DRC and LVS. |
+| `build.sh` | Rebuilds the assembly, records stats, cells and economy, and replays curated DRC and LVS. It stops at `klt lvs` (exit 3) while the comparator's input pair is W=4 in layout and W=16 in the netlist. |
 | `refine.py` | drops the router's three inter-block net labels so the top cell's label set is exactly the eight ports (run under klt's own Python) |
 | `compose.report.json` | `klt gen-compose` response: per-block placement, derived ports (with the `flag_in` landing search), per-net routes |
-| `lvs.json` / `lvs.report.json` | `klt lvs` request (inline extraction vs `design/detector_top.spice`) and report |
+| `lvs.json` / `lvs.report.json` | `klt lvs` request (inline extraction vs `design/detector_top.spice`) and report, `status: mismatch` since the 2026-12-24 re-run (see Results) |
 | `drc.report.json` | `klt drc --deck sky130 --pdk sky130A --top detector_top`, `status: clean` |
 | `drc.native.report.json` | Native `sky130A_mr.drc` run on the same GDS: zero markers, status `coverage_unknown`. |
 | `measure_area.py` | Remeasures the DR-003 table from the GDS. Pass `--check` to check the table and stats report. |
@@ -47,6 +47,11 @@ python3 -I layout/test_refine.py                     # both refiners on syntheti
 klt extract layout/detector_top.gds --deck sky130 --top detector_top --top-cell-pins \
     -o /tmp/detector_top-extracted.spice             # eight pins, see below
 ```
+
+Until the comparator input pair is redrawn, `build.sh` stops at its `klt lvs` step
+(exit 3, a mismatch). The committed `lvs.report.json` is that step run on its own from
+the repository root with the same environment:
+`klt lvs layout/detector_top/lvs.json --format json -o layout/detector_top/lvs.report.json`.
 
 The committed GDS reproduced byte for byte in a separate checkout on that toolchain.
 The compose and curated DRC reports also record local PDK installation metadata.
@@ -110,18 +115,27 @@ eight pins, the schematic's port set.
   The deck reads the high-voltage marker for one DRC rule, `nwell.enclosed.hvi.1`.
   Other checks inside hvi use general-case thresholds.
   [T1 item 3](../../README.md#t1-evidence) cites this report and lists its coverage limits.
-- **LVS**: `match`, 0 errors, 66/66 devices, 39/39 nets, 8/8 pins;
+- **LVS**: `mismatch`, 8 errors, against the committed `design/detector_top.spice`
+  (re-run 2026-12-24 with the producer above); 64/66 devices, 33/39 nets, 8/8 pins;
   `body_verification: verified` (54 inspected, 0 findings); `power_connectivity:
   unchecked`, the `subckt-call` form's recorded reason (its power pins take part in the
-  ordinary compare). `klt lvs --check lvs.report.json --rerun` exits 0 (`match`).
+  ordinary compare). `klt lvs --check lvs.report.json --rerun` exits 0 and prints
+  `status: match`, which there means the rerun reproduces the recorded `mismatch`.
+  Two errors are the comparator input pair that this netlist inlines: `CMP_3`/`CMP_4`
+  (`XM3`/`XM4`) are drawn at `W=4` in `layout/comparator` and the netlist says `W=16`
+  (#167). The other six follow from it: the anchored pins `GND` and `VMON` and the
+  nets `CMP_TL`, `CMP_D1`, `CMP_O1` and `VTH` could not be paired around the
+  mismatched devices. T1 items 4 and 11 grade `unmet` on this report until the pair
+  is redrawn (#344); `tests/test_detector_top_layout.py` carries the mismatch as a
+  dated exception bound to the GDS and netlist hashes.
   The request is the union of the four blocks' strictness: `anchor_top_level_pins`,
   `strict_top_level_pin_count`, `combine_devices`, `compare_mos_flavour`, resistor L/W and
   MIM A/P compared at a 0.04 % tolerance, plus `flatten_reference` because the schematic
   nests four subcircuits and `klt extract` is flat. Nothing is ignored, waived or hinted.
-  The 15 `mismatches[]` entries are all `severity: warning` disclosures of the same kinds
-  the block reports carry: the reference's five circuits flattened into one, three
-  threshold-reference resistor lengths within tolerance (largest 2 nm), placeholder R and C
-  values, base-class notes and the eight anchored pins.
+  The 23 `mismatches[]` entries are the 8 errors and the same 15 `severity: warning`
+  disclosures the block reports carry: the reference's five circuits flattened into one,
+  three threshold-reference resistor lengths within tolerance (largest 2 nm), placeholder
+  R and C values, base-class notes and the eight anchored pins.
 - **Native DRC.** From the repository root, `layout/drc-native-mr.sh detector_top`
   runs the installed `sky130A_mr.drc` with FEOL, BEOL and off-grid checks under
   standalone KLayout 0.30.12. It exits 4 (`coverage_unknown`) and records zero

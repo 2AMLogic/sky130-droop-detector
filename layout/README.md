@@ -16,11 +16,11 @@ per-block evidence and the top-level assembly that cites it.
 
 | block | directory | state |
 | --- | --- | --- |
-| `comparator` | [`comparator/`](comparator/) | Curated DRC `clean`, strict LVS `match`. |
+| `comparator` | [`comparator/`](comparator/) | Curated DRC `clean`. LVS `mismatch` against the committed netlist: the input pair is drawn at W=4 and the netlist says W=16 (#167). |
 | `glitch_filter` | [`glitch_filter/`](glitch_filter/) | Curated DRC `clean`, strict LVS `match`. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). |
 | `flag_logic` | [`flag_logic/`](flag_logic/) | Curated DRC `clean`, LVS `match`. |
 | `threshold_ref` | [`threshold_ref/`](threshold_ref/) | Curated DRC `clean`, strict LVS `match` (#212). |
-| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 195.09 × 144.57 µm. |
+| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `mismatch` against `design/detector_top.spice` (it instantiates the comparator cell with the W=4 pair), eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 195.09 × 144.57 µm. |
 
 ## Shape of a block directory
 
@@ -92,9 +92,19 @@ ports of `design/detector_top.spice`. The stream is committed at
 `check_ports.py` discovers the four standalone blocks. The native DRC freshness
 check also covers the assembly. Its sources and reports are in `detector_top/`.
 
+Both `comparator` and `detector_top` LVS reports were re-run on 2026-12-24
+against the committed netlists and record `mismatch` with 8 errors each: the
+comparator input pair `XM3`/`XM4` is drawn at W=4, and #337 widened it to W=16
+in the netlist without redrawing the layout; #344 tracks the redraw. T1 items
+4 and 11 grade `unmet` on those reports. `tests/test_detector_top_layout.py`
+carries the assembly's mismatch as a dated exception bound to the GDS and
+netlist hashes.
+
 Install the [pinned layout producer](detector_top/README.md#reproduce), then run the
 build from the repository root. Exit 0 means every net routed, curated DRC was
-clean, LVS matched and both reports replayed successfully.
+clean, LVS matched and both reports replayed successfully. Until the pair is
+redrawn, `klt lvs` exits 3 at its step and `build.sh` stops there; the committed
+LVS report was produced by running that step on its own.
 
 ```sh
 layout/detector_top/build.sh
