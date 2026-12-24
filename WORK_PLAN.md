@@ -4,7 +4,7 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-23T23:52:42Z (snapshot; compare against live labels)_
+_Generated: 2026-12-24T01:35:17Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -27,13 +27,13 @@ _None._
 - **#166**: Row 5 design revision: cut mismatch ≥27%, reduce corner spread, add supply compensation (fix the design, not the spec) *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin
-- **#342**: Signoff items 4 and 11 grade "met" on a detector_top LVS report that describes a superseded netlist
+- **#344**: Layout: redraw the comparator input pair at W=16 so comparator and detector_top LVS match again
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#225**: Run the item-9 cold start for the reference-droop validation fix
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -45,7 +45,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#225**: Run the item-9 cold start for the reference-droop validation fix
+- **#344**: Layout: redraw the comparator input pair at W=16 so comparator and detector_top LVS match again
 
 ## PRs Awaiting Review
 
@@ -69,6 +69,7 @@ Issues carrying `loom:curated`.
 - **#225**: Run the item-9 cold start for the reference-droop validation fix *(curated)*
 - **#228**: Re-attest the filter sweep fix on a batch submit host *(curated)* *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)*
+- **#344**: Layout: redraw the comparator input pair at W=16 so comparator and detector_top LVS match again *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -85,12 +86,12 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 7 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 6 |
+| Curated | 7 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
