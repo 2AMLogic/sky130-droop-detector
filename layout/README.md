@@ -16,11 +16,11 @@ per-block evidence and the top-level assembly that cites it.
 
 | block | directory | state |
 | --- | --- | --- |
-| `comparator` | [`comparator/`](comparator/) | Curated DRC `clean`. LVS `mismatch` against the committed netlist: the input pair is drawn at W=4 and the netlist says W=16 (#167). |
+| `comparator` | [`comparator/`](comparator/) | Curated DRC `clean`, strict LVS `match` (input pair redrawn at W=16, #344). |
 | `glitch_filter` | [`glitch_filter/`](glitch_filter/) | Curated DRC `clean`, strict LVS `match`. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). |
 | `flag_logic` | [`flag_logic/`](flag_logic/) | Curated DRC `clean`, LVS `match`. |
 | `threshold_ref` | [`threshold_ref/`](threshold_ref/) | Curated DRC `clean`, strict LVS `match` (#212). |
-| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `mismatch` against `design/detector_top.spice` (it instantiates the comparator cell with the W=4 pair), eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 195.09 × 144.57 µm. |
+| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 195.09 × 156.54 µm. |
 
 ## Shape of a block directory
 
@@ -92,19 +92,15 @@ ports of `design/detector_top.spice`. The stream is committed at
 `check_ports.py` discovers the four standalone blocks. The native DRC freshness
 check also covers the assembly. Its sources and reports are in `detector_top/`.
 
-Both `comparator` and `detector_top` LVS reports were re-run on 2026-12-24
-against the committed netlists and record `mismatch` with 8 errors each: the
-comparator input pair `XM3`/`XM4` is drawn at W=4, and #337 widened it to W=16
-in the netlist without redrawing the layout; #344 tracks the redraw. T1 items
-4 and 11 grade `unmet` on those reports. `tests/test_detector_top_layout.py`
-carries the assembly's mismatch as a dated exception bound to the GDS and
-netlist hashes.
+The comparator input pair `XM3`/`XM4` is drawn at the netlist's W=16 since
+2026-12-24 (#344; #337 had widened it in `design/comparator.spice` without
+redrawing the layout, which #342 recorded as an LVS `mismatch`). Both the
+`comparator` and the `detector_top` LVS reports record `match` with 0 errors
+against the committed netlists, and T1 items 4 and 11 grade `met` on them.
 
 Install the [pinned layout producer](detector_top/README.md#reproduce), then run the
 build from the repository root. Exit 0 means every net routed, curated DRC was
-clean, LVS matched and both reports replayed successfully. Until the pair is
-redrawn, `klt lvs` exits 3 at its step and `build.sh` stops there; the committed
-LVS report was produced by running that step on its own.
+clean, LVS matched and both reports replayed successfully.
 
 ```sh
 layout/detector_top/build.sh
@@ -116,13 +112,13 @@ layout/detector_top/build.sh
   (`.github/klt-version`, `0.8.0`) is separate: it grades the item-2
   attestation of this stream, it did not produce it.
 - **SHA-256** of `layout/detector_top.gds`:
-  `db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900`
-  (the hash `manifests/sky130-droop-detector.json` pins for item 2).
+  `b43936a10d70c2d0231efa1d4d7d08ae27bdadcc1971f9ccb645d7a240bb8d8a`
+  (the hash `manifests/sky130-droop-detector.json` pins for items 2, 3, 4 and 11).
 - **Geometry digest** (`klt stats --geometry-digest`, committed in
   `detector_top/stats.report.json`):
-  `sha256:ae7eb8c5c478c55bad6b501db207faf4de9e53782773b564bb71d4b6ba986a1b`.
-- **Bounding box** measured on the layout spans x 1.35 … 196.44 µm and y 0 … 144.57 µm, giving
-  195.09 × 144.57 µm = 28,204.16 µm²; the spec row 12 figure recorded in
+  `sha256:28fe86b4836d4313625a57828cf10ec2f6807932339d01720ee9b2e427c939f0`.
+- **Bounding box** measured on the layout spans x 1.35 … 196.44 µm and y 0 … 156.54 µm, giving
+  195.09 × 156.54 µm = 30,539.39 µm²; the spec row 12 figure recorded in
   [`DR-003`](../spec/decision-records/DR-003-detector-area.md).
 - The original router reported `routed: true` when a via ladder's intermediate
   pad merged with another net inside its own block. The pinned producer rejects

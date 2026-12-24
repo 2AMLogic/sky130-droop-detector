@@ -13,7 +13,7 @@
     "x0": 4.0,
     "y0": 0.0,
     "x1": 196.44,
-    "y1": 144.57
+    "y1": 156.54000000000002
   },
   "ports": [
     {
@@ -24,7 +24,7 @@
         "datatype": 20
       },
       "x_um": 27.880000000000003,
-      "y_um": 88.78,
+      "y_um": 100.78,
       "width_um": null,
       "direction_deg": null,
       "block": "cmp",
@@ -321,7 +321,7 @@
       "generator": null,
       "cell_name": "comparator",
       "source_path": "../comparator/comparator.gds",
-      "source_digest": "sha256:218f2e5619d139436b628936f54731bee84262ad5a2a13635d450621e2d78561",
+      "source_digest": "sha256:bd92bc3d0225ca18f88aaf591db770085621ee08c30661f40ff4514050c43b81",
       "offset_um": {
         "x": 5.4,
         "y": 72.67
@@ -330,7 +330,7 @@
         "x0": 4.0,
         "y0": 72.5,
         "x1": 51.76,
-        "y1": 144.54000000000002
+        "y1": 156.54000000000002
       },
       "orientation": "none",
       "placed_cell_name": "comparator",
@@ -340,7 +340,7 @@
           "name": "vmon",
           "label_um": {
             "x": 22.48,
-            "y": 16.11
+            "y": 28.11
           },
           "layer": {
             "layer": 68,
@@ -349,14 +349,14 @@
           "landing": null,
           "label_composed_um": {
             "x": 27.880000000000003,
-            "y": 88.78
+            "y": 100.78
           }
         },
         {
           "name": "vth",
           "label_um": {
             "x": 22.48,
-            "y": 15.47
+            "y": 27.47
           },
           "layer": {
             "layer": 68,
@@ -365,14 +365,14 @@
           "landing": null,
           "label_composed_um": {
             "x": 27.880000000000003,
-            "y": 88.14
+            "y": 100.14
           }
         },
         {
           "name": "vdd33",
           "label_um": {
             "x": 22.48,
-            "y": 19.51
+            "y": 31.51
           },
           "layer": {
             "layer": 68,
@@ -381,14 +381,14 @@
           "landing": null,
           "label_composed_um": {
             "x": 27.880000000000003,
-            "y": 92.18
+            "y": 104.18
           }
         },
         {
           "name": "gnd",
           "label_um": {
             "x": 22.48,
-            "y": 13.35
+            "y": 25.35
           },
           "layer": {
             "layer": 68,
@@ -397,14 +397,14 @@
           "landing": null,
           "label_composed_um": {
             "x": 27.880000000000003,
-            "y": 86.02
+            "y": 98.02000000000001
           }
         },
         {
           "name": "flag",
           "label_um": {
             "x": 22.48,
-            "y": 18.67
+            "y": 30.67
           },
           "layer": {
             "layer": 68,
@@ -413,7 +413,7 @@
           "landing": null,
           "label_composed_um": {
             "x": 27.880000000000003,
-            "y": 91.34
+            "y": 103.34
           }
         }
       ]
@@ -504,7 +504,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 106.54500000000002,
+      "route_length_um": 118.54500000000002,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -520,7 +520,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 106.54500000000002,
+          "route_length_um": 118.54500000000002,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -540,7 +540,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 42.22,
+      "route_length_um": 54.22,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -556,7 +556,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 42.22,
+          "route_length_um": 54.22,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -636,7 +636,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 44.480000000000004,
+          "route_length_um": 56.480000000000004,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -670,7 +670,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 49.23,
+          "route_length_um": 37.23,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -698,7 +698,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 146.13500000000002,
+      "route_length_um": 146.13500000000005,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -714,7 +714,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 34.64500000000001,
+          "route_length_um": 46.64500000000002,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -748,7 +748,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 49.629999999999995,
+          "route_length_um": 37.63000000000001,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -814,7 +814,7 @@
         "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
         "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
         "via": "artifact-broker",
-        "synced": "2026-11-23T06:48:26Z"
+        "synced": "2026-11-23T07:17:37Z"
       },
       "store_layout": "manager_family"
     },

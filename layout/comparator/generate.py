@@ -100,7 +100,7 @@ class ComparatorSizing:
     """Parameterized device dimensions mirroring design/comparator.spice."""
 
     # XM3 / XM4 NMOS differential input pair (2x2 common-centroid cross-quad)
-    diff_w_um: float = 4.0
+    diff_w_um: float = 16.0
     diff_l_um: float = 0.5
     diff_splits: int = 2
 

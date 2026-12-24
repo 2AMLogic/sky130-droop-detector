@@ -307,12 +307,11 @@ level and the 2 ns stretch, which only l0 reached before, is now reached by
 none; `tb_false_flag` still reports zero flags. The 2 ns change is a
 consequence of the same slower first stage and is reported, not graded.
 
-The layout was not touched: `layout/comparator` and `layout/detector_top`
-still draw the 4 um pair. Their LVS reports were re-run against this netlist on
-2026-12-24 (#342) and record `mismatch` with 8 errors each: the pair's `w_um`
-(4 drawn against 16 in the netlist) and the pins and nets around it that the
-comparer could not pair. T1 items 4 and 11 grade `unmet` on those reports
-until the pair is redrawn (#344).
+The resize did not touch the layout: `layout/comparator` and `layout/detector_top`
+kept the 4 um pair, and their LVS reports, re-run against this netlist on
+2026-12-24 (#342), recorded `mismatch` with 8 errors each. The pair was redrawn
+at W=16 the same day (#344); both LVS reports now record `match` with 0 errors
+against this netlist, and T1 items 4 and 11 grade `met`.
 
 ### Records superseded by this sizing
 
