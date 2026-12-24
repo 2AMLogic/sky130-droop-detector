@@ -6,6 +6,8 @@
 - **Author**: Builder agent, per #214 (part of #30, the layout epic).
 - **Closes**: the deferral that [DR-001](DR-001-target-spec-ratification.md) records for
   `spec/target-spec.md` row 12 (Area). **No number is changed and no bound is set.**
+- **Revised**: 2026-12-24, re-measured on the stream that redraws the comparator input
+  pair at W=16 (#344). The decision is unchanged; see [Revisions](#revisions).
 
 ## Context
 
@@ -29,13 +31,13 @@ extraction. Its width times height includes the space between blocks and the out
 | Quantity | Layout measurement |
 | --- | --- |
 | Definition | DR-003 v1. Measure recursive geometry in `detector_top` on all layers and datatypes, including markers. Exclude text. Use integer DBU (0.001 µm). |
-| Bounding box (µm) | x 1.350 … 196.440, y 0.000 … 144.570 |
-| Width × height | 195.09 µm × 144.57 µm |
-| **Row 12 bounding-box area** | **28,204.16 µm²** |
-| Drawn area, summed over instances and layers (`total.area_um2`) | 32,676.14 µm² |
-| Drawn area, merged within each layer (`total.merged_area_um2`) | 32,146.43 µm² |
-| Drawn area / bounding-box area (`total.density`) | 1.159 |
-| Stream SHA-256 (`layout/detector_top.gds`) | `db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900` |
+| Bounding box (µm) | x 1.350 … 196.440, y 0.000 … 156.540 |
+| Width × height | 195.09 µm × 156.54 µm |
+| **Row 12 bounding-box area** | **30,539.39 µm²** |
+| Drawn area, summed over instances and layers (`total.area_um2`) | 33,048.02 µm² |
+| Drawn area, merged within each layer (`total.merged_area_um2`) | 32,518.31 µm² |
+| Drawn area / bounding-box area (`total.density`) | 1.082 |
+| Stream SHA-256 (`layout/detector_top.gds`) | `b43936a10d70c2d0231efa1d4d7d08ae27bdadcc1971f9ccb645d7a240bb8d8a` |
 
 The bounding box corresponds to `bbox_um` in `layout/detector_top/stats.report.json`.
 The drawn-area readings sum the physical area of each shape at each placement.
@@ -44,8 +46,10 @@ on each layer first. Both add overlapping layers separately, so both can exceed
 the area of the bounding rectangle.
 
 **Placement clearance.** The left edge is a met3 route, the right edge is the
-resistor implant marker (urpm), and the upper edge is the high-voltage marker
-(hvi). The nwell ends 0.40 µm inside that upper edge. The rectangle gives a
+resistor implant marker (urpm), and the upper edge is the comparator's bias
+resistor in three implant markers (urpm, psdm and nsdm). The highest
+high-voltage marker (hvi) ends 11.97 µm inside that upper edge, and the
+highest nwell ends 12.37 µm inside it. The rectangle gives a
 lower bound for integration. The integrator must determine legal spacing to
 adjacent geometry, guard rings and keepouts, then verify the placed assembly.
 A comparison with another detector would require a macro footprint measured
@@ -54,10 +58,11 @@ The curated DRC deck models only one hvi-dependent rule. The native
 `sky130A_mr.drc` deck (SHA-256
 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`)
 reports zero markers on this stream with status `coverage_unknown`. The
-report ran on standalone KLayout 0.30.12 and records `klayout_version_mismatch`
-against the 0.30.13 that built the stream. It also warns
-`deck_globals_not_supplied` (`seal`, `thr`), which is benign here: an unsupplied
-`$seal` falls to `SEAL = true` and `$thr` only sets the thread count.
+report was re-run on the revised stream with standalone KLayout 0.30.12 and
+records `klayout_version_mismatch` against the 0.30.13 that built the stream.
+It also warns `deck_globals_not_supplied` (`seal`, `thr`), which is benign
+here: an unsupplied `$seal` falls to `SEAL = true` and `$thr` only sets the
+thread count.
 Issue #280 cleared its previous capacitor-spacing marker in `glitch_filter`.
 [Curated DRC](../../layout/detector_top/drc.report.json) · [Native DRC](../../layout/detector_top/drc.native.report.json)
 
@@ -68,19 +73,20 @@ The compose report gives the following placed block footprints.
 | --- | --- | ---: |
 | `threshold_ref` (#212) | 114.21 × 51.59 | 5,892.09 |
 | `glitch_filter` (#210) | 44.745 × 16.435 | 735.38 |
-| `comparator` (#213) | 47.76 × 72.04 | 3,440.63 |
+| `comparator` (#213) | 47.76 × 84.04 | 4,013.75 |
 | `flag_logic` (#211) | 141.68 × 89.97 | 12,746.95 |
-| Sum of the four footprints | | 22,815.06 |
+| Sum of the four footprints | | 23,388.18 |
 
-The final rectangle exceeds the sum of those four footprints by 5,389.10 µm².
-Of this difference, 383.11 µm² lies west of the compose placement extent
+The final rectangle exceeds the sum of those four footprints by 7,151.21 µm².
+Of this difference, 414.83 µm² lies west of the compose placement extent
 (x = 4 µm) because routing reaches x = 1.35 µm. The difference includes
 space inside the placement and beside those routes.
 
 For an efficiency comparison on the same stream, `klt economy` unions drawn
-shapes across layers in plan view. It reports 32.1% utilization and 67.9%
-whitespace. Its grid identifies a 24.095 µm sparsely covered band along the
-bottom. Row 12 uses the whole bounding rectangle, including that band.
+shapes across layers in plan view. It reports 30.0% utilization and 70.0%
+whitespace. Its dead-margin walk identifies a 52.18 µm band along the bottom
+whose mean coverage stays below 20%. Row 12 uses the whole bounding rectangle,
+including that band.
 [Economy report](../../layout/detector_top/economy.report.json)
 
 ## What this record does not do
@@ -93,7 +99,7 @@ bottom. Row 12 uses the whole bounding rectangle, including that band.
   where the figure lives, and it supersedes only the deferral note, not the row.
 - **It relaxes nothing.** No fallback, target or stretch value anywhere moves.
 - **It makes no claim about the area being good.** The assembly is the first floorplan, not
-  an optimised one: `flag_logic` alone is 45 % of the bounding box because its two poly
+  an optimised one: `flag_logic` alone is 42 % of the bounding box because its two poly
   resistors are 1800 µm of 1.41 µm poly (`layout/flag_logic/README.md`), the comparator
   carries a 600 µm bias resistor, and the threshold reference a 367 µm resistor ladder.
 
@@ -106,7 +112,7 @@ in the table above. CI runs this test after installing its pinned klt package.
 
 The producer was klt `0.9.3.dev7177+g8ee58cfe8783` with KLayout Python
 `0.30.13`. The assembly used open_pdks `f6eeac7d` (sky130A). The geometry
-digest in the stats report is `sha256:ae7eb8c5c478c55bad6b501db207faf4de9e53782773b564bb71d4b6ba986a1b`.
+digest in the stats report is `sha256:28fe86b4836d4313625a57828cf10ec2f6807932339d01720ee9b2e427c939f0`.
 T1 item 2 records the build command and the byte hash from an independent
 regeneration. A future floorplan supersedes this record with a new decision.
 [Stats report](../../layout/detector_top/stats.report.json) · [Item 2 evidence](../../evidence/item2.json)
@@ -114,3 +120,15 @@ regeneration. A future floorplan supersedes this record with a new decision.
 The stats report lacks its own input-hash and tool-version envelope. The area
 check binds its measurements to the cited GDS. The upstream report includes a
 single-rectangle reproducer. [klayout-tools#8844](https://github.com/2AMLogic/klayout-tools/issues/8844)
+
+## Revisions
+
+- **2026-12-24 (#344).** Re-measured after `layout/comparator` redrew its input
+  pair `XM3`/`XM4` at W=16, the width `design/comparator.spice` has carried since
+  #167. The block grew from 47.76 × 72.04 µm to 47.76 × 84.04 µm. The placement
+  of all four blocks is unchanged; only the assembly's comparator-side routing
+  waypoints moved, with the block's pins. The bounding box grew in height from
+  144.57 µm to 156.54 µm, so the row 12 figure moved from 28,204.16 µm² to
+  30,539.39 µm² (+8.3 %), and the upper edge changed from the `flag_logic` hvi
+  marker to the comparator's resistor implants. The definition, the boundary
+  conventions and the absence of a bound are unchanged.

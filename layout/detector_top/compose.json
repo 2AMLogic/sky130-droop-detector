@@ -81,14 +81,14 @@
       "layer_role": "metal4",
       "width_um": 0.3,
       "pins": [{ "block": "ref", "port": "vth" }, { "block": "cmp", "port": "vth" }],
-      "waypoints_um": [[1.5, 11.88], [1.5, 88.14]]
+      "waypoints_um": [[1.5, 11.88], [1.5, 100.14]]
     },
     {
       "net": "flag",
       "layer_role": "metal4",
       "width_um": 0.3,
       "pins": [{ "block": "cmp", "port": "flag" }, { "block": "filt", "port": "flag_in" }],
-      "waypoints_um": [[29.2, 91.34], [29.2, 55.865]]
+      "waypoints_um": [[29.2, 103.34], [29.2, 55.865]]
     },
     {
       "net": "flag_f",
@@ -111,7 +111,7 @@
         {
           "from_pin": { "block": "cmp", "port": "vdd33" },
           "to_pin": { "block": "filt", "port": "vdd33" },
-          "waypoints_um": [[34.5, 92.18], [34.5, 58.685]]
+          "waypoints_um": [[34.5, 104.18], [34.5, 58.685]]
         },
         {
           "from_pin": { "block": "filt", "port": "vdd33" },
@@ -121,7 +121,7 @@
         {
           "from_pin": { "block": "cmp", "port": "vdd33" },
           "to_pin": { "block": "logic", "port": "vdd33" },
-          "waypoints_um": [[42.345, 92.18], [42.345, 110.0], [56.16, 110.0]]
+          "waypoints_um": [[42.345, 104.18], [42.345, 110.0], [56.16, 110.0]]
         }
       ]
     },
@@ -139,7 +139,7 @@
         {
           "from_pin": { "block": "cmp", "port": "gnd" },
           "to_pin": { "block": "filt", "port": "gnd" },
-          "waypoints_um": [[19.8, 86.02], [19.8, 68.135]]
+          "waypoints_um": [[19.8, 98.02], [19.8, 68.135]]
         },
         {
           "from_pin": { "block": "filt", "port": "gnd" },
@@ -149,7 +149,7 @@
         {
           "from_pin": { "block": "cmp", "port": "gnd" },
           "to_pin": { "block": "logic", "port": "gnd" },
-          "waypoints_um": [[49.0, 86.02], [49.0, 108.47]]
+          "waypoints_um": [[49.0, 98.02], [49.0, 108.47]]
         }
       ]
     }

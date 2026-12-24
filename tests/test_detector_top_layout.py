@@ -3,16 +3,16 @@ the DRC is clean, and that the LVS verdict is one the repository has on record.
 
 Both reports must name the committed GDS (provenance.input.content_hash). The DRC report
 must be `clean` with zero violations. The LVS report must be `match` with zero errors and
-eight matched pins, or exactly the mismatch recorded in LVS_EXCEPTION: the layout still
-draws the comparator input pair XM3/XM4 at W=4 while design/detector_top.spice says W=16
-(#337), and the redraw is not done. The exception is dated and bound to the sha256 of the
-committed GDS and of that netlist, so it stops applying as soon as either changes, and it
-holds the expected status and error findings, so no other defect can hide behind it: the
-two width errors are the pair itself, and the pin-anchoring and net-pairing errors are the
-comparer failing around them. It does not re-run the deck. Fails closed: a report that is
-neither a clean match nor that exact mismatch, a truncated mismatch list, and an exception
-still declared after LVS matches again (set LVS_EXCEPTION to None) are all failures. An
-optional argument supplies a scratch root with file contents for the same tracked inputs."""
+eight matched pins. LVS_EXCEPTION is None, as it has been since the comparator input pair
+was redrawn at W=16 to match design/detector_top.spice. Should a mismatch ever have to be
+carried instead, LVS_EXCEPTION records exactly that one: it is dated and bound to the
+sha256 of the committed GDS and of that netlist, so it stops applying as soon as either
+changes, and it holds the expected status and error findings, so no other defect can hide
+behind it. It does not re-run the deck. Fails closed: a report that is neither a clean
+match nor a declared exception's exact mismatch, a truncated mismatch list, and an
+exception still declared after LVS matches again (set LVS_EXCEPTION to None) are all
+failures. An optional argument supplies a scratch root with file contents for the same
+tracked inputs."""
 import hashlib
 import json
 import sys
@@ -35,28 +35,7 @@ LVS_MATCH = {
     "counts.pins.matched": 8,
 }
 
-LVS_EXCEPTION = {
-    "date": "2026-12-24",
-    "gds_sha256": "db4e5437b3cb501a601d64083af23930eadee439f7dc6a31f949e2c519cda900",
-    "netlist_sha256": "e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd",
-    "status": "mismatch",
-    "error_count": 8,
-    "category_error_counts": {
-        "device.property": 2,
-        "hints.rejected": 2,
-        "topology": 4,
-    },
-    "errors": [
-        ("device.property", "nfet__hvi", "CMP_3", "w_um", 4.0, 16.0, None),
-        ("device.property", "nfet__hvi", "CMP_4", "w_um", 4.0, 16.0, None),
-        ("hints.rejected", None, None, None, None, None, "GND"),
-        ("hints.rejected", None, None, None, None, None, "VMON"),
-        ("topology", None, None, None, None, None, "CMP_D1"),
-        ("topology", None, None, None, None, None, "CMP_O1"),
-        ("topology", None, None, None, None, None, "CMP_TL"),
-        ("topology", None, None, None, None, None, "VTH"),
-    ],
-}
+LVS_EXCEPTION = None
 
 reports = {
     "drc.report.json": {
