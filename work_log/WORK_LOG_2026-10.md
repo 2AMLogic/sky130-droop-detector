@@ -2,6 +2,11 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-24
+
+- **PR #24**: refactor(sim): generate rail-model point inputs from one template
+- **Issue #23** (closed): Simplify: generate the four netlist-form request/wrapper files in run.sh instead of committing copies
+
 ### 2026-10-23
 
 - **PR #20**: feat(sim): add rail-model check bench (envelope bounds + LDO netlist form)

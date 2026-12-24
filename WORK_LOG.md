@@ -9,6 +9,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #345**: test: record LVS mismatch and regrade signoff items 4 and 11
+- **Issue #342** (closed): Signoff items 4 and 11 grade "met" on a detector_top LVS report that describes a superseded netlist
+
 ### 2026-12-23
 
 - **PR #341**: test: bind LVS reports to the committed netlist hash
@@ -309,9 +314,4 @@ triage role. Newest first.
 
 - **PR #41**: feat: attest T1 item 10 (repo hygiene) and document bench reproduction
 - **Issue #28** (closed): T1 item 10 (repo hygiene): README reproduction for every bench, PDK-free checks in CI, --attest 10
-
-### 2026-10-24
-
-- **PR #24**: refactor(sim): generate rail-model point inputs from one template
-- **Issue #23** (closed): Simplify: generate the four netlist-form request/wrapper files in run.sh instead of committing copies
 
