@@ -8,8 +8,10 @@ AI agents driving [klayout-tools](https://github.com/2AMLogic/klayout-tools)
 and the open-source xschem + ngspice flow.
 
 **The specification is ratified (PR #8). All five schematic blocks have netlists
-and single-corner simulations. The assembled layout matches the top-level
-schematic in LVS. The curated `sky130` DRC deck reports zero violations for it.
+and single-corner simulations. The assembled layout does not match the top-level
+schematic in LVS: it still draws the comparator input pair at W=4, the width
+before PR #337 widened it to W=16. The curated `sky130` DRC deck reports zero
+violations for it.
 The native `sky130A_mr.drc` deck reports zero markers with status
 `coverage_unknown`.** The [native report](layout/detector_top/drc.native.report.json)
 records the deck SHA-256 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`.
@@ -212,17 +214,17 @@ The block manifest is
 [`manifests/sky130-droop-detector.json`](manifests/sky130-droop-detector.json)
 and the committed verdict of record is
 [`manifests/sky130-droop-detector.signoff.json`](manifests/sky130-droop-detector.signoff.json).
-The committed record grades **6 of 11 T1 items `met`**. The overall tier is
+The committed record grades **4 of 11 T1 items `met`**. The overall tier is
 still `null`.
 
-| T1 item | Input | Committed evidence |
-| --- | --- | --- |
-| 1 · Design sources | [Source inventory](attest/item1.json) | [Item 1](evidence/item1.json) |
-| 2 · Layout | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
-| 3 · DRC clean | [Detector GDS](layout/detector_top.gds) | [Top-level DRC report](layout/detector_top/drc.report.json) |
-| 4 · LVS clean | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
-| 10 · Repository hygiene | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
-| 11 · Power delivery (structural) | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
+| T1 item | Grade | Input | Committed evidence |
+| --- | --- | --- | --- |
+| 1 · Design sources | `met` | [Source inventory](attest/item1.json) | [Item 1](evidence/item1.json) |
+| 2 · Layout | `met` | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
+| 3 · DRC clean | `met` | [Detector GDS](layout/detector_top.gds) | [Top-level DRC report](layout/detector_top/drc.report.json) |
+| 4 · LVS clean | `unmet` (`check_failed`) | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
+| 10 · Repository hygiene | `met` | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
+| 11 · Power delivery (structural) | `unmet` (`lvs_did_not_pass`) | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
 
 Item 3's `clean` was measured inside one deck, so the claim states what that
 deck did and did not check. The report's input is the committed GDS, the same
@@ -287,19 +289,38 @@ The CI grader (the [pinned](.github/klt-version) klt) passes item 3 on
 `status: clean` alone. It reports the three lists and whether the GDS still
 hashes to the report's input, and refuses on neither.
 `tests/test_detector_top_layout.py` is the check that fails CI when a report
-no longer matches the committed GDS.
+no longer matches the committed GDS, or when the LVS report is neither `match`
+nor the one mismatch its dated exception names.
 
-KLayout 0.30.13 matched all 66 devices, 39 nets and 8 pins, with zero errors
-and no unrecognized devices. The request checks MOS flavour and poly-resistor
-length and width. The report lists 15 warnings, each explained in the
+KLayout 0.30.13 did not match the assembled layout to the committed netlist.
+`klt lvs` reports `mismatch` with 8 errors: 64 of 66 devices, 33 of 39 nets and
+8 of 8 pins matched. Two errors are the comparator input pair `XM3`/`XM4`,
+drawn at W=4 in `layout/comparator/comparator.gds` and widened to W=16 in
+`design/comparator.spice` by [#337](https://github.com/2AMLogic/sky130-droop-detector/pull/337),
+which left the layout out of scope; `detector_top` inlines that pair. The other
+six follow from it: the anchored pins `GND` and `VMON` and the nets `CMP_TL`,
+`CMP_D1`, `CMP_O1` and `VTH` could not be paired around the mismatched devices.
+The request checks MOS flavour and poly-resistor length and width. The report
+lists 15 warnings of the same kinds as before the re-run, each explained in the
 [layout results](layout/detector_top/README.md#results-klt-sky130-curated-deck).
+The standalone [comparator LVS report](layout/comparator/lvs.report.json) records
+the same pair error for the block alone, with the pins `GND`, `VMON` and `VTH`
+and the nets `TL`, `D1` and `O1` unpaired. Both were re-run on 2026-12-24
+against the committed netlists, so each report's `environment.reference_sha256`
+is the sha256 of the netlist it names; before that they described superseded
+netlists while still reading `match`. Redrawing the pair at W=16 is not done;
+[Issue #344](https://github.com/2AMLogic/sky130-droop-detector/issues/344)
+tracks it.
 
 The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
 LVS comparison, so the separate power-pin check reports
-`power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
+`power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4 too.
 For item 11, the ERC report finds one island each for `vdd33` and `gnd` and
 zero findings on the declared checks, including the well and substrate ties.
-Both reports identify the same assembled GDS.
+Both reports identify the same assembled GDS. Item 11 still grades `unmet`
+(`lvs_did_not_pass`): its LVS half is item 4's own report, and `klt signoff`
+renders that reason when the ERC supply evidence is complete and only the LVS
+half is missing.
 
 Item 9 grades `unmet`. Its [inventory](sim/inventory.json) still declares
 ngspice 46, and the [attestation](evidence/item9.json) omits the executing

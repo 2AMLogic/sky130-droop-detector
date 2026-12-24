@@ -56,7 +56,7 @@
   },
   "hints_applied": null,
   "constant_nets_applied": null,
-  "status": "match",
+  "status": "mismatch",
   "power_connectivity": {
     "status": "unchecked",
     "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
@@ -166,26 +166,32 @@
     }
   ],
   "mismatches_omitted": false,
-  "mismatch_count": 7,
-  "error_count": 0,
+  "mismatch_count": 15,
+  "error_count": 8,
   "category_counts": {
     "device.geometry_not_compared": 1,
     "device.parameter_excluded": 1,
     "device.placeholder_value": 1,
-    "topology": 3,
+    "device.property": 2,
+    "hints.rejected": 3,
+    "topology": 6,
     "topology.top_level_pins_anchored": 1
   },
-  "category_error_counts": {},
+  "category_error_counts": {
+    "device.property": 2,
+    "hints.rejected": 3,
+    "topology": 3
+  },
   "counts": {
     "nets": {
       "layout": 10,
       "reference": 10,
-      "matched": 10
+      "matched": 4
     },
     "devices": {
       "layout": 11,
       "reference": 11,
-      "matched": 11
+      "matched": 9
     },
     "pins": {
       "layout": 5,
@@ -231,7 +237,7 @@
     "engine_version": "0.30.13",
     "netgen_binary": null,
     "layout_sha256": "036a49eab3076c13ac84675bbe2bcd47e03c7a7342adc3fd1b0e8cbf4b2ea307",
-    "reference_sha256": "b3931a77967b6464319174863ba45b3e977b99c92cef2e8af551a9e00c4c01d0",
+    "reference_sha256": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",
     "extracted_netlist": null
   },
   "provenance": {
@@ -330,6 +336,208 @@
       "subcircuit": null
     },
     {
+      "category": "device.property",
+      "severity": "error",
+      "description": "matched device parameter 'w_um' differs",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "\\$35",
+        "reference": "3",
+        "class": "nfet__hvi"
+      },
+      "property": {
+        "name": "w_um",
+        "layout": 4.0,
+        "reference": 16.0
+      },
+      "details": {
+        "derived": [
+          {
+            "name": "as",
+            "layout": 1.68,
+            "reference": 0.0
+          },
+          {
+            "name": "ad",
+            "layout": 1.68,
+            "reference": 0.0
+          },
+          {
+            "name": "ps",
+            "layout": 9.68,
+            "reference": 0.0
+          },
+          {
+            "name": "pd",
+            "layout": 9.68,
+            "reference": 0.0
+          }
+        ]
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.property",
+      "severity": "error",
+      "description": "matched device parameter 'w_um' differs",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "\\$36",
+        "reference": "4",
+        "class": "nfet__hvi"
+      },
+      "property": {
+        "name": "w_um",
+        "layout": 4.0,
+        "reference": 16.0
+      },
+      "details": {
+        "derived": [
+          {
+            "name": "as",
+            "layout": 1.68,
+            "reference": 0.0
+          },
+          {
+            "name": "ad",
+            "layout": 1.68,
+            "reference": 0.0
+          },
+          {
+            "name": "ps",
+            "layout": 9.68,
+            "reference": 0.0
+          },
+          {
+            "name": "pd",
+            "layout": 9.68,
+            "reference": 0.0
+          }
+        ]
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'GND' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "gnd",
+        "layout_id": 9,
+        "reference": "GND",
+        "reference_id": 3
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "GND"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'VMON' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "vmon",
+        "layout_id": 1,
+        "reference": "VMON",
+        "reference_id": 0
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "VMON"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'VTH' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "vth",
+        "layout_id": 0,
+        "reference": "VTH",
+        "reference_id": 1
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "VTH"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "error",
+      "description": "nets were paired despite a name/identity conflict",
+      "side": "both",
+      "net": {
+        "layout": "\\$6",
+        "layout_id": 4,
+        "reference": "TL",
+        "reference_id": 6
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "error",
+      "description": "nets were paired despite a name/identity conflict",
+      "side": "both",
+      "net": {
+        "layout": "\\$7",
+        "layout_id": 5,
+        "reference": "D1",
+        "reference_id": 7
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "error",
+      "description": "nets were paired despite a name/identity conflict",
+      "side": "both",
+      "net": {
+        "layout": "\\$8",
+        "layout_id": 6,
+        "reference": "O1",
+        "reference_id": 8
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
       "category": "topology",
       "severity": "warning",
       "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'nfet'",
@@ -406,24 +614,10 @@
   ],
   "net_correspondence": [
     {
-      "layout": "\\$7",
-      "layout_id": 5,
-      "reference": "D1",
-      "reference_id": 7,
-      "pin": false
-    },
-    {
       "layout": "flag",
       "layout_id": 3,
       "reference": "FLAG",
       "reference_id": 4,
-      "pin": true
-    },
-    {
-      "layout": "gnd",
-      "layout_id": 9,
-      "reference": "GND",
-      "reference_id": 3,
       "pin": true
     },
     {
@@ -441,38 +635,10 @@
       "pin": false
     },
     {
-      "layout": "\\$8",
-      "layout_id": 6,
-      "reference": "O1",
-      "reference_id": 8,
-      "pin": false
-    },
-    {
-      "layout": "\\$6",
-      "layout_id": 4,
-      "reference": "TL",
-      "reference_id": 6,
-      "pin": false
-    },
-    {
       "layout": "vdd33",
       "layout_id": 8,
       "reference": "VDD33",
       "reference_id": 2,
-      "pin": true
-    },
-    {
-      "layout": "vmon",
-      "layout_id": 1,
-      "reference": "VMON",
-      "reference_id": 0,
-      "pin": true
-    },
-    {
-      "layout": "vth",
-      "layout_id": 0,
-      "reference": "VTH",
-      "reference_id": 1,
       "pin": true
     }
   ]
