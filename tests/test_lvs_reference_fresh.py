@@ -28,27 +28,7 @@ from pathlib import Path
 repo = Path(__file__).resolve().parent.parent
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 
-ALLOWANCES = (
-    {
-        "block": "comparator",
-        "recorded": "b3931a77967b6464319174863ba45b3e977b99c92cef2e8af551a9e00c4c01d0",
-        "current": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",
-        "date": "2026-12-23",
-        "reason": "#337 (6437c6e) widened the comparator input pair XM3/XM4 from W=4 to "
-                  "W=16 after this LVS run. Layout was out of scope there, so the report's "
-                  "match describes the superseded netlist until LVS is re-run.",
-    },
-    {
-        "block": "detector_top",
-        "recorded": "c6307eb13bb46c8c3d150dbf57605ec9716e35da9f6c8b69191695a79740ee93",
-        "current": "e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd",
-        "date": "2026-12-23",
-        "reason": "#337 (6437c6e) widened the comparator input pair that detector_top "
-                  "inlines (XM3/XM4, W=4 to W=16) after this LVS run. Layout was out of "
-                  "scope there, so the report's match describes the superseded netlist "
-                  "until LVS is re-run.",
-    },
-)
+ALLOWANCES = ()
 FIELDS = ("block", "recorded", "current", "date", "reason")
 
 
