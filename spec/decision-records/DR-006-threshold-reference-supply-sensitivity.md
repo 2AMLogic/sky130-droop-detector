@@ -182,15 +182,15 @@ detection at the other.
      resistor-biased core's current rises with the supply. All SIMULATED, tt / 27 °C, netlist
      `e033d5e3…`, `sim/tb_iq`, code 0:
 
-     | `VDD` | monitored rail 1.8 V (the bench) | monitored rail 1.9 V (probe) |
+     | `VDD` | monitored rail 1.8 V (the bench) | monitored rail 1.9 V (`RAIL_V=1.9`) |
      |---|---|---|
      | 2.97 V | 34.821 µA | not run |
      | 3.30 V | 46.738 µA | 44.223 µA |
      | 3.63 V | bench fails closed (flag asserted) | **55.646 µA** |
 
      Sources: `2026-12-25-tb_iq-tt-vsup{2p97,3p3}.txt`,
-     `…-vsup3p63-flag-not-idle.txt` and `…-rail1p9-probe.txt` in `sim/tb_iq/records/`. At
-     3.63 V all four codes read 52.19 to 55.65 µA in the probe: outside target, inside the
+     `…-vsup3p63-flag-not-idle.txt` and `…-rail1p9-vsup{3p3,3p63}.txt` in `sim/tb_iq/records/`. At
+     3.63 V all four codes read 52.19 to 55.65 µA with the rail at 1.9 V: outside target, inside the
      < 100 µA fallback. The probe is not row 11's operating point (the rail level moves the
      figure by about 2.5 µA at 3.3 V), but it is the only figure at this corner. So the
      compensated design **must read < 50 µA at every supply corner and must not cost more

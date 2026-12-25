@@ -1,8 +1,8 @@
 * tb_iq: quiescent supply current of design/detector_top.spice (spec row 11): each of the
 * four select codes ("levels enabled" = the reference, comparator, filter and flag logic
-* all biased), monitored rail at nominal 1.8 V, CLR pulsed once at 1-5 us to clear power-up sticky state then low, flag idle. One copy per code,
+* all biased), monitored rail at __RAIL_V__ V (nominal 1.8), CLR pulsed once at 1-5 us to clear power-up sticky state then low, flag idle. One copy per code,
 * each on its own 3.3 V supply source so each current is read separately. Corner,
-* temperature and supply are substituted by run.sh. Monitored rail = IDEAL DC SOURCE: a
+* temperature, supply and rail level are substituted by run.sh. Monitored rail = IDEAL DC SOURCE: a
 * quiescent figure, no rail waveform is needed.
 .lib "__PDK_LIB__" __PROC__
 .include "__NETLIST__"
@@ -10,7 +10,7 @@
 .param vsup=__VSUP__
 .option method=gear
 
-Vrail rail 0 1.8
+Vrail rail 0 __RAIL_V__
 Vlo lo 0 0
 Vhi hi 0 {vsup}
 Vclr clr 0 PWL(0 0 1u 0 1.1u {vsup} 5u {vsup} 5.1u 0)

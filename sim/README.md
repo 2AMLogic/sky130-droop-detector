@@ -131,7 +131,8 @@ evidence.
   `NEGCTL_MV=60` (a forced flag). Two sequential local ngspice runs, about 3 min.
 - `tb_iq/` — spec row 11: detector supply current per select code with the flag
   idle: `sim/tb_iq/run.sh`. One corner per run (same `PROC`/`TEMP_C`/`VSUP`
-  variables). Records and negative controls in `tb_iq/records/`.
+  variables; `RAIL_V`, default 1.8, moves the monitored rail, which is then not the row 11
+  operating point). Records and negative controls in `tb_iq/records/`.
   The three benches above fail closed on the PDK pin (`PDK_PIN`) and on a missing
   result key (`NEGCTL_DROP=<key>`), write the record to `$RECORD` and are not wired
   into `package.json` checks because they write records.
