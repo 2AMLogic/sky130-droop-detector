@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 36/36 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 37/37 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 36,
-    "passed_count": 36,
+    "check_count": 37,
+    "passed_count": 37,
     "checks": [
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:0fcf938cbb09c16cad25cc3234553cb2d4e0a681e4d17cc11f0538e2e37ee43d"
+        "content_hash": "sha256:7f2ef0aa892ef7e4180119b40c1cac042c255c5cb339bb12ff1cb906ac1a426f"
       },
       {
         "check": "present",
@@ -406,6 +406,19 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "reuse-lock-decision-paths",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_reuse_lock.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -419,7 +432,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3fb34726aa54e9f5eaa990af3a1b9f6ad2d5d31551d03b7af55737c3bf8aaf23"
+      "content_hash": "sha256:9ada677b7f377c52d0ef60e85c4b5dc8a3955b55dffe89bcb1df3476c80f29b0"
     }
   }
 }
