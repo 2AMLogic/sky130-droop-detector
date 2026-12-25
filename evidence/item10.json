@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 36/36 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 37/37 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 36,
-    "passed_count": 36,
+    "check_count": 37,
+    "passed_count": 37,
     "checks": [
       {
         "check": "present",
@@ -52,7 +52,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:fa48a09c9b3befe8eadcc63a94d2333b033e380570f24bdd586b4f5a0c5b62ef"
+        "content_hash": "sha256:81e95976104f625cbde6b404b0ce7eba0326f7c1599de8e28e0c02304fd93047"
       },
       {
         "check": "present",
@@ -345,6 +345,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "flag-logic-record-fresh-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_flag_logic_record_fresh.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "native-drc-fresh-guard",
         "argv": [
           "python3",
@@ -419,7 +432,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3fb34726aa54e9f5eaa990af3a1b9f6ad2d5d31551d03b7af55737c3bf8aaf23"
+      "content_hash": "sha256:0bf151e866efd7f85b272e322a31971d50ccb47194cdb4fd69e1ab9794dbeac6"
     }
   }
 }

@@ -160,11 +160,14 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2026-12-23-tb_supply_headroom-tt.txt` |
 | `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2026-12-23-tb_threshold_accuracy-tt.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
-| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` (historical sequence check on traces from before the November 14 flag-logic resize) |
+| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-12-25-flag_logic-tt.txt` |
 
 The ten single-corner records dated 2026-12-23 were taken at the 16 um
-comparator input pair (issue #167); the November 6 Monte Carlo run and the
-November 5 flag-logic traces predate both resizes. The code-00 mismatch
+comparator input pair (issue #167); the November 6 Monte Carlo run predates
+both resizes. The 2026-12-25 flag-logic record was taken on the same netlists
+and includes the negative controls; the historical
+`verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` predates both
+resizes. The code-00 mismatch
 before and after that sizing is the fleet record
 `sim/tb_threshold_mc/records/2026-12-23-fleet-comparison/README.md`. Issue #35
 tracks the threshold-accuracy campaign on the revised netlist.
