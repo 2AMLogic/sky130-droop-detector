@@ -89,9 +89,13 @@ Ideal comparator, so this isolates the reference from the comparator. Two record
   4.27 mV (3.0 %) is the **full-chain residual** (trip minus tap), which grows
   +9.54 → +11.91 → +13.81 mV across the box. It is *not* isolated to the comparator: the
   residual also contains any reference-to-comparator loading, tap-to-input interaction and
-  filter/flag-logic threshold shift, and no isolated comparator-offset measurement exists
-  in this repo. Attributing it to comparator input offset is a hypothesis, left to #77's
-  subsystem; it is small enough not to change this decision.
+  filter/flag-logic threshold shift. The comparator alone, on the current `comparator.spice`
+  (`50c84800…`) at 3.3 V, reads **+11.84 mV** input-referred offset at the 1.728 V tap
+  (`sim/tb_comparator/records/2026-12-23-tb_comparator-tt.txt`), which accounts for essentially
+  all of the +11.91 mV residual at 3.3 V. What is not measured is that offset **across row 2's
+  box** (`tb_comparator` takes no `VSUP`), so attributing the +9.54 → +13.81 mV trend to the
+  comparator remains a hypothesis, left to #77's subsystem; it is small enough not to change
+  this decision.
 - **Monitored-rail rejection is already excellent and is not the problem.** For a
   1.8 → 0.9 V rail collapse `vref` moves **−0.0035 mV** DC and at most −0.004 mV during a
   5 ns edge. Row 3's "must not move with the monitored rail" is met; row 2's supply box
@@ -181,7 +185,8 @@ detection at the other.
      domain needs them. The cascode stack height competes with the `g5v0d10v5` V_GS at the
      2.97 V corner; headroom there is the first thing to check, not the last.
    - **Must bring row 11 inside target, not merely add no current.** Row 11's target is
-     < 50 µA, and the present design **already misses it at 3.63 V**, because the
+     < 50 µA, and **the only figure at 3.63 V, 55.65 µA with the monitored rail at 1.9 V, is
+     outside that target** (a bound from a probe, not a row 11 measurement); the
      resistor-biased core's current rises with the supply. All SIMULATED, tt / 27 °C, netlist
      `e033d5e3…`, `sim/tb_iq`, code 0:
 
