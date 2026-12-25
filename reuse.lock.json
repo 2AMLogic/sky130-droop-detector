@@ -4,8 +4,8 @@
     {
       "block": "clocked-comparator",
       "sibling": "2AMLogic/sky130-comparator",
-      "status": "evaluate",
-      "decision": "spec/decision-records/DR-001-target-spec-ratification.md"
+      "status": "kept",
+      "decision": "spec/decision-records/DR-005-sky130-comparator-reuse.md"
     }
   ]
 }

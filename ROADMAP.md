@@ -20,9 +20,6 @@ Status lives in three sources, each kept current on its own:
 
 ## Later
 
-- **Adopt `sky130-comparator` or record why not** (`reuse.lock.json`,
-  `status: evaluate`). Question first: is it simulation-validated, and does a
-  1.8 V core-device stage fit the 3.3 V domain (DR-001 (c))?
 - **Row 12, area.** Deferred by DR-001 until a floorplan exists.
 - **Tool pin.** CI grades with klt 0.8.0; recent records used 0.9.x development
   clients. Question first: which release carries what the benches rely on?
@@ -34,3 +31,6 @@ Status lives in three sources, each kept current on its own:
 - A trimmed threshold, a different detector supply, or an external reference
   pin: each needs a superseding decision record first. No ratified row is
   relaxed to make a result pass.
+- Adopting `sky130-comparator` (`reuse.lock.json`, `status: kept`): declined in
+  [DR-005](spec/decision-records/DR-005-sky130-comparator-reuse.md), which
+  states what would reopen it.
