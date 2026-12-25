@@ -36,7 +36,7 @@ record). Rows are copied, not re-derived; the cited commit, not that repo's
 | Load | 0–50 mA | same, "Load" row |
 | Load transient | 1↔50 mA step, ~1 µs edges: peak excursion ≤ 150 mV, recover to ±1% in ≤ 20 µs, over the ratified C_out/ESR window | same, "Load transient" row |
 | C_out / ESR window | 0.33–4.7 µF, 0–500 mΩ, no minimum ESR, ceramic-stable | same, "Load transient" row note, DR-002 |
-| Corner naming | process {tt, ff, ss, fs, sf} bound to the identically-named `.lib` sections of `libs.tech/combined/sky130.lib.spice` | same, "Verification corners", DR-004 |
+| Corner naming | process {tt, ff, ss, fs, sf} bound to the identically-named `.lib` sections of `libs.tech/combined/sky130.lib.spice` | same, "Verification corners", `sky130-ldo` DR-004 |
 
 Derived from these rows (arithmetic, mine, not the LDO's):
 
@@ -63,7 +63,7 @@ Derived from these rows (arithmetic, mine, not the LDO's):
 | 2 | Detector supply | same as target; a different supply architecture needs a superseding DR, not a quiet fallback | 3.3 V LDO input rail (2.97–3.63 V), independent of the monitored rail; 5 V-class devices only where the 3.3 V domain needs them | — | Supply corners 2.97 / 3.3 / 3.63 V; an input-rail sag case is part of the set (below) | `sim/tb_supply_headroom` (flag decision with monitored rail collapsing and the 3.3 V rail at its minimum, and at a sagging minimum) |
 | 3 | Threshold reference | generated in-tree | generated in-tree from the detector supply rail (not ratioed to it: its residual supply sensitivity is charged to the row 5 error budget); no sibling `consumes` edge | external pin (needs an operator decision) | Must not move with the monitored rail; PVT per corner box | `sim/tb_ref_droop` (reference vs a rail collapsing to 0.9 V, vs the 3.3 V rail at 2.97 V) |
 | 4 | Threshold settings | 1 fixed level, ≥ 5% below nominal (see 5) | 4 levels at **4 / 6 / 9 / 12%** below nominal (1.728 / 1.692 / 1.638 / 1.584 V) | 8 levels, programmable | Select by 2-bit digital input; nominal 1.8 V | `sim/tb_threshold_select` |
-| 5 | Threshold accuracy over PVT | ±3% of nominal (±54 mV) | ±1.5% of nominal (±27 mV) | ±0.75% (±13.5 mV) | Full corner box; static trip point, slow rail ramp; **untrimmed** (no trim at fallback or target; a trimmed design needs a superseding DR). Bound is **3σ** of the combined process-corner and mismatch Monte Carlo, **N ≥ 300** draws per corner, fixed recorded seed, plus a committed negative control that must fail the grade ([DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md)). Immunity floor: the shallowest level (code 00, the highest trip voltage) ≥ 2% + accuracy below nominal — so 3.5% at target, 5% at fallback — evaluated at **every corner of row 2's supply box (2.97 / 3.3 / 3.63 V), not at the 3.3 V point alone**. Row 3's residual supply sensitivity is part of the accuracy term, so a one-sided *total* error of E% of nominal at a corner requires the shallowest level placed ≥ 2% + E below nominal. At the measured E = **+4.52%** (SIMULATED, tt / 27 °C, +81.35 mV against the specified 1.728 V at 3.63 V, `sim/tb_threshold_accuracy/records/2026-11-15-tb_threshold_accuracy-tt-vsup3p63.txt`; of which 3.78% is incremental supply drift against the 3.3 V trip and 0.74% is present at nominal supply) that is ≥ 6.52%, deeper than row 4's ratified 4% *and* 6% placements — so with an error of that size the floor is not reachable by level placement and has to be met by reducing the term ([DR-003](decision-records/DR-003-threshold-reference-supply-sensitivity.md)) | `sim/tb_threshold_accuracy` (corner grid) and `sim/tb_threshold_mc` (device mismatch, `klt yield`) |
+| 5 | Threshold accuracy over PVT | ±3% of nominal (±54 mV) | ±1.5% of nominal (±27 mV) | ±0.75% (±13.5 mV) | Full corner box; static trip point, slow rail ramp; **untrimmed** (no trim at fallback or target; a trimmed design needs a superseding DR). Bound is **3σ** of the combined process-corner and mismatch Monte Carlo, **N ≥ 300** draws per corner, fixed recorded seed, plus a committed negative control that must fail the grade ([DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md)). Immunity floor: the shallowest level (code 00, the highest trip voltage) ≥ 2% + accuracy below nominal — so 3.5% at target, 5% at fallback — evaluated at **every corner of row 2's supply box (2.97 / 3.3 / 3.63 V), not at the 3.3 V point alone**. Row 3's residual supply sensitivity is part of the accuracy term, so a one-sided *total* error of E% of nominal at a corner requires the shallowest level placed ≥ 2% + E below nominal. At the measured E = **+4.44%** (SIMULATED, tt / 27 °C, +79.90 mV against the specified 1.728 V at 3.63 V, `sim/tb_threshold_accuracy/records/2026-12-25-tb_threshold_accuracy-tt-vsup3p63.txt`; of which 3.75% is incremental supply drift against the 3.3 V trip and 0.69% is present at nominal supply) that is ≥ 6.44%, deeper than row 4's ratified 4% *and* 6% placements — so with an error of that size the floor is not reachable by level placement and has to be met by reducing the term ([DR-006](decision-records/DR-006-threshold-reference-supply-sensitivity.md)) | `sim/tb_threshold_accuracy` (corner grid) and `sim/tb_threshold_mc` (device mismatch, `klt yield`) |
 | 6 | Detection latency at 100 mV overdrive | < 20 ns | < 5 ns | < 1 ns | Stimulus: the behavioural-envelope rail falls from its starting point (1.764 / 1.8 / 1.836 V) to the selected threshold − 100 mV with a linear edge of 1 ns (slew ≥ 100 mV/ns), then holds there for at least the row 7 width; t = 0 is the instant the stimulus reaches threshold − 100 mV (full overdrive), not the threshold crossing; latency = t = 0 to flag at 50% of its swing; glitch-filter delay included; ideal step run alongside as the additional case | `sim/tb_latency` |
 | 7 | Minimum detected droop width | 50 ns | 10 ns | 2 ns | Behavioural-envelope droop to the selected threshold − 100 mV with 1 ns linear edges (slew ≥ 100 mV/ns) down and back; width measured at the threshold crossings; the live flag must assert; every level, every corner | `sim/tb_min_width` |
 | 8 | False-flag immunity | no flag for excursions inside the LDO ±2% window (1.764–1.836 V) | same, across PVT and noise | — | Waveform set W1–W5 below; zero flags | `sim/tb_false_flag` |
@@ -161,12 +161,33 @@ step and ΔV = I·t/C ≈ 1.5 mV in 10 ns. So:
   `sky130-ldo`'s DR-004 read at its own pin, where those sections are listed
   at lines 730–838 and 1378. Both mechanisms grade row 5, and the pass criterion
   (3σ, N ≥ 300 per corner, fixed seed, negative control, untrimmed) is fixed
-  here by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md),
-  not by the testbench record.
+  by [DR-002](decision-records/DR-002-threshold-accuracy-statistical-form.md).
+  Each shortened-XR2 control must fail the DR-002 3σ grade for the band being
+  claimed. Pair the control with its own baseline at the same level, supply,
+  temperature, process section and variation mode. The one-sided 95% lower
+  bound on the paired control-minus-baseline mean trip shift must exceed the
+  full width of the claimed band (108 mV for fallback, 54 mV for target,
+  27 mV for stretch).
+  [DR-004 control grading rule](decision-records/DR-004-ngspice-toolchain-pin.md#row-5-negative-control-grade)
 - **PDK/ngspice pin: landed, #4.** `sim/pdk.json` pins open_pdks
   `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`sky130A`, installed with
-  `ciel`); `sim/toolchain.json` pins ngspice 46, xschem 3.4.7 and
-  klayout-tools 0.7.0. Every graded row runs against that pin. Note that
+  `ciel`). The authoritative simulator pin is ngspice 47 in `sim/toolchain.json`.
+  Every simulation-based pass claimed as current, including a previously
+  awarded pass, requires evidence from exactly that major with the pinned
+  models. Inspect the executing simulator's full version banner in the local
+  bench record or each supporting batch worker report. Preserve each FAIL
+  with its provenance. A pass requires the full row and every required
+  negative control. On the same design, also reproduce the original failing
+  conditions on-pin and show a pass, or demonstrate a specific defect that
+  invalidates that result. A different passing draw leaves the failure open.
+  The item 9 cold-start inventory (`sim/inventory.json`) and its attestation
+  (`evidence/item9.json`) retain the earlier declaration of 46. The signoff
+  manifest does not cite that attestation, so item 9 grades `unmet` pending the
+  [fresh cold start in #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272).
+  The schematic netlister is xschem 3.4.7. CI uses klayout-tools 0.8.0 for
+  signoff. Simulation records identify the klt client used for each run.
+  [`sky130-droop-detector` DR-004](decision-records/DR-004-ngspice-toolchain-pin.md)
+
   `sky130-ldo@aaaae71` is pinned to open_pdks
   `c6d73a35f524070e85faff4a6a9eef49553ebc2b` (its `sim/pdk.json`); the
   combined `.lib` file is identical between the two pins but the FET model

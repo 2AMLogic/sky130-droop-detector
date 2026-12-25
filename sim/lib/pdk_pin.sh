@@ -34,13 +34,26 @@ pdk_model_files() {
 }
 
 # pdk_record_header [<key> <path> <display>]...: print the provenance block of a record:
-# the ngspice / ngspice_threads / klt / pdk_sources lines, one "<key>: <sha256 of path>  <display>" line per
+# the local version stamp (and full banner for a local run), thread count, klt and
+# pdk_sources, one "<key>: <sha256 of path>  <display>" line per
 # triple (netlists, checkers; in the given order), then model_files_sha256 with the hash of
 # every model file listed in $work/files. Fail-closed: an unreadable model file or an
 # unreadable triple path exits 2, so a record never carries an incomplete hash list.
 # Needs $KLT, $got, $root and $work/files (pdk_pin_resolve + pdk_model_files).
 pdk_record_header() {
-  echo "ngspice: $(ngspice --version | grep -m1 -o 'ngspice-[0-9.]*')"
+  local banner stamp='' version='(^|[[:space:]])(ngspice-[0-9]+([.][0-9]+)*)([[:space:]:]|$)'
+  banner=$(ngspice --version 2>&1) || banner=
+  if [[ $banner =~ $version ]]; then stamp=${BASH_REMATCH[2]}; fi
+  if [[ -n ${SIM_NGSPICE_THREADS_USED:-} ]]; then
+    if [[ -z ${stamp:-} ]]; then
+      echo "FAIL: could not determine the local ngspice version" >&2
+      exit 2
+    fi
+    printf 'ngspice: %s\nngspice_version_banner:\n' "$stamp"
+    sed 's/^/  /' <<< "$banner"
+  elif [[ -n ${stamp:-} ]]; then
+    printf 'ngspice: %s\n' "$stamp"
+  fi
   # ngspice_threads: the thread policy ngspice_run actually applied to the deck, so a
   # record states it instead of leaving the reader to resolve the commit and read
   # ngspice_run.sh. Coupling: SIM_NGSPICE_THREADS_USED is set by sim/lib/ngspice_run.sh;

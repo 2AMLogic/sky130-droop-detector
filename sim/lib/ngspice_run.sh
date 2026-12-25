@@ -71,17 +71,47 @@ ngspice_run() {
     || ngspice_log_fail "ngspice exited non-zero${NGSPICE_CTX:+ $NGSPICE_CTX}; log:" "$2"
 }
 
-# require_results <log> <key>...: every key needs a numeric "RESULT <key> = <number>" line.
+# require_results <log> <key>...: the first result for each key must be a complete
+# signed or unsigned decimal, optionally in scientific notation. Trailing whitespace
+# (including the CR in CRLF logs) is rejected so the recorded value is numeric verbatim.
 require_results() {
-  local log="$1" k; shift
+  local log="$1" k number='[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?'
+  shift
   for k in "$@"; do
-    grep -Eq "^RESULT $k = [0-9.eE+-]+" "$log" \
-      || ngspice_log_fail "no '$k' result${NGSPICE_CTX:+ $NGSPICE_CTX} in ngspice log" "$log"
+    result_of "$log" "$k" | LC_ALL=C grep -aExq "$number" \
+      || ngspice_log_fail "missing or invalid '$k' result${NGSPICE_CTX:+ $NGSPICE_CTX} in ngspice log" "$log"
   done
 }
 
-# result_of <log> <key>: the value text of the first "RESULT <key> = ..." line (empty if none).
-result_of() { sed -n "s/^RESULT $2 = //p" "$1" | head -n1; }
+# result_of <log> <key>: stop at the first "RESULT <key> =" prefix. Emit the value
+# only when a literal space follows the equals sign.
+result_of() {
+  awk -v label="RESULT $2 =" '
+    index($0, label) == 1 {
+      if (substr($0, length(label) + 1, 1) == " ") print substr($0, length(label) + 2)
+      exit
+    }
+  ' "$1"
+}
 
 # get <key>: result_of on the log of the last ngspice_run.
 get() { result_of "$RESULT_LOG" "$1"; }
+
+# detector_cases_run <netlist> <cases> <meas> <key>...: render, run and validate the
+# shared DUT fixture sim/lib/detector_top_cases.spice for tb_latency, tb_min_width and
+# tb_supply_headroom. <cases> is the driver's own .control snippet, inserted at
+# __CASES__; $lib (pdk_pin_resolve) and <netlist> fill the placeholders. The deck and
+# log are $work/tb.spice and $work/ngspice.log; RESULT_LOG stays set for get. After the
+# run, in order: NEGCTL_DROP_KEY deletes its nominated result line; a failed .meas named
+# in the <meas> alternation fails with the whole log; require_results checks <key>....
+# Needs $sim, $lib and $work.
+detector_cases_run() {
+  local net="$1" cases="$2" meas="$3"; shift 3
+  sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $cases" -e "d}" \
+    "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
+  ngspice_run "$work/tb.spice" "$work/ngspice.log"
+  if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
+  if grep -Eqi "(^| )($meas) +.*failed|measure.*failed" "$work/ngspice.log"; then
+    echo "FAIL: a .meas failed (no crossing found); log:" >&2; cat "$work/ngspice.log" >&2; exit 3; fi
+  require_results "$work/ngspice.log" "$@"
+}

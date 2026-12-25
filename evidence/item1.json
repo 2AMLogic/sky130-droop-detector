@@ -17,7 +17,7 @@
         "role": "source",
         "path": "design/comparator.sch",
         "passed": true,
-        "content_hash": "sha256:8439f545fc0a5edd4a338eb683c1793ce90a18956626a57908264dc8a3e10377"
+        "content_hash": "sha256:51462a934f7be1e4bd84e07d330b11065e3ac77f143cf61a0dbf5c19dbf46a97"
       },
       {
         "check": "present",
@@ -87,14 +87,14 @@
         "role": "derived",
         "path": "design/comparator.spice",
         "passed": true,
-        "content_hash": "sha256:b3931a77967b6464319174863ba45b3e977b99c92cef2e8af551a9e00c4c01d0"
+        "content_hash": "sha256:50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd"
       },
       {
         "check": "present",
         "role": "derived",
         "path": "design/detector_top.spice",
         "passed": true,
-        "content_hash": "sha256:c6307eb13bb46c8c3d150dbf57605ec9716e35da9f6c8b69191695a79740ee93"
+        "content_hash": "sha256:e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd"
       },
       {
         "check": "present",
@@ -232,11 +232,14 @@
         "passed": true,
         "local_only": true
       }
-    ]
+    ],
+    "description": "Design sources for sky130-droop-detector: every xschem schematic and symbol, and the netlist derived from each (klt netlist --block --check must report match)."
   },
   "provenance": {
-    "klt_version": "0.9.2.dev1022+g2a9c52b27ce7",
-    "klayout_version": null,
+    "klt_version": "0.10.11.dev670+ge2af956e0845",
+    "klt_git_commit": "e2af956e08450dcdc15b0d52f34a4d54c6999fd8",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@e2af956e08450dcdc15b0d52f34a4d54c6999fd8",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -253,14 +256,14 @@
             "path": "design/comparator.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:8439f545fc0a5edd4a338eb683c1793ce90a18956626a57908264dc8a3e10377"
+          "content_hash": "sha256:51462a934f7be1e4bd84e07d330b11065e3ac77f143cf61a0dbf5c19dbf46a97"
         },
         {
           "path": {
             "path": "design/comparator.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:b3931a77967b6464319174863ba45b3e977b99c92cef2e8af551a9e00c4c01d0"
+          "content_hash": "sha256:50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd"
         },
         {
           "path": {
@@ -281,7 +284,7 @@
             "path": "design/detector_top.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:c6307eb13bb46c8c3d150dbf57605ec9716e35da9f6c8b69191695a79740ee93"
+          "content_hash": "sha256:e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd"
         },
         {
           "path": {
@@ -354,7 +357,7 @@
           "content_hash": "sha256:d0beb3ee305bd60f77a1c06c435de69ccc51a1de35c7c26bfef63a6a9a07a289"
         }
       ],
-      "content_hash": "sha256:3e2914d9849a3c33b5bb2fea021457b72ada307283b3c9965a6f088538e8b59f"
+      "content_hash": "sha256:c1925760709324e4ac461c84b0eee07d66e4748c35a3d450fe9a9d5f87d24885"
     }
   }
 }

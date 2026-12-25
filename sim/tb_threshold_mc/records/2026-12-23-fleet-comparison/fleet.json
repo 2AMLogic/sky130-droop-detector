@@ -1,0 +1,347 @@
+{
+ "worker": {
+  "ngspice_binary": "/usr/local/bin/ngspice",
+  "ngspice_binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+  "ngspice_version_banner": "****** ** ngspice-47 : Circuit level simulation program ** Compiled with KLU Direct Linear Solver ** The U. C. Berkeley CAD Group ** Copyright 1985-1994, Regents of the University of California. ** Copyright 2001-2026, The ngspice team. ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html ** Creation Date: Mon Dec 7 11:16:27 UTC 2026 ******",
+  "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+  "models_lib_comparison": "match",
+  "pdk_stamp_scheme": "sources-sha256",
+  "pdk_stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67",
+  "pdk_stamp_text": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "threads_per_worker": 1,
+  "ngspice_init_sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+  "runner_klt_version": "0.10.0",
+  "runner_compatibility": "match",
+  "concurrency": "1"
+ },
+ "reports": {
+  "baseline/l0_mm": {
+   "report_sha256": "1baccaae987c51d96ba90774dca9c2ed99841668d381455896fd4edb67ef937c",
+   "top_sha256": "c6307eb13bb46c8c3d150dbf57605ec9716e35da9f6c8b69191695a79740ee93",
+   "closure": [
+    "bea6617166a1b4a26f78a4c522bb89f7bd6dea5f4058bf4eb5406dd37549b918",
+    "c6307eb13bb46c8c3d150dbf57605ec9716e35da9f6c8b69191695a79740ee93"
+   ],
+   "shards": [
+    {
+     "job_id": "klt-sim-e13063680b0b",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-b9bc8b3de7da",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 31,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-27947289193d",
+     "instance_type": "m6i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+     "elapsed_seconds": 50,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-a7dd539185ef",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-0845dbee0d93",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 29,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-8d64072a8378",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 29,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-eff91a83b2c5",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 26,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-7e49a3880b47",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 28,
+     "resumed": false,
+     "capacity_wait_s": 784.3,
+     "capacity_attempts": 6
+    }
+   ]
+  },
+  "baseline/l0_ctl": {
+   "report_sha256": "d9cd968634ac66b3990c31af3e9c7b075d5701dbad8dc74b34d081b6577f7a59",
+   "top_sha256": "d20d7e8561ea1c00a9b4fe306ba37e36cd3767efc3ed7d97683255cce20030d4",
+   "closure": [
+    "3e64bc4854f140d9c928b895e39dbb74aef9c9e6a02e3ca13bad06dd2b854f43",
+    "d20d7e8561ea1c00a9b4fe306ba37e36cd3767efc3ed7d97683255cce20030d4"
+   ],
+   "shards": [
+    {
+     "job_id": "klt-sim-b6cd0b7703c9",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 32,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-d07bcde3762b",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-e8104dd68156",
+     "instance_type": "m6i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+     "elapsed_seconds": 30,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-59dcd581be50",
+     "instance_type": "m6i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+     "elapsed_seconds": 31,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-313be83d5696",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-9a01bcbe99d4",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 30,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-35004f585da6",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 25,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-77c406fb6bbe",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": false,
+     "capacity_wait_s": 326.4,
+     "capacity_attempts": 4
+    }
+   ]
+  },
+  "wide/l0_mm": {
+   "report_sha256": "487417c9812313e122b29260e1f8456bb627d0f24b5c0885bb09b4db22ff1b26",
+   "top_sha256": "e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd",
+   "closure": [
+    "bea6617166a1b4a26f78a4c522bb89f7bd6dea5f4058bf4eb5406dd37549b918",
+    "e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd"
+   ],
+   "shards": [
+    {
+     "job_id": "klt-sim-e9ab8a40a822",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 28,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-c1734299298e",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 39,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-6e1dee4e8b7f",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 29,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-2eb14574dc24",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 28,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-804cfbc5ea18",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 32,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-845172f7f89d",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 29,
+     "resumed": true,
+     "capacity_wait_s": null,
+     "capacity_attempts": null
+    },
+    {
+     "job_id": "klt-sim-617218acf060",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 31,
+     "resumed": false,
+     "capacity_wait_s": 54.2,
+     "capacity_attempts": 2
+    },
+    {
+     "job_id": "klt-sim-aabe658d12bd",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 38,
+     "resumed": false,
+     "capacity_wait_s": 798.6,
+     "capacity_attempts": 6
+    }
+   ]
+  },
+  "wide/l0_ctl": {
+   "report_sha256": "38837e4d17bf4269978dc164218fc1922e0223f55b40303f371155987f3afb4b",
+   "top_sha256": "221749e7910aadf072c2df5c48411cba49c47e9173e589ae55e02bec50893fd6",
+   "closure": [
+    "221749e7910aadf072c2df5c48411cba49c47e9173e589ae55e02bec50893fd6",
+    "3e64bc4854f140d9c928b895e39dbb74aef9c9e6a02e3ca13bad06dd2b854f43"
+   ],
+   "shards": [
+    {
+     "job_id": "klt-sim-9d42f1d87501",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 28,
+     "resumed": false,
+     "capacity_wait_s": 774.8,
+     "capacity_attempts": 7
+    },
+    {
+     "job_id": "klt-sim-4b8fd4a19fa9",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 32,
+     "resumed": false,
+     "capacity_wait_s": 2329.1,
+     "capacity_attempts": 21
+    },
+    {
+     "job_id": "klt-sim-93f16763b821",
+     "instance_type": "m6i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+     "elapsed_seconds": 30,
+     "resumed": false,
+     "capacity_wait_s": 1026.8,
+     "capacity_attempts": 10
+    },
+    {
+     "job_id": "klt-sim-8be14c24d53e",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": false,
+     "capacity_wait_s": 790.6,
+     "capacity_attempts": 6
+    },
+    {
+     "job_id": "klt-sim-fae3504e3570",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": false,
+     "capacity_wait_s": 48.0,
+     "capacity_attempts": 2
+    },
+    {
+     "job_id": "klt-sim-4ff6e055f8d1",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 26,
+     "resumed": false,
+     "capacity_wait_s": 1582.9,
+     "capacity_attempts": 12
+    },
+    {
+     "job_id": "klt-sim-9559ae08a50d",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": false,
+     "capacity_wait_s": 0.0,
+     "capacity_attempts": 0
+    },
+    {
+     "job_id": "klt-sim-8e607d0955f4",
+     "instance_type": "c7i.4xlarge",
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "elapsed_seconds": 27,
+     "resumed": false,
+     "capacity_wait_s": 1420.2,
+     "capacity_attempts": 11
+    }
+   ]
+  }
+ }
+}

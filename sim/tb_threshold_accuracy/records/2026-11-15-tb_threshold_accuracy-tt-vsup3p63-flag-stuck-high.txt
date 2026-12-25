@@ -1,4 +1,6 @@
 label: SIMULATED (not measured); testbench sim/tb_threshold_accuracy/tb_threshold_accuracy.spice; corner tt, 27 C, detector supply 3.63 V; one corner, no Monte Carlo
+ngspice: ngspice-47
+ngspice_stamp_note: line added 2026-12-25 (PR #93) from the toolchain recorded for this run; a fail-closed exit writes no record header
 what this record is: a FAIL-CLOSED TRANSCRIPT, not a measurement record. The bench exits 3
   before writing a record, so there is no results block to commit. It is committed as the
   direct evidence of the spec row 8 violation reported in issue #83: with the monitored rail

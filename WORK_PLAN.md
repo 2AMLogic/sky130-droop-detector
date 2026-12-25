@@ -1,63 +1,79 @@
 # Work Plan
 
-Roadmap generated from GitHub label state by the Guide triage role. Only the
-region between the markers is machine-generated and overwritten each time.
+The Guide generates the backlog snapshot below from GitHub labels. See
+[ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-23T16:25:00Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T05:00:58Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
-Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — only a human merge decision is missing.
+Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#98**: spec: re-anchor ngspice pin to 47 via DR-004, append records for three stale benches — closes #87
+_None._
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#30**: T1 item 2 (layout): generated detector layout with area recorded *(held)*
+- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
+- **#34**: T1 item 5 (corner verification): klt sim over the PVT corner box for rows 2-11 *(held)*
 - **#35**: T1 item 6 (Monte Carlo): tb_threshold_mc klt yield campaign on threshold accuracy (row 5) *(held)*
-- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail
-- **#87**: sim/toolchain.json pins ngspice 46 but the host runs 47p1, and four benches' numbers move
+- **#90**: Compensate the threshold reference's supply term so code 00 stays below the 1.764 V window edge at 3.63 V *(held)*
+- **#166**: Row 5 design revision: cut mismatch ≥27%, reduce corner spread, add supply compensation (fix the design, not the spec) *(held)*
+- **#168**: Measure and reduce the systematic sf/fs trip-point spread *(held)*
+- **#272**: Re-attest the item 9 cold start with the ngspice 47 pin
 
 ## Ready
 
-Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues closed by an open `loom:pr` PR (listed under Approved).
+Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#225**: Run the item-9 cold start for the reference-droop validation fix
+- **#228**: Re-attest the filter sweep fix on a batch submit host
+- **#355**: Decide whether to reuse sky130-comparator and close the evaluate entry in reuse.lock.json
+- **#356**: Re-record the flag-logic negative controls on the resized netlist and guard against a stale record
+
+## Issues with Open PRs (Not Dispatchable)
+
+`loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
+
+- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail — open PR #93 (held)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
-- **#155**: Dedupe hardcoded tests/*.py guard lists across signoff.yml, package.json and READMEs
+_None._
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#156**: chore: discover tests/ guards via git ls-files in CI and npm scripts
+_None._
 
 ## Approved (Awaiting Merge)
 
-PRs that passed review and are queued for Champion auto-merge (`loom:pr`).
+PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#93**: measure the threshold reference's supply sensitivity across row 2's box and decide its topology — closes #83
-- **#98**: spec: re-anchor ngspice pin to 47 via DR-004, append records for three stale benches — closes #87
+_None._
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#30**: T1 item 2 (layout): generated detector layout with area recorded *(curated)* *(held)*
 - **#35**: T1 item 6 (Monte Carlo): tb_threshold_mc klt yield campaign on threshold accuracy (row 5) *(curated)* *(held)*
 - **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail *(curated)*
-- **#87**: sim/toolchain.json pins ngspice 46 but the host runs 47p1, and four benches' numbers move *(curated)*
+- **#168**: Measure and reduce the systematic sf/fs trip-point spread *(curated)* *(held)*
+- **#225**: Run the item-9 cold start for the reference-droop validation fix *(curated)*
+- **#228**: Re-attest the filter sweep fix on a batch submit host *(curated)*
+- **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)*
+- **#354**: Screen the glitch filter and flag output levels over the 45-point supply corner box *(curated)*
+- **#355**: Decide whether to reuse sky130-comparator and close the evaluate entry in reuse.lock.json *(curated)*
+- **#356**: Re-record the flag-logic negative controls on the resized netlist and guard against a stale record *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -71,14 +87,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 3 |
-| Ready (`loom:issue`, net of holds/building/merge-pending) | 0 |
-| In Progress (`loom:building`) | 1 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 2 |
-| Curated | 4 |
+| Important | 6 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 4 |
+| In Progress (`loom:building`) | 0 |
+| Held, no other bucket | 5 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 9 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

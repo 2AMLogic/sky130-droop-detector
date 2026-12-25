@@ -1,0 +1,675 @@
+{
+  "schema_version": 1,
+  "cell_name": "glitch_filter",
+  "gds_path": "glitch_filter.generated.gds",
+  "pdk": {
+    "name": "sky130A",
+    "variant": "sky130A",
+    "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+  },
+  "bbox_um": {
+    "x0": -0.2,
+    "y0": 0.0,
+    "x1": 44.50000000000001,
+    "y1": 15.66
+  },
+  "device_groups": [
+    {
+      "id": "r1",
+      "generator": "res_array",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "RES_XHIGH_PO"
+        }
+      ],
+      "resolved_params": {
+        "length_um": 3.0,
+        "width_um": 1.41,
+        "num": 1,
+        "dummy": 0,
+        "flavor": "xhigh"
+      },
+      "offset_um": {
+        "x": 13.25,
+        "y": 0.595
+      },
+      "bbox_um": {
+        "x0": 13.0,
+        "y0": 0.0,
+        "x1": 20.82,
+        "y1": 2.5999999999999996
+      }
+    },
+    {
+      "id": "c1",
+      "generator": "cap_array",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "SKY130_FD_PR__MODEL__CAP_MIM"
+        }
+      ],
+      "resolved_params": {
+        "num": 1,
+        "plate_w_um": 9.0,
+        "plate_h_um": 9.0
+      },
+      "offset_um": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "bbox_um": {
+        "x0": 0.0,
+        "y0": 0.0,
+        "x1": 10.0,
+        "y1": 10.92
+      }
+    },
+    {
+      "id": "p1",
+      "generator": "mos_array",
+      "devices": [
+        {
+          "name": "1",
+          "device_class": "PFET"
+        }
+      ],
+      "resolved_params": {
+        "l_um": 0.5,
+        "w_um": 2.0,
+        "gate_contact": true,
+        "topology": "array",
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "voltage_flavor": "hvi",
+        "add_guard_ring": true,
+        "flavor": "pfet"
+      },
+      "offset_um": {
+        "x": 25.22,
+        "y": 1.4000000000000001
+      },
+      "bbox_um": {
+        "x0": 23.82,
+        "y0": 0.0,
+        "x1": 27.96,
+        "y1": 5.920000000000001
+      }
+    },
+    {
+      "id": "n2",
+      "generator": "mos_array",
+      "devices": [
+        {
+          "name": "2",
+          "device_class": "NFET"
+        }
+      ],
+      "resolved_params": {
+        "l_um": 0.5,
+        "w_um": 1.0,
+        "gate_contact": true,
+        "topology": "array",
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "voltage_flavor": "hvi",
+        "flavor": "nfet"
+      },
+      "offset_um": {
+        "x": 31.14,
+        "y": 0.18
+      },
+      "bbox_um": {
+        "x0": 30.96,
+        "y0": 0.0,
+        "x1": 32.660000000000004,
+        "y1": 2.4800000000000004
+      }
+    },
+    {
+      "id": "p3",
+      "generator": "mos_array",
+      "devices": [
+        {
+          "name": "3",
+          "device_class": "PFET"
+        }
+      ],
+      "resolved_params": {
+        "l_um": 0.5,
+        "w_um": 2.0,
+        "gate_contact": true,
+        "topology": "array",
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "voltage_flavor": "hvi",
+        "add_guard_ring": true,
+        "flavor": "pfet"
+      },
+      "offset_um": {
+        "x": 37.06,
+        "y": 1.4000000000000001
+      },
+      "bbox_um": {
+        "x0": 35.660000000000004,
+        "y0": 0.0,
+        "x1": 39.800000000000004,
+        "y1": 5.920000000000001
+      }
+    },
+    {
+      "id": "n4",
+      "generator": "mos_array",
+      "devices": [
+        {
+          "name": "4",
+          "device_class": "NFET"
+        }
+      ],
+      "resolved_params": {
+        "l_um": 0.5,
+        "w_um": 1.0,
+        "gate_contact": true,
+        "topology": "array",
+        "rows": 1,
+        "cols": 1,
+        "dummy": 0,
+        "voltage_flavor": "hvi",
+        "flavor": "nfet"
+      },
+      "offset_um": {
+        "x": 42.980000000000004,
+        "y": 0.18
+      },
+      "bbox_um": {
+        "x0": 42.800000000000004,
+        "y0": 0.0,
+        "x1": 44.50000000000001,
+        "y1": 2.4800000000000004
+      }
+    },
+    {
+      "id": "vdd_ring",
+      "generator": "guard_ring",
+      "devices": [],
+      "resolved_params": {},
+      "offset_um": {
+        "x": 0.0,
+        "y": 11.62
+      },
+      "bbox_um": {
+        "x0": -0.2,
+        "y0": 11.42,
+        "x1": 4.04,
+        "y1": 15.66
+      }
+    },
+    {
+      "id": "gnd_ring",
+      "generator": "guard_ring",
+      "devices": [],
+      "resolved_params": {
+        "add_well": false
+      },
+      "offset_um": {
+        "x": 7.165,
+        "y": 11.545
+      },
+      "bbox_um": {
+        "x0": 7.04,
+        "y0": 11.42,
+        "x1": 11.13,
+        "y1": 15.51
+      }
+    }
+  ],
+  "nets": [
+    {
+      "net": "FLAG_F",
+      "pins": [
+        {
+          "block": "p3",
+          "port": "U0_D"
+        },
+        {
+          "block": "n4",
+          "port": "U0_D"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 7.640000000000002,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "p3",
+              "port": "U0_D"
+            },
+            {
+              "block": "n4",
+              "port": "U0_D"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 7.640000000000002,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "pins": [
+        {
+          "block": "c1",
+          "port": "C0_TOP"
+        },
+        {
+          "block": "n2",
+          "port": "U0_S"
+        },
+        {
+          "block": "n4",
+          "port": "U0_S"
+        },
+        {
+          "block": "gnd_ring",
+          "port": "TAP_N"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 97.23000000000002,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "c1",
+              "port": "C0_TOP"
+            },
+            {
+              "block": "gnd_ring",
+              "port": "TAP_N"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 8.55,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "c1",
+              "port": "C0_TOP"
+            },
+            {
+              "block": "n2",
+              "port": "U0_S"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 38.42,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "c1",
+              "port": "C0_TOP"
+            },
+            {
+              "block": "n4",
+              "port": "U0_S"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 50.26000000000001,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "RC",
+      "pins": [
+        {
+          "block": "r1",
+          "port": "R0_A"
+        },
+        {
+          "block": "c1",
+          "port": "C0_BOT"
+        },
+        {
+          "block": "p1",
+          "port": "U0_G"
+        },
+        {
+          "block": "n2",
+          "port": "U0_G"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 40.59,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "p1",
+              "port": "U0_G"
+            },
+            {
+              "block": "n2",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 8.140000000000002,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "r1",
+              "port": "R0_A"
+            },
+            {
+              "block": "p1",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 14.420000000000002,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "r1",
+              "port": "R0_A"
+            },
+            {
+              "block": "c1",
+              "port": "C0_BOT"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 18.03,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "RCB",
+      "pins": [
+        {
+          "block": "p1",
+          "port": "U0_D"
+        },
+        {
+          "block": "n2",
+          "port": "U0_D"
+        },
+        {
+          "block": "p3",
+          "port": "U0_G"
+        },
+        {
+          "block": "n4",
+          "port": "U0_G"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 24.72000000000001,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "p1",
+              "port": "U0_D"
+            },
+            {
+              "block": "n2",
+              "port": "U0_D"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 7.640000000000006,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "p3",
+              "port": "U0_G"
+            },
+            {
+              "block": "n4",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 8.140000000000002,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "n2",
+              "port": "U0_D"
+            },
+            {
+              "block": "p3",
+              "port": "U0_G"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 8.940000000000001,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        }
+      ]
+    },
+    {
+      "net": "VDD33",
+      "pins": [
+        {
+          "block": "p1",
+          "port": "U0_S"
+        },
+        {
+          "block": "p3",
+          "port": "U0_S"
+        },
+        {
+          "block": "vdd_ring",
+          "port": "TAP_N"
+        },
+        {
+          "block": "p1",
+          "port": "TAP_N"
+        },
+        {
+          "block": "p3",
+          "port": "TAP_N"
+        }
+      ],
+      "routed": true,
+      "route_length_um": 53.91,
+      "status": "routed",
+      "landed_on_block": true,
+      "legs": [
+        {
+          "pins": [
+            {
+              "block": "p1",
+              "port": "U0_S"
+            },
+            {
+              "block": "p1",
+              "port": "TAP_N"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 3.439999999999997,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "p3",
+              "port": "U0_S"
+            },
+            {
+              "block": "p3",
+              "port": "TAP_N"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 3.4400000000000004,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "p1",
+              "port": "U0_S"
+            },
+            {
+              "block": "p3",
+              "port": "U0_S"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 11.840000000000003,
+          "reason": null,
+          "channel_track": 0,
+          "landed_on_block": true
+        },
+        {
+          "pins": [
+            {
+              "block": "vdd_ring",
+              "port": "TAP_N"
+            },
+            {
+              "block": "p1",
+              "port": "TAP_N"
+            }
+          ],
+          "routed": true,
+          "route_length_um": 35.19,
+          "reason": null,
+          "channel_track": 16,
+          "landed_on_block": true
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "net": "FLAG_F",
+      "block": "p3",
+      "port": "U0_D",
+      "labelled": true
+    },
+    {
+      "net": "FLAG_IN",
+      "block": "r1",
+      "port": "R0_B",
+      "labelled": true
+    },
+    {
+      "net": "GND",
+      "block": "c1",
+      "port": "C0_TOP",
+      "labelled": true
+    },
+    {
+      "net": "VDD33",
+      "block": "p1",
+      "port": "U0_S",
+      "labelled": true
+    }
+  ],
+  "unrouted_nets": [],
+  "unrouted_reasons": [],
+  "unmapped_netlist_nets": [],
+  "drc_hints": {
+    "min_spacing_um": null,
+    "matched_groups": [
+      {
+        "matched_group_id": "res_array:1",
+        "blocks": [
+          "r1"
+        ],
+        "placement_symmetric": null
+      },
+      {
+        "matched_group_id": "cap_array:1",
+        "blocks": [
+          "c1"
+        ],
+        "placement_symmetric": null
+      },
+      {
+        "matched_group_id": "mos_array:1x1:array",
+        "blocks": [
+          "p1",
+          "n2",
+          "p3",
+          "n4"
+        ],
+        "placement_symmetric": null
+      }
+    ],
+    "notes": [
+      "pin 'FLAG_F' (block 'p3' port 'U0_D') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+      "pin 'GND' (block 'c1' port 'C0_TOP') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written",
+      "pin 'VDD33' (block 'p1' port 'U0_S') is also wired by a connectivity[] net of the same name -- reported in ports[] only; its label is supplied by the router, no duplicate label was written"
+    ]
+  },
+  "warnings": [
+    "device_groups (id 'r1'): derived params.flavor='xhigh' from the declared resistor class",
+    "device_groups (id 'p1'): derived params.gate_contact=true because a declared device's gate net has >= 2 terminal connections or is a subckt port",
+    "device_groups (id 'p1'): derived params.flavor='pfet' from the declared MOS class",
+    "device_groups (id 'n2'): derived params.gate_contact=true because a declared device's gate net has >= 2 terminal connections or is a subckt port",
+    "device_groups (id 'n2'): derived params.flavor='nfet' from the declared MOS class",
+    "device_groups (id 'p3'): derived params.gate_contact=true because a declared device's gate net has >= 2 terminal connections or is a subckt port",
+    "device_groups (id 'p3'): derived params.flavor='pfet' from the declared MOS class",
+    "device_groups (id 'n4'): derived params.gate_contact=true because a declared device's gate net has >= 2 terminal connections or is a subckt port",
+    "device_groups (id 'n4'): derived params.flavor='nfet' from the declared MOS class"
+  ]
+}

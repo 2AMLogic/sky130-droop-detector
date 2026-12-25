@@ -8,7 +8,9 @@ evidence.
 - `lib/pdk_pin.sh` — shared PDK-pin gate (`pdk_pin_resolve`, `pdk_model_files`)
   sourced by the bench drivers; exits 2 on any pin or PDK failure.
 - `lib/ngspice_run.sh` — shared ngspice run / result-check helpers (`sim_workdir`,
-  `ngspice_run`, `sim_thread_cap`, `require_results`, `result_of`, `get`). It is also
+  `ngspice_run`, `sim_thread_cap`, `require_results`, `result_of`, `get`; and
+  `detector_cases_run`, which renders, runs and validates the shared
+  `lib/detector_top_cases.spice` for the three dynamic benches). It is also
   the single source of the local-ngspice thread policy: `SIM_NGSPICE_THREADS` (one
   thread), which `ngspice_run` forces into every deck it runs. No bench sets a thread
   count of its own — `tests/test_thread_policy.py` fails if one does, and that check
@@ -20,6 +22,14 @@ evidence.
   source of truth; `levels.sh` (`levels_load`) hands the bench drivers the
   `LEVELS` / trip-point shapes they use, Python helpers `json.load` the table
   by path. The trip points change only through a decision record.
+- `lib/detector_top_cases.spice` — the shared case deck (DUT fixture) of
+  `design/detector_top.spice` for the three dynamic benches `tb_latency`,
+  `tb_min_width` and `tb_supply_headroom` (spec rows 6, 7, 2). It is a
+  template: each driver hands `detector_cases_run` (`lib/ngspice_run.sh`) its own
+  cases, measurement names and result keys, and that one helper fills in the pinned
+  model lib and the netlist, inserts the cases into the `.control` block at
+  `__CASES__`, runs the deck and validates the log. No bench keeps a copy of the
+  fixture or of that block, so a change to either is one edit, not three.
 - `smoke/` — one-command check that the pinned PDK and toolchain run:
   `sim/smoke/run.sh`. It fails closed on a missing or mismatched PDK
   revision. Smoke is tt / 27 C / 1.8 V by design; PVT corners belong to the
@@ -59,13 +69,23 @@ evidence.
   `tb_comparator/records/`. Not wired into `package.json` checks.
 - `tb_threshold_mc/` — spec row 5 statistical bench: static trip point of
   `design/detector_top.spice` at all four select codes, mismatch Monte Carlo
-  (N = 300 per process section, fixed recorded seed) over `tt/ss/ff/sf/fs_mm`
-  plus the `mc` process section, 27 C / 3.3 V, ideal slowly-swept rail. Twelve
-  `klt sim` requests run on the batch fleet via `--batch-set` (never a local
-  grid; a failed submit exits 4), graded by `klt yield` (3-sigma lower bound,
-  level +/-27 mV, ladder-mismatch negative control). `sim/tb_threshold_mc/run.sh`
-  (uses the pinned `klayout-tools[yield]==0.8.0` through `uvx`); records in
-  `tb_threshold_mc/records/`. Not wired into `package.json` checks.
+  (N = 300 per group, fixed recorded seed) over `tt/ss/ff/sf/fs_mm` plus the
+  `mc` process section, graded per (select code, section, temperature, detector
+  supply) across the ratified PVT box (-40 / 27 / 125 C, 2.97 / 3.3 / 3.63 V):
+  216 groups, ideal slowly-swept rail. The trip is the first rising crossing of
+  the internal comparator output `xdut.flag` at half the applied supply.
+  Thirty-six `klt sim` requests (one per code, kind and supply) run on the batch
+  fleet via `--batch-set` (never a local grid; a failed submit exits 4), graded
+  by `klt yield` (3-sigma lower bound, each group at its level nominal
+  +/-27 mV, every group with the ladder-offset negative control of its own
+  section at the same code, temperature and supply). `sim/tb_threshold_mc/run.sh`
+  reuses a passing report from a `KEEP` directory when both the report and its
+  inputs (request, generated deck, included netlist) match their recorded hashes. It uses the
+  pinned `klayout-tools[yield]==0.8.0` through `uvx`. Records in
+  `tb_threshold_mc/records/`; the committed one (2026-11-06) predates this
+  matrix and covers 27 C / 3.3 V only. Not wired into `package.json` checks;
+  its PDK-free guards are `tests/test_threshold_mc_requests.py` and
+  `tests/test_threshold_mc_collect.py`.
 - `tb_latency/`, `tb_min_width/`, `tb_supply_headroom/` — the dynamic benches of
   `design/detector_top.spice` (spec rows 6, 7, 2) against the behavioural-envelope
   rail (1 ns edges, 1 kohm load; an assumption, not a measurement), tt / 27 C /
@@ -98,12 +118,11 @@ evidence.
   at `VSUP=2.97` nor code 00 at `VSUP=3.63`; it fails closed (exit 3) on the missing
   `meas` result when it does not. No Monte Carlo (that is `tb_threshold_mc`, #35).
   Records and negative controls in `tb_threshold_accuracy/records/`, including the
-  post-#84 2026-11-15 supply-corner set (`vsup{2p97,3p63}`, the figures DR-003 and
-  row 5 cite) beside the pre-#84 2026-11-14 set, and the fail-closed transcript showing
-  the code-00
-  live flag asserted with the rail at a nominal 1.8 V at `VSUP=3.63`
-  ([DR-003](../spec/decision-records/DR-003-threshold-reference-supply-sensitivity.md),
-  issue #83).
+  2026-12-25 supply-corner set (`vsup{2p97,3p3,3p63}`, one stimulus; the figures
+  DR-006 and row 5 cite) and the fail-closed transcript showing the code-00 live flag
+  asserted during an in-window ramp segment at `VSUP=3.63`
+  ([DR-006](../spec/decision-records/DR-006-threshold-reference-supply-sensitivity.md),
+  issue #83). Older sets ran earlier netlists and stay as append-only evidence.
 - `tb_false_flag/` — spec row 8: W1–W5 applied to the detector at all four levels,
   zero live/sticky flags required: `sim/tb_false_flag/run.sh`. W1–W5 come from the
   behavioural-envelope rail (W5 also as an ideal step, additional case); the

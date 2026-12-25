@@ -22,7 +22,9 @@ let id_ua = -i(Vd)*1e6
 echo "RESULT id_nfet_ua = $&id_ua"
 tran 10p 8n
 meas tran tphl trig v(in) val=0.9 rise=1 targ v(out) val=0.9 fall=1
+echo "RESULT tphl = $&tphl"
 meas tran tplh trig v(in) val=0.9 fall=1 targ v(out) val=0.9 rise=1
+echo "RESULT tplh = $&tplh"
 quit
 .endc
 .end
