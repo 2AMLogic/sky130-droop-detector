@@ -29,10 +29,11 @@ values), not simulated or measured.
 | `drc.report.json` | `klt drc --deck sky130 --pdk sky130A --top glitch_filter --format json` report |
 | `lvs.json` / `lvs.report.json` | `klt lvs` request and report against `design/glitch_filter.spice` |
 | `drc-native.sh` / `drc.native.report.json` | the PDK-native `sky130A_mr.drc` run (extra evidence, needs the PDK install and a standalone `klayout`); the script execs the shared runner `layout/drc-native-mr.sh` |
-| `layout_plan.reprobe.json` / `.reprobe.report.json` / `reprobe.sh` / `REPROBE.md` | the out-of-the-box re-probe issue #210 asked for, with its record |
+| `layout_plan.reprobe.json` / `reprobe.sh` / `REPROBE.md` | the out-of-the-box re-probe issue #210 asked for, with its record; `reprobe.sh` regenerates the response, `layout_plan.reprobe.report.json`, which is not committed |
 
-`glitch_filter.generated.gds` (klt's output before `refine.py`) and
-`reprobe.generated.gds` are regenerated and git-ignored.
+`glitch_filter.generated.gds` (klt's output before `refine.py`),
+`reprobe.generated.gds` and `layout_plan.reprobe.report.json` are regenerated
+and git-ignored.
 
 ## Build and verify
 
