@@ -3,7 +3,8 @@
 # REPROBE.md: the same six devices as layout_plan.json, declared with only
 # their array shape (one row, default 0 um spacing, no tap/guard-ring groups,
 # no explicit flavour). Writes the response to layout_plan.reprobe.report.json
-# and prints the exit code klt returned. The exit code is the measurement:
+# (regenerated on each run, git-ignored, not committed; REPROBE.md is the
+# record) and prints the exit code klt returned. The exit code is the measurement:
 # 3 = placed, but some nets unrouted / unmapped on the running klt.
 set -euo pipefail
 
