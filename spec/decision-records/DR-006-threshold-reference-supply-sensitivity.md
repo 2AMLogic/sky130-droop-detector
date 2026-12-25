@@ -82,8 +82,9 @@ Ideal comparator, so this isolates the reference from the comparator. Two record
 
 - `vref` moves **+191.74 mV (+0.2905 V/V)**; the code-00 tap **+138.73 mV (+0.2102 V/V)**.
 - **The whole error is in the bias core, none in the tap ladder.** The divider ratio
-  `vth`/`vref` is constant to 7e-6 across the box, so `XR2`–`XR6` and the select mux
-  contribute under 0.02 mV. **Do not resize the ladder.**
+  `vth`/`vref` is constant to about 1.1e-5 across the box (0.723430 to 0.723441, at the
+  precision limit of the 5-decimal records), so `XR2`–`XR6` and the select mux contribute
+  about 0.03 mV at most. **Do not resize the ladder.**
 - **Decomposition of the 143.00 mV trip swing**: 138.73 mV (97.0 %) is the reference and
   4.27 mV (3.0 %) is the **full-chain residual** (trip minus tap), which grows
   +9.54 → +11.91 → +13.81 mV across the box. It is *not* isolated to the comparator: the
@@ -113,8 +114,10 @@ of 1.798 → 1.780 V — inside the LDO window — and reads **1.69708 V, a logi
 code-00 live flag is high at some point in that in-window span, consistent with the 3.63 V
 code-00 trip (1.80790 V) lying above the whole span. It does **not** establish the flag
 state at t = 0, its duration, or its settled level under a constant 1.800 V hold; a MAX
-cannot. A settled minimum live voltage under a constant 1.800 V hold is not yet recorded;
-it is `sim/tb_false_flag` W1's job (#90 re-runs it). The transcript says so. The in-window trip evidence (1.80790 V and 1.77021 V, table above) is
+cannot. A settled live level under a constant 1.800 V hold is not yet recorded on the current
+netlist (`e033d5e3…`). One is on the earlier `c6307eb1…` netlist:
+`sim/tb_false_flag/records/2026-12-10-tb_false_flag-tt-3p63V.txt` (`w1_nom`, static
+1.8000 V, max live 1.697 V, FLAG). Re-taking it is `sim/tb_false_flag` W1's job (#90). The transcript says so. The in-window trip evidence (1.80790 V and 1.77021 V, table above) is
 unaffected. This reproduces #83's headline figure, with that qualification. (The row 8 *verdict* is `sim/tb_false_flag`'s; these records
 report.)
 
@@ -237,7 +240,7 @@ detection at the other.
 ## Alternatives considered
 
 - **Resize the tap ladder** — rejected on measurement: `vth`/`vref` is already
-  supply-independent to 7e-6, so there is nothing to win. The ladder is not the defect.
+  supply-independent to about 1.1e-5, so there is nothing to win. The ladder is not the defect.
 - **Resize `XR1` or the `XM1`/`XM2` stack** — not adopted, on design judgement rather than
   measurement. Resizing can lower the line gain r/(R + r), but the trip swing must fall by
   at least 2.65× (143.00 → 54 mV) with nothing left for any other error term. The cell has no
