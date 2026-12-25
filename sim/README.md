@@ -122,7 +122,24 @@ evidence.
   DR-006 and row 5 cite) and the fail-closed transcript showing the code-00 live flag
   asserted during an in-window ramp segment at `VSUP=3.63`
   ([DR-006](../spec/decision-records/DR-006-threshold-reference-supply-sensitivity.md),
-  issue #83). Older sets ran earlier netlists and stay as append-only evidence.
+  issue #83). To reproduce a record whose `stimulus:` line says 1.8 → 1.55 V,
+  set `RAMP_START=1.8 RAMP_END=1.55` and use the netlist hash and corner in its header.
+  The 2026-12-23 nominal record uses that window on the same netlist as DR-006.
+  To regression-test the historical window from the repo root with the pinned PDK,
+  compare all four trips and the immunity result (Bash):
+
+  ```bash
+  (
+    set -e
+    result=$(mktemp)
+    trap 'rm -f "$result"' EXIT
+    bench=sim/tb_threshold_accuracy
+    VSUP=3.3 PROC=tt TEMP_C=27 RAMP_START=1.8 RAMP_END=1.55 RECORD="$result" "$bench/run.sh"
+    diff -u <(sed -n '/^results:/,$p' "$bench/records/2026-12-23-tb_threshold_accuracy-tt.txt") \
+            <(sed -n '/^results:/,$p' "$result")
+  )
+  ```
+
 - `tb_false_flag/` — spec row 8: W1–W5 applied to the detector at all four levels,
   zero live/sticky flags required: `sim/tb_false_flag/run.sh`. W1–W5 come from the
   behavioural-envelope rail (W5 also as an ideal step, additional case); the

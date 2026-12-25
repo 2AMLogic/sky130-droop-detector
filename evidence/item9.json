@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "sim/tb_iq/run.sh",
         "passed": true,
-        "content_hash": "sha256:1e560ace66602cf9557adac4886d7aece0f169c65800a72deabfdc4c0aa1c28b"
+        "content_hash": "sha256:40a81316b8c1528602c5d86631c391424c3ab4c9e98b9e2c6d195975f00a184d"
       },
       {
         "check": "present",
@@ -80,7 +80,7 @@
         "role": "testbench",
         "path": "sim/tb_ref_droop/run.sh",
         "passed": true,
-        "content_hash": "sha256:816affe03f045aa634df667654979864fb42f40cbd2ef4bc6a6c277b390b36cd"
+        "content_hash": "sha256:03c373929c691cdda8c0ee239bd173cb7039910898ae8cee7e044f747d37800d"
       },
       {
         "check": "present",
@@ -94,7 +94,7 @@
         "role": "testbench",
         "path": "sim/tb_threshold_accuracy/run.sh",
         "passed": true,
-        "content_hash": "sha256:989362717a9d81bd8d2226986fc1c30f563d3ceccbf99d205157b1255c6b7585"
+        "content_hash": "sha256:e2cc83ca8a7f8f0c5fbecf35ee5aa010e100e01db3ab628387c1767db5045ff6"
       },
       {
         "check": "present",

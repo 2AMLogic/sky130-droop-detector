@@ -184,10 +184,10 @@ detection at the other.
    - **Operational over 2.97–3.63 V** (row 2) using 5 V-class devices where the 3.3 V
      domain needs them. The cascode stack height competes with the `g5v0d10v5` V_GS at the
      2.97 V corner; headroom there is the first thing to check, not the last.
-   - **Must bring row 11 inside target, not merely add no current.** Row 11's target is
-     < 50 µA, and **the only figure at 3.63 V, 55.65 µA with the monitored rail at 1.9 V, is
-     outside that target** (a bound from a probe, not a row 11 measurement); the
-     resistor-biased core's current rises with the supply. All SIMULATED, tt / 27 °C, netlist
+   - **Row 11 requires < 50 µA with the flag idle at a 1.8 V monitored rail.**
+     At 3.63 V the flag asserts at that operating point. Raising the rail to 1.9 V idles
+     the flag and gives 52.19–55.65 µA across the four codes. Even the lowest probe
+     reading exceeds the target. All SIMULATED, tt / 27 °C, netlist
      `e033d5e3…`, `sim/tb_iq`, code 0:
 
      | `VDD` | monitored rail 1.8 V (the bench) | monitored rail 1.9 V (`RAIL_V=1.9`) |
@@ -197,11 +197,13 @@ detection at the other.
      | 3.63 V | bench fails closed (flag asserted) | **55.646 µA** |
 
      Sources: `2026-12-25-tb_iq-tt-vsup{2p97,3p3}.txt`,
-     `…-vsup3p63-flag-not-idle.txt` and `…-rail1p9-vsup{3p3,3p63}.txt` in `sim/tb_iq/records/`. At
-     3.63 V all four codes read 52.19 to 55.65 µA with the rail at 1.9 V: outside target, inside the
-     < 100 µA fallback. The probe is not row 11's operating point (the rail level moves the
-     figure by about 2.5 µA at 3.3 V), but it is the only figure at this corner. So the
-     compensated design **must read < 50 µA at every supply corner and must not cost more
+     `…-vsup3p63-flag-not-idle.txt` and `…-rail1p9-vsup{3p3,3p63}.txt` in `sim/tb_iq/records/`.
+     At 3.30 V, lowering the monitored rail from 1.9 to 1.8 V increases code-00 current
+     by 2.515 µA. If the same direction holds at 3.63 V, 55.646 µA is a **lower bound**
+     for code 00. Applying the nominal-supply difference gives an estimate of about 58 µA,
+     about 42 µA below the 100 µA fallback. The flag asserts at the specified 1.8 V rail,
+     so the bench cannot measure idle current there or establish that fallback margin.
+     The compensated design **must read < 50 µA at every supply corner and must not cost more
      than the present one at any corner**, and #90 re-runs `tb_iq` at all corners. Buying
      row 5 by breaking row 11 is not a fix.
    - **Must preserve the monitored-rail rejection already achieved** (−0.004 mV for a
@@ -214,8 +216,9 @@ detection at the other.
    - **Re-run and commit rows 5, 6, 8 and 11** at all three supply corners — not 3.3 V
      alone. That is the mistake this DR exists to correct.
 
-4. **Row 5's immunity floor is restated to bind across row 2's supply box**, not at the
-   3.3 V point alone (the wording change in `spec/target-spec.md`; **no number moves**).
+4. **Row 5's immunity floor binds across the full PVT corner box.** The three supply
+   measurements in this record quantify the error at tt / 27 °C. The other process and temperature
+   combinations must satisfy the same floor.
    The floor requires the shallowest level to sit ≥ 2 % + accuracy below nominal. The
    measured code-00 **total one-sided error** at 3.63 V is **+4.44 %** of 1.8 V (+79.90 mV
    against the specified 1.728 V). Of that, the incremental supply drift against the 3.3 V
@@ -266,8 +269,8 @@ detection at the other.
 - **Widen row 5's band to fit the measurement** — rejected: agents do not relax the
   ratified spec to make results pass.
 - **A bandgap reference** — not adopted: it meets the supply constraint but spends area and
-  quiescent current this block does not have to spare (row 11 is already over target at
-  3.63 V, clause 3), and
+  quiescent current this block does not have to spare (the 3.63 V idle probe exceeds
+  the row 11 target, clause 3), and
   the threshold is a *ratio* of the 1.8 V nominal, not an absolute voltage, so absolute
   bandgap accuracy buys nothing here. Noted rather than rejected outright: if #90 finds the
   beta-multiplier's residual PSRR insufficient at the 2.97 V headroom corner, this is the
@@ -279,8 +282,8 @@ The market-key review of this PR at `204bb2fd` found the carried behaviour uncom
 (a 1.8 V catalog supervisor keeps a healthy rail inside its static window across the same
 supply span) and recommended operator escalation. This record does not contest that
 finding: at 3.63 V the committed design trips codes 00 and 01 inside the healthy window
-(row 8), at 2.97 V it misses shallow droops (row 5), and at 3.63 V its quiescent current
-is over row 11's target (clause 3, probe figure). **This DR does not accept that
+(row 8), at 2.97 V it misses shallow droops (row 5), and at 3.63 V the idle probe
+at a 1.9 V monitored rail exceeds row 11's target (clause 3). **This DR does not accept that
 behaviour, does not present it as meeting any row, and makes no catalog-competitiveness
 claim for the detector as built.** It records the failure and its measured cause and
 assigns the corrective design and its verification to #90, which re-runs rows 5, 6, 8 and
@@ -290,8 +293,8 @@ rows 5, 8 and 11 are carried as **failing**. The operator-decision trigger in cl
 ## Not relaxed
 
 No fallback, target or stretch value moves. Row 5's immunity floor is **tightened in
-reading** — it now explicitly binds at every corner of row 2's supply box rather than
-being evaluated at 3.3 V — and nothing in row 2, 3, 4, 5, 8 or 11 is weakened. The
+reading** — it now explicitly binds at every process, temperature and supply combination
+in the PVT box — and nothing in row 2, 3, 4, 5, 8 or 11 is weakened. The
 measured figures are recorded as failing the rows they fail.
 
 ## Consequences
