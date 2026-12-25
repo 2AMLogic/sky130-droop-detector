@@ -4,7 +4,7 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T05:00:58Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T18:20:02Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -32,22 +32,20 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#225**: Run the item-9 cold start for the reference-droop validation fix
 - **#228**: Re-attest the filter sweep fix on a batch submit host
-- **#355**: Decide whether to reuse sky130-comparator and close the evaluate entry in reuse.lock.json
-- **#356**: Re-record the flag-logic negative controls on the resized netlist and guard against a stale record
 
 ## Issues with Open PRs (Not Dispatchable)
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail — open PR #93 (held)
+- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail — open PR #93 (fix in progress)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#354**: Screen the glitch filter and flag output levels over the 45-point supply corner box
+- **#356**: Re-record the flag-logic negative controls on the resized netlist and guard against a stale record
 
 ## PRs Awaiting Review
 
@@ -68,16 +66,15 @@ Issues carrying `loom:curated`.
 - **#35**: T1 item 6 (Monte Carlo): tb_threshold_mc klt yield campaign on threshold accuracy (row 5) *(curated)* *(held)*
 - **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail *(curated)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(curated)* *(held)*
-- **#225**: Run the item-9 cold start for the reference-droop validation fix *(curated)*
+- **#225**: Run the item-9 cold start for the reference-droop validation fix *(curated)* *(held)*
 - **#228**: Re-attest the filter sweep fix on a batch submit host *(curated)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)*
 - **#354**: Screen the glitch filter and flag output levels over the 45-point supply corner box *(curated)*
-- **#355**: Decide whether to reuse sky130-comparator and close the evaluate entry in reuse.lock.json *(curated)*
 - **#356**: Re-record the flag-logic negative controls on the resized netlist and guard against a stale record *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#362**: Remove the layout/glitch_filter/drc-native.sh pass-through to drc-native-mr.sh *(hermit)* *(held)*
 
 ## Epics
 
@@ -90,12 +87,12 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 6 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 4 |
-| In Progress (`loom:building`) | 0 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 9 |
-| Architect / Hermit proposals | 0 |
+| Curated | 8 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

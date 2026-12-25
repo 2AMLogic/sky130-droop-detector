@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 37/37 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 38/38 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 37,
-    "passed_count": 37,
+    "check_count": 38,
+    "passed_count": 38,
     "checks": [
       {
         "check": "present",
@@ -52,14 +52,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:fa48a09c9b3befe8eadcc63a94d2333b033e380570f24bdd586b4f5a0c5b62ef"
+        "content_hash": "sha256:81e95976104f625cbde6b404b0ce7eba0326f7c1599de8e28e0c02304fd93047"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:7f2ef0aa892ef7e4180119b40c1cac042c255c5cb339bb12ff1cb906ac1a426f"
+        "content_hash": "sha256:8e53e8e4fc28f716a9ce1b877a7aef975100d3cb05d90b15115023a364b95fca"
       },
       {
         "check": "present",
@@ -345,6 +345,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "flag-logic-record-fresh-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_flag_logic_record_fresh.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "native-drc-fresh-guard",
         "argv": [
           "python3",
@@ -432,7 +445,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:9ada677b7f377c52d0ef60e85c4b5dc8a3955b55dffe89bcb1df3476c80f29b0"
+      "content_hash": "sha256:3b4bc02f6c00c6351d3e66c2b3a9bf58ce13e0f50ade1225316f21c986fb7466"
     }
   }
 }
