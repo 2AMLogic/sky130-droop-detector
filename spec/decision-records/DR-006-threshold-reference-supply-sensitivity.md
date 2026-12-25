@@ -8,7 +8,8 @@
   the threshold reference mean this record.
 - **Author**: Builder agent, implementing issue #83.
 - **Amends**: [DR-001](DR-001-target-spec-ratification.md) §(b) and
-  `spec/target-spec.md` row 5's immunity floor (wording only). It also closes the item
+  `spec/target-spec.md` row 5's immunity floor (wording only; no simulated figure enters that
+  file, per its header). It also closes the item
   [DR-002](DR-002-threshold-accuracy-statistical-form.md) left open under *"Noted, not part
   of this change"* ("the committed `threshold_ref` currently tracks the supply (≈0.31 V/V)
   … is not addressed here"). **No fallback, target or stretch number is changed.**
@@ -176,14 +177,25 @@ detection at the other.
    - **Operational over 2.97–3.63 V** (row 2) using 5 V-class devices where the 3.3 V
      domain needs them. The cascode stack height competes with the `g5v0d10v5` V_GS at the
      2.97 V corner; headroom there is the first thing to check, not the last.
-   - **Must not spend quiescent current it does not have.** Row 11's target is < 50 µA. The
-     current record, `sim/tb_iq/records/2026-12-23-tb_iq-tt.txt` (netlist hash
-     `e033d5e3…`, matching `design/detector_top.spice`), reads **46.738 µA at
-     code 0** (SIMULATED, tt / 27 °C, 3.3 V, one corner) — inside the target with
-     **3.262 µA** of margin. That margin is thin and
-     holds at one corner only, so **the compensated core must be no more expensive than the
-     resistor bias it replaces** — a zero-increase budget is the conservative choice — and
-     #90 re-runs `tb_iq` at all corners. Buying row 5 by breaking row 11 is not a fix.
+   - **Must bring row 11 inside target, not merely add no current.** Row 11's target is
+     < 50 µA, and the present design **already misses it at 3.63 V**, because the
+     resistor-biased core's current rises with the supply. All SIMULATED, tt / 27 °C, netlist
+     `e033d5e3…`, `sim/tb_iq`, code 0:
+
+     | `VDD` | monitored rail 1.8 V (the bench) | monitored rail 1.9 V (probe) |
+     |---|---|---|
+     | 2.97 V | 34.821 µA | not run |
+     | 3.30 V | 46.738 µA | 44.223 µA |
+     | 3.63 V | bench fails closed (flag asserted) | **55.646 µA** |
+
+     Sources: `2026-12-25-tb_iq-tt-vsup{2p97,3p3}.txt`,
+     `…-vsup3p63-flag-not-idle.txt` and `…-rail1p9-probe.txt` in `sim/tb_iq/records/`. At
+     3.63 V all four codes read 52.19 to 55.65 µA in the probe: outside target, inside the
+     < 100 µA fallback. The probe is not row 11's operating point (the rail level moves the
+     figure by about 2.5 µA at 3.3 V), but it is the only figure at this corner. So the
+     compensated design **must read < 50 µA at every supply corner and must not cost more
+     than the present one at any corner**, and #90 re-runs `tb_iq` at all corners. Buying
+     row 5 by breaking row 11 is not a fix.
    - **Must preserve the monitored-rail rejection already achieved** (−0.004 mV for a
      1.8 → 0.9 V collapse). A compensated core that couples the monitored rail into `vref`
      would trade a known defect for a worse one.
@@ -246,8 +258,8 @@ detection at the other.
 - **Widen row 5's band to fit the measurement** — rejected: agents do not relax the
   ratified spec to make results pass.
 - **A bandgap reference** — not adopted: it meets the supply constraint but spends area and
-  quiescent current this block has little of (row 11 has 3.262 µA of margin at code 0, one
-  corner), and
+  quiescent current this block does not have to spare (row 11 is already over target at
+  3.63 V, clause 3), and
   the threshold is a *ratio* of the 1.8 V nominal, not an absolute voltage, so absolute
   bandgap accuracy buys nothing here. Noted rather than rejected outright: if #90 finds the
   beta-multiplier's residual PSRR insufficient at the 2.97 V headroom corner, this is the
@@ -259,12 +271,13 @@ The market-key review of this PR at `204bb2fd` found the carried behaviour uncom
 (a 1.8 V catalog supervisor keeps a healthy rail inside its static window across the same
 supply span) and recommended operator escalation. This record does not contest that
 finding: at 3.63 V the committed design trips codes 00 and 01 inside the healthy window
-(row 8), and at 2.97 V it misses shallow droops (row 5). **This DR does not accept that
+(row 8), at 2.97 V it misses shallow droops (row 5), and at 3.63 V its quiescent current
+is over row 11's target (clause 3, probe figure). **This DR does not accept that
 behaviour, does not present it as meeting any row, and makes no catalog-competitiveness
 claim for the detector as built.** It records the failure and its measured cause and
 assigns the corrective design and its verification to #90, which re-runs rows 5, 6, 8 and
-11 at all three supply corners. Until #90 closes with measured results, rows 5 and 8 are
-carried as **failing**. The operator-decision trigger in clause 5 stands.
+11 at all three supply corners. Until #90 closes with simulated results at those corners,
+rows 5, 8 and 11 are carried as **failing**. The operator-decision trigger in clause 5 stands.
 
 ## Not relaxed
 
@@ -310,6 +323,7 @@ measured figures are recorded as failing the rows they fail.
 - `sim/tb_supply_headroom`'s four 2.97 V cases not asserting, and #77's 2.97 V latency
   miss, are both downstream of the same mechanism. They are expected to improve when #90
   lands and are not re-graded here.
-- `sim/toolchain.json` still pins ngspice 46 while the host provides 47 (#87). All records
-  in this DR were taken on **one** toolchain, and each stamps the version it actually ran.
-  Re-pinning is #87's decision, not this one.
+- Toolchain: the records cited here ran ngspice-47, which is the `sim/toolchain.json` pin
+  ([DR-004](DR-004-ngspice-toolchain-pin.md)). They ran `klt 0.10.12.dev16`, not the 0.8.0
+  signoff pin; per that file's note, simulation records give the klt build used, and these
+  benches call `ngspice` directly. Each record stamps what it ran.

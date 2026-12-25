@@ -1,0 +1,26 @@
+label: SIMULATED (not measured); PROBE TRANSCRIPT, not a tb_iq record: deck sim/tb_iq/tb_iq.spice with ONE change, monitored rail 1.9 V instead of 1.8 V (above every trip, so all flags idle); corner tt, 27 C
+ngspice: ngspice-47
+netlist_sha256: e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd  design/detector_top.spice
+pdk: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7 (PDK_ROOT=/home/ubuntu/.ciel); num_threads=1
+why: tb_iq fails closed at 3.63 V with the rail at 1.8 V (code 0 is asserted), so it cannot report a figure there
+caveat: the figure depends on the rail level (3.3 V, code 0: 44.223 uA here vs 46.738 uA in the 1.8 V record), so these are not the row 11 operating point
+results, detector supply 3.3 V:
+RESULT iq_l0_ua = 44.2226
+RESULT iq_l1_ua = 43.7168
+RESULT iq_l2_ua = 43.2397
+RESULT iq_l3_ua = 42.9542
+RESULT idle_max_l0 = 9.3317E-10
+RESULT idle_max_l1 = 9.3317E-10
+RESULT idle_max_l2 = 9.3317E-10
+RESULT idle_max_l3 = 9.3317E-10
+RESULT sticky_max_l0 = 9.3317E-10
+results, detector supply 3.63 V:
+RESULT iq_l0_ua = 55.6461
+RESULT iq_l1_ua = 53.9974
+RESULT iq_l2_ua = 52.8158
+RESULT iq_l3_ua = 52.1865
+RESULT idle_max_l0 = 9.15923E-10
+RESULT idle_max_l1 = 9.15923E-10
+RESULT idle_max_l2 = 9.15923E-10
+RESULT idle_max_l3 = 9.15923E-10
+RESULT sticky_max_l0 = 9.15923E-10
