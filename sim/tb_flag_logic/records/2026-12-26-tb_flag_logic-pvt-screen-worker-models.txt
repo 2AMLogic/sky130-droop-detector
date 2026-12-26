@@ -1,0 +1,57 @@
+worker model-library verification of sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen.txt (sha256 a99460ba3523e1ec0f97b9d7907d8196e5343553e28c4690b4c406eb8ec2c71b)
+label: verification of SIMULATED (not measured) block-level screen results; no simulation was run
+supersedes: that record's 'worker model-library verification: pending' line
+source: each job's jobs/<job-id>/outputs/report.json, read from the fleet job store on 2026-12-26
+pinned models_lib_sha256 (sim/pdk.json): 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
+design/flag_logic.spice sha256 at verification: a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26
+result: 7 of 7 jobs match the pin
+
+dyn_2p97: klt-sim-c82a10345dd9
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/flag_logic.spice: yes
+  netlist closure sha256: b643567d0820370acb2c243c759338a11e7244894ad321ba3bb21c8fa03fe1ee a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26
+  report sha256: e646779a6044a677b09b13aa927a5343b48a56558ec780e91fe42a067d7238e7
+dyn_3p30: klt-sim-99c66717ae9d
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/flag_logic.spice: yes
+  netlist closure sha256: d35aae3d25a35f2e04b1ea10f7470962476d0d80ca2a70faf59c2ace92d7823a a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26
+  report sha256: 223b1255a524d6469f47b1908599c7b9d37540f0c182650bb7e6fdf4f815844c
+dyn_3p63: klt-sim-fdf0a8df9d19
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/flag_logic.spice: yes
+  netlist closure sha256: 9dbab4f2c106a56b5dce6d458031882a3037a9865cafd017c7d8cbbb8ad134e8 a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26
+  report sha256: a0cbf4e6091f79d5af9df3812787cbdeccad7d9aef43ec040a8072fafc6728b2
+static_2p97: klt-sim-ead02af27de8
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/flag_logic.spice: yes
+  netlist closure sha256: 8e5ce16419dca305d37da01f8e6764ebc6167f9369545bf2daab8913c1c2ec6c a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26
+  report sha256: c73540c2e62c6e72b0daa7691dbd887d5370568bce03daa339769ce3c3097c2d
+static_3p30: klt-sim-88c1317e0174
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/flag_logic.spice: yes
+  netlist closure sha256: 4bad5ea8ed65bdab0145444b2c0240194f101fe63a85f739d545138dd6c5d68f a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26
+  report sha256: 09b9024f599589b4755c669d9be663bd546ed3d5316c89072e4682c7f1209cec
+static_3p63: klt-sim-bde161f12f14
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/flag_logic.spice: yes
+  netlist closure sha256: ecc5027c8b6b29faf9d167dce0fd02a93b4abbb8a140b0e53f2eb82847c38fe0 a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26
+  report sha256: c34c034944917dd60815205c2faabc0060ab82b892828fbf5f6b489615b33137
+control: klt-sim-b44bfef86260
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 1, all status pass
+  netlist closure includes design/flag_logic.spice: no (bypass netlist)
+  netlist closure sha256: 4bad5ea8ed65bdab0145444b2c0240194f101fe63a85f739d545138dd6c5d68f ab147d4e9ad20918f61217de06de5b358411ad413e4cc3c3cd466cb4352f5b0c
+  report sha256: f839a1f50cb6bc8faf19a0a9671540af01e69d0a718c3029aaba95b04fd4526b

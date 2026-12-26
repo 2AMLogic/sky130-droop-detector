@@ -161,6 +161,14 @@
       ]
     },
     {
+      "name": "pvt-screen-report-guard",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/test_pvt_screen.py"
+      ]
+    },
+    {
       "name": "flag-logic-layout-guard",
       "argv": [
         "python3",

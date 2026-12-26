@@ -133,3 +133,26 @@ evidence.
   asserted for the first 20-30 ns, latch power-up state not assumed. Same pin
   fail-closed behaviour; records in `tb_flag_logic/records/`. Neither new bench is wired
   into `package.json` checks (they write records and run for minutes).
+- `tb_filter/run_screen.sh`, `tb_flag_logic/run_screen.sh` — block-level PVT screens of
+  the glitch filter and the flag logic over the 45-point detector-supply corner box
+  (`lib/pvt_screen.py`, `lib/pvt_screen.sh`): reject-width bracket per point; static
+  `vlim` / VOH / VOL / supply current and maximum output per point, with a
+  limiter-bypass negative control. Ideal sources, no rail model: not row 9 / 10
+  evidence for the detector. The grids run on the batch fleet (`klt sim --batch-set`,
+  KLT 0.10.0 or later, Spot by default). `CAPACITY=on-demand` requires KLT
+  0.10.11 or later and buys jobs at list rate. The record gives the workers'
+  model-library hash checked against `pdk.json` and hashes the design copies
+  at submission. The original December 26 records give the submitting client's
+  hash; the `records/*-pvt-screen-worker-models.txt` files beside them give each
+  job's worker hash, read from its fleet report, and match it to the pin.
+  A missing or inconclusive result exits 4 and leaves the usable rows in the record.
+  If a split job loses a shard, the surviving worker receipts identify which
+  corners can still be graded. Older receipts omit that mapping, so a partial
+  member with those receipts has no verifiable corners.
+  An undetected negative control exits 6. A completed screen with a bound
+  or nominal agreement failure exits 7. Records are `records/*-pvt-screen.txt`.
+  Set `KEEP` to retain the staged inputs, submission metadata and batch reports.
+  To regrade in that directory, run
+  `python3 -I sim/lib/pvt_screen.py report <filter|flag> <KEEP-directory>`
+  from the repository root. These benches need the fleet and run outside
+  `inventory.json`.
