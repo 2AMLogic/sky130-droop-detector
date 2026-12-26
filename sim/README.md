@@ -138,6 +138,8 @@ evidence.
   (`lib/pvt_screen.py`, `lib/pvt_screen.sh`): reject-width bracket per point; static
   `vlim` / VOH / VOL / supply current and maximum output per point, with a
   limiter-bypass negative control. Ideal sources, no rail model: not row 9 / 10
-  evidence for the detector. The grids run on the batch fleet (`klt sim --batch-set`);
-  a point outside a bound exits 7 with the record still written. Records are
-  `records/*-pvt-screen.txt`. Not in `inventory.json` (they need the fleet).
+  evidence for the detector. The grids run on the batch fleet (`klt sim --batch-set`,
+  Spot); `CAPACITY=on-demand` buys the jobs outside the fleet's Spot vCPU budget at
+  list rate, and the record states what the workers ran on. A point outside a bound
+  exits 7 with the record still written. Records are `records/*-pvt-screen.txt`. Not
+  in `inventory.json` (they need the fleet).

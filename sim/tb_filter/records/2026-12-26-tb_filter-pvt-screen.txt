@@ -1,0 +1,66 @@
+label: SIMULATED (not measured); BLOCK-LEVEL SCREEN, not spec row 9 evidence for the detector and not part of the full-grid evidence (#34); testbench sim/tb_filter/run_screen.sh
+corner box: process tt/ss/ff/sf/fs x temperature -40/27/125 C x detector supply 2.97/3.3/3.63 V = 45 points
+stimulus: design/glitch_filter.spice alone; IDEAL SOURCES, no rail model; pulses 0 -> supply, 0.05 ns edges, width at 50 %, 40 ns apart; widths 0.10..3.00 ns in 0.01 ns, 3.1..5.0 ns in 0.1 ns, 10 and 50 ns; 5 fF on the output; pass = output peak >= supply/2
+ngspice: ngspice-47 (batch worker report; engine_version); worker binary sha256 b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e; worker cpu: Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz
+klt: klt 0.10.11.dev1174+gb92839e8efc0 (submitting client); batch runner klt: 0.10.0; runner compatibility: match
+worker pool: 8 ngspice processes per job, 1 thread(s) per process (runner thread pin, ngspice_init sha256 sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc)
+batch capacity: on-demand (batch.capacity in every request); observed on the workers: capacity on-demand, lifecycle on-demand, spot False; instance types c6i.4xlarge
+pdk_sources_local: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+worker_pdk_stamp_sha256: 4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67
+models_lib_sha256 (as run): 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
+netlist_sha256: e806a4af52b93bb775dff4b515df8a8a46f0e85bf17e65821f3afb94c7401c48  design/glitch_filter.spice
+generator_sha256: d3c5c3a68ce7d77a298481af77f30b9ecb20024b715a5a3354e8b34bd19762bf  sim/lib/pvt_screen.py
+batch job ids:
+  pulse_2p97: klt-sim-76b328acc4f4
+  pulse_3p30: klt-sim-ce7d26e27574
+  pulse_3p63: klt-sim-9f69ec307a6e
+results (45 of 45 points):
+  tt  -40 C 2.97 V: reject width in (0.580, 0.590] ns; below 10 ns: yes
+  tt  -40 C 3.30 V: reject width in (0.570, 0.580] ns; below 10 ns: yes
+  tt  -40 C 3.63 V: reject width in (0.560, 0.570] ns; below 10 ns: yes
+  tt   27 C 2.97 V: reject width in (0.600, 0.610] ns; below 10 ns: yes
+  tt   27 C 3.30 V: reject width in (0.590, 0.600] ns; below 10 ns: yes
+  tt   27 C 3.63 V: reject width in (0.580, 0.590] ns; below 10 ns: yes
+  tt  125 C 2.97 V: reject width in (0.630, 0.640] ns; below 10 ns: yes
+  tt  125 C 3.30 V: reject width in (0.620, 0.630] ns; below 10 ns: yes
+  tt  125 C 3.63 V: reject width in (0.600, 0.610] ns; below 10 ns: yes
+  ss  -40 C 2.97 V: reject width in (0.600, 0.610] ns; below 10 ns: yes
+  ss  -40 C 3.30 V: reject width in (0.580, 0.590] ns; below 10 ns: yes
+  ss  -40 C 3.63 V: reject width in (0.570, 0.580] ns; below 10 ns: yes
+  ss   27 C 2.97 V: reject width in (0.620, 0.630] ns; below 10 ns: yes
+  ss   27 C 3.30 V: reject width in (0.600, 0.610] ns; below 10 ns: yes
+  ss   27 C 3.63 V: reject width in (0.590, 0.600] ns; below 10 ns: yes
+  ss  125 C 2.97 V: reject width in (0.650, 0.660] ns; below 10 ns: yes
+  ss  125 C 3.30 V: reject width in (0.630, 0.640] ns; below 10 ns: yes
+  ss  125 C 3.63 V: reject width in (0.620, 0.630] ns; below 10 ns: yes
+  ff  -40 C 2.97 V: reject width in (0.570, 0.580] ns; below 10 ns: yes
+  ff  -40 C 3.30 V: reject width in (0.560, 0.570] ns; below 10 ns: yes
+  ff  -40 C 3.63 V: reject width in (0.550, 0.560] ns; below 10 ns: yes
+  ff   27 C 2.97 V: reject width in (0.590, 0.600] ns; below 10 ns: yes
+  ff   27 C 3.30 V: reject width in (0.570, 0.580] ns; below 10 ns: yes
+  ff   27 C 3.63 V: reject width in (0.570, 0.580] ns; below 10 ns: yes
+  ff  125 C 2.97 V: reject width in (0.620, 0.630] ns; below 10 ns: yes
+  ff  125 C 3.30 V: reject width in (0.600, 0.610] ns; below 10 ns: yes
+  ff  125 C 3.63 V: reject width in (0.590, 0.600] ns; below 10 ns: yes
+  sf  -40 C 2.97 V: reject width in (0.520, 0.530] ns; below 10 ns: yes
+  sf  -40 C 3.30 V: reject width in (0.510, 0.520] ns; below 10 ns: yes
+  sf  -40 C 3.63 V: reject width in (0.510, 0.520] ns; below 10 ns: yes
+  sf   27 C 2.97 V: reject width in (0.540, 0.550] ns; below 10 ns: yes
+  sf   27 C 3.30 V: reject width in (0.530, 0.540] ns; below 10 ns: yes
+  sf   27 C 3.63 V: reject width in (0.530, 0.540] ns; below 10 ns: yes
+  sf  125 C 2.97 V: reject width in (0.570, 0.580] ns; below 10 ns: yes
+  sf  125 C 3.30 V: reject width in (0.560, 0.570] ns; below 10 ns: yes
+  sf  125 C 3.63 V: reject width in (0.550, 0.560] ns; below 10 ns: yes
+  fs  -40 C 2.97 V: reject width in (0.650, 0.660] ns; below 10 ns: yes
+  fs  -40 C 3.30 V: reject width in (0.620, 0.630] ns; below 10 ns: yes
+  fs  -40 C 3.63 V: reject width in (0.610, 0.620] ns; below 10 ns: yes
+  fs   27 C 2.97 V: reject width in (0.670, 0.680] ns; below 10 ns: yes
+  fs   27 C 3.30 V: reject width in (0.650, 0.660] ns; below 10 ns: yes
+  fs   27 C 3.63 V: reject width in (0.630, 0.640] ns; below 10 ns: yes
+  fs  125 C 2.97 V: reject width in (0.700, 0.710] ns; below 10 ns: yes
+  fs  125 C 3.30 V: reject width in (0.680, 0.690] ns; below 10 ns: yes
+  fs  125 C 3.63 V: reject width in (0.660, 0.670] ns; below 10 ns: yes
+fastest (narrowest reject width): sf  -40 C 3.30 V, (0.510, 0.520] ns, below 10 ns: yes
+slowest (widest reject width): fs  125 C 2.97 V, (0.700, 0.710] ns, below 10 ns: yes
+agreement at tt 27 C 3.30 V with sim/tb_filter/records/2026-12-23-tb_filter-tt.txt: (0.590, 0.600] ns vs record (0.590, 0.600] ns, tolerance 0.010 ns per edge: agrees
+screen result: every point has a result and is within bounds

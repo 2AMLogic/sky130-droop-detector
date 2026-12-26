@@ -43,13 +43,19 @@
 - `glitch_filter.sch` — row 9 filter on the 3.3 V detector supply: a poly-resistor
   / MIM-capacitor low-pass (about 4 kohm, about 170 fF) followed by two
   inverters, so a `flag` pulse shorter than the RC trip time never reaches
-  the output. Pins: `flag_in vdd33 gnd flag_f`. **Design intent, not
-  simulated:** reject width about 0.7 ns and added delay about 0.7 ns (RC to
-  the inverter threshold, tt / 27 C / 3.3 V, hand estimate), both far below
-  the row 7 width (target 10 ns), so no row 7 droop is hidden; the delay
-  comes out of the row 6 (< 5 ns) budget alongside the comparator and
-  output-stage delay. Neither figure is graded; `sim/tb_filter` (row 9) and
-  `sim/tb_latency` (row 6) own that, over all corners.
+  the output. Pins: `flag_in vdd33 gnd flag_f`. **Design intent (hand
+  estimate, tt / 27 C / 3.3 V):** reject width about 0.7 ns and added delay
+  about 0.7 ns (RC to the inverter threshold), both far below the row 7
+  width (target 10 ns), so no row 7 droop is hidden; the delay comes out of
+  the row 6 (< 5 ns) budget alongside the comparator and output-stage
+  delay. Neither figure is graded; `sim/tb_filter` (row 9) and
+  `sim/tb_latency` (row 6) own that, over all corners. The reject width is
+  now screened over the 45-point corner box (SIMULATED, ideal pulses, not
+  row 9 evidence for the detector;
+  `sim/tb_filter/records/2026-12-26-tb_filter-pvt-screen.txt`): in (0.510,
+  0.520] ns (sf, -40 C, 3.3 V) to (0.700, 0.710] ns (fs, 125 C, 2.97 V),
+  below 10 ns at every point, and (0.590, 0.600] ns at tt / 27 C / 3.3 V.
+  The delay is still unsimulated over PVT.
 - `flag_logic.sch` — row 10 flags on `vdd33`: a set-dominant NAND latch (set =
   filtered live flag, reset = `clr`, so a `clr` while the condition persists
   re-sets it), `live` (follows the filtered flag) and `sticky` outputs, and a
@@ -57,8 +63,20 @@
   NFET source follower makes a limited `vlim`; the two output inverters pull
   up from `vlim`) so outputs are 1.8 V-class CMOS and cannot exceed 1.95 V
   while the monitored rail is collapsing. Pins: `live_in clr vdd33 gnd live
-  sticky`. Design intent only: the `vlim` value is unsimulated across PVT
-  and the added bias current (about 1-2 uA) is not yet charged to row 11.
+  sticky`. **Screened over PVT** (SIMULATED, block-level, ideal sources, not
+  row 10 evidence for the detector;
+  `sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen.txt`):
+  static `vlim`, which is also the outputs' VOH, ranges from 1.2315 V (sf,
+  125 C, 2.97 V) to 1.9921 V (fs, -40 C, 3.63 V) over the 45-point corner
+  box, so the intent above does not hold everywhere. The added bias current
+  is the block's whole supply current: 0.988 uA (fs, -40 C, 2.97 V) to
+  2.564 uA (sf, 125 C, 3.63 V), the same in every state and 1.642 uA at
+  tt / 27 C / 3.3 V; it is not yet charged to row 11. The screen fails a
+  bound at 16 points, which need a design change (#366): VOH < 1.44 V at 8
+  (ff and sf at 125 C at every supply, sf at 27 C and tt at 125 C at
+  2.97 V) and output maximum > 1.95 V at 8 (fs and ss at -40 C, fs at 27 C,
+  tt at -40 C 3.63 V, ss at 27 C 3.63 V; at fs, -40 C, 3.63 V the static
+  level alone is 1.9921 V). VOL is below 0.1 uV at every point.
   The output stage's share of the row 6 budget is no longer an estimate:
   **1.242 ns measured** (SIMULATED, tt / 27 C, 2.97 V supply, l0, bench
   `sim/tb_supply_headroom`, pre-resize netlist), which replaces the earlier

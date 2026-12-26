@@ -9,7 +9,8 @@ sim/tb_flag_logic/run_screen.sh.
 
 One request per deck and supply (stimulus levels and the pass threshold follow the
 supply, which klt cannot derive from the supply axis), each over 5 process x 3 temperature.
-Ideal sources, no rail model: neither block has a monitored-rail input.
+The flag screen's control is one more request of the same batch set, so nothing runs
+on the submitting host. Ideal sources, no rail model: neither block has a monitored-rail input.
 
 report exit: 0 every point within bounds; 4 evidence incomplete; 6 negative control not
 detected; 7 complete evidence with a point outside a bound or a tt/27/3.3 disagreement."""
@@ -39,12 +40,17 @@ VOH, VOL, VMAX = 1.44, 0.36, 1.95
 REF_BRACKET, TOL_NS = (0.590, 0.600), 0.010
 REF_MAX, TOL_V = {"live": 1.77237, "sticky": 1.80542}, 0.010
 
-# per-unit budget, a few times the observed local runtime. klt splits a request into jobs
-# under the fleet's whole-job ceiling from it: few jobs keep the screen from competing
-# with its own launches for the shared vCPU budget.
-TIMEOUT_S = {"pulse": 400, "dyn": 230, "static": 230, "control": 230}
+# per-unit budget, about ten times what the batch workers need (measured, 8 workers on a
+# 16-vCPU instance: pulse 22-24 s and static 4 s per unit; the same decks took 212 s and
+# 34 s on the loaded dispatch host, which runs nothing here). 230 s keeps all 15 units of
+# a request in one job under the fleet's whole-job ceiling (15 x 230 s + 120 s < 3600 s).
+TIMEOUT_S = 230
 NETLIST = {"filter": "glitch_filter.spice", "flag": "flag_logic.spice"}
 DECKS = {"filter": ["pulse"], "flag": ["dyn", "static"]}
+# purchase model of the fleet instances, batch.capacity in every request. Spot by
+# default. on-demand is outside the fleet's Spot vCPU budget and is billed at list
+# rate, so it is taken only when the caller sets CAPACITY=on-demand.
+CAPACITY = os.environ.get("CAPACITY", "spot")
 
 
 def die(msg, code=4):
@@ -109,8 +115,8 @@ def request(name, tran, cards, procs, temps, v):
             "corners": {"process": procs, "temperature_c": temps, "supply_v": {"Vdd": [v]}},
             "analysis": {"kind": "tran", "args": tran},
             "measurements": cards,
-            "options": {"timeout_s": TIMEOUT_S[name.split("_")[0]]},
-            "batch": {"job_ceiling_check": "split"}}
+            "options": {"timeout_s": TIMEOUT_S},
+            "batch": {"job_ceiling_check": "split", "capacity": CAPACITY}}
 
 
 def write(work, name, text, req):
@@ -153,34 +159,50 @@ def values(corner):
     return got
 
 
-def collect(block, work):
-    data, envs, jobs, why = {}, [], [], {}
-    for kind in DECKS[block]:
-        for v in SUPPLIES:
-            name = member(kind, v)
-            path = work / "out" / name / "report.json"
-            if not path.is_file():
-                die("no report for %s (%s)" % (name, path))
-            rep = json.loads(path.read_text())
-            env = rep["environment"]
-            envs.append(env)
-            remote = env.get("remote") or {}
-            ids = remote.get("job_ids") or [remote.get("job_id")]
-            ids = [i for i in ids if i] or [f["job_id"] for f in remote.get("fleet", [])]
-            if not ids:
-                die("%s carries no batch job id" % name)
-            jobs.append((name, ids))
-            for c in rep["corners"]:
-                key = (kind, c["process"], c["temperature_c"], c["supply_v"]["Vdd"])
-                if key in data or c["supply_v"]["Vdd"] != v:
-                    die("duplicated or misfiled point %s in %s" % (key, name))
-                data[key] = values(c)
-                if data[key] is None:
-                    why[key] = "; ".join(sorted({d["code"] for d in c.get("diagnostics", [])})) or c["status"]
+def jobs_of(env):
+    """Per-job blocks of one report's environment.remote: [remote] for one job, else
+    the launched members of its fleet[] (a split request keeps no per-job field at the
+    top level; None slots are lost shards)."""
+    remote = env.get("remote") or {}
+    if isinstance(remote.get("fleet"), list):
+        return [r for r in remote["fleet"] if r]
+    return [remote]
+
+
+def collect(block, work, extra=()):
+    """Points of every screen member, and the provenance of every job; the named extra
+    members (the control) contribute provenance only."""
+    data, envs, jobs, fleet, why = {}, [], [], [], {}
+    reports = {member(kind, v): (kind, v) for kind in DECKS[block] for v in SUPPLIES}
+    reports.update({name: (None, None) for name in extra})
+    for name, (kind, v) in reports.items():
+        path = work / "out" / name / "report.json"
+        if not path.is_file():
+            die("no report for %s (%s)" % (name, path))
+        rep = json.loads(path.read_text())
+        env = rep["environment"]
+        envs.append(env)
+        remote = env.get("remote") or {}
+        blocks = jobs_of(env)
+        ids = [i for i in (remote.get("job_ids") or [remote.get("job_id")]) if i] \
+            or [b["job_id"] for b in blocks if b.get("job_id")]
+        if not ids:
+            die("%s carries no batch job id" % name)
+        jobs.append((name, ids))
+        fleet.extend(blocks)
+        if kind is None:
+            continue
+        for c in rep["corners"]:
+            key = (kind, c["process"], c["temperature_c"], c["supply_v"]["Vdd"])
+            if key in data or c["supply_v"]["Vdd"] != v:
+                die("duplicated or misfiled point %s in %s" % (key, name))
+            data[key] = values(c)
+            if data[key] is None:
+                why[key] = "; ".join(sorted({d["code"] for d in c.get("diagnostics", [])})) or c["status"]
     want = {(k,) + p for k in DECKS[block] for p in POINTS}
     if set(data) != want:
         die("points missing or unexpected: %s" % sorted(want ^ set(data))[:6])
-    return data, envs, jobs, why
+    return data, envs, jobs, fleet, why
 
 
 def one(envs, key):
@@ -190,24 +212,37 @@ def one(envs, key):
     return seen.pop()
 
 
-def header(block, envs, jobs):
+def header(block, envs, jobs, fleet):
     pin = json.loads((ROOT / "sim/toolchain.json").read_text())["ngspice"]
     engine = one(envs, "engine_version")
     if engine != pin:
         die("worker ngspice %s is not the pinned %s" % (engine, pin))
     pdk = json.loads((ROOT / "sim/pdk.json").read_text())
-    stamps = set()
-    for e in envs:
-        remote = e.get("remote") or {}
-        for r in [remote] + remote.get("fleet", []):
-            stamp = ((r.get("worker_environment") or {}).get("pdk") or {}).get("stamp_sha256")
-            if stamp:
-                stamps.add(stamp)
+
+    def worker(key):  # a field of a job's worker_environment
+        return lambda b: (b.get("worker_environment") or {}).get(key)
+
+    def seen(get, blocks=fleet):  # every value of a per-job field, or not reported
+        return ", ".join(sorted({str(get(b)) for b in blocks if get(b) is not None})) or "not reported"
+
+    binaries = {(e.get("engine_build") or {}).get("binary_sha256") for e in envs}
+    if len(binaries) != 1 or None in binaries:
+        die("reports disagree on or lack the worker ngspice binary: %s" % sorted(map(str, binaries)))
+    remotes = [(e.get("remote") or {}) for e in envs]
     lines = [
-        "ngspice: ngspice-%s (batch worker report; engine_version)" % engine,
-        "klt: %s" % subprocess.check_output([os.environ.get("KLT", "klt"), "--version"], text=True).strip(),
+        "ngspice: ngspice-%s (batch worker report; engine_version); worker binary sha256 %s; worker cpu: %s" % (
+            engine, binaries.pop(), seen(worker("cpu_model"))),
+        "klt: %s (submitting client); batch runner klt: %s; runner compatibility: %s" % (
+            subprocess.check_output([os.environ.get("KLT", "klt"), "--version"], text=True).strip(),
+            seen(lambda b: b.get("runner_klt_version")), seen(lambda b: b.get("runner_compatibility"), remotes)),
+        "worker pool: %s ngspice processes per job, %s thread(s) per process (runner thread pin, ngspice_init sha256 %s)" % (
+            seen(lambda b: b.get("worker_max_workers")), seen(worker("threads_per_worker")),
+            seen(lambda b: ((b.get("worker_environment") or {}).get("ngspice_init") or {}).get("sha256"))),
+        "batch capacity: %s (batch.capacity in every request); observed on the workers: capacity %s, lifecycle %s, spot %s; instance types %s" % (
+            CAPACITY, seen(lambda b: b.get("capacity")), seen(lambda b: b.get("lifecycle")),
+            seen(lambda b: b.get("spot")), seen(lambda b: b.get("instance_type"))),
         "pdk_sources_local: %s" % pdk["sources_line"],
-        "worker_pdk_stamp_sha256: %s" % (", ".join(sorted(stamps)) or "not reported"),
+        "worker_pdk_stamp_sha256: %s" % seen(lambda b: ((b.get("worker_environment") or {}).get("pdk") or {}).get("stamp_sha256")),
         "models_lib_sha256 (as run): %s" % one(envs, "models_lib_sha256"),
         "netlist_sha256: %s  design/%s" % (hashlib.sha256(netlist_text(block).encode()).hexdigest(), NETLIST[block]),
         "generator_sha256: %s  sim/lib/pvt_screen.py" % hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
@@ -221,7 +256,7 @@ def tag(p):
 
 
 def report_filter(work):
-    data, envs, jobs, why = collect("filter", work)
+    data, envs, jobs, fleet, why = collect("filter", work)
     rows, failures, hi_of, incomplete = [], [], {}, False
     for p in POINTS:
         got = data[("pulse",) + p]
@@ -256,7 +291,7 @@ def report_filter(work):
         "corner box: process %s x temperature %s C x detector supply %s V = %d points" % (
             "/".join(PROCS), "/".join(map(str, TEMPS)), "/".join(map(str, SUPPLIES)), len(POINTS)),
         "stimulus: design/glitch_filter.spice alone; IDEAL SOURCES, no rail model; pulses 0 -> supply, 0.05 ns edges, width at 50 %%, %d ns apart; widths 0.10..3.00 ns in 0.01 ns, 3.1..5.0 ns in 0.1 ns, 10 and 50 ns; 5 fF on the output; pass = output peak >= supply/2" % SPACING,
-    ] + header("filter", envs, jobs) + ["results (%d of %d points):" % (len(rows), len(POINTS))] + rows
+    ] + header("filter", envs, jobs, fleet) + ["results (%d of %d points):" % (len(rows), len(POINTS))] + rows
     if hi_of:
         fast = min(hi_of, key=lambda p: hi_of[p][1])
         slow = max(hi_of, key=lambda p: hi_of[p][1])
@@ -267,7 +302,7 @@ def report_filter(work):
 
 
 def report_flag(work):
-    data, envs, jobs, why = collect("flag", work)
+    data, envs, jobs, fleet, why = collect("flag", work, ["control"])
     rows, failures, seen, incomplete = [], [], {}, False
     for p in POINTS:
         dyn, st = data[("dyn",) + p], data[("static",) + p]
@@ -327,7 +362,7 @@ def report_flag(work):
         if not ok:
             failures.append("agreement check")
 
-    ctl = json.loads((work / "control" / "report.json").read_text())
+    ctl = json.loads((work / "out" / "control" / "report.json").read_text())
     got = values(ctl["corners"][0])
     if got is None:
         die("negative control produced no result", 6)
@@ -341,15 +376,17 @@ def report_flag(work):
         "stimulus: design/flag_logic.spice alone; IDEAL SOURCES, no rail model; live_in / clr 0 -> supply, 0.2 ns edges; 100 fF on live and sticky (ASSUMPTION, spec row 10)",
         "static conditions (tran, 1 ns max step, each value the mean of the last %d ns of a state about 2 us long): set = live_in high, clr low (live and sticky high: VOH); hold = live_in low, clr low (sticky held high; live VOL); clear = live_in low, clr high (VOL); idle = live_in low, clr low after clear (VOL). vlim is the range over the four states. Idd is the whole block's current from vdd33, outputs loaded capacitively only." % WIN,
         "maximum output: transient maximum over the static run and over a separate 450 ns run of the tb_flag_logic part A sequence (0.02 ns step); reported separately from static VOH",
-    ] + header("flag", envs, jobs) + ["results (%d of %d points):" % (len(rows), len(POINTS))] + rows + \
+    ] + header("flag", envs, jobs, fleet) + ["results (%d of %d points):" % (len(rows), len(POINTS))] + rows + \
         ["range over %d points with results:" % len(seen)] + summary + [
-        "negative control: limiter bypassed (vdd33 shorted to vlim in a scratch netlist), tt 27 C 3.30 V, local klt sim single point: maximum output %.4f V > %.2f V -> the 1.95 V check fails, as required" % (ctl_max, VMAX),
+        "negative control: limiter bypassed (vdd33 shorted to vlim in a scratch netlist), tt 27 C 3.30 V, one batch job of the same set (control, above): maximum output %.4f V > %.2f V -> the 1.95 V check fails, as required" % (ctl_max, VMAX),
         "agreement at tt 27 C 3.30 V with sim/tb_flag_logic/records/2026-12-23-tb_flag_logic-tt.txt: " + agree]
     return out, failures, incomplete
 
 
 def main():
     a = sys.argv[1:]
+    if CAPACITY not in ("spot", "on-demand"):
+        die("CAPACITY must be spot or on-demand, got %r" % CAPACITY, 2)
     if len(a) == 3 and a[0] == "gen" and a[1] in NETLIST:
         gen(a[1], pathlib.Path(a[2]))
     elif len(a) == 2 and a[0] == "control":

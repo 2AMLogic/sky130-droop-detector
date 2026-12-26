@@ -1,10 +1,14 @@
 # Shared driver of the two block-level PVT screens. Source it; do not execute it.
 # The caller sets `block` (filter | flag) and `sim` (the sim/ directory).
-# The 45-point grid runs on the Spot batch fleet (--batch-set); NOTHING falls back to
-# a local grid: a failed submit exits 4. Only the flag bench's one-point negative
-# control runs locally.
+# The 45-point grid runs on the Spot batch fleet (--batch-set), and so does the flag
+# bench's one-point negative control, one more member of the same set: NOTHING runs
+# on the submitting host, whose load from other sweeps starved a local control past
+# its budget, and NOTHING falls back to a local grid (a failed submit exits 4).
 # Env: PDK_ROOT (optional), KLT (default klt), RECORD (output path, default stdout),
-#      PDK_PIN (pin file), KEEP (dir to keep requests and reports in; must be empty).
+#      PDK_PIN (pin file), KEEP (dir to keep requests and reports in; must be empty),
+#      CAPACITY (batch.capacity of every fleet job: spot, the default, or on-demand,
+#      which the fleet does not hold to its Spot vCPU budget and bills at list rate;
+#      the record states what the workers ran on).
 # Exit: 0 pass; 2 pin / generation; 4 evidence incomplete; 6 control not detected;
 #       7 a point is outside a bound. The record is written for 0, 7 and for a
 #       complete set of reports with a point that has no result (4).
@@ -20,13 +24,14 @@ fi
 work="$(cd "$work" && pwd)"
 python3 -I "$screen" gen "$block" "$work/req" > "$work/members" || exit 2
 mapfile -t members < "$work/members"
+requests=()
+for m in "${members[@]}"; do requests+=("$work/req/$m"); done
 if [ "$block" = flag ]; then
   python3 -I "$screen" control "$work/control" || exit 2
-  (cd "$work/control" && "${KLT:-klt}" sim control.request.json --backend local --format json \
-    > report.json 2> stderr.log) || { cat "$work/control/stderr.log" >&2; echo "FAIL: negative control run failed" >&2; exit 4; }
+  requests+=("$work/control/control.request.json")
 fi
 rc=0
-(cd "$work/req" && "${KLT:-klt}" sim --batch-set "${members[@]}" --backend batch --max-in-flight 2 --max-concurrent-jobs 2 \
+(cd "$work" && "${KLT:-klt}" sim --batch-set "${requests[@]}" --backend batch --max-in-flight 2 --max-concurrent-jobs 2 \
   --capacity-retries 3 --wait-for-capacity 600 -o "$work/out" --format json \
   > "$work/set.json" 2> "$work/stderr.log") || rc=$?
 grc=0
