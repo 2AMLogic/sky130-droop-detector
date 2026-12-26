@@ -107,29 +107,52 @@ being regulated back: down to 1.675 V from 1.831 V during a 2 µs burst of
 `vlim`, not re-measured since the split). Continuous toggling at minimum
 supply is not screened and would sit below the figures above.
 
-### Replica matching (hand estimate; not bounded, no mismatch run)
+### Repeated droops: `live` loses its high level (open, not fixed)
+
+Found in review of PR #370 and reproduced. SIMULATED: `detector_top`, tt /
+27 C / 2.97 V, level 00, 100 fF per output, 10 ns droops to 1.628 V every
+30 ns, 0.01 ns step; probe decks on copies of the netlist, not committed
+records. Peak of `live` per droop, floor 1.44 V:
+
+| Netlist | 1st | 6th | 10th | 20th | 40th |
+|---|---|---|---|---|---|
+| this one | 1.511 V | **1.437 V** | **1.429 V** | not run | not run |
+| follower sinks `M3` / `M26` / `M28` W 0.5 → 1 | 1.511 V | 1.453 V | 1.450 V | not run | not run |
+| `vlim` reservoir × 2 | 1.525 V | 1.471 V | 1.446 V | not run | not run |
+| `vlim` reservoir × 4 | 1.532 V | 1.502 V | 1.481 V | 1.448 V | **1.436 V** |
+
+The base of this branch holds 1.554 V at the 10th droop (reviewer's figure,
+not re-run). The follower is biased at about 0.5 µA and the repeated output
+edges draw several µA on average, so `vlim` falls until the follower's `Vgs`
+has risen enough to supply them. A larger reservoir delays that and does not
+prevent it. The wider sinks pass ten droops by 10 mV, were not run longer, and
+raise the idle current by an estimated 1.5 µA against about 1.0 µA of room
+under row 11's 50 µA. None of these is applied. `run_levels.sh` has no
+repeated-droop case yet. This record should not be ratified with the failure
+open.
+
+### Replica matching (follower pair estimated by hand; no mismatch run)
 
 Only `vrep` is regulated. `vlim` and `vlims` track it as well as `M4` / `M27`
-match `M25`, and `M3` / `M28` match `M26`. Matching type, geometry and gate
-voltage does **not** bound the difference tightly enough here:
+match `M25`, and `M3` / `M28` match `M26`.
 
 - At tt / 27 C / 2.97 V, idle, `M4` runs at 0.52 µA with `Vgs − vth` =
   −0.238 V (weak inversion) and `M3` with `Vgs − vth` = +0.699 V (strong
   inversion). SIMULATED: one local operating point of `design/flag_logic.spice`
   alone, probe deck, not a committed record.
-- The PDK's mismatch model for `nfet_g5v0d10v5` sets `vth0_slope` to 0 and
-  varies `voff` with `0.13 / sqrt(W·L)` V (W, L in µm; also `nfactor` and
-  `toxe`). For a 40 / 0.5 µm follower that is about 29 mV per device, so about
-  **41 mV (1σ) between `vlim` and `vrep`**, and likewise for `vlims`. This is
-  a hand calculation from the `voff` term alone; the sinks' contribution and
-  the other two terms are left out.
-- The margins it has to fit in are 49 mV (static VOH floor, first revision's
-  screen), 30 mV (held `sticky`, nominal corner) and 35 mV (ceiling, first
-  revision's screen): between 0.7σ and 1.2σ.
+- In the pinned PDK (`libs.tech/combined`, section `tt_mm`), the active
+  per-instance mismatch term of `nfet_g5v0d10v5` is in `delvto`, with
+  coefficient 8.2e-3 V·µm (`continuous/models_global.spice`) over
+  `sqrt(W·L·mult)`. For a 40 / 0.5 µm follower that is 1.83 mV per device, so
+  **2.59 mV (1σ) of threshold difference** between `M4` and `M25`, and likewise
+  `M27`. An earlier revision of this record quoted 41 mV from a `voff` term of
+  the legacy model, which the pinned section does not use; that figure and the
+  0.7–1.2σ comparison drawn from it are withdrawn.
+- This is the followers' threshold term only. The output-level σ also depends
+  on the sinks, the amplifier and the divider and needs circuit-level
+  evaluation.
 
-A `monte_carlo` run is needed before ratification. If it agrees with the
-estimate, the followers need more area or the replica arrangement needs to
-change.
+A `monte_carlo` run on the pinned model is still needed before ratification.
 
 ### Why the output PMOS is 8 µm wide
 
@@ -194,7 +217,7 @@ decision should not be ratified until the screen has run.
   figure); the DR-003 number moves when #368 rebuilds the assembly.
 - **Margins.** Not established over PVT for this netlist (see *Evidence*). A
   ratiometric level on a ±10 % supply spends 0.34 V of the 0.51 V window on
-  the supply's own span. Follower mismatch is estimated at the same order as
-  the remaining margin (*Replica matching*).
+  the supply's own span. The output-level mismatch σ is not evaluated
+  (*Replica matching*).
 - **Start-up.** `vlim` takes 4–10 µs to reach its level after `vdd33` is up
   (above); the flags are masked at start-up by the spec's *Output* text.
