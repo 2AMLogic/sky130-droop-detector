@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -32,7 +33,7 @@ def measurements(request, name):
         elif measure.startswith("ivdd"):
             value = -1.6e-6
         elif measure.startswith("max_"):
-            value = 3.391 if name == "control" else {"max_live": 1.70485, "max_sticky": 1.71125}[measure]
+            value = 3.391 if name == "control" else {"max_live": 1.70426, "max_sticky": 1.68111}[measure]
         else:
             high = measure.startswith("vlim") or measure in {"live_set", "sticky_set", "sticky_hold"}
             value = 1.64 if high else 0.0
@@ -245,6 +246,19 @@ class ScreenTest(unittest.TestCase):
                              text=True, capture_output=True, check=True,
                              env=dict(os.environ, KLT="missing-klt", CAPACITY="spot"))
         self.assertEqual(run.stdout, text)
+
+
+class FlagReferenceTest(unittest.TestCase):
+    def test_reference_maxima_are_the_block_alone_values(self):
+        """The screen simulates flag_logic alone, so it must be compared with the
+        record's part A maxima, not the assembled-detector part B maxima."""
+        source = (ROOT / "sim/lib/pvt_screen.py").read_text()
+        record = re.search(r"tb_flag_logic (\d{4}-\d\d-\d\d) -(r\d+)", source)
+        text = (ROOT / "sim/tb_flag_logic/records" /
+                f"{record[1]}-tb_flag_logic-tt-{record[2]}.txt").read_text()
+        part_a = re.search(r"output extremes A: live \S+ \.\. (\S+) V; sticky \S+ \.\. (\S+) V", text)
+        ref = re.search(r'REF_MAX, TOL_V = \{"live": ([\d.]+), "sticky": ([\d.]+)\}', source)
+        self.assertEqual(ref.groups(), part_a.groups())
 
 
 if __name__ == "__main__":
