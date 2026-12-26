@@ -9,13 +9,13 @@ ngspice_version_banner:
   ** Copyright 2001-2026, The ngspice team.
   ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
   ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
-  ** Creation Date: Mon Dec  7 11:16:27 UTC 2026
+  ** Creation Date: Fri Nov 13 23:19:32 UTC 2026
   ******
 ngspice_threads: 1
-klt: klt 0.10.13.dev186+gff661cccc4b3
+klt: klt 0.10.13.dev160+g4218af15a28a
 pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
-netlist_sha256: 5a0c8a540587764b93b0b7a89a2663d12eb1644034a6d84d1b6fbf5340b01884  design/flag_logic.spice
-netlist_sha256: 3023122dbc5340d2b4e5c4c4fe1b817990684e26bec184302c607c478742da6b  design/detector_top.spice
+netlist_sha256: d327766181f9e88df91745cd8989988a027cec6309bf44248fbc4e849cf8cced  design/flag_logic.spice
+netlist_sha256: 70c6fa9f3a3d80da243da0c9e0331b1619dfac88ea36db438d5d82aa6d8da05c  design/detector_top.spice
 checker_sha256: 31272aa273f57046c3da0fdb05b957a190c125f09370f7a837203c0fed56a69c  verification/flag_logic/check.py
 model_files_sha256:
   48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  sky130A/libs.tech/combined/sky130.lib.spice
