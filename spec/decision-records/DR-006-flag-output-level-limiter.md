@@ -107,6 +107,30 @@ being regulated back: down to 1.675 V from 1.831 V during a 2 µs burst of
 `vlim`, not re-measured since the split). Continuous toggling at minimum
 supply is not screened and would sit below the figures above.
 
+### Replica matching (hand estimate; not bounded, no mismatch run)
+
+Only `vrep` is regulated. `vlim` and `vlims` track it as well as `M4` / `M27`
+match `M25`, and `M3` / `M28` match `M26`. Matching type, geometry and gate
+voltage does **not** bound the difference tightly enough here:
+
+- At tt / 27 C / 2.97 V, idle, `M4` runs at 0.52 µA with `Vgs − vth` =
+  −0.238 V (weak inversion) and `M3` with `Vgs − vth` = +0.699 V (strong
+  inversion). SIMULATED: one local operating point of `design/flag_logic.spice`
+  alone, probe deck, not a committed record.
+- The PDK's mismatch model for `nfet_g5v0d10v5` sets `vth0_slope` to 0 and
+  varies `voff` with `0.13 / sqrt(W·L)` V (W, L in µm; also `nfactor` and
+  `toxe`). For a 40 / 0.5 µm follower that is about 29 mV per device, so about
+  **41 mV (1σ) between `vlim` and `vrep`**, and likewise for `vlims`. This is
+  a hand calculation from the `voff` term alone; the sinks' contribution and
+  the other two terms are left out.
+- The margins it has to fit in are 49 mV (static VOH floor, first revision's
+  screen), 30 mV (held `sticky`, nominal corner) and 35 mV (ceiling, first
+  revision's screen): between 0.7σ and 1.2σ.
+
+A `monte_carlo` run is needed before ratification. If it agrees with the
+estimate, the followers need more area or the replica arrangement needs to
+change.
+
 ### Why the output PMOS is 8 µm wide
 
 The transient peak above the static level is the falling edge's own: the
@@ -170,6 +194,7 @@ decision should not be ratified until the screen has run.
   figure); the DR-003 number moves when #368 rebuilds the assembly.
 - **Margins.** Not established over PVT for this netlist (see *Evidence*). A
   ratiometric level on a ±10 % supply spends 0.34 V of the 0.51 V window on
-  the supply's own span.
+  the supply's own span. Follower mismatch is estimated at the same order as
+  the remaining margin (*Replica matching*).
 - **Start-up.** `vlim` takes 4–10 µs to reach its level after `vdd33` is up
   (above); the flags are masked at start-up by the spec's *Output* text.
