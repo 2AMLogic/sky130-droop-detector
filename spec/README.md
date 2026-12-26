@@ -11,7 +11,7 @@
   [`DR-005`](decision-records/DR-005-sky130-comparator-reuse.md) declines
   reuse of `sky130-comparator`.
   [`DR-006`](decision-records/DR-006-flag-output-level-limiter.md) replaces the flag
-  outputs' threshold-voltage limiter with a regulated ratiometric one (#366).
+  outputs' threshold-voltage limiter with independent compensated dividers (#366).
 
 Spec changes go through a new decision record; a ratified row is never
 edited to match a result.

@@ -1,0 +1,28 @@
+SIMULATED. Block level, tt_mm / 27 C, 100 fF per output. Seed 20261226, vary=mismatch, 100 samples per supply.
+execution: klt 0.10.12, backend local, one ngspice-47 thread
+simulator_sha256: ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
+netlist_sha256: 23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7  design/flag_logic.spice
+request_sha256: 965788d7d259ff5342a8fa88856f6311f83179f5d00c16237e65d1e37f4c052a
+deck_sha256: 3e1d3259bcae191db5b01618ce57abb3dce6563decea38cfd14926148fdbb650
+report_sha256: 0ae72f775dd26d4fb835eb0278c792e1eedf6b55b810f3fa47ef309cfd50d151
+high = minimum from 28 to 1019 ns, static = mean from 960 to 1019 ns, low = maximum from 1150 to 1200 ns, peak = maximum over the entire 1200 ns.
+2.97 V: 100 valid samples, 0 outside limits
+  live_high: 1.48618 .. 1.48763 V; mean 1.48689 V, sample SD 0.3126 mV
+  live_static: 1.49787 .. 1.51763 V; mean 1.50624 V, sample SD 3.8929 mV
+  live_low: 0.00664619 .. 0.0172949 V; mean 0.010997 V, sample SD 2.1146 mV
+  live_peak: 1.51542 .. 1.53538 V; mean 1.52387 V, sample SD 3.9034 mV
+  sticky_high: 1.48619 .. 1.48747 V; mean 1.48685 V, sample SD 0.2459 mV
+  sticky_static: 1.49911 .. 1.51563 V; mean 1.50648 V, sample SD 3.4392 mV
+  sticky_low: 0.010358 .. 0.0236101 V; mean 0.0162185 V, sample SD 2.7770 mV
+  sticky_peak: 1.50997 .. 1.52647 V; mean 1.51757 V, sample SD 3.4284 mV
+3.63 V: 100 valid samples, 0 outside limits
+  live_high: 1.81684 .. 1.8183 V; mean 1.81749 V, sample SD 0.3517 mV
+  live_static: 1.83118 .. 1.85275 V; mean 1.84191 V, sample SD 4.4237 mV
+  live_low: 0.00781643 .. 0.0197171 V; mean 0.0138766 V, sample SD 2.4020 mV
+  live_peak: 1.85043 .. 1.87207 V; mean 1.86117 V, sample SD 4.4345 mV
+  sticky_high: 1.81636 .. 1.81854 V; mean 1.81744 V, sample SD 0.3350 mV
+  sticky_static: 1.82566 .. 1.85356 V; mean 1.84141 V, sample SD 5.0088 mV
+  sticky_low: 0.00746977 .. 0.0296253 V; mean 0.0198127 V, sample SD 4.0292 mV
+  sticky_peak: 1.83958 .. 1.86743 V; mean 1.85522 V, sample SD 5.0275 mV

@@ -33,13 +33,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:44047b53e3c5636f741c4c319990d12600da0519f6147079449061dd0d230677",
+        "content_hash": "sha256:d450db656378bc852efdc197173bc49b656b636880f7fed1e2e6f201ffb65fc4",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:44047b53e3c5636f741c4c319990d12600da0519f6147079449061dd0d230677",
+          "content_hash": "sha256:d450db656378bc852efdc197173bc49b656b636880f7fed1e2e6f201ffb65fc4",
           "input_verified": true,
           "members": [
             {
@@ -87,7 +87,7 @@
                 "path": "design/detector_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:c204eba1c2d8d1a4fc4cf1a76dd19bbd880ac46401cd74ad89881639dd144354",
+              "content_hash": "sha256:b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
               "status": "verified"
             },
             {
@@ -95,7 +95,7 @@
                 "path": "design/flag_logic.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:fa758d74b659e969917a3e37ac095bf0c06c33ca7213bae83cec03865d559c35",
+              "content_hash": "sha256:21e6181f55e1fde4bc4f925b19a3da4dcc5662e190c288e0a391213175f2fc7c",
               "status": "verified"
             },
             {
@@ -103,7 +103,7 @@
                 "path": "design/flag_logic.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:729503b654edaa87d7d29317f3083cd8136304016a3829f9c8e74c80c7661405",
+              "content_hash": "sha256:23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7",
               "status": "verified"
             },
             {

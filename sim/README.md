@@ -136,7 +136,7 @@ evidence.
 - `tb_filter/run_screen.sh`, `tb_flag_logic/run_screen.sh` — block-level PVT screens of
   the glitch filter and the flag logic over the 45-point detector-supply corner box
   (`lib/pvt_screen.py`, `lib/pvt_screen.sh`): reject-width bracket per point; static
-  `vlim` / VOH / VOL / supply current and maximum output per point, with a
+  pin VOH / VOL / supply current and maximum output per point, with a
   limiter-bypass negative control. Ideal sources, no rail model: not row 9 / 10
   evidence for the detector. The grids run on the batch fleet (`klt sim --batch-set`,
   KLT 0.10.0 or later, Spot by default). `CAPACITY=on-demand` requires KLT

@@ -56,46 +56,29 @@
   0.520] ns (sf, -40 C, 3.3 V) to (0.700, 0.710] ns (fs, 125 C, 2.97 V),
   below 10 ns at every point, and (0.590, 0.600] ns at tt / 27 C / 3.3 V.
   The delay is still unsimulated over PVT.
-- `flag_logic.sch` — row 10 flags on `vdd33`: a set-dominant NAND latch (set =
-  filtered live flag, reset = `clr`, so a `clr` while the condition persists
-  re-sets it), `live` (follows the filtered flag) and `sticky` outputs, and a
-  **regulated level limiter** ([DR-006](../spec/decision-records/DR-006-flag-output-level-limiter.md),
-  #366): a 1:1 xhigh-poly divider sets `vg = vdd33 / 2`, an NMOS pair with a
-  resistor tail and a PMOS mirror load compares `vg` with `vrep` (an unloaded
-  replica of the follower and its sink, `M25` with `M26`, `M29`–`M31`) and drives
-  the gate of the NMOS source follower `M4`, and `M4` charges a 6.4 pF MIM
-  reservoir that the `live` output inverter pulls up from; the `sticky` inverter
-  has its own follower, sink and 6.4 pF reservoir (`M27`, `M28` with `M32`–`M34`, `C5` / `C6`,
-  node `vlims`), so `live` edges do not discharge the held level. The outputs are
-  1.8 V-class CMOS and **`vlim` follows `vdd33 / 2` at every corner**:
-  ideally 1.485 / 1.65 / 1.815 V at 2.97 / 3.3 / 3.63 V (simulated
-  at tt / 27 C / 3.63 V, idle: 1.8267 V; DR-006). Pins: `live_in clr vdd33 gnd
-  live sticky`. **The current netlist has not been screened over PVT**
-  (the fleet refused capacity); the figures that
-  follow are of #366's first revision (no replica, 1.6 pF) (SIMULATED, block-level, ideal sources,
-  not row 10 evidence for the detector;
-  `sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen-after-366.txt`):
-  static `vlim`, which is also the outputs' VOH, ranges from 1.4892 V
-  (fs, -40 C, 2.97 V) to 1.8320 V (ff, 125 C, 3.63 V) over the 45-point
-  corner box and every point is within 1.44 V / 0.36 V / 1.95 V. The
-  maximum output is 1.5306 V (ss, -40 C, 2.97 V) to 1.9146 V (fs, 125 C,
-  3.63 V), bound 1.95 V; VOL is at most 0.253 uV. The block's
-  whole supply current is the limiter's bias, 1.712 uA (fs, -40 C, 2.97 V)
-  to 3.302 uA (ff, -40 C, 3.63 V), the same in set, hold, clear and idle;
-  2.340 uA at tt / 27 C / 3.3 V. This limiter replaced a
-  threshold-voltage string that spanned 1.2315 V (sf, 125 C, 2.97 V) to
-  1.9921 V (fs, -40 C, 3.63 V) and failed a bound at 16 of the 45 points
-  (`sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen.txt`).
-  The transient peak above the static level is the falling edge's own channel
-  charge, proportional to the output PMOS width, so `M19`/`M21` went from
-  W 24 to 8 and `M20`/`M22` from W 4 to 2: +0.07 V over the static level at
-  tt / 27 C / 3.3 V (+0.17 V at W 24). **Current netlist** (SIMULATED, tt / 27 C): the
-  `live` follower carries about 14 times the replica's current so the level holds
-  under repeated droops (lowest peak 1.469 V over 40 droops at 2.97 V; DR-006).
-  Idle current of the whole detector is 49.754 uA at the worst code, 3.3 V
-  (row 11 bound 50 uA; other corners not measured). Output-level regressions:
-  `sim/tb_flag_logic/run_levels.sh`. `layout/flag_logic` still draws the previous
-  limiter; its redraw is #368.
+- `flag_logic.sch` implements the set-dominant latch and the 1.8 V-class
+  `live` and `sticky` outputs. Each full-swing CMOS driver feeds its own
+  compensated divider. Matched-type poly resistors set the DC level, and MIM
+  capacitors in parallel with the resistors set the edge amplitude into the
+  assumed 100 fF load. The two output pins are the divider taps. The old
+  shared `vlim` supply and the replica followers have been removed.
+  Pins are `live_in clr vdd33 gnd live sticky`. [DR-006](../spec/decision-records/DR-006-flag-output-level-limiter.md)
+- **Simulated pin levels.** At TT / 27 °C / 3.63 V the static high is
+  **1.8418 V** on both pins. Across all 45 process, temperature and supply
+  combinations the static high spans **1.5065–1.8420 V**, the largest static
+  low is **3.91 µV** and the largest transient peak is **1.8631 V**. These
+  results come from local runs of the block-level screen decks at 100 fF per
+  pin. A Batch fleet run remains outstanding. [45-point record](../sim/tb_flag_logic/records/2026-12-26-divider/pvt.txt)
+- **Row 11 current budget.** Charge **0.000039–0.013293 µA** of block idle
+  current over those 45 points. Both asserted dividers together draw up to
+  24.258 µA. In the assembled detector at TT / 27 °C, the worst idle code
+  (00) draws 45.097 µA at 3.30 V and 46.984 µA at 3.32 V. The latter
+  leaves 3.016 µA to the 50 µA target. [3.32 V detector record](../sim/tb_iq/records/2026-12-26-tb_iq-tt-3p32-r5.txt)
+- **Row 6 timing.** At TT / 27 °C / 2.97 V, code 00, the output stage
+  contributes 0.5302 ns to a 5.4637 ns full-overdrive-to-`live` latency.
+  The end-to-end result misses the 5 ns target. The corresponding 3.30 V
+  figures are 0.4769 ns and 3.1923 ns. The layout redraw is #368.
+  [Stage-delay record](../sim/tb_supply_headroom/records/2026-12-26-tb_supply_headroom-stage-r5.txt)
 - `detector_top.sch` — wires `threshold_ref`, `comparator`, `glitch_filter` and
   `flag_logic`. Pins: `vmon s0 s1 clr vdd33 gnd live sticky`. `vmon` goes
   only to the comparator's gate; `threshold_ref`'s `vref` output is unused at

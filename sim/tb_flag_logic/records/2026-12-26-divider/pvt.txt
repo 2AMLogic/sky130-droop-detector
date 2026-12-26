@@ -1,0 +1,75 @@
+SIMULATED. Independent local characterization of the final flag_logic, using the exact static, dynamic and bypass decks generated for sim/tb_flag_logic/run_screen.sh.
+corner box: process tt/ss/ff/sf/fs x temperature -40/27/125 C x detector supply 2.97/3.3/3.63 V = 45 points
+stimulus: design/flag_logic.spice alone; IDEAL SOURCES, no rail model; live_in / clr 0 -> supply, 0.2 ns edges; 100 fF on live and sticky (ASSUMPTION, spec row 10)
+static conditions (tran, 1 ns max step, each value the mean of the last 200 ns of a state about 2 us long): set = live_in high, clr low (live and sticky high: VOH); hold = live_in low, clr low (sticky held high; live VOL); clear = live_in low, clr high (VOL); idle = live_in low, clr low after clear (VOL). Both divider taps must settle across consecutive windows in every state. Idd is the whole block's current from vdd33, outputs loaded capacitively only.
+maximum output: transient maximum over the static run and over a separate 450 ns run of the tb_flag_logic part A sequence (0.02 ns step); reported separately from static VOH
+execution: klt 0.10.12, backend local, one ngspice-47 thread
+simulator_sha256: ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
+netlist_sha256: 23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7  design/flag_logic.spice
+control_netlist_sha256: 3f31ea904895add6d5ac1728060f5494ba32f775a3115f5679fffb12982d79c2
+report_sha256 (per local KLT invocation):
+  dyn_2p97: c31ad3a1f57608689259086bb6bb69b1852aa7d0a97b60ac5636ed5d3e943f12
+  dyn_3p30: 73660a602bb3e3436a102b5733549f1297342355ed19e49b3ca94fc76480f3e7
+  dyn_3p63: d7b73e61ba1d74cc8c0fc603a832a40cc7be031757130af2f194bdcc726a03cf
+  static_2p97: 256914879f95bf31aed198cfb8c3d8d23fccbb56282dab1de3ec49e37f9475b1
+  static_3p30: 2f2dc3593fb645a6c953e504d07e2b538a57310f346782d9419a5642847ae0a5
+  static_3p63: 207d420f31345807a61e3f34b4ad7bd10ad6876e1a2220f1a0786c3d4fd20d2b
+  control: fa4cae657fd8b6a14f2542a049022fcece3f2a470b9ec5b9ee3eca2801d8d9f2
+results (45 of 45 points):
+  tt  -40 C 2.97 V: VOH live 1.5069 sticky 1.5069; VOL live 3.11e-06 sticky 3.12e-06; max live 1.5253 sticky 1.5216 V; Idd set/hold/clear/idle 19.819/9.9098/0.00040064/4.2718e-05 uA; within bounds
+  tt  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.48e-06 sticky 3.53e-06; max live 1.6923 sticky 1.6913 V; Idd set/hold/clear/idle 22.026/11.013/0.00091858/4.8791e-05 uA; within bounds
+  tt  -40 C 3.63 V: VOH live 1.8420 sticky 1.8420; VOL live 3.83e-06 sticky 3.91e-06; max live 1.8616 sticky 1.8525 V; Idd set/hold/clear/idle 24.232/12.116/0.0011898/5.8198e-05 uA; within bounds
+  tt   27 C 2.97 V: VOH live 1.5067 sticky 1.5067; VOL live 3.12e-06 sticky 3.13e-06; max live 1.5237 sticky 1.5168 V; Idd set/hold/clear/idle 19.817/9.9087/0.00041553/7.4238e-05 uA; within bounds
+  tt   27 C 3.30 V: VOH live 1.6743 sticky 1.6743; VOL live 3.47e-06 sticky 3.49e-06; max live 1.6931 sticky 1.6900 V; Idd set/hold/clear/idle 22.023/11.012/0.00043169/6.9478e-05 uA; within bounds
+  tt   27 C 3.63 V: VOH live 1.8418 sticky 1.8418; VOL live 3.83e-06 sticky 3.88e-06; max live 1.8609 sticky 1.8569 V; Idd set/hold/clear/idle 24.23/12.115/0.00087192/7.7407e-05 uA; within bounds
+  tt  125 C 2.97 V: VOH live 1.5065 sticky 1.5065; VOL live 3.12e-06 sticky 3.14e-06; max live 1.5232 sticky 1.5175 V; Idd set/hold/clear/idle 19.823/9.9128/0.0021711/0.0026442 uA; within bounds
+  tt  125 C 3.30 V: VOH live 1.6741 sticky 1.6741; VOL live 3.49e-06 sticky 3.50e-06; max live 1.6922 sticky 1.6876 V; Idd set/hold/clear/idle 22.03/11.017/0.0024753/0.0028991 uA; within bounds
+  tt  125 C 3.63 V: VOH live 1.8416 sticky 1.8416; VOL live 3.83e-06 sticky 3.86e-06; max live 1.8597 sticky 1.8553 V; Idd set/hold/clear/idle 24.237/12.12/0.002642/0.0031751 uA; within bounds
+  ss  -40 C 2.97 V: VOH live 1.5068 sticky 1.5068; VOL live 3.12e-06 sticky 3.18e-06; max live 1.5245 sticky 1.5230 V; Idd set/hold/clear/idle 19.819/9.9097/0.00078448/6.3198e-05 uA; within bounds
+  ss  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.47e-06 sticky 3.49e-06; max live 1.6938 sticky 1.6915 V; Idd set/hold/clear/idle 22.025/11.013/0.00046555/4.46e-05 uA; within bounds
+  ss  -40 C 3.63 V: VOH live 1.8420 sticky 1.8420; VOL live 3.82e-06 sticky 3.88e-06; max live 1.8615 sticky 1.8591 V; Idd set/hold/clear/idle 24.232/12.116/0.0009358/5.2047e-05 uA; within bounds
+  ss   27 C 2.97 V: VOH live 1.5067 sticky 1.5067; VOL live 3.15e-06 sticky 3.17e-06; max live 1.5234 sticky 1.5246 V; Idd set/hold/clear/idle 19.816/9.9086/0.00054094/7.4027e-05 uA; within bounds
+  ss   27 C 3.30 V: VOH live 1.6742 sticky 1.6742; VOL live 3.48e-06 sticky 3.48e-06; max live 1.6934 sticky 1.6854 V; Idd set/hold/clear/idle 22.023/11.011/0.00031687/6.7439e-05 uA; within bounds
+  ss   27 C 3.63 V: VOH live 1.8418 sticky 1.8418; VOL live 3.82e-06 sticky 3.84e-06; max live 1.8614 sticky 1.8584 V; Idd set/hold/clear/idle 24.229/12.115/0.00034111/6.3618e-05 uA; within bounds
+  ss  125 C 2.97 V: VOH live 1.5065 sticky 1.5065; VOL live 3.13e-06 sticky 3.13e-06; max live 1.5225 sticky 1.5159 V; Idd set/hold/clear/idle 19.82/9.9105/0.0010321/0.0012346 uA; within bounds
+  ss  125 C 3.30 V: VOH live 1.6740 sticky 1.6740; VOL live 3.48e-06 sticky 3.49e-06; max live 1.6922 sticky 1.6857 V; Idd set/hold/clear/idle 22.026/11.014/0.001236/0.0013425 uA; within bounds
+  ss  125 C 3.63 V: VOH live 1.8416 sticky 1.8416; VOL live 3.84e-06 sticky 3.86e-06; max live 1.8611 sticky 1.8564 V; Idd set/hold/clear/idle 24.233/12.118/0.0015297/0.0014525 uA; within bounds
+  ff  -40 C 2.97 V: VOH live 1.5069 sticky 1.5069; VOL live 3.13e-06 sticky 3.15e-06; max live 1.5249 sticky 1.5230 V; Idd set/hold/clear/idle 19.82/9.9103/0.00082793/4.326e-05 uA; within bounds
+  ff  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.47e-06 sticky 3.54e-06; max live 1.6925 sticky 1.6890 V; Idd set/hold/clear/idle 22.026/11.013/0.0011281/5.4851e-05 uA; within bounds
+  ff  -40 C 3.63 V: VOH live 1.8420 sticky 1.8420; VOL live 3.82e-06 sticky 3.89e-06; max live 1.8610 sticky 1.8531 V; Idd set/hold/clear/idle 24.233/12.116/0.00097912/6.1042e-05 uA; within bounds
+  ff   27 C 2.97 V: VOH live 1.5068 sticky 1.5068; VOL live 3.12e-06 sticky 3.12e-06; max live 1.5245 sticky 1.5208 V; Idd set/hold/clear/idle 19.818/9.909/0.00036835/9.3571e-05 uA; within bounds
+  ff   27 C 3.30 V: VOH live 1.6743 sticky 1.6743; VOL live 3.48e-06 sticky 3.51e-06; max live 1.6918 sticky 1.6892 V; Idd set/hold/clear/idle 22.024/11.012/0.00074514/0.00010486 uA; within bounds
+  ff   27 C 3.63 V: VOH live 1.8419 sticky 1.8419; VOL live 3.82e-06 sticky 3.88e-06; max live 1.8608 sticky 1.8511 V; Idd set/hold/clear/idle 24.23/12.115/0.00075424/0.00011651 uA; within bounds
+  ff  125 C 2.97 V: VOH live 1.5066 sticky 1.5066; VOL live 3.12e-06 sticky 3.15e-06; max live 1.5234 sticky 1.5192 V; Idd set/hold/clear/idle 19.829/9.9178/0.0044587/0.0059492 uA; within bounds
+  ff  125 C 3.30 V: VOH live 1.6741 sticky 1.6741; VOL live 3.49e-06 sticky 3.51e-06; max live 1.6915 sticky 1.6875 V; Idd set/hold/clear/idle 22.036/11.022/0.0049607/0.0065745 uA; within bounds
+  ff  125 C 3.63 V: VOH live 1.8417 sticky 1.8417; VOL live 3.86e-06 sticky 3.88e-06; max live 1.8597 sticky 1.8527 V; Idd set/hold/clear/idle 24.244/12.126/0.0056219/0.007231 uA; within bounds
+  sf  -40 C 2.97 V: VOH live 1.5068 sticky 1.5068; VOL live 3.13e-06 sticky 3.14e-06; max live 1.5238 sticky 1.5218 V; Idd set/hold/clear/idle 19.819/9.9097/0.00063528/5.4445e-05 uA; within bounds
+  sf  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.48e-06 sticky 3.52e-06; max live 1.6905 sticky 1.6899 V; Idd set/hold/clear/idle 22.025/11.013/0.00092876/3.8676e-05 uA; within bounds
+  sf  -40 C 3.63 V: VOH live 1.8420 sticky 1.8420; VOL live 3.83e-06 sticky 3.90e-06; max live 1.8601 sticky 1.8535 V; Idd set/hold/clear/idle 24.232/12.116/0.0011235/4.4687e-05 uA; within bounds
+  sf   27 C 2.97 V: VOH live 1.5067 sticky 1.5067; VOL live 3.12e-06 sticky 3.12e-06; max live 1.5223 sticky 1.5169 V; Idd set/hold/clear/idle 19.817/9.9085/0.00040907/0.00018608 uA; within bounds
+  sf   27 C 3.30 V: VOH live 1.6742 sticky 1.6742; VOL live 3.48e-06 sticky 3.50e-06; max live 1.6914 sticky 1.6887 V; Idd set/hold/clear/idle 22.023/11.012/0.00086486/0.00019874 uA; within bounds
+  sf   27 C 3.63 V: VOH live 1.8418 sticky 1.8418; VOL live 3.84e-06 sticky 3.82e-06; max live 1.8593 sticky 1.8554 V; Idd set/hold/clear/idle 24.23/12.115/0.00017683/0.00020182 uA; within bounds
+  sf  125 C 2.97 V: VOH live 1.5065 sticky 1.5065; VOL live 3.12e-06 sticky 3.13e-06; max live 1.5217 sticky 1.5172 V; Idd set/hold/clear/idle 19.84/9.9266/0.0077367/0.011059 uA; within bounds
+  sf  125 C 3.30 V: VOH live 1.6740 sticky 1.6740; VOL live 3.47e-06 sticky 3.48e-06; max live 1.6902 sticky 1.6864 V; Idd set/hold/clear/idle 22.049/11.031/0.0083826/0.012152 uA; within bounds
+  sf  125 C 3.63 V: VOH live 1.8416 sticky 1.8416; VOL live 3.83e-06 sticky 3.87e-06; max live 1.8578 sticky 1.8506 V; Idd set/hold/clear/idle 24.258/12.137/0.0094405/0.013293 uA; within bounds
+  fs  -40 C 2.97 V: VOH live 1.5069 sticky 1.5069; VOL live 3.12e-06 sticky 3.11e-06; max live 1.5263 sticky 1.5227 V; Idd set/hold/clear/idle 19.82/9.91/0.0002022/5.1212e-05 uA; within bounds
+  fs  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.47e-06 sticky 3.53e-06; max live 1.6947 sticky 1.6922 V; Idd set/hold/clear/idle 22.026/11.013/0.00077794/6.0174e-05 uA; within bounds
+  fs  -40 C 3.63 V: VOH live 1.8420 sticky 1.8420; VOL live 3.82e-06 sticky 3.88e-06; max live 1.8631 sticky 1.8550 V; Idd set/hold/clear/idle 24.233/12.116/0.00085164/6.5501e-05 uA; within bounds
+  fs   27 C 2.97 V: VOH live 1.5067 sticky 1.5067; VOL live 3.14e-06 sticky 3.16e-06; max live 1.5255 sticky 1.5256 V; Idd set/hold/clear/idle 19.817/9.909/0.00057409/6.1745e-05 uA; within bounds
+  fs   27 C 3.30 V: VOH live 1.6743 sticky 1.6743; VOL live 3.47e-06 sticky 3.47e-06; max live 1.6950 sticky 1.6907 V; Idd set/hold/clear/idle 22.024/11.012/0.00023822/6.6802e-05 uA; within bounds
+  fs   27 C 3.63 V: VOH live 1.8419 sticky 1.8419; VOL live 3.83e-06 sticky 3.87e-06; max live 1.8624 sticky 1.8576 V; Idd set/hold/clear/idle 24.23/12.115/0.00068489/7.1384e-05 uA; within bounds
+  fs  125 C 2.97 V: VOH live 1.5066 sticky 1.5066; VOL live 3.17e-06 sticky 3.16e-06; max live 1.5244 sticky 1.5175 V; Idd set/hold/clear/idle 19.82/9.911/0.0018021/0.0017977 uA; within bounds
+  fs  125 C 3.30 V: VOH live 1.6741 sticky 1.6741; VOL live 3.53e-06 sticky 3.52e-06; max live 1.6942 sticky 1.6868 V; Idd set/hold/clear/idle 22.026/11.014/0.0020815/0.0020042 uA; within bounds
+  fs  125 C 3.63 V: VOH live 1.8417 sticky 1.8417; VOL live 3.88e-06 sticky 3.90e-06; max live 1.8618 sticky 1.8575 V; Idd set/hold/clear/idle 24.233/12.118/0.002488/0.0022366 uA; within bounds
+range over 45 points with results:
+  VOH V (bound >= 1.44): 1.5065 (ss  125 C 2.97 V) .. 1.8420 (ff  -40 C 3.63 V)
+  VOL V (bound <= 0.36): 3.11e-06 (fs  -40 C 2.97 V) .. 3.91e-06 (tt  -40 C 3.63 V)
+  maximum output V (bound <= 1.95): 1.5159 (ss  125 C 2.97 V) .. 1.8631 (fs  -40 C 3.63 V)
+  supply current uA, all states: 3.86762e-05 (sf  -40 C 3.30 V) .. 24.2583 (sf  125 C 3.63 V)
+  supply current uA, idle: 3.86762e-05 (sf  -40 C 3.30 V) .. 0.013293 (sf  125 C 3.63 V)
+negative control: limiter bypassed in a scratch netlist, tt 27 C 3.30 V: maximum output 3.3201 V > 1.95 V, bypass detected
+agreement at tt 27 C 3.30 V with sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-tt-r5.txt: transient maxima live 1.68352 / sticky 1.68427 V vs record 1.68352 / 1.68427 V, tolerance 0.010 V: agrees
+local characterization: 45/45 within bounds; nominal agreement and bypass checks passed
+fleet submission: no jobs launched (batch_launch_credentials); fleet verification pending

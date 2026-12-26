@@ -1,0 +1,10 @@
+* Output-divider mismatch. Scale logic-high stimuli to the swept Vdd.
+.include "flag_logic.spice"
+Vdd vdd33 0 3.3
+Vset set_cmd 0 pwl(0 0 20n 0 20.2n 1 1020n 1 1020.2n 0)
+Vclear clear_cmd 0 pwl(0 1 10n 1 10.2n 0 1100n 0 1100.2n 1)
+Bset live_in 0 v=v(set_cmd)*v(vdd33)
+Bclear clr 0 v=v(clear_cmd)*v(vdd33)
+Xdut live_in clr vdd33 0 live sticky flag_logic
+Cload_l live 0 100f
+Cload_s sticky 0 100f

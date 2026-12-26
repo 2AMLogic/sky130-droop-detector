@@ -1,5 +1,5 @@
 ** klt-netlist-inputs: {"pdk_variant": "sky130A", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
-** sch_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/detector_top.sch
+** sch_path: design/detector_top.sch
 .subckt detector_top vmon s0 s1 clr vdd33 gnd live sticky
 *.ipin vmon
 *.ipin s0
@@ -16,8 +16,8 @@ Xlogic flag_f clr vdd33 gnd live sticky flag_logic
 .ends
 
 * expanding   symbol:  threshold_ref.sym # of pins=6
-** sym_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/threshold_ref.sym
-** sch_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/threshold_ref.sch
+** sym_path: design/threshold_ref.sym
+** sch_path: design/threshold_ref.sch
 .subckt threshold_ref s0 s1 vdd33 gnd vref vth
 *.ipin s0
 *.ipin s1
@@ -71,8 +71,8 @@ XM18 mb s1b vth vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.5
 
 
 * expanding   symbol:  comparator.sym # of pins=5
-** sym_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/comparator.sym
-** sch_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/comparator.sch
+** sym_path: design/comparator.sym
+** sch_path: design/comparator.sch
 .subckt comparator vmon vth vdd33 gnd flag
 *.ipin vmon
 *.ipin vth
@@ -104,8 +104,8 @@ XM10 flag n2 gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58
 
 
 * expanding   symbol:  glitch_filter.sym # of pins=4
-** sym_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/glitch_filter.sym
-** sch_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/glitch_filter.sch
+** sym_path: design/glitch_filter.sym
+** sch_path: design/glitch_filter.sch
 .subckt glitch_filter flag_in vdd33 gnd flag_f
 *.ipin flag_in
 *.iopin vdd33
@@ -125,8 +125,8 @@ XM4 flag_f rcb gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.
 
 
 * expanding   symbol:  flag_logic.sym # of pins=6
-** sym_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/flag_logic.sym
-** sch_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/flag_logic.sch
+** sym_path: design/flag_logic.sym
+** sch_path: design/flag_logic.sch
 .subckt flag_logic live_in clr vdd33 gnd live sticky
 *.ipin live_in
 *.ipin clr
@@ -134,25 +134,6 @@ XM4 flag_f rcb gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.
 *.iopin gnd
 *.opin live
 *.opin sticky
-XR1 vg vdd33 gnd sky130_fd_pr__res_xhigh_po_1p41 L=1150 mult=1 m=1
-XR2 gnd vg gnd sky130_fd_pr__res_xhigh_po_1p41 L=1165 mult=1 m=1
-XR3 gnd ns gnd sky130_fd_pr__res_xhigh_po_1p41 L=850 mult=1 m=1
-XM1 vcl vrep ns gnd sky130_fd_pr__nfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM2 nb vg ns gnd sky130_fd_pr__nfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
-+ mult=1 m=1
-XM3 vlim vg gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=1.75 nf=1 ad=0.5075 as=0.5075 pd=4.08 ps=4.08 nrd=0.165714285714286
-+ nrs=0.165714285714286 sa=0 sb=0 sd=0 mult=1 m=1
-XM4 vdd33 vcl vlim gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725 sa=0
-+ sb=0 sd=0 mult=4 m=4
-XC1 vlim gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=4 m=4
-XC3 vlim gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=4 m=4
-XC2 vcl gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=1 m=1
-XC4 vcl gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=1 m=1
-XM23 nb nb vdd33 vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM24 vcl nb vdd33 vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1 m=1
 XM5 sb live_in vdd33 vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625
 + sa=0 sb=0 sd=0 mult=1 m=1
 XM6 sb live_in gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0
@@ -177,39 +158,25 @@ XM15 qb rb n_qb gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 
 + mult=1 m=1
 XM16 n_qb q gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0
 + mult=1 m=1
-XM17 qn q vdd33 vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM18 qn q gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
+XM17 qn q vdd33 vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
++ sb=0 sd=0 mult=1 m=1
+XM18 qn q gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
 + mult=1 m=1
-XM19 live sb vlim vlim sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
-+ sb=0 sd=0 mult=1 m=1
-XM20 live sb gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0
+XM19 drv_l sb vdd33 vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=48 nf=1 ad=13.92 as=13.92 pd=96.58 ps=96.58 nrd=0.00604166666666667
++ nrs=0.00604166666666667 sa=0 sb=0 sd=0 mult=1 m=1
+XM20 drv_l sb gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
 + sd=0 mult=1 m=1
-XM21 sticky qn vlims vlims sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625
-+ sa=0 sb=0 sd=0 mult=1 m=1
-XM22 sticky qn gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0
+XM21 drv_s qn vdd33 vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=48 nf=1 ad=13.92 as=13.92 pd=96.58 ps=96.58 nrd=0.00604166666666667
++ nrs=0.00604166666666667 sa=0 sb=0 sd=0 mult=1 m=1
+XM22 drv_s qn gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
 + sd=0 mult=1 m=1
-XM26 vrep vg nr1 gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM25 vdd33 vcl vrep gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM28 vlims vg ns_s1 gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM27 vdd33 vcl vlims gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0
-+ sb=0 sd=0 mult=1 m=1
-XC5 vlims gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=4 m=4
-XC6 vlims gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=4 m=4
-XM29 nr1 vg nr2 gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM30 nr2 vg nr3 gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM31 nr3 vg gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM32 ns_s1 vg ns_s2 gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM33 ns_s2 vg ns_s3 gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
-+ sd=0 mult=1 m=1
-XM34 ns_s3 vg gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
-+ sd=0 mult=1 m=1
+XR1 live drv_l gnd sky130_fd_pr__res_xhigh_po_1p41 L=100 mult=1 m=1
+XC1 drv_l live sky130_fd_pr__cap_mim_m3_1 W=18.8 L=18.8 MF=2 m=2
+XR2 gnd live gnd sky130_fd_pr__res_xhigh_po_1p41 L=103 mult=1 m=1
+XC2 live gnd sky130_fd_pr__cap_mim_m3_1 W=18 L=18 MF=2 m=2
+XR3 sticky drv_s gnd sky130_fd_pr__res_xhigh_po_1p41 L=100 mult=1 m=1
+XC3 drv_s sticky sky130_fd_pr__cap_mim_m3_1 W=18.8 L=18.8 MF=2 m=2
+XR4 gnd sticky gnd sky130_fd_pr__res_xhigh_po_1p41 L=103 mult=1 m=1
+XC4 sticky gnd sky130_fd_pr__cap_mim_m3_1 W=18 L=18 MF=2 m=2
 .ends
 

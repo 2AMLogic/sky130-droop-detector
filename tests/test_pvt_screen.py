@@ -33,9 +33,9 @@ def measurements(request, name):
         elif measure.startswith("ivdd"):
             value = -1.6e-6
         elif measure.startswith("max_"):
-            value = 3.391 if name == "control" else {"max_live": 1.70426, "max_sticky": 1.68111}[measure]
+            value = 3.391 if name == "control" else {"max_live": 1.68352, "max_sticky": 1.68427}[measure]
         else:
-            high = measure.startswith("vlim") or measure in {"live_set", "sticky_set", "sticky_hold"}
+            high = measure.replace("_prev_", "_") in {"live_set", "sticky_set", "sticky_hold"}
             value = 1.64 if high else 0.0
         result.append({"name": measure, "value": value})
     return result
@@ -63,6 +63,10 @@ def fake_klt(args):
              "measurements": measurements(req, name)}
             for p in req["corners"]["process"] for t in req["corners"]["temperature_c"]
         ]
+        if case == "sticky_drift" and name == "static_2p97":
+            for m in corners[0]["measurements"]:
+                if m["name"] == "sticky_prev_hold":
+                    m["value"] -= 0.02
         remote = {"job_id": f"job-{name}", "runner_models_lib_sha256": MODEL_HASH}
         aggregate_binary = BINARY_HASH
         status = "pass"
@@ -158,6 +162,45 @@ class ScreenTest(unittest.TestCase):
         self.assertIn("maximum output 3.3910 V > 1.95 V, bypass detected", text)
         self.assertIn(f"models_lib_sha256 (verified workers): {MODEL_HASH}", text)
 
+    def test_flag_nominal_reference_is_the_submitted_part_a(self):
+        self.run_screen("nominal_reference", 0, "flag")
+        meta = json.loads((self.keep / "submission.json").read_text())
+        ref = meta["flag_reference"]
+        record = (ROOT / ref["record"]).read_text()
+        self.assertIn(f"netlist_sha256: {meta['netlist_sha256']}  design/flag_logic.spice", record)
+        measured = re.search(r"output extremes A: live \S+ \.\. (\S+) V; sticky \S+ \.\. (\S+) V", record)
+        self.assertEqual((ref["live"], ref["sticky"]), tuple(map(float, measured.groups())))
+
+    def test_sticky_must_settle_independently(self):
+        record = self.run_screen("sticky_drift", 7, "flag")
+        self.assertIn("output not settled", record)
+
+    def test_regrade_older_vlim_measurements(self):
+        self.run_screen("older_limiter", 0, "flag")
+        path = self.keep / "submission.json"
+        meta = json.loads(path.read_text())
+        del meta["flag_reference"]
+        old_record = ROOT / "sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-tt-r4.txt"
+        meta["netlist_sha256"] = re.search(r"^netlist_sha256: (\w+) ", old_record.read_text(), re.M)[1]
+        dump(path, meta)
+        for path in (self.keep / "out").glob("*/report.json"):
+            report = json.loads(path.read_text())
+            for unit in report["corners"]:
+                by_name = {m["name"]: m for m in unit["measurements"]}
+                if "live_prev_set" in by_name:
+                    unit["measurements"] = [m for m in by_name.values() if "_prev_" not in m["name"]]
+                    for state in ("set", "hold", "clear", "idle"):
+                        for prefix in ("vlim_", "vlimprev_"):
+                            unit["measurements"].append({"name": prefix + state, "value": 1.64})
+                elif path.parent.name == "dyn_3p30":
+                    by_name["max_live"]["value"] = 1.70426
+                    by_name["max_sticky"]["value"] = 1.68111
+            dump(path, report)
+        run = subprocess.run([sys.executable, "-I", ROOT / "sim/lib/pvt_screen.py",
+                              "report", "flag", self.keep], text=True, capture_output=True, check=True)
+        self.assertIn("vlim V: 1.6400", run.stdout)
+        self.assertIn(old_record.name, run.stdout)
+
     def test_partial_corner_reasons(self):
         cases = {"missing": "missing corner", "inconclusive": "inconclusive",
                  "not_checked": "not_checked", "missing_measurement": "missing or invalid measurement"}
@@ -246,19 +289,6 @@ class ScreenTest(unittest.TestCase):
                              text=True, capture_output=True, check=True,
                              env=dict(os.environ, KLT="missing-klt", CAPACITY="spot"))
         self.assertEqual(run.stdout, text)
-
-
-class FlagReferenceTest(unittest.TestCase):
-    def test_reference_maxima_are_the_block_alone_values(self):
-        """The screen simulates flag_logic alone, so it must be compared with the
-        record's part A maxima, not the assembled-detector part B maxima."""
-        source = (ROOT / "sim/lib/pvt_screen.py").read_text()
-        record = re.search(r"tb_flag_logic (\d{4}-\d\d-\d\d) -(r\d+)", source)
-        text = (ROOT / "sim/tb_flag_logic/records" /
-                f"{record[1]}-tb_flag_logic-tt-{record[2]}.txt").read_text()
-        part_a = re.search(r"output extremes A: live \S+ \.\. (\S+) V; sticky \S+ \.\. (\S+) V", text)
-        ref = re.search(r'REF_MAX, TOL_V = \{"live": ([\d.]+), "sticky": ([\d.]+)\}', source)
-        self.assertEqual(ref.groups(), part_a.groups())
 
 
 if __name__ == "__main__":

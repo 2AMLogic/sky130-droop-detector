@@ -10,7 +10,7 @@ Exit 0 = pass.
 TABLE_ALLOWANCE carries a known divergence of check 2 the way test_lvs_reference_fresh.py
 carries a stale LVS reference: dated and bound to the sha256 of the committed netlist and
 generator, so it stops applying at the next edit of either and fails once the table agrees again. Check 1 is
-not touched by it. 2026-12-26: #366 replaced the level limiter in the schematic (37 devices
+not touched by it. 2026-12-26: #366 replaced the level limiter in the schematic (26 devices
 against the 25 the generator draws); layout/flag_logic is redrawn under #368.
 """
 import hashlib
@@ -24,10 +24,10 @@ lay = root / "layout" / "flag_logic"
 fails = []
 
 TABLE_ALLOWANCE = {
-    "netlist_sha256": "729503b654edaa87d7d29317f3083cd8136304016a3829f9c8e74c80c7661405",
+    "netlist_sha256": "23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7",
     "generator_sha256": "981e6f903f29017f87cc72acac0d894929db0b9830651859ad7c5d95d56e4773",
     "date": "2026-12-26",
-    "reason": "regulated ratiometric output-level limiter (#366); layout/flag_logic redraw is #368",
+    "reason": "independent compensated output dividers (#366); layout/flag_logic redraw is #368",
 }
 
 
