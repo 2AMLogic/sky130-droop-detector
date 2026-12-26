@@ -31,8 +31,8 @@ with Path(sys.argv[3]).open("w") as log:
         value = 0
         if key.startswith("vtrip_l"):
             value = (1.81, 1.77, 1.71, 1.66)[int(key.split("_")[1][1:])]
-        if key == os.environ.get("HIGH_STICKY_KEY"):
-            value = 1.69708
+        if key == os.environ.get("FLAG_KEY"):
+            value = os.environ["FLAG_V"]
         print(f"RESULT {key} = {value}", file=log)
 """
 
@@ -83,7 +83,7 @@ class ReferenceBenchTest(unittest.TestCase):
 
     def test_accuracy_holds_above_trip_before_narrow_sweep(self):
         result = self.run_bench("tb_threshold_accuracy",
-                                VSUP="3.63", RAMP_START="1.82", RAMP_END="1.64")
+                                VSUP="3.63", RAMP_START="182e-2", RAMP_END="1.6400")
         self.assertEqual(result.returncode, 0, result.stderr)
         deck = self.deck.read_text()
         self.assertIn("PWL(0 1.82 20u 1.82 200u 1.64)", deck)
@@ -91,13 +91,36 @@ class ReferenceBenchTest(unittest.TestCase):
         for code in range(4):
             self.assertIn(f"idle_max_l{code} max v(l{code}) from=2u to=20u", deck)
             self.assertIn(f"when v(l{code})=0.9 rise=1 td=20u", deck)
-        self.assertIn("NO MARGIN", self.record.read_text())
+        record = self.record.read_text()
+        self.assertIn("hold at 1.82 V for 20 us", record)
+        self.assertIn("ramp to 1.64 V over 180 us (1 mV/us", record)
+        self.assertIn("NO MARGIN", record)
+
+    def test_accuracy_rejects_ambiguous_or_non_descending_endpoints(self):
+        for start, end in (("1.82", "1.8199m"), ("1.82V", "1.64"),
+                           ("", "1.64"), ("1.82", ""), ("1.82", "NaN"),
+                           ("1.82", "1,64"), ("1e309", "1.64"), ("1.64", "1.64"),
+                           ("1.82000000000000001", "1.82"), ("1.64", "1.82")):
+            with self.subTest(start=start, end=end):
+                result = self.run_bench("tb_threshold_accuracy", VSUP="3.63",
+                                        RAMP_START=start, RAMP_END=end)
+                self.assert_rejected(result, "RAMP_")
+                self.assertFalse(self.deck.exists())
+
+    def test_idle_limit_is_inclusive_for_each_flag_check(self):
+        for bench, key in (("tb_threshold_accuracy", "idle_max_l0"),
+                           ("tb_iq", "idle_max_l0"), ("tb_iq", "sticky_max_l0")):
+            with self.subTest(bench=bench, key=key):
+                result = self.run_bench(bench, FLAG_KEY=key, FLAG_V="0.36")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                result = self.run_bench(bench, FLAG_KEY=key, FLAG_V="0.36001")
+                self.assert_rejected(result, "VOL > 0.36 V")
 
     def test_current_rejects_a_high_or_missing_sticky_result_at_each_code(self):
         for code in range(4):
             key = f"sticky_max_l{code}"
             with self.subTest(code=code):
-                result = self.run_bench("tb_iq", HIGH_STICKY_KEY=key)
+                result = self.run_bench("tb_iq", FLAG_KEY=key, FLAG_V="1.69708")
                 self.assert_rejected(result, f"in the averaging window, level {code}")
                 self.assertIn("sticky flag not idle", result.stderr)
                 self.assertIn(f"{key} max v(st{code}) from=20u to=40u", self.deck.read_text())

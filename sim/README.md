@@ -111,8 +111,9 @@ evidence.
   `sim/tb_threshold_accuracy/run.sh`. One corner per run (default tt / 27 C /
   3.3 V; `PROC`, `TEMP_C`, `VSUP` select another so the #34 campaign can drive it).
   The rail holds `RAMP_START` for 20 µs, with live flags checked from 2 to 20 µs.
-  It then sweeps to `RAMP_END` at 1 mV/µs. The default 1.9 → 1.45 V window spans
-  all levels at the three nominal-process supply points in
+  It then sweeps to `RAMP_END` at 1 mV/µs. Set endpoint overrides in decimal volts
+  without unit suffixes. Scientific notation is accepted. The default 1.9 → 1.45 V
+  window spans all levels at the three nominal-process supply points in
   [DR-006](../spec/decision-records/DR-006-threshold-reference-supply-sensitivity.md).
   Start above the highest trip and end below the lowest trip at the chosen corner.
   A non-idle flag during the hold or a missing trip fails closed (exit 3).
@@ -131,7 +132,7 @@ evidence.
 - `tb_iq/` — spec row 11: detector supply current per select code with the flag
   idle: `sim/tb_iq/run.sh`. One corner per run (same `PROC`/`TEMP_C`/`VSUP`
   variables; `RAIL_V` defaults to the row 11 operating point of 1.8 V).
-  Both flags must stay below 0.36 V throughout the 20–40 µs averaging window
+  Both flags must stay at or below 0.36 V throughout the 20–40 µs averaging window
   for all four codes. Records and negative controls are in `tb_iq/records/`.
   The three benches above fail closed on the PDK pin (`PDK_PIN`) and on a missing
   result key (`NEGCTL_DROP=<key>`), write the record to `$RECORD` and are not wired

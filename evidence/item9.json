@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "sim/tb_iq/run.sh",
         "passed": true,
-        "content_hash": "sha256:72e491ff2363746413f83171b83ed639374b91069ed1372d4d875ddcac132529"
+        "content_hash": "sha256:578d9cd9cb92d3f469eea3f707cb724b75b5d2d611fb8345ec479f5255d38cc6"
       },
       {
         "check": "present",
@@ -94,7 +94,7 @@
         "role": "testbench",
         "path": "sim/tb_threshold_accuracy/run.sh",
         "passed": true,
-        "content_hash": "sha256:b28324ad064eab28ea6ffea1ffa1dfa27e1cfc104d6c09953738c8da79f8a726"
+        "content_hash": "sha256:2a2ba24162ca2e4f2dd8fdf5a668870519eb1fa82478e4cdf58e414c1d446d8a"
       },
       {
         "check": "present",

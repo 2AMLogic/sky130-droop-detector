@@ -18,13 +18,35 @@ here="$(cd "$(dirname "$0")" && pwd)"
 sim="$here/.."
 bench=tb_threshold_accuracy
 PROC="${PROC:-tt}"; TEMP_C="${TEMP_C:-27}"; VSUP="${VSUP:-3.3}"
-RAMP_START="${RAMP_START:-1.9}"; RAMP_END="${RAMP_END:-1.45}"
+RAMP_START="${RAMP_START-1.9}"; RAMP_END="${RAMP_END-1.45}"
 # Hold the start voltage for the idle check, then sweep at 1 mV/us.
 HOLD_US=20
-timing="$(LC_ALL=C awk -v s="$RAMP_START" -v e="$RAMP_END" -v hold="$HOLD_US" \
-  'BEGIN {duration=(s-e)*1000; if (duration<=0) exit 1; printf "%.15g %.15g", duration, hold+duration}')" \
-  || { echo "FAIL: RAMP_END ($RAMP_END) must be below RAMP_START ($RAMP_START)" >&2; exit 3; }
-read -r RAMP_US STOP_US <<< "$timing"
+# Use the same decimal voltages to derive the timing, render the PWL and label the record.
+ramp="$(python3 -I - "$RAMP_START" "$RAMP_END" "$HOLD_US" <<'PY'
+from decimal import Decimal
+import math
+import re
+import sys
+
+def volts(text):
+    if re.fullmatch(r"[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?", text):
+        value = Decimal(text)
+        if value.is_zero() or 0 < abs(float(value)) < math.inf:
+            return value.normalize()
+    sys.exit("FAIL: RAMP_START and RAMP_END must be finite decimal voltages without unit suffixes")
+
+start, end = map(volts, sys.argv[1:3])
+hold = Decimal(sys.argv[3])
+if float(end) >= float(start):
+    sys.exit("FAIL: RAMP_END must be below RAMP_START at simulator precision")
+duration = (start - end) * 1000
+stop = hold + duration
+if not math.isfinite(float(stop)) or float(stop) <= float(hold):
+    sys.exit("FAIL: RAMP_START and RAMP_END give an unrepresentable sweep time")
+print(*(format(v.normalize(), "f") for v in (start, end, duration, stop)))
+PY
+)" || exit 3
+read -r RAMP_START RAMP_END RAMP_US STOP_US <<< "$ramp"
 . "$sim/lib/pdk_pin.sh"
 . "$sim/lib/ngspice_run.sh"
 pdk_pin_resolve
@@ -38,7 +60,7 @@ ngspice_run "$work/tb.spice" "$work/ngspice.log"
 
 require_results "$work/ngspice.log" idle_max_l0 idle_max_l1 idle_max_l2 idle_max_l3
 for i in 0 1 2 3; do
-  awk -v v="$(get idle_max_l$i)" 'BEGIN{exit !(v<0.36)}' || { echo "FAIL: live flag not idle (VOL > 0.36 V) before the ramp, level $i" >&2; exit 3; }
+  awk -v v="$(get idle_max_l$i)" 'BEGIN{exit (v > 0.36)}' || { echo "FAIL: live flag not idle (VOL > 0.36 V) before the ramp, level $i" >&2; exit 3; }
 done
 require_results "$work/ngspice.log" vtrip_l0 vtrip_l1 vtrip_l2 vtrip_l3
 awk -v a="$(get vtrip_l0)" -v b="$(get vtrip_l1)" -v c="$(get vtrip_l2)" -v d="$(get vtrip_l3)" \

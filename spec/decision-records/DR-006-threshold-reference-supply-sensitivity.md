@@ -21,19 +21,19 @@
 
 Row 3 permits the threshold reference to be "generated in-tree from the detector supply
 rail (not ratioed to it)", and charges "its residual supply sensitivity … to the row 5
-error budget". Row 2 names the supply corners 2.97 / 3.3 / 3.63 V. Nobody had measured
-what that residual sensitivity actually costs across that box: every committed record
-was taken at 3.3 V, or (for `tb_ref_droop`) at 3.3 → 2.97 V only. Issue #83 reported that
-at 3.63 V the code-00 threshold rises *into* the LDO ±2 % window, so the detector asserts
-`live` with the monitored rail at its nominal 1.8 V — a failure of the block's core
-function at a ratified corner, and a row 8 violation.
+error budget". Row 2 names the supply corners 2.97 / 3.3 / 3.63 V. The static-trip
+baseline cited in #83 was at 3.3 V. The December 10 W1 simulation already showed
+code 00 asserting inside the healthy window at 3.63 V on an earlier detector netlist
+(`sim/tb_false_flag/records/2026-12-10-tb_false_flag-tt-3p63V.txt`, tt / 27 °C).
 
-This DR records the measurement across the whole box and decides whether row 3's
-architecture can meet row 5 untrimmed, or whether the bias core needs supply compensation.
+This DR compares static trip voltages at all three supplies on the current detector
+netlist. It uses the change in trip voltage to decide whether row 3's architecture
+can meet row 5 untrimmed or needs supply compensation.
 
 ## Evidence
 
-All figures **SIMULATED** (not measured), corner **tt / 27 °C**, ngspice-47, open_pdks
+All circuit results are **SIMULATED** at **tt / 27 °C**. The December 25–26 runs use
+ngspice-47 and open_pdks
 `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`--pdk-root` pinned explicitly, because two
 installs provide `sky130A` on the sweep host and resolution is otherwise first-match-wins),
 against `design/detector_top.spice` sha256 `e033d5e3…` (main after the #84 resize and the
@@ -47,6 +47,12 @@ Real reference + comparator + filter + flag logic. All three supply points used 
 20 µs hold at 1.9 V followed by a 1 mV/µs sweep to 1.45 V on one netlist and toolchain.
 See `2026-12-26-tb_threshold_accuracy-tt-vsup{2p97,3p3,3p63}.txt`. Each trip agrees
 with its December 25 counterpart within 0.01 mV at the records' displayed precision.
+
+At 3.3 V the November 5 code-00 trip was **1.74737 V** on netlist `0fca89f6…`.
+PR #84's resize lowered it by **6.00 mV** to **1.74137 V** on `c6307eb1…`
+(`2026-11-05-tb_threshold_accuracy-tt.txt` and `2026-11-14-tb_threshold_accuracy-tt.txt`
+in the same records directory). The later netlist with the widened comparator input pair
+(`e033d5e3…`) gives **1.74043 V**.
 
 | `VSUP` | code-00 trip | vs nominal 1.728 V | row 5 band | code-00 vs the 1.764 V window edge |
 |---|---|---|---|---|
@@ -97,10 +103,8 @@ Ideal comparator, so this isolates the reference from the comparator. Two record
   this decision.
 - **The monitored-rail stimulus exercises the isolated reference fixture.** The rail
   drives the ideal comparator expression, which has no feedback path to the reference
-  or tap. The reported −0.0035 mV DC and −0.004 mV transient deviations at `vref`
-  also appear with both rail endpoints held at 1.8 V. They describe numerical
-  variation in the fixture. Row 3 still needs a collapse test on the loaded detector,
-  where the connected comparator can affect both nodes.
+  or tap. To qualify row 3, apply the 1.8 → 0.9 V collapse to the loaded detector
+  and measure both nodes with the real comparator connected (clause 3).
 
 ### The row 8 violation, as committed evidence
 
@@ -177,16 +181,16 @@ detection at the other.
      domain needs them. The cascode stack height competes with the `g5v0d10v5` V_GS at the
      2.97 V corner; headroom there is the first thing to check, not the last.
    - **Row 11 requires < 50 µA with the flag idle at a 1.8 V monitored rail.**
-     At 3.63 V the flag asserts at that operating point. Raising the rail to 1.9 V idles
-     the flag and gives 52.19–55.65 µA across the four codes. Even the lowest probe
-     reading exceeds the target. All SIMULATED, tt / 27 °C, netlist
-     `e033d5e3…`, `sim/tb_iq`, code 0:
+     At 3.63 V supply, code 00 asserts at that operating point and the bench exits 3
+     before reporting current. Raising the rail to 1.9 V idles the flags and gives
+     52.187–55.646 µA across the four codes. The table gives the code-00 results
+     from `sim/tb_iq`, tt / 27 °C, netlist `e033d5e3…`.
 
      | `VDD` | monitored rail 1.8 V (the bench) | monitored rail 1.9 V (`RAIL_V=1.9`) |
      |---|---|---|
      | 2.97 V | 34.821 µA | — |
      | 3.30 V | 46.738 µA | 44.223 µA |
-     | 3.63 V | bench fails closed (flag asserted) | **55.646 µA** |
+     | 3.63 V | idle current unmeasured (flag asserted) | **55.646 µA** |
 
      Sources: `2026-12-26-tb_iq-tt-vsup{2p97,3p3}.txt`,
      `2026-12-26-tb_iq-tt-rail1p9-vsup{3p3,3p63}.txt`, and
@@ -214,13 +218,13 @@ detection at the other.
    measured code-00 **total one-sided error** at 3.63 V is **+4.44 %** of 1.8 V (+79.91 mV
    against the specified 1.728 V). Of that, the incremental supply drift against the 3.3 V
    trip is **3.75 %** (+67.48 mV); the other 0.69 % (+12.43 mV) is present at nominal
-   supply. The 6.44 % figure uses the *total* error, because the floor bounds where the
-   trip may land, not the drift alone. Keeping the trip at or below 1.764 V at that corner
-   requires the shallowest level placed **≥ 6.44 % below nominal** — deeper than row 4's ratified 4 % *and* 6 %
-   placements, and the measurement agrees: at 3.63 V the 4 % and 6 % levels both trip
-   inside the window while the 9 % and 12 % levels (1.71378 / 1.65737 V) clear it. So
-   **the floor is not reachable by level placement within row 4's ratified set**; it has to
-   be met by reducing the supply term, which is clause 2.
+   supply. **Holding the measured code-00 total error fixed**, the estimated nominal
+   placement to reach the 1.764 V edge is **6.44 % below 1.8 V** (2 % + 4.44 %).
+   Error varies with the tap, from +79.91 mV at code 00 to +73.37 mV at code 11.
+   The measured trips at 3.63 V establish which settings violate immunity directly.
+   The required 4 % and 6 % settings trip inside the window (1.80791 and 1.77020 V).
+   The 9 % and 12 % settings clear it (1.71378 and 1.65737 V). Meeting row 8 at the
+   required shallow settings calls for reducing the supply term in clause 2.
 
 5. **No operator decision is triggered *by this DR*.** Implementation Guidance on #83
    routes a "row 5 is unmeetable untrimmed or the band must widen" conclusion to the
@@ -251,16 +255,15 @@ detection at the other.
 - **Trim the reference** — rejected: row 5 is explicitly untrimmed and DR-002 clause 3
   makes a trimmed design a superseding-DR matter, not a route to a pass.
 - **Move the levels deeper than row 4's 4 / 6 / 9 / 12 %** — rejected: it retunes ratified
-  row 4 levels to mask a reference defect, and clause 4's arithmetic shows it would take
-  ≥ 6.44 % for the shallowest level — abandoning row 4's two shallowest settings, and still
-  only at tt / 27 °C with no mismatch allocation. If it is ever the answer it is a spec
+  row 4 levels to mask a reference defect. At tt / 27 °C, the two shallowest settings
+  already trip inside the healthy window at 3.63 V (clause 4). If it is ever the answer it is a spec
   change via DR plus an operator decision, never a quiet retune.
 - **External reference pin** — rejected here: row 3's stretch, and the spec says it needs
   an operator decision.
 - **Widen row 5's band to fit the measurement** — rejected: agents do not relax the
   ratified spec to make results pass.
 - **A bandgap reference** — deferred because of its area and quiescent current cost.
-  The 3.63 V idle probe already exceeds the row 11 current target. Each trip target is
+  The diagnostic 1.9 V rail probe at 3.63 V supply already draws over 50 µA. Each trip target is
   a fraction of the fixed 1.8 V nominal, so absolute reference voltage error propagates
   through the selected tap ratio into the trip error.
   A bandgap remains a candidate for a superseding DR if the beta-multiplier's residual
@@ -268,17 +271,17 @@ detection at the other.
 
 ## Carried failure: recorded, not accepted
 
-The market-key review of this PR at `204bb2fd` found the carried behaviour uncompetitive
-(a 1.8 V catalog supervisor keeps a healthy rail inside its static window across the same
-supply span) and recommended operator escalation. This record does not contest that
-finding: at 3.63 V the committed design trips codes 00 and 01 inside the healthy window
-(row 8), at 2.97 V it misses shallow droops (row 5), and at 3.63 V the idle probe
-at a 1.9 V monitored rail exceeds row 11's target (clause 3). **This DR does not accept that
-behaviour, does not present it as meeting any row, and makes no catalog-competitiveness
-claim for the detector as built.** It records the failure and its measured cause and
-assigns the corrective design and its verification to #90, which re-runs rows 5, 6, 8 and
-11 at all three supply corners. Until #90 closes with simulated results at those corners,
-rows 5, 8 and 11 are carried as **failing**. The operator-decision trigger in clause 5 stands.
+The market-key review of this PR at `204bb2fd` recommended operator escalation over
+false flags on a healthy rail. The static simulations show **row 5 accuracy violations**
+at both ends of the supply box and a **row 8 immunity violation** at 3.63 V, where
+codes 00 and 01 trip inside the healthy window.
+
+**Row 11's specified idle condition was unachieved at 3.63 V supply and 1.8 V rail.**
+Code 00 asserts, so the idle current at that operating point is unmeasured. The
+52.187–55.646 µA range is a diagnostic measurement at a 1.9 V rail (clause 3).
+Issue #90 owns the correction and must rerun rows 5, 6, 8 and 11 at all three
+supplies, including the < 50 µA check with the flags idle at 1.8 V for every code.
+The operator-decision trigger in clause 5 stands.
 
 ## Not relaxed
 
@@ -313,9 +316,12 @@ measured figures are recorded as failing the rows they fail.
 
 - The full-chain residual accounts for about 3.0 % of the trip-point swing. The separate
   comparator contribution across the supply box remains a question for #77's subsystem.
-- `sim/tb_supply_headroom`'s four 2.97 V cases not asserting, and #77's 2.97 V latency
-  miss, are both downstream of the same mechanism. They are expected to improve when #90
-  lands and are not re-graded here.
+- In `sim/tb_supply_headroom/records/2026-12-23-tb_supply_headroom-tt.txt`, all four
+  codes assert at a steady 2.97 V with 5.754–5.784 ns latency. All four miss when a
+  further 0.30 V sag takes the supply to 2.67 V. Reference drift reducing comparator
+  overdrive is a possible contributor. The static-trip sweep ends at 2.97 V, and the
+  sag also changes comparator headroom. These runs leave the cause of the dynamic
+  misses open.
 - Toolchain: the cited records ran ngspice-47, the `sim/toolchain.json` pin
   ([DR-004](DR-004-ngspice-toolchain-pin.md)). The December 25 runs used
   `klt 0.10.12.dev16` and the December 26 runs used `klt 0.9.2.dev111+g978f7464fae1`
