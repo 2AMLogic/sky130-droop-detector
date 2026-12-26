@@ -143,7 +143,8 @@ evidence.
   0.10.11 or later and buys jobs at list rate. The record gives the workers'
   model-library hash checked against `pdk.json` and hashes the design copies
   at submission. The original December 26 records give the submitting client's
-  hash. Their job IDs identify the worker reports needed for verification.
+  hash; the `records/*-pvt-screen-worker-models.txt` files beside them give each
+  job's worker hash, read from its fleet report, and match it to the pin.
   A missing or inconclusive result exits 4 and leaves the usable rows in the record.
   If a split job loses a shard, the surviving worker receipts identify which
   corners can still be graded. Older receipts omit that mapping, so a partial

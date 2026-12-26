@@ -66,7 +66,7 @@
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:90cdf8a92e824a9bcf720ecbbb1c3b52705bcad28539d76d51aeeaf76d9ac042"
+        "content_hash": "sha256:5a57a6b7c28c4d70cd054e50bba8c5b1bd97b1b148439f664645976de60cf844"
       },
       {
         "check": "present",
