@@ -4,7 +4,7 @@
   "evidence": {
     "1": {
       "file": "evidence/item1.json",
-      "content_hash": "sha256:c1925760709324e4ac461c84b0eee07d66e4748c35a3d450fe9a9d5f87d24885"
+      "content_hash": "sha256:3738bb990d557ce878647d866b1ec0e25deef9b37911d50d41d539ad8810b136"
     },
     "2": {
       "file": "evidence/item2.json",
