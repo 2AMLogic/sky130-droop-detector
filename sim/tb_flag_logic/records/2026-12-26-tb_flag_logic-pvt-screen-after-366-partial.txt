@@ -1,0 +1,81 @@
+NOTE: PARTIAL record, 30 of 45 points: all 2.97 V points are missing (static_2p97 refused with batch_no_capacity). NOT a passing screen.
+NOTE: the run_screen.sh driver was stopped at its time limit before klt wrote set.json; set.json was rebuilt from klt's out/set-manifest.json plus the member report.json paths, batch exit set to 0, then graded with `pvt_screen.py report flag`.
+NOTE: submitted at 11a881e (generator hash below), netlist unchanged since 8f6b952; graded with pvt_screen.py as of 29dceea, which corrects only the agreement reference values.
+label: SIMULATED (not measured); BLOCK-LEVEL SCREEN, not spec row 10 evidence for the detector and not part of the full-grid evidence (#34); testbench sim/tb_flag_logic/run_screen.sh
+corner box: process tt/ss/ff/sf/fs x temperature -40/27/125 C x detector supply 2.97/3.3/3.63 V = 45 points
+stimulus: design/flag_logic.spice alone; IDEAL SOURCES, no rail model; live_in / clr 0 -> supply, 0.2 ns edges; 100 fF on live and sticky (ASSUMPTION, spec row 10)
+static conditions (tran, 1 ns max step, each value the mean of the last 200 ns of a state about 2 us long): set = live_in high, clr low (live and sticky high: VOH); hold = live_in low, clr low (sticky held high; live VOL); clear = live_in low, clr high (VOL); idle = live_in low, clr low after clear (VOL). vlim is the range over the four states. Idd is the whole block's current from vdd33, outputs loaded capacitively only.
+maximum output: transient maximum over the static run and over a separate 450 ns run of the tb_flag_logic part A sequence (0.02 ns step); reported separately from static VOH
+ngspice: ngspice-47 (batch worker report; engine_version); worker binary sha256 b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e; worker cpu: Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz, Intel(R) Xeon(R) Platinum 8488C
+klt: klt 0.10.14.dev14+g05cb9a93fdbc (submitting client); batch runner klt: 0.10.0; runner compatibility: match
+worker pool: 8 ngspice processes per job, 1 thread(s) per process (runner thread pin, ngspice_init sha256 sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc)
+batch capacity: spot (batch.capacity in every request); observed on the workers: capacity spot, lifecycle spot, spot True; instance types c6i.4xlarge, c7i.4xlarge, m6i.4xlarge
+pdk_sources_local: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+worker_pdk_stamp_sha256: 4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67
+models_lib_sha256 (verified workers): 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
+netlist_sha256 (submitted copy): 729503b654edaa87d7d29317f3083cd8136304016a3829f9c8e74c80c7661405  design/flag_logic.spice
+generator_sha256: c9999b37fb0dd82178090fafc8d00b2797bf0c979483861225e96ee63f3b9edb  sim/lib/pvt_screen.py
+control_netlist_sha256 (submitted bypass copy): 33dc2736bb40c576e6f70d333097588e7c8652d1fff08de114c1b0db7467f52d
+batch job ids:
+  dyn_2p97: klt-sim-9087b4036ecb
+  dyn_3p30: klt-sim-9c1779bfbbff
+  dyn_3p63: klt-sim-14ee8bf80ef6
+  static_3p30: klt-sim-fcdd03565046
+  static_3p63: klt-sim-f93fb69b921c
+  control: klt-sim-b5374d8473e6
+results (30 of 45 points):
+  tt  -40 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  tt  -40 C 3.30 V: vlim 1.6554..1.6555; VOH live 1.6555 sticky 1.6543; VOL live 9.43e-09 sticky 3.44e-08; max live 1.7012 sticky 1.6987 V; Idd set/hold/clear/idle 5.250/5.231/5.226/5.228 uA; within bounds
+  tt  -40 C 3.63 V: vlim 1.8234..1.8234; VOH live 1.8234 sticky 1.8236; VOL live 7.62e-09 sticky 1.50e-07; max live 1.8770 sticky 1.8626 V; Idd set/hold/clear/idle 7.181/7.169/7.167/7.168 uA; within bounds
+  tt   27 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  tt   27 C 3.30 V: vlim 1.6583..1.6583; VOH live 1.6583 sticky 1.6528; VOL live 2.12e-08 sticky 1.00e-08; max live 1.7043 sticky 1.7031 V; Idd set/hold/clear/idle 4.689/4.665/4.656/4.657 uA; within bounds
+  tt   27 C 3.63 V: vlim 1.8263..1.8264; VOH live 1.8264 sticky 1.8228; VOL live 5.01e-09 sticky 4.87e-08; max live 1.8823 sticky 1.8770 V; Idd set/hold/clear/idle 6.151/6.128/6.122/6.124 uA; within bounds
+  tt  125 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  tt  125 C 3.30 V: vlim 1.6640..1.6640; VOH live 1.6640 sticky 1.6520; VOL live 2.18e-08 sticky 2.58e-08; max live 1.7104 sticky 1.7040 V; Idd set/hold/clear/idle 4.273/4.251/4.239/4.238 uA; within bounds
+  tt  125 C 3.63 V: vlim 1.8322..1.8322; VOH live 1.8322 sticky 1.8218; VOL live 2.69e-08 sticky 5.82e-08; max live 1.8856 sticky 1.8765 V; Idd set/hold/clear/idle 5.363/5.337/5.325/5.326 uA; within bounds
+  ss  -40 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  ss  -40 C 3.30 V: vlim 1.6528..1.6529; VOH live 1.6529 sticky 1.6526; VOL live 9.16e-09 sticky 2.51e-08; max live 1.6973 sticky 1.6965 V; Idd set/hold/clear/idle 4.888/4.867/4.860/4.862 uA; within bounds
+  ss  -40 C 3.63 V: vlim 1.8208..1.8209; VOH live 1.8209 sticky 1.8223; VOL live 1.10e-08 sticky 8.41e-09; max live 1.8730 sticky 1.8710 V; Idd set/hold/clear/idle 6.707/6.692/6.688/6.690 uA; within bounds
+  ss   27 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  ss   27 C 3.30 V: vlim 1.6550..1.6550; VOH live 1.6550 sticky 1.6505; VOL live 1.08e-08 sticky 1.94e-07; max live 1.7011 sticky 1.6954 V; Idd set/hold/clear/idle 4.403/4.378/4.368/4.369 uA; within bounds
+  ss   27 C 3.63 V: vlim 1.8230..1.8230; VOH live 1.8230 sticky 1.8207; VOL live 1.38e-08 sticky 6.86e-08; max live 1.8760 sticky 1.8752 V; Idd set/hold/clear/idle 5.788/5.763/5.755/5.757 uA; within bounds
+  ss  125 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  ss  125 C 3.30 V: vlim 1.6597..1.6597; VOH live 1.6597 sticky 1.6492; VOL live 1.86e-08 sticky 1.57e-07; max live 1.7031 sticky 1.6881 V; Idd set/hold/clear/idle 4.046/4.025/4.013/4.012 uA; within bounds
+  ss  125 C 3.63 V: vlim 1.8278..1.8278; VOH live 1.8278 sticky 1.8190; VOL live 2.39e-08 sticky 6.76e-08; max live 1.8819 sticky 1.8748 V; Idd set/hold/clear/idle 5.085/5.059/5.047/5.047 uA; within bounds
+  ff  -40 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  ff  -40 C 3.30 V: vlim 1.6579..1.6579; VOH live 1.6579 sticky 1.6559; VOL live 1.03e-08 sticky 9.42e-08; max live 1.7058 sticky 1.6964 V; Idd set/hold/clear/idle 5.636/5.620/5.616/5.618 uA; within bounds
+  ff  -40 C 3.63 V: vlim 1.8258..1.8258; VOH live 1.8258 sticky 1.8247; VOL live 1.23e-08 sticky 1.80e-07; max live 1.8789 sticky 1.8559 V; Idd set/hold/clear/idle 7.685/7.676/7.674/7.675 uA; within bounds
+  ff   27 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  ff   27 C 3.30 V: vlim 1.6614..1.6614; VOH live 1.6614 sticky 1.6551; VOL live 7.13e-09 sticky 1.32e-08; max live 1.7100 sticky 1.7055 V; Idd set/hold/clear/idle 4.992/4.969/4.961/4.963 uA; within bounds
+  ff   27 C 3.63 V: vlim 1.8295..1.8295; VOH live 1.8295 sticky 1.8248; VOL live 1.13e-08 sticky 4.86e-08; max live 1.8868 sticky 1.8745 V; Idd set/hold/clear/idle 6.535/6.515/6.510/6.512 uA; within bounds
+  ff  125 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  ff  125 C 3.30 V: vlim 1.6682..1.6682; VOH live 1.6682 sticky 1.6548; VOL live 2.70e-08 sticky 9.77e-09; max live 1.7148 sticky 1.7062 V; Idd set/hold/clear/idle 4.513/4.491/4.478/4.480 uA; within bounds
+  ff  125 C 3.63 V: vlim 1.8363..1.8363; VOH live 1.8363 sticky 1.8246; VOL live 2.86e-08 sticky 3.00e-08; max live 1.8922 sticky 1.8787 V; Idd set/hold/clear/idle 5.656/5.630/5.619/5.622 uA; within bounds
+  sf  -40 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  sf  -40 C 3.30 V: vlim 1.6557..1.6557; VOH live 1.6557 sticky 1.6555; VOL live 8.91e-09 sticky 9.19e-08; max live 1.6953 sticky 1.6921 V; Idd set/hold/clear/idle 5.793/5.777/5.774/5.776 uA; within bounds
+  sf  -40 C 3.63 V: vlim 1.8233..1.8233; VOH live 1.8233 sticky 1.8242; VOL live 1.91e-09 sticky 2.52e-07; max live 1.8709 sticky 1.8551 V; Idd set/hold/clear/idle 7.836/7.827/7.825/7.826 uA; within bounds
+  sf   27 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  sf   27 C 3.30 V: vlim 1.6588..1.6588; VOH live 1.6588 sticky 1.6543; VOL live 2.01e-08 sticky 1.86e-08; max live 1.7008 sticky 1.6971 V; Idd set/hold/clear/idle 5.108/5.085/5.077/5.079 uA; within bounds
+  sf   27 C 3.63 V: vlim 1.8265..1.8265; VOH live 1.8265 sticky 1.8239; VOL live 9.73e-09 sticky 2.06e-08; max live 1.8762 sticky 1.8709 V; Idd set/hold/clear/idle 6.644/6.623/6.619/6.621 uA; within bounds
+  sf  125 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  sf  125 C 3.30 V: vlim 1.6647..1.6647; VOH live 1.6647 sticky 1.6533; VOL live 3.06e-08 sticky 2.05e-08; max live 1.7058 sticky 1.6986 V; Idd set/hold/clear/idle 4.598/4.578/4.565/4.568 uA; within bounds
+  sf  125 C 3.63 V: vlim 1.8325..1.8325; VOH live 1.8325 sticky 1.8229; VOL live 4.05e-08 sticky 5.33e-08; max live 1.8816 sticky 1.8714 V; Idd set/hold/clear/idle 5.734/5.711/5.698/5.704 uA; within bounds
+  fs  -40 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  fs  -40 C 3.30 V: vlim 1.6548..1.6549; VOH live 1.6549 sticky 1.6527; VOL live 4.83e-09 sticky 2.59e-08; max live 1.7063 sticky 1.7034 V; Idd set/hold/clear/idle 4.740/4.719/4.712/4.714 uA; within bounds
+  fs  -40 C 3.63 V: vlim 1.8233..1.8233; VOH live 1.8233 sticky 1.8226; VOL live 2.18e-09 sticky 8.38e-08; max live 1.8821 sticky 1.8682 V; Idd set/hold/clear/idle 6.563/6.547/6.543/6.546 uA; within bounds
+  fs   27 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  fs   27 C 3.30 V: vlim 1.6575..1.6575; VOH live 1.6575 sticky 1.6509; VOL live 5.70e-09 sticky 1.62e-08; max live 1.7118 sticky 1.7080 V; Idd set/hold/clear/idle 4.293/4.269/4.258/4.259 uA; within bounds
+  fs   27 C 3.63 V: vlim 1.8260..1.8260; VOH live 1.8260 sticky 1.8215; VOL live 4.03e-09 sticky 4.11e-08; max live 1.8879 sticky 1.8825 V; Idd set/hold/clear/idle 5.683/5.658/5.650/5.653 uA; within bounds
+  fs  125 C 2.97 V: FAIL, no result (static_2p97: no report path in batch set)
+  fs  125 C 3.30 V: vlim 1.6631..1.6631; VOH live 1.6631 sticky 1.6504; VOL live 1.50e-08 sticky 1.23e-07; max live 1.7140 sticky 1.7020 V; Idd set/hold/clear/idle 3.967/3.946/3.934/3.932 uA; within bounds
+  fs  125 C 3.63 V: vlim 1.8316..1.8317; VOH live 1.8317 sticky 1.8204; VOL live 1.43e-08 sticky 5.67e-08; max live 1.8958 sticky 1.8820 V; Idd set/hold/clear/idle 5.012/4.985/4.973/4.973 uA; within bounds
+range over 30 points with results:
+  vlim V: 1.6528 (ss  -40 C 3.30 V) .. 1.8363 (ff  125 C 3.63 V)
+  VOH V (bound >= 1.44): 1.6492 (ss  125 C 3.30 V) .. 1.8363 (ff  125 C 3.63 V)
+  VOL V (bound <= 0.36): 1.91e-09 (sf  -40 C 3.63 V) .. 2.52e-07 (sf  -40 C 3.63 V)
+  maximum output V (bound <= 1.95): 1.6881 (ss  125 C 3.30 V) .. 1.8958 (fs  125 C 3.63 V)
+  supply current uA, all states: 3.932 (fs  125 C 3.30 V) .. 7.836 (sf  -40 C 3.63 V)
+  supply current uA, idle: 3.932 (fs  125 C 3.30 V) .. 7.826 (sf  -40 C 3.63 V)
+negative control: limiter bypassed in a scratch netlist, tt 27 C 3.30 V: maximum output 3.3418 V > 1.95 V, bypass detected
+agreement at tt 27 C 3.30 V with sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-tt-r4.txt: transient maxima live 1.70426 / sticky 1.68111 V vs record 1.70426 / 1.68111 V, tolerance 0.010 V: agrees
+screen result: incomplete evidence
