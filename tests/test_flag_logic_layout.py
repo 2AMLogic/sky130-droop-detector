@@ -8,9 +8,9 @@
 Exit 0 = pass.
 
 TABLE_ALLOWANCE carries a known divergence of check 2 the way test_lvs_reference_fresh.py
-carries a stale LVS reference: dated and bound to the sha256 of the committed netlist, so it
-stops applying at the next netlist edit and fails once the table agrees again. Check 1 is
-not touched by it. 2026-12-26: #366 replaced the level limiter in the schematic (31 devices
+carries a stale LVS reference: dated and bound to the sha256 of the committed netlist and
+generator, so it stops applying at the next edit of either and fails once the table agrees again. Check 1 is
+not touched by it. 2026-12-26: #366 replaced the level limiter in the schematic (33 devices
 against the 25 the generator draws); layout/flag_logic is redrawn under #368.
 """
 import hashlib
@@ -24,7 +24,8 @@ lay = root / "layout" / "flag_logic"
 fails = []
 
 TABLE_ALLOWANCE = {
-    "netlist_sha256": "d327766181f9e88df91745cd8989988a027cec6309bf44248fbc4e849cf8cced",
+    "netlist_sha256": "5a0c8a540587764b93b0b7a89a2663d12eb1644034a6d84d1b6fbf5340b01884",
+    "generator_sha256": "981e6f903f29017f87cc72acac0d894929db0b9830651859ad7c5d95d56e4773",
     "date": "2026-12-26",
     "reason": "regulated ratiometric output-level limiter (#366); layout/flag_logic redraw is #368",
 }
@@ -47,10 +48,13 @@ if not {("vlim", "vlim", False), ("vdd33", "vdd33", True)} <= well_nets:
     fails.append("missing internal vlim or external vdd33 well-net correspondence")
 
 spice_bytes = (root / "design" / "flag_logic.spice").read_bytes()
-carried = TABLE_ALLOWANCE["netlist_sha256"] == hashlib.sha256(spice_bytes).hexdigest()
 spice = spice_bytes.decode().replace("\n+", " ")
 cards = {m.group(1): m.group(0) for m in re.finditer(r"^(X\w+) .*$", spice, re.M)}
-src = (lay / "generate.py").read_text()
+src_bytes = (lay / "generate.py").read_bytes()
+src = src_bytes.decode()
+# Bound to the netlist AND the generator: an edit to either restores the full table check.
+carried = (TABLE_ALLOWANCE["netlist_sha256"] == hashlib.sha256(spice_bytes).hexdigest()
+           and TABLE_ALLOWANCE["generator_sha256"] == hashlib.sha256(src_bytes).hexdigest())
 
 def param(card, key):
     return float(re.search(rf"\b{key}=([0-9.]+)", card).group(1))
