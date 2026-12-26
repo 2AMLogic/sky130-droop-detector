@@ -49,14 +49,13 @@ evidence.
 - `tb_threshold_select/` — static trip level per 2-bit select code of
   `design/threshold_ref.spice` against an ideal comparator and an ideal
   monitored-rail source: `sim/tb_threshold_select/run.sh`.
-- `tb_ref_droop/` — reference/level shift with the monitored rail collapsing
-  1.8 → 0.9 V and the detector supply moved off its 3.3 V nominal to a corner
-  taken as a parameter (`VSUP`, default 2.97; pass `VSUP=3.63` for the upper end
-  of spec row 2's box), ideal sources (coupling check only; the rail-model re-run
-  waits on `tb_rail_model_check`): `sim/tb_ref_droop/run.sh`. Select highs are
-  driven at whichever supply is in force for each case, matching
-  `tb_threshold_accuracy`; the `stimulus:` line of the record names the corner it
-  ran at. Both benches are tt / 27 C, fail closed on the PDK
+- `tb_ref_droop/` — isolated reference and tap shift as the detector supply
+  moves from 3.3 V to `VSUP` (positive decimal volts, default 2.97, upper corner
+  3.63). The 1.8 → 0.9 V rail collapse drives only the ideal comparator in
+  this fixture. Use a loaded detector to test coupling into the reference and tap
+  for row 3. Select highs follow the detector supply, and the record names the
+  perturbed corner. `NEGCTL_DROP=vtrip_l1_supply` checks rejection of a missing
+  result. Run `sim/tb_ref_droop/run.sh`. Both benches are tt / 27 C, fail closed on the PDK
   pin (`PDK_PIN` points a negative control at a different pin file), write the
   record to `$RECORD` (stdout by default) and are not wired into
   `package.json` checks because they write records. Records, including the
@@ -111,34 +110,17 @@ evidence.
   a slow ideal-source ramp, spec row 5 corner-grid half:
   `sim/tb_threshold_accuracy/run.sh`. One corner per run (default tt / 27 C /
   3.3 V; `PROC`, `TEMP_C`, `VSUP` select another so the #34 campaign can drive it).
-  The ramp window is `RAMP_START` → `RAMP_END` (default 1.9 → 1.45 V) and always
-  holds the declared 1 mV/us slew, so its duration is derived rather than set. The
-  window must **span the levels at the corner being run** — row 2's supply box moves
-  every level, and the former fixed 1.8 → 1.55 V window could measure neither code 11
-  at `VSUP=2.97` nor code 00 at `VSUP=3.63`; it fails closed (exit 3) on the missing
-  `meas` result when it does not. No Monte Carlo (that is `tb_threshold_mc`, #35).
-  Records and negative controls in `tb_threshold_accuracy/records/`, including the
-  2026-12-25 supply-corner set (`vsup{2p97,3p3,3p63}`, one stimulus; the figures
-  DR-006 and row 5 cite) and the fail-closed transcript showing the code-00 live flag
-  asserted during an in-window ramp segment at `VSUP=3.63`
-  ([DR-006](../spec/decision-records/DR-006-threshold-reference-supply-sensitivity.md),
-  issue #83). To reproduce a record whose `stimulus:` line says 1.8 → 1.55 V,
-  set `RAMP_START=1.8 RAMP_END=1.55` and use the netlist hash and corner in its header.
-  The 2026-12-23 nominal record uses that window on the same netlist as DR-006.
-  To regression-test the historical window from the repo root with the pinned PDK,
-  compare all four trips and the immunity result (Bash):
-
-  ```bash
-  (
-    set -e
-    result=$(mktemp)
-    trap 'rm -f "$result"' EXIT
-    bench=sim/tb_threshold_accuracy
-    VSUP=3.3 PROC=tt TEMP_C=27 RAMP_START=1.8 RAMP_END=1.55 RECORD="$result" "$bench/run.sh"
-    diff -u <(sed -n '/^results:/,$p' "$bench/records/2026-12-23-tb_threshold_accuracy-tt.txt") \
-            <(sed -n '/^results:/,$p' "$result")
-  )
-  ```
+  The rail holds `RAMP_START` for 20 µs, with live flags checked from 2 to 20 µs.
+  It then sweeps to `RAMP_END` at 1 mV/µs. The default 1.9 → 1.45 V window spans
+  all levels at the three nominal-process supply points in
+  [DR-006](../spec/decision-records/DR-006-threshold-reference-supply-sensitivity.md).
+  Start above the highest trip and end below the lowest trip at the chosen corner.
+  A non-idle flag during the hold or a missing trip fails closed (exit 3).
+  To check a narrow window at the upper supply corner, use
+  `VSUP=3.63 RAMP_START=1.82 RAMP_END=1.64 ./sim/tb_threshold_accuracy/run.sh`.
+  It measures all four trips and reports `NO MARGIN`. Records and negative
+  controls are in `tb_threshold_accuracy/records/`. The Monte Carlo bench is
+  `tb_threshold_mc` (#35).
 
 - `tb_false_flag/` — spec row 8: W1–W5 applied to the detector at all four levels,
   zero live/sticky flags required: `sim/tb_false_flag/run.sh`. W1–W5 come from the
@@ -148,8 +130,9 @@ evidence.
   `NEGCTL_MV=60` (a forced flag). Two sequential local ngspice runs, about 3 min.
 - `tb_iq/` — spec row 11: detector supply current per select code with the flag
   idle: `sim/tb_iq/run.sh`. One corner per run (same `PROC`/`TEMP_C`/`VSUP`
-  variables; `RAIL_V`, default 1.8, moves the monitored rail, which is then not the row 11
-  operating point). Records and negative controls in `tb_iq/records/`.
+  variables; `RAIL_V` defaults to the row 11 operating point of 1.8 V).
+  Both flags must stay below 0.36 V throughout the 20–40 µs averaging window
+  for all four codes. Records and negative controls are in `tb_iq/records/`.
   The three benches above fail closed on the PDK pin (`PDK_PIN`) and on a missing
   result key (`NEGCTL_DROP=<key>`), write the record to `$RECORD` and are not wired
   into `package.json` checks because they write records.

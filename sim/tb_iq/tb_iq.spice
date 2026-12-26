@@ -47,6 +47,12 @@ meas tran idle_max_l3 max v(l3) from=20u to=40u
 echo "RESULT idle_max_l3 = $&idle_max_l3"
 meas tran sticky_max_l0 max v(st0) from=20u to=40u
 echo "RESULT sticky_max_l0 = $&sticky_max_l0"
+meas tran sticky_max_l1 max v(st1) from=20u to=40u
+echo "RESULT sticky_max_l1 = $&sticky_max_l1"
+meas tran sticky_max_l2 max v(st2) from=20u to=40u
+echo "RESULT sticky_max_l2 = $&sticky_max_l2"
+meas tran sticky_max_l3 max v(st3) from=20u to=40u
+echo "RESULT sticky_max_l3 = $&sticky_max_l3"
 quit
 .endc
 .end

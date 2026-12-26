@@ -8,12 +8,17 @@
 # force for each case, matching tb_threshold_accuracy.
 # Env: PDK_ROOT (optional, passed to klt), KLT (default: klt), RECORD (output path),
 #      PDK_PIN (pin file, default sim/pdk.json; overridden for negative controls),
-#      VSUP (perturbed detector-supply corner, default 2.97).
+#      VSUP (perturbed detector-supply corner in decimal volts, default 2.97),
+#      NEGCTL_DROP=<key> (negative control: delete that RESULT line from the bench).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 sim="$here/.."
 VNOM=3.3
-VSUP="${VSUP:-2.97}"
+VSUP="${VSUP-2.97}"
+if [[ ! $VSUP =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ || $VSUP != *[1-9]* ]]; then
+  echo "FAIL: VSUP must be a positive decimal voltage (for example, 3.63)" >&2
+  exit 3
+fi
 . "$sim/lib/pdk_pin.sh"
 . "$sim/lib/ngspice_run.sh"
 pdk_pin_resolve
@@ -22,10 +27,14 @@ net="$sim/../design/threshold_ref.spice"
 sim_workdir
 sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__VNOM__#$VNOM#;s#__VSUP__#$VSUP#" \
   "$here/tb_ref_droop.spice" > "$work/tb.spice"
+if [ -n "${NEGCTL_DROP:-}" ]; then sed -i "/RESULT $NEGCTL_DROP =/d" "$work/tb.spice"; fi
 ngspice_run "$work/tb.spice" "$work/ngspice.log"
 
-require_results "$work/ngspice.log" vref_nom_v vref_shift_rail_mv vref_tran_dev_max_mv vref_tran_dev_min_mv vref_shift_supply_mv \
-  vtrip_l0_nom vtrip_l1_nom vtrip_l2_nom vtrip_l3_nom vtrip_l0_rail vtrip_l3_rail vtrip_l0_supply vtrip_l3_supply
+require_results "$work/ngspice.log" \
+  vref_nom_v vref_shift_rail_mv vref_tran_dev_max_mv vref_tran_dev_min_mv vref_shift_supply_mv \
+  vtrip_l0_nom vtrip_l1_nom vtrip_l2_nom vtrip_l3_nom \
+  vtrip_l0_rail vtrip_l1_rail vtrip_l2_rail vtrip_l3_rail \
+  vtrip_l0_supply vtrip_l1_supply vtrip_l2_supply vtrip_l3_supply
 
 pdk_model_files tt "$work/files"
 rec="${RECORD:-/dev/stdout}"

@@ -129,6 +129,14 @@
       ]
     },
     {
+      "name": "reference-bench-runner-validation",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/test_reference_bench_runners.py"
+      ]
+    },
+    {
       "name": "item10-inventory-coverage-guard",
       "argv": [
         "python3",

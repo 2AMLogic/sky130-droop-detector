@@ -1,0 +1,127 @@
+"""Exercise the reference, accuracy and idle-current runners without a PDK.
+
+Check the rendered timing, supply validation and rejection of incomplete or
+non-idle results. The simulator double only emits keys present in the deck.
+"""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PREVIOUS_RECORD = "previous record\n"
+
+NGSPICE = r"""#!/usr/bin/env python3
+import os
+from pathlib import Path
+import re
+import sys
+
+if sys.argv[1:] == ["--version"]:
+    print("ngspice-47 (test)")
+    sys.exit(0)
+
+deck = Path(sys.argv[4]).read_text()
+Path(os.environ["TEST_DECK"]).write_text(deck)
+with Path(sys.argv[3]).open("w") as log:
+    for key in re.findall(r'^echo "RESULT (\w+) = ', deck, re.MULTILINE):
+        value = 0
+        if key.startswith("vtrip_l"):
+            value = (1.81, 1.77, 1.71, 1.66)[int(key.split("_")[1][1:])]
+        if key == os.environ.get("HIGH_STICKY_KEY"):
+            value = 1.69708
+        print(f"RESULT {key} = {value}", file=log)
+"""
+
+KLT = """#!/bin/sh
+case "$1" in
+  pdk) printf 'root: %s\\n' "$PDK_ROOT" ;;
+  --version) echo 'klt 0.8.0 (test)' ;;
+  *) exit 2 ;;
+esac
+"""
+
+
+class ReferenceBenchTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        scratch = Path(temporary.name)
+        pin = json.loads((ROOT / "sim/pdk.json").read_text())
+        pdk = scratch / pin["variant"]
+        lib = pdk / "libs.tech/combined/sky130.lib.spice"
+        lib.parent.mkdir(parents=True)
+        lib.write_text("* test library\n")
+        (pdk / "SOURCES").write_text(pin["sources_line"] + "\n")
+        for name, script in (("ngspice", NGSPICE), ("klt", KLT)):
+            tool = scratch / name
+            tool.write_text(script)
+            tool.chmod(0o755)
+        self.deck = scratch / "deck.spice"
+        self.record = scratch / "record.txt"
+        self.env = {
+            "PATH": f"{scratch}:{os.environ['PATH']}",
+            "PDK_ROOT": str(scratch),
+            "RECORD": str(self.record),
+            "TEST_DECK": str(self.deck),
+        }
+
+    def run_bench(self, bench, **overrides):
+        self.record.write_text(PREVIOUS_RECORD)
+        return subprocess.run(
+            ["bash", str(ROOT / "sim" / bench / "run.sh")],
+            env={**self.env, **overrides}, text=True, capture_output=True, timeout=10,
+        )
+
+    def assert_rejected(self, result, message):
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertIn(message, result.stderr)
+        self.assertEqual(self.record.read_text(), PREVIOUS_RECORD)
+
+    def test_accuracy_holds_above_trip_before_narrow_sweep(self):
+        result = self.run_bench("tb_threshold_accuracy",
+                                VSUP="3.63", RAMP_START="1.82", RAMP_END="1.64")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        deck = self.deck.read_text()
+        self.assertIn("PWL(0 1.82 20u 1.82 200u 1.64)", deck)
+        self.assertIn("tran 50n 200u\n", deck)
+        for code in range(4):
+            self.assertIn(f"idle_max_l{code} max v(l{code}) from=2u to=20u", deck)
+            self.assertIn(f"when v(l{code})=0.9 rise=1 td=20u", deck)
+        self.assertIn("NO MARGIN", self.record.read_text())
+
+    def test_current_rejects_a_high_or_missing_sticky_result_at_each_code(self):
+        for code in range(4):
+            key = f"sticky_max_l{code}"
+            with self.subTest(code=code):
+                result = self.run_bench("tb_iq", HIGH_STICKY_KEY=key)
+                self.assert_rejected(result, f"in the averaging window, level {code}")
+                self.assertIn("sticky flag not idle", result.stderr)
+                self.assertIn(f"{key} max v(st{code}) from=20u to=40u", self.deck.read_text())
+                result = self.run_bench("tb_iq", NEGCTL_DROP=key)
+                self.assert_rejected(result, f"missing or invalid '{key}'")
+
+    def test_reference_rejects_malformed_supply_before_simulating(self):
+        for supply in ("3,63", "3.63V", "0", "-3.63", ""):
+            with self.subTest(supply=supply):
+                result = self.run_bench("tb_ref_droop", VSUP=supply)
+                self.assert_rejected(result, "VSUP must be a positive decimal voltage")
+                self.assertFalse(self.deck.exists())
+
+    def test_reference_requires_middle_taps_in_both_perturbations(self):
+        result = self.run_bench("tb_ref_droop", VSUP="3.63")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("alter Vdd dc = 3.63", self.deck.read_text())
+        for tag in ("rail", "supply"):
+            for code in (1, 2):
+                key = f"vtrip_l{code}_{tag}"
+                with self.subTest(key=key):
+                    result = self.run_bench("tb_ref_droop", VSUP="3.63", NEGCTL_DROP=key)
+                    self.assert_rejected(result, f"missing or invalid '{key}'")
+
+
+if __name__ == "__main__":
+    unittest.main()

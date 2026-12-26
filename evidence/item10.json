@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 38/38 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 39/39 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 38,
-    "passed_count": 38,
+    "check_count": 39,
+    "passed_count": 39,
     "checks": [
       {
         "check": "present",
@@ -59,14 +59,14 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:8e53e8e4fc28f716a9ce1b877a7aef975100d3cb05d90b15115023a364b95fca"
+        "content_hash": "sha256:97c99ac32af3db0f3bea73d8657e1ae61230ed88a7b5f7b33332a95af3c7c1e0"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:1d36a396088122a31c33214c3ded2ab952f9fa19394b3ffaeeac1d2cfb69d031"
+        "content_hash": "sha256:ea7f9e0d39cb86391543108b9be099fa3ccb933fbf5007ccef03c6cd7fe811b2"
       },
       {
         "check": "present",
@@ -280,6 +280,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "reference-bench-runner-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_reference_bench_runners.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "item10-inventory-coverage-guard",
         "argv": [
           "python3",
@@ -445,7 +458,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3b4bc02f6c00c6351d3e66c2b3a9bf58ce13e0f50ade1225316f21c986fb7466"
+      "content_hash": "sha256:f91b5b503fb53ce8067467b74bbe01a3a85157e49489ba026a6b20349175ddd9"
     }
   }
 }
