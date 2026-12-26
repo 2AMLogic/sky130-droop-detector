@@ -1,0 +1,9 @@
+label: SIMULATED (not measured); fail-closed transcript; testbench sim/tb_threshold_accuracy/tb_threshold_accuracy.spice; corner tt, 27 C, detector supply 3.63 V
+ngspice: ngspice-47
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd  design/detector_top.spice
+command: PDK_ROOT=<pinned root> PROC=tt TEMP_C=27 VSUP=3.63 RAMP_START=1.8 RECORD=/dev/null ./sim/tb_threshold_accuracy/run.sh
+stimulus: hold the monitored rail at 1.8 V for 20 us, then sweep to the default 1.45 V at 1 mV/us; check live flag maxima from 2 to 20 us during the hold
+output:
+FAIL: live flag not idle (VOL > 0.36 V) before the ramp, level 0
+exit: 3

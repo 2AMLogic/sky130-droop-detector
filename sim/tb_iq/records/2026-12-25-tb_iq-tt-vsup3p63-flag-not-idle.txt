@@ -1,0 +1,7 @@
+label: SIMULATED (not measured); TRANSCRIPT of a fail-closed run, not a measurement; testbench sim/tb_iq/tb_iq.spice; corner tt, 27 C, detector supply 3.63 V
+ngspice: ngspice-47
+netlist_sha256: e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd  design/detector_top.spice
+command: PDK_ROOT=<pinned ~/.ciel> VSUP=3.63 RECORD=/dev/null ./sim/tb_iq/run.sh
+output:
+FAIL: live flag not idle (VOL > 0.36 V) in the averaging window, level 0
+exit: 3
