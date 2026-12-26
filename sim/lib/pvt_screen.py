@@ -148,8 +148,11 @@ def gen(block, work, pin_path, model_lib, klt_version):
     if CAPACITY not in ("spot", "on-demand"):
         die(f"CAPACITY must be spot or on-demand, got {CAPACITY!r}", 2)
     version = re.match(r"klt (\d+)\.(\d+)\.(\d+)", klt_version)
-    if not version or tuple(map(int, version.groups())) < (0, 10, 0):
+    release = tuple(map(int, version.groups())) if version else ()
+    if release < (0, 10, 0):
         die("KLT 0.10.0 or newer is required for batch worker model-library hashes", 2)
+    if CAPACITY == "on-demand" and release < (0, 10, 11):
+        die("KLT 0.10.11 or newer is required for CAPACITY=on-demand", 2)
     pin = read_object(pin_path)
     model_hash = sha256(model_lib.read_bytes())
     if model_hash != pin.get("models_lib_sha256"):
@@ -251,32 +254,83 @@ def member_report(work, entry):
         raise ValueError(f"member report unavailable: {exc.strerror}") from exc
 
 
+def verified_binary(job, submission, version, binary):
+    if not isinstance(job, dict) or not isinstance(job.get("job_id"), str) or not job["job_id"]:
+        raise ValueError("worker job id is missing")
+    job_id = job["job_id"]
+    digest = job.get("runner_models_lib_sha256")
+    comparison = job.get("models_lib_comparison") or {}
+    if not isinstance(comparison, dict):
+        raise ValueError(f"{job_id}: malformed worker model-library comparison")
+    if digest != submission["models_lib_sha256"] or comparison.get("status") == "mismatch":
+        raise ValueError(f"{job_id}: worker model-library hash {digest or 'missing'}; "
+                         f"expected {submission['models_lib_sha256']} (comparison {comparison.get('status', 'unreported')})")
+    if version != submission["ngspice"]:
+        raise ValueError(f"{job_id}: worker ngspice {version} differs from pinned {submission['ngspice']}")
+    if not isinstance(binary, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", binary):
+        raise ValueError(f"{job_id}: worker ngspice binary hash is missing or invalid")
+    return binary.lower()
+
+
+def shard_binary(job, submission, version, aggregate, single):
+    worker = job.get("worker_environment")
+    simulator = worker.get("simulator") if isinstance(worker, dict) and worker.get("capture") == "ok" else None
+    if not isinstance(simulator, dict):
+        raise ValueError(f"{job.get('job_id') or 'split job'}: missing worker simulator capture")
+    binary = simulator.get("binary_sha256")
+    banner = simulator.get("version_banner")
+    match = re.search(r"\bngspice-([\w.]+)", banner) if isinstance(banner, str) else None
+    if match:
+        version = match[1]
+    elif not single and binary != aggregate:
+        # KLT's member version is the last non-null shard version. It can
+        # identify a shard without a banner only when the binary is shared
+        # by the fleet, or when there is only one surviving receipt.
+        version = None
+    return verified_binary(job, submission, version, binary)
+
+
 def verified_jobs(env, submission):
-    if not isinstance(env, dict):
-        raise ValueError("reader received a malformed worker environment")
-    if env.get("engine_version") != submission["ngspice"]:
-        raise ValueError(f"worker ngspice {env.get('engine_version')} differs from pinned {submission['ngspice']}")
-    if not (env.get("engine_build") or {}).get("binary_sha256"):
-        raise ValueError("worker ngspice binary hash is missing")
-    remote = env.get("remote") or {}
-    fleet = remote.get("fleet", [remote])
-    if not isinstance(fleet, list):
-        raise ValueError("reader received malformed split-job receipts")
-    jobs = [job for job in fleet if job is not None]
-    if not jobs:
-        raise ValueError("no worker job receipts")
-    for job in jobs:
+    """Return verified jobs and digests, per-corner receipt errors, and member errors."""
+    if not isinstance(env, dict) or not isinstance(env.get("remote"), dict):
+        raise ValueError("worker environment is missing or malformed")
+    remote = env["remote"]
+    version = env.get("engine_version")
+    build = env.get("engine_build")
+    aggregate = build.get("binary_sha256") if isinstance(build, dict) else None
+    if "fleet" not in remote:
+        return [(remote, verified_binary(remote, submission, version, aggregate))], None, []
+
+    fleet = remote["fleet"]
+    if not isinstance(fleet, list) or not fleet:
+        raise ValueError("split-job receipts are missing or malformed")
+    workers, coverage, problems = [], {}, []
+    legacy = all(isinstance(job, dict) and "corner_ids" not in job for job in fleet)
+    single = sum(job is not None for job in fleet) == 1
+    for job in fleet:
         if not isinstance(job, dict):
-            raise ValueError("reader received a malformed job receipt")
-        job_id = job.get("job_id")
-        if not job_id:
-            raise ValueError("worker job id is missing")
-        digest = job.get("runner_models_lib_sha256")
-        comparison = job.get("models_lib_comparison") or {}
-        if comparison.get("status") == "mismatch" or digest != submission["models_lib_sha256"]:
-            raise ValueError(f"{job_id}: worker model-library hash {digest or 'missing'}; "
-                             f"expected {submission['models_lib_sha256']} (comparison {comparison.get('status', 'unreported')})")
-    return jobs, None in fleet
+            problems.append("missing or malformed worker receipt for a split job")
+            continue
+        ids = job.get("corner_ids", [])
+        if not isinstance(ids, list) or not all(isinstance(cid, str) and cid for cid in ids):
+            problems.append(f"{job.get('job_id') or 'split job'}: malformed corner_ids")
+            continue
+        reason = None
+        try:
+            digest = shard_binary(job, submission, version, aggregate, single)
+            workers.append((job, digest))
+        except ValueError as exc:
+            reason = str(exc)
+            problems.append(reason)
+        for cid in ids:
+            if cid in coverage:
+                coverage[cid] = f"multiple split-job receipts for {cid}"
+                problems.append(coverage[cid])
+            else:
+                coverage[cid] = reason
+    # Older KLT reports omit corner_ids. A wholly verified fleet covers the
+    # whole member. A partial fleet can vouch only for its named corners.
+    return workers, None if legacy and not problems else coverage, problems
 
 
 def collect(block, work):
@@ -285,28 +339,28 @@ def collect(block, work):
     if submission["block"] != block:
         raise ValueError("submission is for a different screen")
     entries, problems = batch_members(work)
-    data, why, envs, jobs, fleet = {}, {}, [], [], []
+    data, why, envs, jobs, fleet, binaries = {}, {}, [], [], [], set()
     for name, kind, supply, points in screen_members(block):
         keys = {p: (name if name == "control" else kind,) + p for p in points}
         entry = entries.get(name + ".request.json", {})
         try:
             rep = member_report(work, entry)
             env = rep.get("environment") or {}
-            workers, missing_shard = verified_jobs(env, submission)
+            workers, coverage, receipt_errors = verified_jobs(env, submission)
             corners = rep["corners"]
             if not isinstance(corners, list):
                 raise ValueError("expected a corners array")
         except (ValueError, KeyError) as exc:
             why.update({key: f"{name}: {exc}" for key in keys.values()})
             continue
-        envs.append(env)
-        jobs.append((name, [job["job_id"] for job in workers]))
-        fleet.extend(workers)
+        if workers:
+            envs.append(env)
+            jobs.append((name, [job["job_id"] for job, _ in workers]))
+            fleet.extend(job for job, _ in workers)
+            binaries.update(binary for _, binary in workers)
+        problems.extend(f"{name}: {error}" for error in receipt_errors)
         if entry.get("exit_code", 0) or rep.get("status") in {"error", "inconclusive", "not_checked"}:
             problems.append(f"{name}: batch member status {rep.get('status', entry.get('status', 'unknown'))}")
-        covered = {cid for job in workers for cid in (job.get("corner_ids") or [])} if missing_shard else None
-        if missing_shard:
-            problems.append(f"{name}: missing worker receipt for a split job")
         expected_names = [card["name"] for card in deck(block, kind, supply)[2]]
         found = set()
         for corner in corners:
@@ -321,14 +375,15 @@ def collect(block, work):
                 continue
             found.add(key)
             got, reason = values(corner, expected_names)
-            if got is not None and covered is not None and corner.get("corner_id") not in covered:
-                got, reason = None, "no verified split-job receipt for corner"
+            if got is not None and coverage is not None:
+                reason = coverage.get(corner.get("corner_id"), "no verified split-job receipt for corner")
+                if reason:
+                    got = None
             if got is None:
                 why[key] = f"{name}: {reason}"
             else:
                 data[key] = got
         why.update({key: f"{name}: missing corner in member report" for key in keys.values() if key not in found})
-    binaries = {(env.get("engine_build") or {})["binary_sha256"] for env in envs}
     if len(binaries) > 1:
         problems.append("worker ngspice binary hashes disagree")
     return data, why, header(block, submission, envs, jobs, fleet, binaries), problems

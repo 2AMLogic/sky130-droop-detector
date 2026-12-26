@@ -43,7 +43,7 @@ def measurements(request, name):
 def fake_klt(args):
     case = os.environ["SCREEN_CASE"]
     if args == ["--version"]:
-        print("klt 0.9.2.dev111+g978f7464fae1" if case == "old_client" else "klt 0.10.11")
+        print(os.environ.get("SCREEN_KLT_VERSION", "klt 0.10.11"))
         return 0
     if args[:2] == ["pdk", "find"]:
         print(f"root: {os.environ['PDK_ROOT']}")
@@ -63,6 +63,7 @@ def fake_klt(args):
             for p in req["corners"]["process"] for t in req["corners"]["temperature_c"]
         ]
         remote = {"job_id": f"job-{name}", "runner_models_lib_sha256": MODEL_HASH}
+        aggregate_binary = BINARY_HASH
         status = "pass"
         if name == "pulse_2p97":
             affected = next(c for c in corners if c["process"] == "ss" and c["temperature_c"] == 125)
@@ -77,10 +78,32 @@ def fake_klt(args):
             if case == "mismatch":
                 remote.update(runner_models_lib_sha256="b" * 64,
                               models_lib_comparison={"status": "mismatch"})
-            if case in ("split_missing", "split_mismatch"):
-                split_job = {"job_id": "job-second-shard", "runner_models_lib_sha256": "b" * 64}
+            if case.startswith("split_"):
+                remote["worker_environment"] = {
+                    "capture": "ok", "simulator": {"binary_sha256": BINARY_HASH,
+                                                   "version_banner": "** ngspice-47 : Circuit level simulation program"}}
                 remote["corner_ids"] = [c["corner_id"] for c in corners if c != affected]
-                remote = {"fleet": [remote, None if case == "split_missing" else split_job]}
+                other = dict(remote, job_id="job-second-shard", corner_ids=[affected["corner_id"]])
+                if case in ("split_missing", "split_lost", "split_legacy_lost"):
+                    other = None
+                    aggregate_binary = None
+                    status = "error"
+                    if case == "split_lost":
+                        affected.update(status="error", diagnostics=[{"code": "lost_shard"}], measurements=[])
+                    elif case == "split_legacy_lost":
+                        del remote["corner_ids"]
+                elif case == "split_mismatch":
+                    other["runner_models_lib_sha256"] = "b" * 64
+                elif case == "split_no_capture":
+                    other["worker_environment"] = {"capture": "unavailable"}
+                    aggregate_binary = None
+                elif case == "split_wrong_engine":
+                    other["worker_environment"] = {"capture": "ok", "simulator": {
+                        "version_banner": "ngspice-46", "binary_sha256": "d" * 64}}
+                    aggregate_binary = None
+                elif case == "split_legacy":
+                    del remote["corner_ids"], other["corner_ids"]
+                remote = {"fleet": [remote, other]}
         if name == "control":
             if case == "control_missing_hash":
                 del remote["runner_models_lib_sha256"]
@@ -88,7 +111,8 @@ def fake_klt(args):
                 for result in corners[0]["measurements"]:
                     if result["name"].startswith("max_"):
                         result["value"] = 1.8
-        env = {"engine_version": "47", "engine_build": {"binary_sha256": BINARY_HASH},
+        env = {"engine_version": "47", "engine_build": {"binary_sha256": aggregate_binary},
+               "client_engine_build": {"binary_sha256": "c" * 64},
                "models_lib_sha256": MODEL_HASH, "remote": remote}
         directory = outdir / (path.stem if case == "legacy_layout" else name)
         directory.mkdir(parents=True)
@@ -97,7 +121,7 @@ def fake_klt(args):
         entries.append({"request": str(path), "report": str(report), "status": status,
                         "exit_code": 0 if status == "pass" else 4})
     print(json.dumps({"requests": entries}))
-    return 4 if case in ("inconclusive", "not_checked", "missing_report", "batch_exit_only") else 0
+    return 4 if case in ("missing_report", "batch_exit_only") or any(e["exit_code"] for e in entries) else 0
 
 
 class ScreenTest(unittest.TestCase):
@@ -135,8 +159,7 @@ class ScreenTest(unittest.TestCase):
 
     def test_partial_corner_reasons(self):
         cases = {"missing": "missing corner", "inconclusive": "inconclusive",
-                 "not_checked": "not_checked", "missing_measurement": "missing or invalid measurement",
-                 "split_missing": "no verified split-job receipt"}
+                 "not_checked": "not_checked", "missing_measurement": "missing or invalid measurement"}
         for case, reason in cases.items():
             with self.subTest(case=case):
                 text = self.run_screen(case, 4)
@@ -149,9 +172,30 @@ class ScreenTest(unittest.TestCase):
         self.assertIn("results (30 of 45 points)", text)
         self.assertIn("pulse_2p97: no report path in batch set", text)
 
+    def test_partial_split_keeps_only_corners_with_verified_worker_receipts(self):
+        reasons = {"split_missing": "no verified split-job receipt", "split_lost": "error, lost_shard",
+                   "split_mismatch": "job-second-shard: worker model-library hash",
+                   "split_no_capture": "job-second-shard: missing worker simulator capture",
+                   "split_wrong_engine": "job-second-shard: worker ngspice 46"}
+        for case, reason in reasons.items():
+            with self.subTest(case=case):
+                text = self.run_screen(case, 4)
+                self.assertIn("results (44 of 45 points)", text)
+                self.assertEqual(text.count("FAIL, no result"), 1)
+                self.assertIn(f"ss  125 C 2.97 V: FAIL, no result (pulse_2p97: {reason}", text)
+                self.assertIn("pulse_2p97: job-pulse_2p97\n", text)
+                self.assertIn(f"worker binary sha256 {BINARY_HASH};", text)
+                self.assertIn("screen result: incomplete evidence", text)
+
+    def test_legacy_split_without_corner_ids(self):
+        text = self.run_screen("split_legacy", 0)
+        self.assertIn("results (45 of 45 points)", text)
+        text = self.run_screen("split_legacy_lost", 4)
+        self.assertIn("results (30 of 45 points)", text)
+        self.assertEqual(text.count("FAIL, no result"), 15)
+
     def test_mismatch_and_missing_worker_hash(self):
-        for case, job in [("mismatch", "job-pulse_2p97"), ("split_mismatch", "job-second-shard"),
-                          ("control_missing_hash", "job-control")]:
+        for case, job in [("mismatch", "job-pulse_2p97"), ("control_missing_hash", "job-control")]:
             with self.subTest(case=case):
                 block = "flag" if case == "control_missing_hash" else "filter"
                 text = self.run_screen(case, 4, block)
@@ -169,9 +213,20 @@ class ScreenTest(unittest.TestCase):
         self.assertIn("maximum output 1.8000 V <= 1.95 V, bypass not detected", text)
 
     def test_old_client_refused_before_dispatch(self):
+        self.env["SCREEN_KLT_VERSION"] = "klt 0.9.2.dev111+g978f7464fae1"
         text = self.run_screen("old_client", 2)
         self.assertIn("KLT 0.10.0 or newer is required", text)
         self.assertFalse((self.keep / "set.json").exists())
+
+    def test_capacity_support_before_dispatch(self):
+        for version in ("0.10.0", "0.10.10"):
+            with self.subTest(version=version):
+                self.env["SCREEN_KLT_VERSION"] = f"klt {version}"
+                text = self.run_screen(f"unsupported_{version}", 2)
+                self.assertIn("KLT 0.10.11 or newer", text)
+                self.assertFalse((self.keep / "set.json").exists())
+        self.env.update(CAPACITY="spot", SCREEN_KLT_VERSION="klt 0.10.0")
+        self.assertIn("results (45 of 45 points)", self.run_screen("spot", 0))
 
     def test_regrade_uses_submission_hashes(self):
         text = self.run_screen("legacy_layout", 0, "flag")
