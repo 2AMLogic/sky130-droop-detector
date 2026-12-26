@@ -1,7 +1,7 @@
 # detector_top layout (sky130A)
 
 **Stale since 2026-12-26.** The assembly includes `flag_logic`, whose level limiter changed in
-#366; `design/detector_top.spice` is `70c6fa9f…` and the LVS report below still names
+#366; `design/detector_top.spice` is `3023122d…` and the LVS report below still names
 `e033d5e3…`. `tests/test_lvs_reference_fresh.py` carries the divergence as a dated, hash-bound
 allowance until the block is redrawn (#368) and `build.sh` is re-run.
 

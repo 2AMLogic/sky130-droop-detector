@@ -58,14 +58,42 @@ loop around the existing follower. Netlist `design/flag_logic.spice`
 | Element | Devices | Role |
 |---|---|---|
 | Divider | `R1` (vdd33 → `vg`, L = 1150 µm), `R2` (`vg` → gnd, L = 1165 µm), xhigh poly 1.41 µm wide | `vg = 0.503·vdd33`; two same-type same-width resistors, so the ratio does not depend on the sheet resistance or its −1470 ppm/K |
-| Amplifier | `M1`, `M2` NMOS pair 20/1 µm (gates `vlim`, `vg`), tail resistor `R3` (L = 850 µm), PMOS mirror `M23`, `M24` 20/1 µm | output `vcl` rises when `vg` > `vlim`; about 0.6 µA, gain about 90 |
+| Amplifier | `M1`, `M2` NMOS pair 20/1 µm (gates `vrep`, `vg`), tail resistor `R3` (L = 850 µm), PMOS mirror `M23`, `M24` 20/1 µm | output `vcl` rises when `vg` > `vrep`; about 0.6 µA, gain about 90 |
 | Follower | `M4` 40/0.5 µm, drain `vdd33`, gate `vcl`, source `vlim`; sink `M3` 0.5/20 µm, gate `vg` (was `R2`) | charges the reservoir and supplies the output stages; `M3`'s current follows `vg`, about 0.8 µA at tt |
-| Reservoir | `C1`, `C3`, two 20 × 20 µm MIM units, 1.6 pF | supplies the output edges; 4× the old `C1` |
+| Replica | `M25` 40/0.5 µm (as `M4`, gate `vcl`), sink `M26` 0.5/20 µm (as `M3`), node `vrep` | what the loop senses; carries no output load |
+| Reservoir | `C1`, `C3`, each four 20 × 20 µm MIM units (MF = 4), 6.4 pF | supplies the output edges |
 | Compensation | `C2`, `C4`, two 20 × 20 µm MIM units, 1.6 pF, at `vcl` | dominant pole of the loop |
 | Output inverters | `M19`/`M21` W 24 → 8, `M20`/`M22` W 4 → 2 (L = 0.5 µm) | see *Why the output PMOS is 8 µm* |
 
 The latch, the input inverter and the `qn` inverter are unchanged. The block
-is 31 devices (was 25) and draws 0.5–0.8 µA more.
+is 33 devices (was 25).
+
+### Why the loop senses a replica and the reservoir is 6.4 pF
+
+The first revision of this change closed the loop on `vlim` itself with a
+1.6 pF reservoir. Review of PR #370 found two failures the 45-point screen's
+sequences do not reach (SIMULATED, 100 fF per output):
+
+- Under repeated output transitions the loop raised `vcl` to hold `vlim`
+  against the switching load. When the load stopped, `vcl` stayed high (it
+  slews at about 0.37 V/µs) and the follower, with a sink below 1 µA, left
+  `vlim` high: 1.924 V, and `sticky` peaked at 1.992 V on the next CLR (fs,
+  125 C, 3.63 V). With `M25` / `M26` the loop never sees the load, so `vcl`
+  does not move with it.
+- One 10 ns droop at 2.97 V gave a `live` peak of 1.401 V, and a second
+  droop pulled the set `sticky` to 1.409 V (tt, 27 C). The replica alone
+  does not change this; charge sharing does. 3.2 pF gave 1.437 V, 6.4 pF
+  gives 1.484 V and 1.452 V.
+
+The regression is `sim/tb_flag_logic/run_levels.sh`, record
+`sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-levels.txt`: 1.484 V,
+1.452 V and a burst-then-clear maximum of 1.838 V; the first revision's
+netlists fail all three (1.401, 1.409, 1.992 V).
+
+The cost of the replica is that `vlim` sags under a sustained load instead of
+being regulated back: down to 1.675 V from 1.831 V during a 2 µs burst of
+10 ns pulses every 20 ns (fs, 125 C, 3.63 V). Continuous toggling at minimum
+supply is not screened and would sit below the figures above.
 
 ### Why the output PMOS is 8 µm wide
 
@@ -77,79 +105,43 @@ level: +0.168 V at W = 24, +0.10 V at 12, +0.070 V at 8. Over the 45-point
 box the ceiling margin is then 0.035 V (fs, 125 C, 3.63 V). The price is the
 row 6 output-stage delay, re-measured below.
 
-### Why the reservoir is 1.6 pF
+### Loop dynamics (SIMULATED; `flag_logic` alone, outputs idle, a 5 µs
+supply ramp, then ∓0.3 V supply steps in 10 ns; probe deck, not a committed
+record)
 
-Two things scale as 1/C1: the droop when both outputs rise (the 100 fF loads
-charge from `vlim`) and the bump the *other* output sees when one falls. At
-0.39 pF they were about 0.4 V and 0.095 V; at 1.6 pF, 0.18 V and 0.023 V (tt / 27 C / 3.3 V,
-the screen's dynamic deck). The
-recovery of the droop is set by `M4`, whose current rises exponentially with
-its `Vgs`, and stays near a nanosecond up to about 2 pF. Four 20 µm units
-rather than one 40 µm square so that the layout redraw (#368) can use one cap
-cell.
+| Corner | `vlim` reaches 90 % of `vdd33/2`, after the ramp ends | Under/overshoot on the steps |
+|---|---|---|
+| tt / 27 C / 3.63 V | 4.4 µs | none seen |
+| fs / −40 C / 2.97 V | 9.4 µs | none seen |
 
-### Loop dynamics (SIMULATED; a 5 µs supply ramp, then ±0.3 V supply steps
-in 10 ns; probe deck, not a committed record)
-
-| Corner | Start-up to 90 % of `vdd33/2` | Undershoot, −0.3 V step | Overshoot, +0.3 V step |
-|---|---|---|---|
-| tt / 27 C / 3.63 V | 2.2 µs | 0.001 V (1 %) | 0.013 V (7 %) |
-| fs / −40 C / 2.97 V | 6.8 µs | 0.012 V (8 %) | 0.011 V (7 %) |
-
-The loop slews at the pair's tail current into the compensation capacitor,
-0.37 V/µs, which is what the start-up time is. The spec's *Output* text has
-the consumer mask the flags while the monitored rail ramps, so nothing rides
-on the first microseconds; it is recorded here as a known property, and it is
-longer than the old limiter's 0.5 µs. With one compensation unit (0.8 pF) the
-start-up halves and the cold-corner undershoot grows to 31 %; the second unit
-was kept.
+Start-up is the loop slewing the compensation capacitor. The spec's *Output*
+text has the consumer mask the flags while the monitored rail ramps; it is
+recorded here as a known property, and it is much longer than the old
+limiter's 0.5 µs.
 
 ## Evidence
 
-- **45-point screen**, `sim/tb_flag_logic/run_screen.sh`, batch fleet, record
-  `sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen-after-366.txt`:
-  45 of 45 points within 1.44 V / 0.36 V / 1.95 V; static `vlim` 1.4892 V
-  (fs, −40 C, 2.97 V) to 1.8320 V (ff, 125 C, 3.63 V); maximum output 1.5306 V
-  to 1.9146 V (fs, 125 C, 3.63 V); supply current 1.712 µA (fs, −40 C,
-  2.97 V) to 3.302 µA (ff, −40 C, 3.63 V), the same in set, hold, clear and
-  idle; the limiter-bypass control exceeds the ceiling (3.3418 V), and the
-  tt / 27 C / 3.3 V point agrees with the single-corner record below. A
-  first submission the same hour returned 30 of 45 points (`dyn_3p30`:
-  `batch_no_capacity` after the 600 s capacity wait) and is not kept.
-- **Single corner**, tt / 27 C / 3.3 V, local ngspice-47:
-  `sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-tt.txt` (sequence check
-  A and B pass, outputs −0.088 .. 1.729 V) and
-  `verification/flag_logic/records/2026-12-26-flag_logic-tt.txt`.
-- **Row 6 output-stage delay**, re-measured as the issue asks: the l0 droop
-  case of `sim/tb_supply_headroom` with the glitch filter's output timed too
-  (`live` and `flag_f` at 50 % of their swings; exploration deck over the
-  same fixture, not a committed record). Whole-detector latencies are the
-  committed records named below.
+All simulated. **The 45-point screen has not been completed on this
+netlist**: the fleet submission of 2026-12-26 waited for Spot capacity past
+the session limit and produced no record. The record
+`...pvt-screen-after-366.txt` (45 of 45) is of the first revision, without
+`M25` / `M26` and with 1.6 pF, and is not evidence for this netlist. This
+decision should not be ratified until the screen has run.
 
-| Supply, tt / 27 C | Before (`W` = 24) | After (`W` = 8) |
-|---|---|---|
-| 3.3 V: filter output → `live` | 0.704 ns | 0.741 ns |
-| 2.97 V: filter output → `live` | 0.820 ns | 1.007 ns |
-| 3.3 V: whole detector, l0 (`tb_supply_headroom`) | 3.418 ns | 3.460 ns |
-| 2.97 V: whole detector, l0 (`tb_supply_headroom`) | 5.754 ns | 5.943 ns |
-| 3.3 V: worst of `tb_latency` (4 levels × 3 starts) | 3.869 ns | 3.911 ns |
-
-At 3.3 V the row 6 target (< 5 ns) still holds. At 2.97 V the detector was
-already at 5.75 ns after #167 and is now 0.19 ns slower; that miss is #167's
-and this record does not claim it.
-
-- **Row 7**, `sim/tb_min_width/records/2026-12-26-tb_min_width-tt.txt`: 10 ns
-  and 50 ns droops assert at every level and `live` reaches VOH; the 2 ns
-  stretch is reached by none, as before.
-- **Row 11**, `sim/tb_iq/records/2026-12-26-tb_iq-tt.txt`: 47.437 / 44.790 /
-  44.008 / 43.670 µA at codes 00 / 01 / 10 / 11 (were 46.738 / 44.091 /
-  43.309 / 42.971), all inside the < 50 µA target at this corner. The flag
-  logic's share, from the screen, is stated in `design/README.md`; the
-  one-corner record makes no row verdict.
-- Re-run on this netlist under `records/2026-12-26-<bench>-tt.txt`:
-  `tb_supply_headroom`, `tb_latency`, `tb_iq`, `tb_min_width`, `tb_false_flag`,
-  `tb_filter`, `tb_threshold_accuracy`, `tb_flag_logic`, and
-  `verification/flag_logic`.
+- **Level**, tt / 27 C / 3.63 V, `flag_logic` alone, idle: `vlim` 1.8267 V
+  (the start-up probe above, not a committed record); the ideal half-supply
+  value is 1.815 V.
+- **Level regressions**: `...tb_flag_logic-levels.txt` (above).
+- **Sequence check**, tt / 27 C / 3.3 V: `...tb_flag_logic-tt-r2.txt` (pass,
+  maximum output 1.711 V).
+- **Row 6**, re-measured: filter output → `live` 0.708 ns at 3.3 V and
+  0.955 ns at 2.97 V (0.704 / 0.820 ns before #366; probe deck, tt / 27 C,
+  l0, not a committed record). Whole detector, l0: 3.416 / 5.877 ns
+  (`tb_supply_headroom` `-r2`); worst of `tb_latency` 3.867 ns. The 2.97 V
+  miss of the < 5 ns target is #167's and remains.
+- **Row 11**, `tb_iq` `-r2`: 48.222 / 45.575 / 44.793 / 44.456 µA at codes
+  00 / 01 / 10 / 11, inside < 50 µA at this corner with 1.8 µA to spare.
+- Also re-run: `tb_min_width` (`-r2`).
 
 ## Consequences
 
@@ -158,13 +150,11 @@ and this record does not claim it.
   hash-bound allowances in `tests/test_lvs_reference_fresh.py` and
   `tests/test_flag_logic_layout.py`, the pattern #342 used for the comparator
   input pair; the redraw is #368.
-- **Area.** About 3.2 mm of poly (was 1.8 mm) and 1600 µm² of MIM (was
+- **Area.** About 3.2 mm of poly (was 1.8 mm) and 4000 µm² of MIM (was
   196 µm²) in this block. No bound exists (DR-003 records the detector's
   figure); the DR-003 number moves when #368 rebuilds the assembly.
-- **Margins.** About 0.05 V to the 1.44 V floor (fs, -40 C, 2.97 V) and
-  0.035 V to the 1.95 V ceiling (fs, 125 C, 3.63 V). That is the price of a
-  ratiometric level on a ±10 % supply: 0.34 V of the 0.51 V window is the
-  supply's own span and up to 0.09 V the output stage's peak. A consumer
-  that needs more should narrow the detector supply, not this block.
-- **Start-up.** `vlim` takes 2–7 µs to reach its level after `vdd33` is up
+- **Margins.** Not established over PVT for this netlist (see *Evidence*). A
+  ratiometric level on a ±10 % supply spends 0.34 V of the 0.51 V window on
+  the supply's own span.
+- **Start-up.** `vlim` takes 4–10 µs to reach its level after `vdd33` is up
   (above); the flags are masked at start-up by the spec's *Output* text.
