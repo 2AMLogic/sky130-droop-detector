@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Block-level PVT screen of design/flag_logic.spice (spec row 10): static vlim / VOH /
+# Block-level PVT screen of design/flag_logic.spice (spec row 10): static VOH /
 # VOL / supply current and maximum output at each of the 45 points of the
 # detector-supply corner box, plus the limiter-bypass negative control.
 # Ideal sources; a screen, not evidence for the assembled detector.

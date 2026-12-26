@@ -3,6 +3,12 @@
 Block layout of `design/flag_logic.spice` (`subckt flag_logic`, ports `live_in clr vdd33 gnd live sticky`),
 issue #211, part of #30. Layout evidence is from `klt drc` / `klt lvs`; nothing here is a simulated figure.
 
+**Stale since 2026-12-26.** The schematic's level limiter was replaced in #366 (26 devices
+against the 25 drawn here, `design/flag_logic.spice` `23af072f…`); the reports below still
+describe the netlist they were compared with (`a60ec817…`), and `tests/test_flag_logic_layout.py`
+and `tests/test_lvs_reference_fresh.py` carry that divergence as dated, hash-bound allowances.
+The redraw is #368.
+
 ## Files
 
 | File | What |
