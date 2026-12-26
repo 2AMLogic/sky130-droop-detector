@@ -1,5 +1,5 @@
 ** klt-netlist-inputs: {"pdk_variant": "sky130A", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
-** sch_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-366/design/flag_logic.sch
+** sch_path: /home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/pr-370/design/flag_logic.sch
 .subckt flag_logic live_in clr vdd33 gnd live sticky
 *.ipin live_in
 *.ipin clr
@@ -10,7 +10,7 @@
 XR1 vg vdd33 gnd sky130_fd_pr__res_xhigh_po_1p41 L=1150 mult=1 m=1
 XR2 gnd vg gnd sky130_fd_pr__res_xhigh_po_1p41 L=1165 mult=1 m=1
 XR3 gnd ns gnd sky130_fd_pr__res_xhigh_po_1p41 L=850 mult=1 m=1
-XM1 vcl vlim ns gnd sky130_fd_pr__nfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
+XM1 vcl vrep ns gnd sky130_fd_pr__nfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
 + sd=0 mult=1 m=1
 XM2 nb vg ns gnd sky130_fd_pr__nfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
 + mult=1 m=1
@@ -18,8 +18,8 @@ XM3 vlim vg gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.1
 + sd=0 mult=1 m=1
 XM4 vdd33 vcl vlim gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725 sa=0
 + sb=0 sd=0 mult=1 m=1
-XC1 vlim gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=1 m=1
-XC3 vlim gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=1 m=1
+XC1 vlim gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=4 m=4
+XC3 vlim gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=4 m=4
 XC2 vcl gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=1 m=1
 XC4 vcl gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=1 m=1
 XM23 nb nb vdd33 vdd33 sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
@@ -62,4 +62,8 @@ XM21 sticky qn vlim vlim sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=8 nf=1 ad=2.32 as=
 + sa=0 sb=0 sd=0 mult=1 m=1
 XM22 sticky qn gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0
 + sd=0 mult=1 m=1
+XM26 vrep vg gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
++ sd=0 mult=1 m=1
+XM25 vdd33 vcl vrep gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725
++ sa=0 sb=0 sd=0 mult=1 m=1
 .ends

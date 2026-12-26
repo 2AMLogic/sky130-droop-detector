@@ -25,7 +25,7 @@ C {devices/lab_pin.sym} 240 30 0 0 {name=p110 sig_type=std_logic lab=gnd}
 C {devices/lab_pin.sym} 220 0 0 0 {name=p111 sig_type=std_logic lab=gnd}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 360 0 0 0 {name=M1 L=1 W=20 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
 C {devices/lab_pin.sym} 380 -30 0 0 {name=p112 sig_type=std_logic lab=vcl}
-C {devices/lab_pin.sym} 340 0 0 0 {name=p113 sig_type=std_logic lab=vlim}
+C {devices/lab_pin.sym} 340 0 0 0 {name=p113 sig_type=std_logic lab=vrep}
 C {devices/lab_pin.sym} 380 30 0 0 {name=p114 sig_type=std_logic lab=ns}
 C {devices/lab_pin.sym} 380 0 0 0 {name=p115 sig_type=std_logic lab=gnd}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 480 0 0 0 {name=M2 L=1 W=20 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
@@ -43,10 +43,10 @@ C {devices/lab_pin.sym} 740 -30 0 0 {name=p124 sig_type=std_logic lab=vdd33}
 C {devices/lab_pin.sym} 700 0 0 0 {name=p125 sig_type=std_logic lab=vcl}
 C {devices/lab_pin.sym} 740 30 0 0 {name=p126 sig_type=std_logic lab=vlim}
 C {devices/lab_pin.sym} 740 0 0 0 {name=p127 sig_type=std_logic lab=gnd}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 840 0 0 0 {name=C1 model=cap_mim_m3_1 W=20 L=20 MF=1 spiceprefix=X}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 840 0 0 0 {name=C1 model=cap_mim_m3_1 W=20 L=20 MF=4 spiceprefix=X}
 C {devices/lab_pin.sym} 840 -30 0 0 {name=p128 sig_type=std_logic lab=vlim}
 C {devices/lab_pin.sym} 840 30 0 0 {name=p129 sig_type=std_logic lab=gnd}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 960 0 0 0 {name=C3 model=cap_mim_m3_1 W=20 L=20 MF=1 spiceprefix=X}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 960 0 0 0 {name=C3 model=cap_mim_m3_1 W=20 L=20 MF=4 spiceprefix=X}
 C {devices/lab_pin.sym} 960 -30 0 0 {name=p130 sig_type=std_logic lab=vlim}
 C {devices/lab_pin.sym} 960 30 0 0 {name=p131 sig_type=std_logic lab=gnd}
 C {sky130_fd_pr/cap_mim_m3_1.sym} 1080 0 0 0 {name=C2 model=cap_mim_m3_1 W=20 L=20 MF=1 spiceprefix=X}
@@ -155,3 +155,13 @@ C {devices/lab_pin.sym} 1820 950 0 0 {name=p99 sig_type=std_logic lab=sticky}
 C {devices/lab_pin.sym} 1780 980 0 0 {name=p100 sig_type=std_logic lab=qn}
 C {devices/lab_pin.sym} 1820 1010 0 0 {name=p101 sig_type=std_logic lab=gnd}
 C {devices/lab_pin.sym} 1820 980 0 0 {name=p102 sig_type=std_logic lab=gnd}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 600 160 0 0 {name=M26 L=20 W=0.5 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
+C {devices/lab_pin.sym} 620 130 0 0 {name=p144 sig_type=std_logic lab=vrep}
+C {devices/lab_pin.sym} 580 160 0 0 {name=p145 sig_type=std_logic lab=vg}
+C {devices/lab_pin.sym} 620 190 0 0 {name=p146 sig_type=std_logic lab=gnd}
+C {devices/lab_pin.sym} 620 160 0 0 {name=p147 sig_type=std_logic lab=gnd}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 720 160 0 0 {name=M25 L=0.5 W=40 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
+C {devices/lab_pin.sym} 740 130 0 0 {name=p148 sig_type=std_logic lab=vdd33}
+C {devices/lab_pin.sym} 700 160 0 0 {name=p149 sig_type=std_logic lab=vcl}
+C {devices/lab_pin.sym} 740 190 0 0 {name=p150 sig_type=std_logic lab=vrep}
+C {devices/lab_pin.sym} 740 160 0 0 {name=p151 sig_type=std_logic lab=gnd}

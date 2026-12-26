@@ -32,7 +32,7 @@ def measurements(request, name):
         elif measure.startswith("ivdd"):
             value = -1.6e-6
         elif measure.startswith("max_"):
-            value = 3.391 if name == "control" else {"max_live": 1.71868, "max_sticky": 1.72869}[measure]
+            value = 3.391 if name == "control" else {"max_live": 1.67418, "max_sticky": 1.68058}[measure]
         else:
             high = measure.startswith("vlim") or measure in {"live_set", "sticky_set", "sticky_hold"}
             value = 1.64 if high else 0.0

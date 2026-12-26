@@ -37,9 +37,9 @@ WIN = 200
 DRIFT_V = 0.005  # vlim change between the last two windows above this = not settled
 VOH, VOL, VMAX = 1.44, 0.36, 1.95
 # tt / 27 C / 3.3 V records -- tb_filter 2026-12-23, tb_flag_logic 2026-12-26 (the regulated
-# limiter of #366; 1.77237 / 1.80542 V before it) -- and the agreement tolerances
+# limiter of #366, unloaded-replica feedback; 1.77237 / 1.80542 V before it) -- and the agreement tolerances
 REF_BRACKET, TOL_NS = (0.590, 0.600), 0.010
-REF_MAX, TOL_V = {"live": 1.71868, "sticky": 1.72869}, 0.010
+REF_MAX, TOL_V = {"live": 1.67418, "sticky": 1.68058}, 0.010
 
 # per-unit budget, about ten times what the batch workers need (measured, 8 workers on a
 # 16-vCPU instance: pulse 22-24 s and static 4 s per unit; the same decks took 212 s and
