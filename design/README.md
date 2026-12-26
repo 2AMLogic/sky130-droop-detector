@@ -62,10 +62,10 @@
   **regulated level limiter** ([DR-006](../spec/decision-records/DR-006-flag-output-level-limiter.md),
   #366): a 1:1 xhigh-poly divider sets `vg = vdd33 / 2`, an NMOS pair with a
   resistor tail and a PMOS mirror load compares `vg` with `vrep` (an unloaded
-  replica `M25` / `M26` of the follower and its sink) and drives
+  replica of the follower and its sink, `M25` with `M26`, `M29`–`M31`) and drives
   the gate of the NMOS source follower `M4`, and `M4` charges a 6.4 pF MIM
   reservoir that the `live` output inverter pulls up from; the `sticky` inverter
-  has its own follower, sink and 6.4 pF reservoir (`M27` / `M28`, `C5` / `C6`,
+  has its own follower, sink and 6.4 pF reservoir (`M27`, `M28` with `M32`–`M34`, `C5` / `C6`,
   node `vlims`), so `live` edges do not discharge the held level. The outputs are
   1.8 V-class CMOS and **`vlim` follows `vdd33 / 2` at every corner**:
   ideally 1.485 / 1.65 / 1.815 V at 2.97 / 3.3 / 3.63 V (simulated
@@ -89,10 +89,11 @@
   The transient peak above the static level is the falling edge's own channel
   charge, proportional to the output PMOS width, so `M19`/`M21` went from
   W 24 to 8 and `M20`/`M22` from W 4 to 2: +0.07 V over the static level at
-  tt / 27 C / 3.3 V (+0.17 V at W 24). **Current netlist** (SIMULATED, tt / 27 C): filter output to `live` 0.708 ns
-  at 3.3 V and 0.955 ns at 2.97 V; `vlim` reaches 90 % of its level 4.4 us
-  (tt, 3.63 V) to 9.4 us (fs, -40 C, 2.97 V) after a 5 us supply ramp ends; the
-  spec has the consumer mask the flags at start-up. Output-level regressions:
+  tt / 27 C / 3.3 V (+0.17 V at W 24). **Current netlist** (SIMULATED, tt / 27 C): the
+  `live` follower carries about 14 times the replica's current so the level holds
+  under repeated droops (lowest peak 1.469 V over 40 droops at 2.97 V; DR-006).
+  Idle current of the whole detector is 49.754 uA at the worst code, 3.3 V
+  (row 11 bound 50 uA; other corners not measured). Output-level regressions:
   `sim/tb_flag_logic/run_levels.sh`. `layout/flag_logic` still draws the previous
   limiter; its redraw is #368.
 - `detector_top.sch` — wires `threshold_ref`, `comparator`, `glitch_filter` and

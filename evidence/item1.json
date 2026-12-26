@@ -38,7 +38,7 @@
         "role": "source",
         "path": "design/flag_logic.sch",
         "passed": true,
-        "content_hash": "sha256:53e245114e2834e34052174869e3814bc94b82b51f0a84688fa4ddd6ea99672c"
+        "content_hash": "sha256:fa758d74b659e969917a3e37ac095bf0c06c33ca7213bae83cec03865d559c35"
       },
       {
         "check": "present",
@@ -94,14 +94,14 @@
         "role": "derived",
         "path": "design/detector_top.spice",
         "passed": true,
-        "content_hash": "sha256:a95bb237c51e1e2e3bd6ba2b171ebd34cbd5518316543d21020ab1753346c78d"
+        "content_hash": "sha256:c204eba1c2d8d1a4fc4cf1a76dd19bbd880ac46401cd74ad89881639dd144354"
       },
       {
         "check": "present",
         "role": "derived",
         "path": "design/flag_logic.spice",
         "passed": true,
-        "content_hash": "sha256:2f24216c86a3fe63482cf42baa753f27c1a686a1bf1724e59b12f40b41adf54a"
+        "content_hash": "sha256:729503b654edaa87d7d29317f3083cd8136304016a3829f9c8e74c80c7661405"
       },
       {
         "check": "present",
@@ -236,9 +236,9 @@
     "description": "Design sources for sky130-droop-detector: every xschem schematic and symbol, and the netlist derived from each (klt netlist --block --check must report match)."
   },
   "provenance": {
-    "klt_version": "0.10.13.dev209+g30cb0af6b79c",
-    "klt_git_commit": "30cb0af6b79ca9fb8ad206d418cce8d91882de94",
-    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@30cb0af6b79ca9fb8ad206d418cce8d91882de94",
+    "klt_version": "0.10.14.dev14+g05cb9a93fdbc",
+    "klt_git_commit": "05cb9a93fdbcec9f067d1f8901eafa0a24d43817",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@05cb9a93fdbcec9f067d1f8901eafa0a24d43817",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
@@ -284,21 +284,21 @@
             "path": "design/detector_top.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:a95bb237c51e1e2e3bd6ba2b171ebd34cbd5518316543d21020ab1753346c78d"
+          "content_hash": "sha256:c204eba1c2d8d1a4fc4cf1a76dd19bbd880ac46401cd74ad89881639dd144354"
         },
         {
           "path": {
             "path": "design/flag_logic.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:53e245114e2834e34052174869e3814bc94b82b51f0a84688fa4ddd6ea99672c"
+          "content_hash": "sha256:fa758d74b659e969917a3e37ac095bf0c06c33ca7213bae83cec03865d559c35"
         },
         {
           "path": {
             "path": "design/flag_logic.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:2f24216c86a3fe63482cf42baa753f27c1a686a1bf1724e59b12f40b41adf54a"
+          "content_hash": "sha256:729503b654edaa87d7d29317f3083cd8136304016a3829f9c8e74c80c7661405"
         },
         {
           "path": {
@@ -357,7 +357,7 @@
           "content_hash": "sha256:d0beb3ee305bd60f77a1c06c435de69ccc51a1de35c7c26bfef63a6a9a07a289"
         }
       ],
-      "content_hash": "sha256:07faef289720d43bed7e39f703f14f49f121a8df9f244543421e9209fc431078"
+      "content_hash": "sha256:44047b53e3c5636f741c4c319990d12600da0519f6147079449061dd0d230677"
     }
   }
 }

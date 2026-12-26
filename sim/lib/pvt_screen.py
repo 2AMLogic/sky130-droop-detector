@@ -36,10 +36,10 @@ STATES = {"set": 2100, "hold": 4100, "clear": 6100, "idle": 8100}
 WIN = 200
 DRIFT_V = 0.005  # vlim change between the last two windows above this = not settled
 VOH, VOL, VMAX = 1.44, 0.36, 1.95
-# tt / 27 C / 3.3 V records -- tb_filter 2026-12-23, tb_flag_logic 2026-12-26 -r3 (the regulated
+# tt / 27 C / 3.3 V records -- tb_filter 2026-12-23, tb_flag_logic 2026-12-26 -r4 (the regulated
 # limiter of #366, unloaded-replica feedback, separate sticky rail; 1.77237 / 1.80542 V before it) -- and the agreement tolerances
 REF_BRACKET, TOL_NS = (0.590, 0.600), 0.010
-REF_MAX, TOL_V = {"live": 1.68568, "sticky": 1.68788}, 0.010
+REF_MAX, TOL_V = {"live": 1.70485, "sticky": 1.71125}, 0.010
 
 # per-unit budget, about ten times what the batch workers need (measured, 8 workers on a
 # 16-vCPU instance: pulse 22-24 s and static 4 s per unit; the same decks took 212 s and
@@ -553,7 +553,7 @@ def report_flag(work):
     ] + provenance + ["results (%d of %d points):" % (len(seen), len(POINTS))] + rows + \
         ["range over %d points with results:" % len(seen)] + summary + [
         control,
-        "agreement at tt 27 C 3.30 V with sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-tt-r3.txt: " + agree]
+        "agreement at tt 27 C 3.30 V with sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-tt-r4.txt: " + agree]
     return out, failures, problems, bool(why), control_failed
 
 

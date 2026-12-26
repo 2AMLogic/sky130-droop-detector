@@ -35,11 +35,11 @@ root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 ALLOWANCES = (
     {"block": "flag_logic", "date": "2026-12-26",
      "recorded": "a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26",
-     "current": "2f24216c86a3fe63482cf42baa753f27c1a686a1bf1724e59b12f40b41adf54a",
+     "current": "729503b654edaa87d7d29317f3083cd8136304016a3829f9c8e74c80c7661405",
      "reason": "regulated ratiometric output-level limiter (#366); layout/flag_logic redraw is #368"},
     {"block": "detector_top", "date": "2026-12-26",
      "recorded": "e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd",
-     "current": "a95bb237c51e1e2e3bd6ba2b171ebd34cbd5518316543d21020ab1753346c78d",
+     "current": "c204eba1c2d8d1a4fc4cf1a76dd19bbd880ac46401cd74ad89881639dd144354",
      "reason": "assembles flag_logic, whose limiter changed in #366; rebuild after the #368 redraw"},
 )
 FIELDS = ("block", "recorded", "current", "date", "reason")
