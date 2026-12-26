@@ -28,7 +28,20 @@ from pathlib import Path
 repo = Path(__file__).resolve().parent.parent
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 
-ALLOWANCES = ()
+# 2026-12-26: #366 replaced the flag logic's level limiter in the schematic (31 devices
+# against the 25 the block layout draws) and detector_top inlines that block. Both layouts
+# are redrawn under #368; until then each report above still describes the netlist it was
+# compared with, which is what these entries bind.
+ALLOWANCES = (
+    {"block": "flag_logic", "date": "2026-12-26",
+     "recorded": "a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26",
+     "current": "d327766181f9e88df91745cd8989988a027cec6309bf44248fbc4e849cf8cced",
+     "reason": "regulated ratiometric output-level limiter (#366); layout/flag_logic redraw is #368"},
+    {"block": "detector_top", "date": "2026-12-26",
+     "recorded": "e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd",
+     "current": "70c6fa9f3a3d80da243da0c9e0331b1619dfac88ea36db438d5d82aa6d8da05c",
+     "reason": "assembles flag_logic, whose limiter changed in #366; rebuild after the #368 redraw"},
+)
 FIELDS = ("block", "recorded", "current", "date", "reason")
 
 

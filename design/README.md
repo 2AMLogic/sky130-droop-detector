@@ -59,38 +59,41 @@
 - `flag_logic.sch` — row 10 flags on `vdd33`: a set-dominant NAND latch (set =
   filtered live flag, reset = `clr`, so a `clr` while the condition persists
   re-sets it), `live` (follows the filtered flag) and `sticky` outputs, and a
-  level limiter (three diode-connected `g5v0d10v5` NFETs set a gate bias, an
-  NFET source follower makes a limited `vlim`; the two output inverters pull
-  up from `vlim`) so outputs are 1.8 V-class CMOS and cannot exceed 1.95 V
-  while the monitored rail is collapsing. Pins: `live_in clr vdd33 gnd live
-  sticky`. **Screened over PVT** (SIMULATED, block-level, ideal sources, not
-  row 10 evidence for the detector;
-  `sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen.txt`):
-  static `vlim`, which is also the outputs' VOH, ranges from 1.2315 V (sf,
-  125 C, 2.97 V) to 1.9921 V (fs, -40 C, 3.63 V) over the 45-point corner
-  box, so the intent above does not hold everywhere. The added bias current
-  is the block's whole supply current: 0.988 uA (fs, -40 C, 2.97 V) to
-  2.564 uA (sf, 125 C, 3.63 V). At that high-current corner, set, hold,
-  clear and idle draw 2.559, 2.564, 2.560 and 2.564 uA, respectively.
-  At tt / 27 C / 3.3 V, all four round to 1.642 uA. The bias current
-  is not yet charged to row 11. The screen fails a
-  bound at 16 points, which need a design change (#366): VOH < 1.44 V at 8
-  (ff and sf at 125 C at every supply, sf at 27 C and tt at 125 C at
-  2.97 V) and output maximum > 1.95 V at 8 (fs and ss at -40 C, fs at 27 C,
-  tt at -40 C 3.63 V, ss at 27 C 3.63 V; at fs, -40 C, 3.63 V the static
-  level alone is 1.9921 V). VOL is below 0.1 uV at every point.
-  The output stage's share of the row 6 budget is no longer an estimate:
-  **1.242 ns measured** (SIMULATED, tt / 27 C, 2.97 V supply, l0, bench
-  `sim/tb_supply_headroom`, pre-resize netlist), which replaces the earlier
-  "about 1 ns" scratch probe. The output path was resized for row 6 (#77,
-  2026-11-14): input inverter `M5`/`M6` W 4/2 -> 8/4, output inverters
-  `M19`/`M21` (PMOS, source `vlim`) W 12 -> 24 and `M20`/`M22` W 2 -> 4, and
-  the `vlim` reservoir `C1` 10x10 -> 14x14 um (the reservoir, not the output
-  devices, is where most of that gain comes from: the output edge is supplied
-  from `C1`, which droops about 275 mV during the edge before `R2`/`M4`
-  recharge it). **The limiter string itself (`R1`, `M1`-`M3`, `M4`, `R2`) is
-  deliberately untouched, so static `vlim` does not move** — measured
-  identical at 1.69708 V at a 3.63 V supply before and after.
+  **regulated level limiter** ([DR-006](../spec/decision-records/DR-006-flag-output-level-limiter.md),
+  #366): a 1:1 xhigh-poly divider sets `vg = vdd33 / 2`, an NMOS pair with a
+  resistor tail and a PMOS mirror load compares `vg` with `vlim` and drives
+  the gate of the NMOS source follower `M4`, and `M4` charges a 1.6 pF MIM
+  reservoir that the two output inverters pull up from. The outputs are
+  1.8 V-class CMOS and **`vlim` follows `vdd33 / 2` at every corner**:
+  1.485 / 1.65 / 1.815 V at 2.97 / 3.3 / 3.63 V. Pins: `live_in clr vdd33 gnd
+  live sticky`. **Screened over PVT** (SIMULATED, block-level, ideal sources,
+  not row 10 evidence for the detector;
+  `sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen-after-366.txt`):
+  static `vlim`, which is also the outputs' VOH, ranges from 1.4892 V
+  (fs, -40 C, 2.97 V) to 1.8320 V (ff, 125 C, 3.63 V) over the 45-point
+  corner box and every point is within 1.44 V / 0.36 V / 1.95 V. The
+  maximum output is 1.5306 V (ss, -40 C, 2.97 V) to 1.9146 V (fs, 125 C,
+  3.63 V), bound 1.95 V; VOL is below 0.1 uV at every point. The block's
+  whole supply current is the limiter's bias, 1.712 uA (fs, -40 C, 2.97 V)
+  to 3.302 uA (ff, -40 C, 3.63 V), the same in set, hold, clear and idle;
+  2.340 uA at tt / 27 C / 3.3 V. This limiter replaced a
+  threshold-voltage string that spanned 1.2315 V (sf, 125 C, 2.97 V) to
+  1.9921 V (fs, -40 C, 3.63 V) and failed a bound at 16 of the 45 points
+  (`sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen.txt`).
+  The transient peak above the static level is the falling edge's own channel
+  charge, proportional to the output PMOS width, so `M19`/`M21` went from
+  W 24 to 8 and `M20`/`M22` from W 4 to 2: +0.07 V over the static level at
+  tt / 27 C / 3.3 V (+0.17 V at W 24). **Row 6 output-stage delay re-measured** after the
+  change (SIMULATED, tt / 27 C, l0, `sim/tb_supply_headroom` fixture with the
+  glitch filter's output timed too; `live` and `flag_f` at 50 % of their
+  swings): filter output to `live` 1.007 ns at 2.97 V and 0.741 ns at 3.3 V
+  (0.820 / 0.704 ns before). After an input edge the outputs reach VOH in
+  1.75 ns (`live`) and 2.23 ns (`sticky`), from 5.29 ns, because the reservoir
+  droops 0.18 V instead of about 0.4 V (same deck). The earlier "1.242 ns"
+  figure was taken on the pre-#77 netlist. `vlim` reaches 90 % of its level 2.2 us (tt, 3.63 V) to
+  6.8 us (fs, -40 C, 2.97 V) after `vdd33` is up; the spec has the consumer
+  mask the flags at start-up. `layout/flag_logic` still draws the previous
+  limiter; its redraw is #368.
 - `detector_top.sch` — wires `threshold_ref`, `comparator`, `glitch_filter` and
   `flag_logic`. Pins: `vmon s0 s1 clr vdd33 gnd live sticky`. `vmon` goes
   only to the comparator's gate; `threshold_ref`'s `vref` output is unused at
