@@ -132,8 +132,11 @@ evidence.
 - `tb_iq/` — spec row 11: detector supply current per select code with the flag
   idle: `sim/tb_iq/run.sh`. One corner per run (same `PROC`/`TEMP_C`/`VSUP`
   variables; `RAIL_V` defaults to the row 11 operating point of 1.8 V).
-  Both flags must stay at or below 0.36 V throughout the 20–40 µs averaging window
-  for all four codes. Records and negative controls are in `tb_iq/records/`.
+  Set `RAIL_V` in decimal volts without unit suffixes. Scientific notation
+  accepts an ASCII sign in the exponent, as in `18e-1`. Invalid inputs exit 3
+  before simulation. Both flags must stay at or below 0.36 V throughout the
+  20–40 µs averaging window for all four codes. Records and negative controls
+  are in `tb_iq/records/`.
   The three benches above fail closed on the PDK pin (`PDK_PIN`) and on a missing
   result key (`NEGCTL_DROP=<key>`), write the record to `$RECORD` and are not wired
   into `package.json` checks because they write records.

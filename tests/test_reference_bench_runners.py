@@ -1,7 +1,7 @@
 """Exercise the reference, accuracy and idle-current runners without a PDK.
 
-Check the rendered timing, supply validation and rejection of incomplete or
-non-idle results. The simulator double only emits keys present in the deck.
+Check rendered timing and voltages, and rejection of invalid inputs, incomplete
+results and non-idle flags. The simulator double only emits keys present in the deck.
 """
 
 import json
@@ -115,6 +115,22 @@ class ReferenceBenchTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 result = self.run_bench(bench, FLAG_KEY=key, FLAG_V="0.36001")
                 self.assert_rejected(result, "VOL > 0.36 V")
+
+    def test_current_uses_the_same_parsed_voltage_in_deck_and_record(self):
+        for overrides, expected in (({}, "1.8"), ({"RAIL_V": "18e-1"}, "1.8"),
+                                    ({"RAIL_V": "1.9"}, "1.9")):
+            with self.subTest(overrides=overrides):
+                result = self.run_bench("tb_iq", **overrides)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"Vrail rail 0 {expected}\n", self.deck.read_text())
+                self.assertIn(f"IDEAL DC SOURCE at {expected} V;", self.record.read_text())
+
+    def test_current_rejects_invalid_voltage_before_simulating(self):
+        for rail in ("18e−1", "1.8m", "1.8 V", "1,8", "", "NaN", "inf", "1e309", "1e-999"):
+            with self.subTest(rail=rail):
+                result = self.run_bench("tb_iq", VSUP="3.63", RAIL_V=rail)
+                self.assert_rejected(result, "RAIL_V must be a finite decimal voltage")
+                self.assertFalse(self.deck.exists())
 
     def test_current_rejects_a_high_or_missing_sticky_result_at_each_code(self):
         for code in range(4):

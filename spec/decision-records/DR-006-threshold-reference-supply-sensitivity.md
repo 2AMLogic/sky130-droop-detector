@@ -48,11 +48,12 @@ Real reference + comparator + filter + flag logic. All three supply points used 
 See `2026-12-26-tb_threshold_accuracy-tt-vsup{2p97,3p3,3p63}.txt`. Each trip agrees
 with its December 25 counterpart within 0.01 mV at the records' displayed precision.
 
-At 3.3 V the November 5 code-00 trip was **1.74737 V** on netlist `0fca89f6…`.
-PR #84's resize lowered it by **6.00 mV** to **1.74137 V** on `c6307eb1…`
-(`2026-11-05-tb_threshold_accuracy-tt.txt` and `2026-11-14-tb_threshold_accuracy-tt.txt`
-in the same records directory). The later netlist with the widened comparator input pair
-(`e033d5e3…`) gives **1.74043 V**.
+At 3.3 V the code-00 trip was **1.74737 V** on pre-resize netlist `0fca89f6…`
+with both ngspice-46 (`2026-11-05-tb_threshold_accuracy-tt.txt`) and ngspice-47
+(`2026-11-14-tb_threshold_accuracy-tt-vsup3p3.txt`). The ngspice-47 record for
+the #84 resize, `2026-11-14-tb_threshold_accuracy-tt.txt`, gives **1.74137 V**
+on `c6307eb1…`, a decrease of **6.00 mV**. The later netlist with the widened
+comparator input pair (`e033d5e3…`) gives **1.74043 V**.
 
 | `VSUP` | code-00 trip | vs nominal 1.728 V | row 5 band | code-00 vs the 1.764 V window edge |
 |---|---|---|---|---|

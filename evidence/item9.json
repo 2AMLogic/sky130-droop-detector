@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "sim/tb_iq/run.sh",
         "passed": true,
-        "content_hash": "sha256:578d9cd9cb92d3f469eea3f707cb724b75b5d2d611fb8345ec479f5255d38cc6"
+        "content_hash": "sha256:7f030316606f239ea3dfa9adb51f085569e137539d54998182367e13e7b7cffc"
       },
       {
         "check": "present",

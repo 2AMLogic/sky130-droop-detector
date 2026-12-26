@@ -2,7 +2,7 @@
 # tb_iq: quiescent detector-supply current of design/detector_top.spice (spec row 11), one
 # copy per select code, monitored rail at RAIL_V (default 1.8 V), flag idle. ONE corner per invocation
 # (default tt / 27 C / 3.3 V, local ngspice); PROC / TEMP_C / VSUP select another corner;
-# RAIL_V moves the monitored rail (not the row 11 operating point when changed).
+# RAIL_V sets the monitored rail in decimal volts without unit suffixes.
 # Fails closed on a missing/mismatched PDK pin, a missing result key, or a live or
 # sticky flag exceeding 0.36 V in the averaging window. Writes a SIMULATED record.
 # Env: PDK_ROOT, KLT (default klt), RECORD (output path, default stdout),
@@ -13,7 +13,28 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 sim="$here/.."
 bench=tb_iq
-PROC="${PROC:-tt}"; TEMP_C="${TEMP_C:-27}"; VSUP="${VSUP:-3.3}"; RAIL_V="${RAIL_V:-1.8}"
+PROC="${PROC:-tt}"; TEMP_C="${TEMP_C:-27}"; VSUP="${VSUP:-3.3}"
+# Render one simulator-precision value in both the SPICE source and the record.
+RAIL_V="$(python3 -I - "${RAIL_V-1.8}" <<'PY'
+from decimal import Decimal, InvalidOperation
+import math
+import re
+import sys
+
+text = sys.argv[1]
+error = "FAIL: RAIL_V must be a finite decimal voltage without unit suffixes"
+if not re.fullmatch(r"[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?", text):
+    sys.exit(error)
+try:
+    voltage = Decimal(text)
+except InvalidOperation:
+    sys.exit(error)
+value = float(voltage)
+if not math.isfinite(value) or (value == 0 and not voltage.is_zero()):
+    sys.exit(error)
+print(str(value).removesuffix(".0"))
+PY
+)" || exit 3
 . "$sim/lib/pdk_pin.sh"
 . "$sim/lib/ngspice_run.sh"
 pdk_pin_resolve
