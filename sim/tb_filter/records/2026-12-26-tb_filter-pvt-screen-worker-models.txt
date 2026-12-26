@@ -1,0 +1,29 @@
+worker model-library verification of sim/tb_filter/records/2026-12-26-tb_filter-pvt-screen.txt (sha256 b802ba27709f6269c7ad573d2e244c1efc176e49cd921d56b744cc3262e0a152)
+label: verification of SIMULATED (not measured) block-level screen results; no simulation was run
+supersedes: that record's 'worker model-library verification: pending' line
+source: each job's jobs/<job-id>/outputs/report.json, read from the fleet job store on 2026-12-26
+pinned models_lib_sha256 (sim/pdk.json): 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
+design/glitch_filter.spice sha256 at verification: e806a4af52b93bb775dff4b515df8a8a46f0e85bf17e65821f3afb94c7401c48
+result: 3 of 3 jobs match the pin
+
+pulse_2p97: klt-sim-76b328acc4f4
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/glitch_filter.spice: yes
+  netlist closure sha256: d36273cc9d153311527da6f3967adf1227568d3b91055bb8adbdb81d57c0f4b6 e806a4af52b93bb775dff4b515df8a8a46f0e85bf17e65821f3afb94c7401c48
+  report sha256: 70bdba537efb0bf596bf935860b755ae83e62841c24d5f7a32998b7ccc4ad94c
+pulse_3p30: klt-sim-ce7d26e27574
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/glitch_filter.spice: yes
+  netlist closure sha256: 3010848dd9382ca2938c44cc6c6e18068402e996e67a309b4b9b771ede733b9c e806a4af52b93bb775dff4b515df8a8a46f0e85bf17e65821f3afb94c7401c48
+  report sha256: f8185f5d123906b2b121a4b2ca5914cc7122eb696935fb3ddd72c0e97b1370a2
+pulse_3p63: klt-sim-9f69ec307a6e
+  worker models_lib_sha256: 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  match
+  worker ngspice binary sha256: b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e
+  corners in report: 15, all status pass
+  netlist closure includes design/glitch_filter.spice: yes
+  netlist closure sha256: b474651f9e35d6c0864355a517960be7fc9a835c2775a4e8d7f0ecba75ae158a e806a4af52b93bb775dff4b515df8a8a46f0e85bf17e65821f3afb94c7401c48
+  report sha256: ba4d00a33b2315e2cd8b9d4c2f8385fa859a919bd51c2312ae17c7266934fab0
