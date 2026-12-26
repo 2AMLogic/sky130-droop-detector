@@ -4,12 +4,12 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T18:20:02Z (snapshot; compare against live labels)_
+_Generated: 2026-12-26T22:56:10Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#93**: measure the threshold reference's supply sensitivity across row 2's box and decide its topology *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -27,25 +27,26 @@ _None._
 - **#166**: Row 5 design revision: cut mismatch ≥27%, reduce corner spread, add supply compensation (fix the design, not the spec) *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin
+- **#368**: Redraw layout/flag_logic for the regulated output-level limiter (#366) and refresh detector_top LVS/DRC *(held)*
+- **#373**: Obtain the final flag-divider PVT Batch receipt on a provisioned submit host *(held)*
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#228**: Re-attest the filter sweep fix on a batch submit host
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail — open PR #93 (fix in progress)
+- **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail — open PR #93 (held)
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
-- **#354**: Screen the glitch filter and flag output levels over the 45-point supply corner box
-- **#356**: Re-record the flag-logic negative controls on the resized netlist and guard against a stale record
+- **#366**: Flag output limiter misses the 1.44 V VOH floor at slow hot corners and the 1.95 V ceiling at fast cold corners
 
 ## PRs Awaiting Review
 
@@ -57,7 +58,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#93**: measure the threshold reference's supply sensitivity across row 2's box and decide its topology — closes #83 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -67,14 +68,15 @@ Issues carrying `loom:curated`.
 - **#83**: Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail *(curated)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(curated)* *(held)*
 - **#225**: Run the item-9 cold start for the reference-droop validation fix *(curated)* *(held)*
-- **#228**: Re-attest the filter sweep fix on a batch submit host *(curated)*
+- **#228**: Re-attest the filter sweep fix on a batch submit host *(curated)* *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)*
-- **#354**: Screen the glitch filter and flag output levels over the 45-point supply corner box *(curated)*
-- **#356**: Re-record the flag-logic negative controls on the resized netlist and guard against a stale record *(curated)*
+- **#366**: Flag output limiter misses the 1.44 V VOH floor at slow hot corners and the 1.95 V ceiling at fast cold corners *(curated)*
+- **#373**: Obtain the final flag-divider PVT Batch receipt on a provisioned submit host *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-- **#362**: Remove the layout/glitch_filter/drc-native.sh pass-through to drc-native-mr.sh *(hermit)* *(held)*
+- **#369**: Remove the unused start_live_max measurement from the false-flag envelope *(hermit)* *(held)*
+- **#372**: Avoid running the row 10 transients twice in the item 9 cold start *(hermit)* *(held)*
 
 ## Epics
 
@@ -84,15 +86,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 6 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 2 |
+| Important | 8 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 8 |
-| Architect / Hermit proposals | 1 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
