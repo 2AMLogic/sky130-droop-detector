@@ -4,7 +4,7 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-26T22:56:10Z (snapshot; compare against live labels)_
+_Generated: 2026-12-26T23:56:54Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -27,8 +27,8 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#166**: Row 5 design revision: cut mismatch ≥27%, reduce corner spread, add supply compensation (fix the design, not the spec) *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin
-- **#368**: Redraw layout/flag_logic for the regulated output-level limiter (#366) and refresh detector_top LVS/DRC *(held)*
-- **#373**: Obtain the final flag-divider PVT Batch receipt on a provisioned submit host *(held)*
+- **#368**: Redraw layout/flag_logic for the regulated output-level limiter (#366) and refresh detector_top LVS/DRC
+- **#373**: Obtain the final flag-divider PVT Batch receipt on a provisioned submit host
 
 ## Ready
 
@@ -46,7 +46,8 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#366**: Flag output limiter misses the 1.44 V VOH floor at slow hot corners and the 1.95 V ceiling at fast cold corners
+- **#368**: Redraw layout/flag_logic for the regulated output-level limiter (#366) and refresh detector_top LVS/DRC
+- **#373**: Obtain the final flag-divider PVT Batch receipt on a provisioned submit host
 
 ## PRs Awaiting Review
 
@@ -70,8 +71,7 @@ Issues carrying `loom:curated`.
 - **#225**: Run the item-9 cold start for the reference-droop validation fix *(curated)* *(held)*
 - **#228**: Re-attest the filter sweep fix on a batch submit host *(curated)* *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)*
-- **#366**: Flag output limiter misses the 1.44 V VOH floor at slow hot corners and the 1.95 V ceiling at fast cold corners *(curated)*
-- **#373**: Obtain the final flag-divider PVT Batch receipt on a provisioned submit host *(curated)* *(held)*
+- **#373**: Obtain the final flag-divider PVT Batch receipt on a provisioned submit host *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -90,11 +90,11 @@ _None._
 | Very important | 1 |
 | Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 8 |
+| Curated | 7 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
