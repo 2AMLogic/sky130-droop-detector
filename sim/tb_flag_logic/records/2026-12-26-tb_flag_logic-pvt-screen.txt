@@ -9,8 +9,9 @@ worker pool: 8 ngspice processes per job, 1 thread(s) per process (runner thread
 batch capacity: on-demand (batch.capacity in every request); observed on the workers: capacity on-demand, lifecycle on-demand, spot False; instance types c6i.4xlarge
 pdk_sources_local: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
 worker_pdk_stamp_sha256: 4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67
-models_lib_sha256 (as run): 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
-netlist_sha256: a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26  design/flag_logic.spice
+models_lib_sha256 (submitting client): 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
+worker model-library verification: pending retrieval of the original fleet job reports
+netlist_sha256 (record-generation checkout): a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26  design/flag_logic.spice
 generator_sha256: d3c5c3a68ce7d77a298481af77f30b9ecb20024b715a5a3354e8b34bd19762bf  sim/lib/pvt_screen.py
 batch job ids:
   dyn_2p97: klt-sim-c82a10345dd9

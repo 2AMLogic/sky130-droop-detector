@@ -3,9 +3,8 @@
 over the 45-point detector-supply corner box. Driven by sim/tb_filter/run_screen.sh and
 sim/tb_flag_logic/run_screen.sh.
 
-  pvt_screen.py gen     <filter|flag> <dir>   write the klt sim requests and decks into <dir>
-  pvt_screen.py control <dir>                 write the flag limiter-bypass control into <dir>
-  pvt_screen.py report  <filter|flag> <dir>   grade <dir>/out/*/report.json, print the record
+  pvt_screen.py gen <filter|flag> <dir> <pdk-pin> <model-library> <klt-version>
+  pvt_screen.py report <filter|flag> <dir>   grade a retained submission and print the record
 
 One request per deck and supply (stimulus levels and the pass threshold follow the
 supply, which klt cannot derive from the supply axis), each over 5 process x 3 temperature.
@@ -16,9 +15,10 @@ report exit: 0 every point within bounds; 4 evidence incomplete; 6 negative cont
 detected; 7 complete evidence with a point outside a bound or a tt/27/3.3 disagreement."""
 import hashlib
 import json
+import math
 import os
 import pathlib
-import subprocess
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -51,6 +51,7 @@ DECKS = {"filter": ["pulse"], "flag": ["dyn", "static"]}
 # default. on-demand is outside the fleet's Spot vCPU budget and is billed at list
 # rate, so it is taken only when the caller sets CAPACITY=on-demand.
 CAPACITY = os.environ.get("CAPACITY", "spot")
+MODEL_LIB = "libs.tech/combined/sky130.lib.spice"
 
 
 def die(msg, code=4):
@@ -111,7 +112,7 @@ def member(kind, v):
 
 def request(name, tran, cards, procs, temps, v):
     return {"netlist": name + ".spice",
-            "models": {"pdk": "sky130A", "lib": "libs.tech/combined/sky130.lib.spice"},
+            "models": {"pdk": "sky130A", "lib": MODEL_LIB},
             "corners": {"process": procs, "temperature_c": temps, "supply_v": {"Vdd": [v]}},
             "analysis": {"kind": "tran", "args": tran},
             "measurements": cards,
@@ -124,100 +125,216 @@ def write(work, name, text, req):
     (work / (name + ".request.json")).write_text(json.dumps(req, indent=1))
 
 
-def netlist_text(block):
-    return (ROOT / "design" / NETLIST[block]).read_text()
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
 
 
-def gen(block, work):
-    work.mkdir(parents=True, exist_ok=True)
-    (work / NETLIST[block]).write_text(netlist_text(block))
+def read_object(path):
+    value = json.loads(path.read_text())
+    if not isinstance(value, dict):
+        raise ValueError(f"{path.name} must contain a JSON object")
+    return value
+
+
+def screen_members(block):
     for kind in DECKS[block]:
-        for v in SUPPLIES:
-            name = member(kind, v)
-            text, tran, cards = deck(block, kind, v)
-            write(work, name, text, request(name, tran, cards, PROCS, TEMPS, v))
-            print(name + ".request.json")
+        for supply in SUPPLIES:
+            yield member(kind, supply), kind, supply, [(p, t, supply) for p in PROCS for t in TEMPS]
+    if block == "flag":
+        yield "control", "static", 3.3, [REF_POINT]
 
 
-def control(work):
-    """Scratch netlist with the limiter bypassed (vlim shorted to vdd33), one point."""
-    work.mkdir(parents=True, exist_ok=True)
-    src = netlist_text("flag")
-    if src.count("\n.ends") != 1:
-        die("flag netlist does not have exactly one .ends", 2)
-    (work / NETLIST["flag"]).write_text(src.replace("\n.ends", "\nVbypass vdd33 vlim 0\n.ends"))
-    text, tran, cards = deck("flag", "static", 3.3)
-    write(work, "control", text, request("control", tran, cards, ["tt"], [27], 3.3))
+def gen(block, work, pin_path, model_lib, klt_version):
+    if CAPACITY not in ("spot", "on-demand"):
+        die(f"CAPACITY must be spot or on-demand, got {CAPACITY!r}", 2)
+    version = re.match(r"klt (\d+)\.(\d+)\.(\d+)", klt_version)
+    if not version or tuple(map(int, version.groups())) < (0, 10, 0):
+        die("KLT 0.10.0 or newer is required for batch worker model-library hashes", 2)
+    pin = read_object(pin_path)
+    model_hash = sha256(model_lib.read_bytes())
+    if model_hash != pin.get("models_lib_sha256"):
+        die(f"model library {model_lib} hashes to {model_hash}, expected {pin.get('models_lib_sha256')}", 2)
+
+    src = (ROOT / "design" / NETLIST[block]).read_bytes()
+    req_dir = work / "req"
+    req_dir.mkdir(parents=True, exist_ok=True)
+    (req_dir / NETLIST[block]).write_bytes(src)
+    submission = {
+        "block": block,
+        "capacity": CAPACITY,
+        "klt_version": klt_version,
+        "ngspice": read_object(ROOT / "sim/toolchain.json")["ngspice"],
+        "pdk_sources": pin["sources_line"],
+        "models_lib_sha256": model_hash,
+        "netlist_sha256": sha256(src),
+        "generator_sha256": sha256(pathlib.Path(__file__).read_bytes()),
+    }
+    for name, kind, supply, _ in screen_members(block):
+        directory = req_dir
+        if name == "control":
+            if src.count(b"\n.ends") != 1:
+                die("flag netlist does not have exactly one .ends", 2)
+            directory = work / "control"
+            directory.mkdir()
+            bypass = src.replace(b"\n.ends", b"\nVbypass vdd33 vlim 0\n.ends")
+            (directory / NETLIST[block]).write_bytes(bypass)
+            submission["control_netlist_sha256"] = sha256(bypass)
+        text, tran, cards = deck(block, kind, supply)
+        procs, temps = (["tt"], [27]) if name == "control" else (PROCS, TEMPS)
+        write(directory, name, text, request(name, tran, cards, procs, temps, supply))
+        print(directory.relative_to(work) / (name + ".request.json"))
+    (work / "submission.json").write_text(json.dumps(submission, indent=2) + "\n")
 
 
-def values(corner):
-    """{name: value}, or None when the corner did not produce every measurement."""
-    got = {m["name"]: m["value"] for m in corner["measurements"]}
-    bad = any(d.get("code") == "timeout" for d in corner.get("diagnostics", []))
-    if corner["status"] == "error" or bad or any(x is None for x in got.values()):
-        return None
-    return got
+def values(corner, expected_names):
+    """Return the complete measurement set, or a reason to withhold the point."""
+    status = corner.get("status", "unknown status")
+    diagnostics = sorted({d["code"] for d in corner.get("diagnostics") or []
+                          if isinstance(d, dict) and isinstance(d.get("code"), str)})
+    if status not in ("pass", "fail") or "timeout" in diagnostics:
+        return None, ", ".join([status, *diagnostics])
+    got = {m["name"]: m.get("value") for m in corner.get("measurements") or []
+           if isinstance(m, dict) and isinstance(m.get("name"), str)}
+    for name in expected_names:
+        value = got.get(name)
+        if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
+            return None, f"missing or invalid measurement {name}"
+    return got, ""
 
 
-def jobs_of(env):
-    """Per-job blocks of one report's environment.remote: [remote] for one job, else
-    the launched members of its fleet[] (a split request keeps no per-job field at the
-    top level; None slots are lost shards)."""
-    remote = env.get("remote") or {}
-    if isinstance(remote.get("fleet"), list):
-        return [r for r in remote["fleet"] if r]
-    return [remote]
-
-
-def collect(block, work, extra=()):
-    """Points of every screen member, and the provenance of every job; the named extra
-    members (the control) contribute provenance only."""
-    data, envs, jobs, fleet, why = {}, [], [], [], {}
-    reports = {member(kind, v): (kind, v) for kind in DECKS[block] for v in SUPPLIES}
-    reports.update({name: (None, None) for name in extra})
-    for name, (kind, v) in reports.items():
-        path = work / "out" / name / "report.json"
-        if not path.is_file():
-            die("no report for %s (%s)" % (name, path))
-        rep = json.loads(path.read_text())
-        env = rep["environment"]
-        envs.append(env)
-        remote = env.get("remote") or {}
-        blocks = jobs_of(env)
-        ids = [i for i in (remote.get("job_ids") or [remote.get("job_id")]) if i] \
-            or [b["job_id"] for b in blocks if b.get("job_id")]
-        if not ids:
-            die("%s carries no batch job id" % name)
-        jobs.append((name, ids))
-        fleet.extend(blocks)
-        if kind is None:
+def batch_members(work):
+    found, problems = {}, []
+    try:
+        exit_code = int((work / "batch-exit").read_text())
+        if exit_code:
+            problems.append(f"klt sim --batch-set exited {exit_code}")
+    except (OSError, ValueError):
+        problems.append("batch client exit status is unavailable")
+    try:
+        entries = read_object(work / "set.json")["requests"]
+        if not isinstance(entries, list):
+            raise ValueError("expected a requests array")
+    except (OSError, ValueError, KeyError) as exc:
+        return found, problems + [f"could not read batch set: {exc}"]
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("request"), str):
+            problems.append("malformed batch member")
             continue
-        for c in rep["corners"]:
-            key = (kind, c["process"], c["temperature_c"], c["supply_v"]["Vdd"])
-            if key in data or c["supply_v"]["Vdd"] != v:
-                die("duplicated or misfiled point %s in %s" % (key, name))
-            data[key] = values(c)
-            if data[key] is None:
-                why[key] = "; ".join(sorted({d["code"] for d in c.get("diagnostics", [])})) or c["status"]
-    want = {(k,) + p for k in DECKS[block] for p in POINTS}
-    if set(data) != want:
-        die("points missing or unexpected: %s" % sorted(want ^ set(data))[:6])
-    return data, envs, jobs, fleet, why
+        name = pathlib.Path(entry["request"]).name
+        if name in found:
+            problems.append(f"duplicate batch member {name}")
+            found[name] = {}
+        else:
+            found[name] = entry
+    return found, problems
 
 
-def one(envs, key):
-    seen = {str(e.get(key)) for e in envs}
-    if len(seen) != 1 or "None" in seen:
-        die("reports disagree on or lack %s: %s" % (key, sorted(seen)))
-    return seen.pop()
+def member_report(work, entry):
+    path = entry.get("report")
+    if not isinstance(path, str) or not path:
+        error = entry.get("error") or {}
+        reason = (error.get("code") or error.get("message")) if isinstance(error, dict) else None
+        raise ValueError(reason or "no report path in batch set")
+    output = (work / "out").resolve()
+    path = pathlib.Path(path)
+    # KLT can record absolute paths. A retained copy has the same out/ tree
+    # under its new root, while the request path still names the original root.
+    original_output = pathlib.Path(entry["request"]).parent.parent / "out"
+    if path.is_absolute() and path.is_relative_to(original_output):
+        path = output / path.relative_to(original_output)
+    path = (work / path).resolve()
+    if not path.is_relative_to(output):
+        raise ValueError("member report is outside the batch output directory")
+    try:
+        return read_object(path)
+    except OSError as exc:
+        raise ValueError(f"member report unavailable: {exc.strerror}") from exc
 
 
-def header(block, envs, jobs, fleet):
-    pin = json.loads((ROOT / "sim/toolchain.json").read_text())["ngspice"]
-    engine = one(envs, "engine_version")
-    if engine != pin:
-        die("worker ngspice %s is not the pinned %s" % (engine, pin))
-    pdk = json.loads((ROOT / "sim/pdk.json").read_text())
+def verified_jobs(env, submission):
+    if not isinstance(env, dict):
+        raise ValueError("reader received a malformed worker environment")
+    if env.get("engine_version") != submission["ngspice"]:
+        raise ValueError(f"worker ngspice {env.get('engine_version')} differs from pinned {submission['ngspice']}")
+    if not (env.get("engine_build") or {}).get("binary_sha256"):
+        raise ValueError("worker ngspice binary hash is missing")
+    remote = env.get("remote") or {}
+    fleet = remote.get("fleet", [remote])
+    if not isinstance(fleet, list):
+        raise ValueError("reader received malformed split-job receipts")
+    jobs = [job for job in fleet if job is not None]
+    if not jobs:
+        raise ValueError("no worker job receipts")
+    for job in jobs:
+        if not isinstance(job, dict):
+            raise ValueError("reader received a malformed job receipt")
+        job_id = job.get("job_id")
+        if not job_id:
+            raise ValueError("worker job id is missing")
+        digest = job.get("runner_models_lib_sha256")
+        comparison = job.get("models_lib_comparison") or {}
+        if comparison.get("status") == "mismatch" or digest != submission["models_lib_sha256"]:
+            raise ValueError(f"{job_id}: worker model-library hash {digest or 'missing'}; "
+                             f"expected {submission['models_lib_sha256']} (comparison {comparison.get('status', 'unreported')})")
+    return jobs, None in fleet
+
+
+def collect(block, work):
+    """Collect usable measurements and keep a reason for every missing point."""
+    submission = read_object(work / "submission.json")
+    if submission["block"] != block:
+        raise ValueError("submission is for a different screen")
+    entries, problems = batch_members(work)
+    data, why, envs, jobs, fleet = {}, {}, [], [], []
+    for name, kind, supply, points in screen_members(block):
+        keys = {p: (name if name == "control" else kind,) + p for p in points}
+        entry = entries.get(name + ".request.json", {})
+        try:
+            rep = member_report(work, entry)
+            env = rep.get("environment") or {}
+            workers, missing_shard = verified_jobs(env, submission)
+            corners = rep["corners"]
+            if not isinstance(corners, list):
+                raise ValueError("expected a corners array")
+        except (ValueError, KeyError) as exc:
+            why.update({key: f"{name}: {exc}" for key in keys.values()})
+            continue
+        envs.append(env)
+        jobs.append((name, [job["job_id"] for job in workers]))
+        fleet.extend(workers)
+        if entry.get("exit_code", 0) or rep.get("status") in {"error", "inconclusive", "not_checked"}:
+            problems.append(f"{name}: batch member status {rep.get('status', entry.get('status', 'unknown'))}")
+        covered = {cid for job in workers for cid in (job.get("corner_ids") or [])} if missing_shard else None
+        if missing_shard:
+            problems.append(f"{name}: missing worker receipt for a split job")
+        expected_names = [card["name"] for card in deck(block, kind, supply)[2]]
+        found = set()
+        for corner in corners:
+            try:
+                key = keys[(corner["process"], corner["temperature_c"], corner["supply_v"]["Vdd"])]
+            except (KeyError, TypeError):
+                problems.append(f"{name}: unexpected corner in member report")
+                continue
+            if key in found:
+                data.pop(key, None)
+                why[key] = f"{name}: duplicate corner"
+                continue
+            found.add(key)
+            got, reason = values(corner, expected_names)
+            if got is not None and covered is not None and corner.get("corner_id") not in covered:
+                got, reason = None, "no verified split-job receipt for corner"
+            if got is None:
+                why[key] = f"{name}: {reason}"
+            else:
+                data[key] = got
+        why.update({key: f"{name}: missing corner in member report" for key in keys.values() if key not in found})
+    binaries = {(env.get("engine_build") or {})["binary_sha256"] for env in envs}
+    if len(binaries) > 1:
+        problems.append("worker ngspice binary hashes disagree")
+    return data, why, header(block, submission, envs, jobs, fleet, binaries), problems
+
+
+def header(block, submission, envs, jobs, fleet, binaries):
 
     def worker(key):  # a field of a job's worker_environment
         return lambda b: (b.get("worker_environment") or {}).get(key)
@@ -225,30 +342,29 @@ def header(block, envs, jobs, fleet):
     def seen(get, blocks=fleet):  # every value of a per-job field, or not reported
         return ", ".join(sorted({str(get(b)) for b in blocks if get(b) is not None})) or "not reported"
 
-    binaries = {(e.get("engine_build") or {}).get("binary_sha256") for e in envs}
-    if len(binaries) != 1 or None in binaries:
-        die("reports disagree on or lack the worker ngspice binary: %s" % sorted(map(str, binaries)))
     remotes = [(e.get("remote") or {}) for e in envs]
+    engine = f"ngspice-{submission['ngspice']}" if envs else "not verified"
     lines = [
-        "ngspice: ngspice-%s (batch worker report; engine_version); worker binary sha256 %s; worker cpu: %s" % (
-            engine, binaries.pop(), seen(worker("cpu_model"))),
+        "ngspice: %s (batch worker report; engine_version); worker binary sha256 %s; worker cpu: %s" % (
+            engine, ", ".join(sorted(binaries)) or "not verified", seen(worker("cpu_model"))),
         "klt: %s (submitting client); batch runner klt: %s; runner compatibility: %s" % (
-            subprocess.check_output([os.environ.get("KLT", "klt"), "--version"], text=True).strip(),
+            submission["klt_version"],
             seen(lambda b: b.get("runner_klt_version")), seen(lambda b: b.get("runner_compatibility"), remotes)),
         "worker pool: %s ngspice processes per job, %s thread(s) per process (runner thread pin, ngspice_init sha256 %s)" % (
             seen(lambda b: b.get("worker_max_workers")), seen(worker("threads_per_worker")),
             seen(lambda b: ((b.get("worker_environment") or {}).get("ngspice_init") or {}).get("sha256"))),
         "batch capacity: %s (batch.capacity in every request); observed on the workers: capacity %s, lifecycle %s, spot %s; instance types %s" % (
-            CAPACITY, seen(lambda b: b.get("capacity")), seen(lambda b: b.get("lifecycle")),
+            submission["capacity"], seen(lambda b: b.get("capacity")), seen(lambda b: b.get("lifecycle")),
             seen(lambda b: b.get("spot")), seen(lambda b: b.get("instance_type"))),
-        "pdk_sources_local: %s" % pdk["sources_line"],
+        "pdk_sources_local: %s" % submission["pdk_sources"],
         "worker_pdk_stamp_sha256: %s" % seen(lambda b: ((b.get("worker_environment") or {}).get("pdk") or {}).get("stamp_sha256")),
-        "models_lib_sha256 (as run): %s" % one(envs, "models_lib_sha256"),
-        "netlist_sha256: %s  design/%s" % (hashlib.sha256(netlist_text(block).encode()).hexdigest(), NETLIST[block]),
-        "generator_sha256: %s  sim/lib/pvt_screen.py" % hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
-        "batch job ids:",
+        "models_lib_sha256 (verified workers): %s" % seen(lambda b: b["runner_models_lib_sha256"]),
+        "netlist_sha256 (submitted copy): %s  design/%s" % (submission["netlist_sha256"], NETLIST[block]),
+        "generator_sha256: %s  sim/lib/pvt_screen.py" % submission["generator_sha256"],
     ]
-    return lines + ["  %s: %s" % (n, " ".join(i)) for n, i in jobs]
+    if block == "flag":
+        lines.append("control_netlist_sha256 (submitted bypass copy): " + submission["control_netlist_sha256"])
+    return lines + ["batch job ids:"] + ["  %s: %s" % (n, " ".join(i)) for n, i in jobs]
 
 
 def tag(p):
@@ -256,13 +372,12 @@ def tag(p):
 
 
 def report_filter(work):
-    data, envs, jobs, fleet, why = collect("filter", work)
-    rows, failures, hi_of, incomplete = [], [], {}, False
+    data, why, provenance, problems = collect("filter", work)
+    rows, failures, hi_of = [], [], {}
     for p in POINTS:
-        got = data[("pulse",) + p]
+        got = data.get(("pulse",) + p)
         if got is None:
             rows.append("  %s: FAIL, no result (%s)" % (tag(p), why[("pulse",) + p]))
-            incomplete = True
             continue
         rej = [w for i, w in enumerate(WIDTHS) if got["pk%d" % i] < p[2] / 2]
         pas = [w for i, w in enumerate(WIDTHS) if got["pk%d" % i] >= p[2] / 2]
@@ -291,24 +406,24 @@ def report_filter(work):
         "corner box: process %s x temperature %s C x detector supply %s V = %d points" % (
             "/".join(PROCS), "/".join(map(str, TEMPS)), "/".join(map(str, SUPPLIES)), len(POINTS)),
         "stimulus: design/glitch_filter.spice alone; IDEAL SOURCES, no rail model; pulses 0 -> supply, 0.05 ns edges, width at 50 %%, %d ns apart; widths 0.10..3.00 ns in 0.01 ns, 3.1..5.0 ns in 0.1 ns, 10 and 50 ns; 5 fF on the output; pass = output peak >= supply/2" % SPACING,
-    ] + header("filter", envs, jobs, fleet) + ["results (%d of %d points):" % (len(rows), len(POINTS))] + rows
+    ] + provenance + ["results (%d of %d points):" % (len(data), len(POINTS))] + rows
     if hi_of:
         fast = min(hi_of, key=lambda p: hi_of[p][1])
         slow = max(hi_of, key=lambda p: hi_of[p][1])
         for name, p in (("fastest (narrowest reject width)", fast), ("slowest (widest reject width)", slow)):
             out.append("%s: %s, (%.3f, %.3f] ns, below 10 ns: %s" % ((name, tag(p)) + hi_of[p] + ("yes" if hi_of[p][1] < 10 else "NO",)))
     out.append("agreement at tt 27 C 3.30 V with sim/tb_filter/records/2026-12-23-tb_filter-tt.txt: " + agree)
-    return out, failures, incomplete
+    return out, failures, problems, bool(why), False
 
 
 def report_flag(work):
-    data, envs, jobs, fleet, why = collect("flag", work, ["control"])
-    rows, failures, seen, incomplete = [], [], {}, False
+    data, why, provenance, problems = collect("flag", work)
+    rows, failures, seen = [], [], {}
     for p in POINTS:
-        dyn, st = data[("dyn",) + p], data[("static",) + p]
+        dyn, st = data.get(("dyn",) + p), data.get(("static",) + p)
         if dyn is None or st is None:
-            rows.append("  %s: FAIL, no result (%s)" % (tag(p), why.get(("dyn",) + p) or why.get(("static",) + p)))
-            incomplete = True
+            reasons = [why[key] for key in (("dyn",) + p, ("static",) + p) if key in why]
+            rows.append("  %s: FAIL, no result (%s)" % (tag(p), "; ".join(reasons)))
             continue
         r = {
             "vlim_lo": min(st["vlim_" + s] for s in STATES),
@@ -362,13 +477,16 @@ def report_flag(work):
         if not ok:
             failures.append("agreement check")
 
-    ctl = json.loads((work / "out" / "control" / "report.json").read_text())
-    got = values(ctl["corners"][0])
-    if got is None:
-        die("negative control produced no result", 6)
-    ctl_max = max(got["max_live"], got["max_sticky"])
-    if ctl_max <= VMAX:
-        die("negative control not detected: maximum %.4f V <= %.2f V" % (ctl_max, VMAX), 6)
+    control_key = ("control",) + REF_POINT
+    control = "negative control: limiter bypassed in a scratch netlist, tt 27 C 3.30 V: "
+    control_failed = False
+    if control_key in data:
+        ctl_max = max(data[control_key]["max_live"], data[control_key]["max_sticky"])
+        control_failed = ctl_max <= VMAX
+        control += f"maximum output {ctl_max:.4f} V "
+        control += f"<= {VMAX:.2f} V, bypass not detected" if control_failed else f"> {VMAX:.2f} V, bypass detected"
+    else:
+        control += f"FAIL, no result ({why[control_key]})"
     out = [
         "label: SIMULATED (not measured); BLOCK-LEVEL SCREEN, not spec row 10 evidence for the detector and not part of the full-grid evidence (#34); testbench sim/tb_flag_logic/run_screen.sh",
         "corner box: process %s x temperature %s C x detector supply %s V = %d points" % (
@@ -376,27 +494,38 @@ def report_flag(work):
         "stimulus: design/flag_logic.spice alone; IDEAL SOURCES, no rail model; live_in / clr 0 -> supply, 0.2 ns edges; 100 fF on live and sticky (ASSUMPTION, spec row 10)",
         "static conditions (tran, 1 ns max step, each value the mean of the last %d ns of a state about 2 us long): set = live_in high, clr low (live and sticky high: VOH); hold = live_in low, clr low (sticky held high; live VOL); clear = live_in low, clr high (VOL); idle = live_in low, clr low after clear (VOL). vlim is the range over the four states. Idd is the whole block's current from vdd33, outputs loaded capacitively only." % WIN,
         "maximum output: transient maximum over the static run and over a separate 450 ns run of the tb_flag_logic part A sequence (0.02 ns step); reported separately from static VOH",
-    ] + header("flag", envs, jobs, fleet) + ["results (%d of %d points):" % (len(rows), len(POINTS))] + rows + \
+    ] + provenance + ["results (%d of %d points):" % (len(seen), len(POINTS))] + rows + \
         ["range over %d points with results:" % len(seen)] + summary + [
-        "negative control: limiter bypassed (vdd33 shorted to vlim in a scratch netlist), tt 27 C 3.30 V, one batch job of the same set (control, above): maximum output %.4f V > %.2f V -> the 1.95 V check fails, as required" % (ctl_max, VMAX),
+        control,
         "agreement at tt 27 C 3.30 V with sim/tb_flag_logic/records/2026-12-23-tb_flag_logic-tt.txt: " + agree]
-    return out, failures, incomplete
+    return out, failures, problems, bool(why), control_failed
 
 
 def main():
     a = sys.argv[1:]
-    if CAPACITY not in ("spot", "on-demand"):
-        die("CAPACITY must be spot or on-demand, got %r" % CAPACITY, 2)
-    if len(a) == 3 and a[0] == "gen" and a[1] in NETLIST:
-        gen(a[1], pathlib.Path(a[2]))
-    elif len(a) == 2 and a[0] == "control":
-        control(pathlib.Path(a[1]))
+    if len(a) == 6 and a[0] == "gen" and a[1] in NETLIST:
+        try:
+            gen(a[1], pathlib.Path(a[2]), pathlib.Path(a[3]), pathlib.Path(a[4]), a[5])
+        except (OSError, KeyError, ValueError) as exc:
+            die(str(exc), 2)
     elif len(a) == 3 and a[0] == "report" and a[1] in NETLIST:
-        out, failures, incomplete = (report_filter if a[1] == "filter" else report_flag)(pathlib.Path(a[2]))
-        out.append("screen result: " + ("every point has a result and is within bounds" if not failures and not incomplete
-                   else "FAILURES: %s%s" % (", ".join(failures), " (and points without a result)" if incomplete else "")))
+        grade = report_filter if a[1] == "filter" else report_flag
+        try:
+            out, failures, problems, missing, control_failed = grade(pathlib.Path(a[2]))
+        except (OSError, KeyError, ValueError) as exc:
+            die(f"could not grade retained submission: {exc}")
+        out.extend(f"evidence problem: {problem}" for problem in dict.fromkeys(problems))
+        incomplete = missing or bool(problems)
+        outcomes = []
+        if incomplete:
+            outcomes.append("incomplete evidence")
+        if control_failed:
+            outcomes.append("negative control not detected")
+        if failures:
+            outcomes.append("bound or agreement failures: " + ", ".join(failures))
+        out.append("screen result: " + ("; ".join(outcomes) or "every point has a result and is within bounds"))
         print("\n".join(out))
-        sys.exit(4 if incomplete else 7 if failures else 0)
+        sys.exit(4 if incomplete else 6 if control_failed else 7 if failures else 0)
     else:
         die("usage: see module docstring", 2)
 

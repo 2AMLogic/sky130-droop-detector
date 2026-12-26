@@ -139,7 +139,14 @@ evidence.
   `vlim` / VOH / VOL / supply current and maximum output per point, with a
   limiter-bypass negative control. Ideal sources, no rail model: not row 9 / 10
   evidence for the detector. The grids run on the batch fleet (`klt sim --batch-set`,
-  Spot); `CAPACITY=on-demand` buys the jobs outside the fleet's Spot vCPU budget at
-  list rate, and the record states what the workers ran on. A point outside a bound
-  exits 7 with the record still written. Records are `records/*-pvt-screen.txt`. Not
-  in `inventory.json` (they need the fleet).
+  KLT 0.10.0 or later, Spot by default). `CAPACITY=on-demand` buys jobs at list
+  rate. The record gives the workers' model-library hash checked against
+  `pdk.json` and hashes the design copies at submission. A missing or
+  inconclusive result exits 4 and leaves the usable rows in the record.
+  An undetected negative control exits 6. A completed screen with a bound
+  or nominal agreement failure exits 7. Records are `records/*-pvt-screen.txt`.
+  Set `KEEP` to retain the staged inputs, submission metadata and batch reports.
+  To regrade in that directory, run
+  `python3 -I sim/lib/pvt_screen.py report <filter|flag> <KEEP-directory>`
+  from the repository root. These benches need the fleet and run outside
+  `inventory.json`.

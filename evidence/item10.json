@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 38/38 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 39/39 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 38,
-    "passed_count": 38,
+    "check_count": 39,
+    "passed_count": 39,
     "checks": [
       {
         "check": "present",
@@ -59,14 +59,14 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:8e53e8e4fc28f716a9ce1b877a7aef975100d3cb05d90b15115023a364b95fca"
+        "content_hash": "sha256:5ac7dcfa0c7d8fa5ff3c92f90862a38ec13848c426e4cbd7791418c208a7d0ca"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:8f8a00a071396f8c9689716135934252f180a9584cd5b9d32cb40ab8e83e0dbb"
+        "content_hash": "sha256:2666df2a8af36679dc1defe1810a609ae571fcd3647176eb89aa721f3a7a73c7"
       },
       {
         "check": "present",
@@ -87,7 +87,7 @@
         "role": "hygiene",
         "path": "sim/pdk.json",
         "passed": true,
-        "content_hash": "sha256:f76eaa3519898937be8a5c92091c764feee208285c444f2b2c54912066e1311d"
+        "content_hash": "sha256:8f22b5641119955ae40a6223aca7d5dfd85e37e6d520cf3155529e3f34d87d2a"
       },
       {
         "check": "present",
@@ -332,6 +332,19 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "pvt-screen-report-guard",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_pvt_screen.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "flag-logic-layout-guard",
         "argv": [
           "python3",
@@ -445,7 +458,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:3b4bc02f6c00c6351d3e66c2b3a9bf58ce13e0f50ade1225316f21c986fb7466"
+      "content_hash": "sha256:c1853ce3b9a997138cb24b7cb406c4fa8cd510d1ae8ae9b81d9215fb3150411a"
     }
   }
 }

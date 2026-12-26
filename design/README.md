@@ -70,8 +70,10 @@
   125 C, 2.97 V) to 1.9921 V (fs, -40 C, 3.63 V) over the 45-point corner
   box, so the intent above does not hold everywhere. The added bias current
   is the block's whole supply current: 0.988 uA (fs, -40 C, 2.97 V) to
-  2.564 uA (sf, 125 C, 3.63 V), the same in every state and 1.642 uA at
-  tt / 27 C / 3.3 V; it is not yet charged to row 11. The screen fails a
+  2.564 uA (sf, 125 C, 3.63 V). At that high-current corner, set, hold,
+  clear and idle draw 2.559, 2.564, 2.560 and 2.564 uA, respectively.
+  At tt / 27 C / 3.3 V, all four round to 1.642 uA. The bias current
+  is not yet charged to row 11. The screen fails a
   bound at 16 points, which need a design change (#366): VOH < 1.44 V at 8
   (ff and sf at 125 C at every supply, sf at 27 C and tt at 125 C at
   2.97 V) and output maximum > 1.95 V at 8 (fs and ss at -40 C, fs at 27 C,
