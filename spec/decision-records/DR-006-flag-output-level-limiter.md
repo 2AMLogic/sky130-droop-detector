@@ -26,10 +26,75 @@ instances, four resistor instances and four capacitor instances.
 
 **Interface assumption.** The receiver is a capacitive CMOS input. The output
 resistance is about 75 kΩ at TT / 27 °C, inferred from the 3.30 V static
-high-state current and the divider ratio. A DC load shifts the static high,
-and added capacitance changes the initial edge amplitude. Wiring parasitics,
-receiver leakage and the consumer load need checking against the extracted
-layout when a consumer is declared.
+high-state current and the divider ratio. With approximately 2.7 pF of
+divider compensation, recovery from a capacitive-division error takes
+roughly 200 ns. Added external capacitance lowers the initial high and
+raises the initial low on release; a DC load also shifts the settled high.
+
+The schematic load budget for characterization across the 45-point box is
+**100 fF total per pin** (spec assumption). This includes the receiver and
+any capacitance added by its interconnect, pad and extracted layout beyond
+the schematic model. The capacitive division ratio must be co-designed with
+the declared load. Extra capacitance within a single-corner passing sweep is
+insufficient to establish an extracted or mismatch-qualified allowance.
+Receiver leakage also needs checking when the consumer is declared (#368).
+
+## Pin-load sensitivity
+
+[The dedicated load bench](../../sim/tb_flag_logic/run_loads.sh) drives both
+pins with equal, purely capacitive external loads of 100–1000 fF. The
+block probe holds set for 1 µs, then holds sticky and clears it separately.
+It checks both pins for VOH ≥ 1.44 V from 5 ns after set until release or
+clear, VOL ≤ 0.36 V from 5 ns after release or clear, and peak ≤ 1.95 V
+throughout. The 5 ns window is a diagnostic of fast valid pin levels.
+Row 10 has no independent 5 ns setup-time bound. The detector probe uses
+the row 6 envelope stimulus and the level-00 10 ns rail droop.
+
+At TT / 27 °C / 2.97 V the slower/lower of the two pins gives the following
+simulated high levels (time relative to the filtered input set edge).
+
+| Load per pin | +5 ns | +20 ns | +100 ns | +1000 ns | Later pin reaches VOH |
+|---:|---:|---:|---:|---:|---:|
+| 100 fF | 1.4866 V | 1.4879 V | 1.4938 V | 1.5065 V | 1.56 ns |
+| 180 fF | 1.4469 V | 1.4509 V | 1.4678 V | 1.5061 V | 1.84 ns |
+| 200 fF | 1.4374 V | 1.4419 V | 1.4615 V | 1.5059 V | 13.67 ns |
+| 250 fF | 1.4139 V | 1.4199 V | 1.4458 V | 1.5056 V | 79.52 ns |
+| 500 fF | 1.3075 V | 1.3193 V | 1.3716 V | 1.5033 V | 272.71 ns |
+| 1000 fF | 1.1363 V | 1.1555 V | 1.2422 V | 1.4958 V | 488.61 ns |
+
+The largest tested TT minimum-supply load satisfying the fast level
+diagnostic on both pins is 180 fF; the next tested load, 200 fF, fails it.
+The SS / 125 °C and SF / 125 °C probes at 2.97 V have the same tested
+passing limit. At TT / 27 °C / 3.30 V, TT / 27 °C / 3.63 V and
+FS / −40 °C / 3.63 V the largest tested block passing load is 500 fF;
+1000 fF fails the diagnostic. These six spot conditions characterize the
+load sensitivity. The lowest demonstrated fast-level load limit among
+them is 180 fF.
+At 200 fF the 10 ns level-00 droop still reaches 1.4544 V on live; by
+250 fF the live peak is only 1.4309 V and the held sticky minimum is
+1.4196 V. The slow resistive recovery can hide a pin-level failure even
+when the 50% crossing used for latency is prompt.
+
+At TT / 27 °C / 3.30 V, 500 fF per pin is the largest tested load passing
+the block diagnostic, the level-00 10 ns capture and the <5 ns row 6
+latency target across the four codes and three start points. The worst
+latency at 500 fF is 3.6742 ns, the 10 ns live peak is 1.4733 V and the
+held sticky minimum is 1.4672 V. At 1000 fF, the worst 50% crossing is
+still 3.7025 ns, but the 10 ns live peak is only 1.2845 V.
+
+There is **no demonstrated maximum load meeting both row 6 and row 10
+across the rated supply box**. The detector already misses the row 6
+target at 100 fF and 2.97 V (5.466 ns for code 00 from 1.8 V in this
+load probe). At 3.63 V the level-00 flag is already
+asserted before the droop (at 90 ns, flag_f = 3.63 V and live = 1.84184 V
+at 100 fF), consistent with the existing threshold
+reference/comparator issue [#83](https://github.com/2AMLogic/sky130-droop-detector/issues/83)
+and [#90](https://github.com/2AMLogic/sky130-droop-detector/issues/90).
+The [base probe](../../sim/tb_flag_logic/records/2026-12-26-divider/high-supply-baseline.md)
+reproduces this upstream assertion. A false initial high precludes grading
+a valid rising-edge latency at that supply.
+
+[Load sweep record](../../sim/tb_flag_logic/records/2026-12-26-divider/loads.txt)
 
 ## Why the limiter changed
 
@@ -57,9 +122,12 @@ loop. [Review and reproduction fixture](https://github.com/2AMLogic/sky130-droop
   at TT / 27 °C / 3.63 V. The worst static low was 3.91 µV and the highest
   switching peak was 1.8631 V. The bypass exceeded 1.95 V, and the nominal
   dynamic maxima agreed with the standalone sequence. The Batch submission
-  returned `batch_launch_credentials` before any worker started. Its
-  separate fleet receipt remains outstanding for #366.
-  [Point-by-point results and provenance](../../sim/tb_flag_logic/records/2026-12-26-divider/pvt.txt)
+  returned `batch_launch_credentials` before any worker started. The canonical
+  retry with KLT 0.10.12 and the runner's 600 s capacity wait was refused at
+  submission preflight because the provisioner was unavailable (zero jobs).
+  Issue [#373](https://github.com/2AMLogic/sky130-droop-detector/issues/373) tracks
+  completion on a provisioned submit host.
+  [Point-by-point local results](../../sim/tb_flag_logic/records/2026-12-26-divider/pvt.txt) · [Failed Batch retry record](../../sim/tb_flag_logic/records/2026-12-26-divider/batch-retry.md)
 - **Device mismatch.** The final circuit was simulated in the pinned
   `tt_mm` section at 27 °C with independent per-instance mismatch and
   100 seeded samples at each supply endpoint. All 200 draws stayed within

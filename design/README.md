@@ -63,12 +63,29 @@
   assumed 100 fF load. The two output pins are the divider taps. The old
   shared `vlim` supply and the replica followers have been removed.
   Pins are `live_in clr vdd33 gnd live sticky`. [DR-006](../spec/decision-records/DR-006-flag-output-level-limiter.md)
+- **Capacitive load window (simulated).** Budget 100 fF total added
+  capacitance per pin pending a declared receiver and extraction. At
+  TT / 27 °C / 2.97 V the largest tested load meeting both pin level
+  bounds from 5 ns after set/release and throughout the held state is
+  180 fF (also at SS and SF / 125 °C / 2.97 V); 200 fF fails that
+  fast diagnostic and 250 fF misses the
+  level-00 10 ns live capture. At 3.30 V the largest tested load meeting
+  the diagnostic, 10 ns level-00 capture and row 6 latency across all
+  codes and starts is 500 fF (worst latency 3.6742 ns). A joint
+  full-supply maximum remains open. Row 6 already misses its target at
+  2.97 V and code 00 is falsely asserted at 3.63 V (#83).
+  The compensation ratio must be co-designed with the declared total
+  capacitive load; wiring, pad and receiver parasitics and receiver
+  leakage require extracted verification (#368).
+  [Load sweep](../sim/tb_flag_logic/records/2026-12-26-divider/loads.txt)
 - **Simulated pin levels.** At TT / 27 °C / 3.63 V the static high is
   **1.8418 V** on both pins. Across all 45 process, temperature and supply
   combinations the static high spans **1.5065–1.8420 V**, the largest static
   low is **3.91 µV** and the largest transient peak is **1.8631 V**. These
   results come from local runs of the block-level screen decks at 100 fF per
-  pin. A Batch fleet run remains outstanding. [45-point record](../sim/tb_flag_logic/records/2026-12-26-divider/pvt.txt)
+  pin. Issue [#373](https://github.com/2AMLogic/sky130-droop-detector/issues/373)
+  tracks the outstanding Batch receipt after a failed submit preflight.
+  [45-point record](../sim/tb_flag_logic/records/2026-12-26-divider/pvt.txt)
 - **Row 11 current budget.** Charge **0.000039–0.013293 µA** of block idle
   current over those 45 points. Both asserted dividers together draw up to
   24.258 µA. In the assembled detector at TT / 27 °C, the worst idle code

@@ -1,7 +1,7 @@
 # Compensated flag dividers, 2026-12-26
 
-All results are schematic-level simulations. Both output pins carry the
-specified 100 fF assumption. The block netlist SHA-256 is
+All results are schematic-level simulations. The PVT and mismatch
+characterizations both use the specified 100 fF assumption per pin. The block netlist SHA-256 is
 `23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7`.
 
 ## PVT characterization
@@ -14,7 +14,11 @@ negative value means the detector draws current. The bypass control has
 both upper divider arms shorted and is reported separately in the text.
 
 The canonical Batch invocation is `sim/tb_flag_logic/run_screen.sh`.
-This session's submission returned `batch_launch_credentials` before launch.
+The original submission returned `batch_launch_credentials` before launch.
+A subsequent canonical retry also refused launch at preflight because the
+fleet provisioner was unavailable. See [batch-retry.md](batch-retry.md) and
+[#373](https://github.com/2AMLogic/sky130-droop-detector/issues/373) for the
+remaining receipt.
 The local results came from seven explicit KLT 0.10.12 invocations using
 the same generated decks and measurement cards. Each report identifies
 the simulator binary, model library, circuit and deck. All 91 simulations
@@ -74,3 +78,22 @@ klt sim mismatch.request.json --pdk-root "$PDK_ROOT" --backend local \
 [mismatch.csv](mismatch.csv) retains the KLT sample index, seeds and eight pin
 voltages per draw. [mismatch.txt](mismatch.txt) gives their extrema, means,
 sample standard deviations and number outside the electrical bounds.
+
+## Load sensitivity
+
+The separate [load sweep](loads.txt) includes the block's fast pin levels,
+release/clear behavior and recovery time, as well as the assembled
+detector's row 6 timing and level-00 10 ns capture. The equal external
+pin loads range from 100 to 1000 fF with no added DC leakage. The
+assembled high-supply probe reports the existing preassertion condition
+with no valid rising-edge latency; see the [base probe](high-supply-baseline.md).
+
+Run from the repository root with normal PDK and ngspice provisioning:
+
+```bash
+RECORD=/path/to/loads.txt sim/tb_flag_logic/run_loads.sh
+```
+
+The 5 ns block window is a diagnostic of fast pin levels. The 45-point
+100 fF static/peak screen and the 200-draw mismatch characterization
+remain the separate records above.
