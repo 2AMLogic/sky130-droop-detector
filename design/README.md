@@ -64,11 +64,14 @@
   resistor tail and a PMOS mirror load compares `vg` with `vrep` (an unloaded
   replica `M25` / `M26` of the follower and its sink) and drives
   the gate of the NMOS source follower `M4`, and `M4` charges a 6.4 pF MIM
-  reservoir that the two output inverters pull up from. The outputs are
+  reservoir that the `live` output inverter pulls up from; the `sticky` inverter
+  has its own follower, sink and 6.4 pF reservoir (`M27` / `M28`, `C5` / `C6`,
+  node `vlims`), so `live` edges do not discharge the held level. The outputs are
   1.8 V-class CMOS and **`vlim` follows `vdd33 / 2` at every corner**:
   ideally 1.485 / 1.65 / 1.815 V at 2.97 / 3.3 / 3.63 V (simulated
   at tt / 27 C / 3.63 V, idle: 1.8267 V; DR-006). Pins: `live_in clr vdd33 gnd
-  live sticky`. **The current netlist has not been screened over PVT**; the figures that
+  live sticky`. **The current netlist has not been screened over PVT**
+  (the fleet refused capacity); the figures that
   follow are of #366's first revision (no replica, 1.6 pF) (SIMULATED, block-level, ideal sources,
   not row 10 evidence for the detector;
   `sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-pvt-screen-after-366.txt`):

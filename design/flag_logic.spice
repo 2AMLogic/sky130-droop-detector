@@ -58,7 +58,7 @@ XM19 live sb vlim vlim sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=8 nf=1 ad=2.32 as=2.
 + sb=0 sd=0 mult=1 m=1
 XM20 live sb gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0
 + sd=0 mult=1 m=1
-XM21 sticky qn vlim vlim sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625
+XM21 sticky qn vlims vlims sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625
 + sa=0 sb=0 sd=0 mult=1 m=1
 XM22 sticky qn gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0
 + sd=0 mult=1 m=1
@@ -66,4 +66,10 @@ XM26 vrep vg gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.
 + sd=0 mult=1 m=1
 XM25 vdd33 vcl vrep gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725
 + sa=0 sb=0 sd=0 mult=1 m=1
+XM28 vlims vg gnd gnd sky130_fd_pr__nfet_g5v0d10v5 L=20 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
++ sd=0 mult=1 m=1
+XM27 vdd33 vcl vlims gnd sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725
++ sa=0 sb=0 sd=0 mult=1 m=1
+XC5 vlims gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=4 m=4
+XC6 vlims gnd sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=4 m=4
 .ends

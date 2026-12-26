@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Flag output-level regressions the sequence check and the 45-point screen do not reach
-# (PR #370 review). Local ngspice, three single runs, 0.01 ns step, 100 fF on each output.
+# (PR #370 review). Local ngspice, four single runs, 0.01 ns step, 100 fF on each output.
 #   capture: detector_top, tt / 27 C / 2.97 V, one 10 ns droop below 1.728 V: live >= 1.44 V.
 #   held:    same fixture, two 30 ns droops 500 ns apart, no CLR between them: the set
 #            sticky stays >= 1.44 V through the second.
-#   burst:   flag_logic, fs / 125 C / 3.63 V, 100 live_in pulses (10 ns every 20 ns) then
+#   close:   same fixture, the second droop 100 ns after the first: the set sticky stays\n#            >= 1.44 V from 199 ns on and live still reaches 1.44 V.\n#   burst:   flag_logic, fs / 125 C / 3.63 V, 100 live_in pulses (10 ns every 20 ns) then
 #            CLR: no output above 1.95 V.
 # Env: PDK_ROOT (optional), KLT (default klt), RECORD (output path, default stdout),
 #      PDK_PIN. Exit 0 pass; 2 pin; 3 bench failure or a bound violated.
@@ -50,6 +50,12 @@ top held "0 1.8 100n 1.8 101n 1.628 130n 1.628 131n 1.8 600n 1.8 601n 1.628 630n
 echo "RESULT sticky_held_min = $&lo"'
 require_results "$work/held.log" sticky_held_min
 
+top close "0 1.8 100n 1.8 101n 1.628 130n 1.628 131n 1.8 200n 1.8 201n 1.628 230n 1.628 231n 1.8" 300n \
+  'meas tran lo min v(sticky) from=199n to=300n
+meas tran pk max v(live) from=199n to=300n
+echo "RESULT sticky_close_min = $&lo"
+echo "RESULT live_close_peak = $&pk"'
+require_results "$work/close.log" sticky_close_min live_close_peak
 cat > "$work/burst.sp" <<DECK
 * burst then clear
 .lib "$lib" fs
@@ -76,10 +82,11 @@ require_results "$work/burst.log" burst_live_max burst_sticky_max
 
 live_peak="$(result_of "$work/capture.log" live_peak)"
 held="$(result_of "$work/held.log" sticky_held_min)"
+cs="$(result_of "$work/close.log" sticky_close_min)"; cl="$(result_of "$work/close.log" live_close_peak)"
 bl="$(result_of "$work/burst.log" burst_live_max)"; bs="$(result_of "$work/burst.log" burst_sticky_max)"
 verdict=pass
-awk -v a="$live_peak" -v b="$held" -v c="$bl" -v d="$bs" \
-  'BEGIN{exit !(a>=1.44 && b>=1.44 && c<=1.95 && d<=1.95)}' || verdict=FAIL
+awk -v a="$live_peak" -v b="$held" -v c="$bl" -v d="$bs" -v e="$cs" -v f="$cl" \
+  'BEGIN{exit !(a>=1.44 && b>=1.44 && c<=1.95 && d<=1.95 && e>=1.44 && f>=1.44)}' || verdict=FAIL
 
 { pdk_model_files tt "$work/files"; pdk_model_files fs "$work/files_fs"; cat "$work/files_fs" >> "$work/files"; sort -u -o "$work/files" "$work/files"; }
 {
@@ -88,6 +95,7 @@ awk -v a="$live_peak" -v b="$held" -v c="$bl" -v d="$bs" \
   echo "results:"
   echo "  capture (tt / 27 C / 2.97 V): live peak $live_peak V (>= 1.44 V)"
   echo "  held (tt / 27 C / 2.97 V): sticky minimum over the second droop $held V (>= 1.44 V)"
+  echo "  close (tt / 27 C / 2.97 V): second droop 100 ns after the first: sticky minimum $cs V, live peak $cl V (>= 1.44 V)"
   echo "  burst (fs / 125 C / 3.63 V): maximum live $bl V, sticky $bs V (<= 1.95 V)"
   echo "  verdict: $verdict"
 } > "$work/record"

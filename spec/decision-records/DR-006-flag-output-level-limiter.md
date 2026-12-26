@@ -61,12 +61,13 @@ loop around the existing follower. Netlist `design/flag_logic.spice`
 | Amplifier | `M1`, `M2` NMOS pair 20/1 µm (gates `vrep`, `vg`), tail resistor `R3` (L = 850 µm), PMOS mirror `M23`, `M24` 20/1 µm | output `vcl` rises when `vg` > `vrep`; about 0.6 µA, gain about 90 |
 | Follower | `M4` 40/0.5 µm, drain `vdd33`, gate `vcl`, source `vlim`; sink `M3` 0.5/20 µm, gate `vg` (was `R2`) | charges the reservoir and supplies the output stages; `M3`'s current follows `vg`, about 0.8 µA at tt |
 | Replica | `M25` 40/0.5 µm (as `M4`, gate `vcl`), sink `M26` 0.5/20 µm (as `M3`), node `vrep` | what the loop senses; carries no output load |
-| Reservoir | `C1`, `C3`, each four 20 × 20 µm MIM units (MF = 4), 6.4 pF | supplies the output edges |
+| Reservoir | `C1`, `C3`, each four 20 × 20 µm MIM units (MF = 4), 6.4 pF at `vlim` | supplies the `live` output edges |
+| Sticky rail | `M27` 40/0.5 µm (as `M4`, gate `vcl`), sink `M28` 0.5/20 µm (as `M3`), reservoir `C5`, `C6` (as `C1`, `C3`, 6.4 pF), node `vlims` | supplies `M21` only, so `live` edges cannot discharge the held `sticky` level |
 | Compensation | `C2`, `C4`, two 20 × 20 µm MIM units, 1.6 pF, at `vcl` | dominant pole of the loop |
-| Output inverters | `M19`/`M21` W 24 → 8, `M20`/`M22` W 4 → 2 (L = 0.5 µm) | see *Why the output PMOS is 8 µm* |
+| Output inverters | `M19`/`M21` W 24 → 8, `M20`/`M22` W 4 → 2 (L = 0.5 µm); `M21` from `vlims` | see *Why the output PMOS is 8 µm* |
 
 The latch, the input inverter and the `qn` inverter are unchanged. The block
-is 33 devices (was 25).
+is 37 devices (was 25).
 
 ### Why the loop senses a replica and the reservoir is 6.4 pF
 
@@ -90,9 +91,20 @@ The regression is `sim/tb_flag_logic/run_levels.sh`, record
 1.452 V and a burst-then-clear maximum of 1.838 V; the first revision's
 netlists fail all three (1.401, 1.409, 1.992 V).
 
+A later review of PR #370 found that one shared reservoir still let `live`
+discharge the held `sticky`: a second droop 100 ns after the first pulled it
+to 1.428 V (tt, 27 C, 2.97 V), because the follower recharges over hundreds of
+nanoseconds. `sticky` therefore has its own follower and reservoir (`vlims`).
+The `close` case of `run_levels.sh` covers it: `sticky` stays at or above
+1.470 V and the second `live` peak is 1.495 V
+(`...tb_flag_logic-levels-r2.txt`: capture 1.511 V, held 1.483 V, burst
+maximum 1.897 V, verdict pass). `live` still shares `vlim` with nothing but
+its own edges, so its level under sustained toggling still sags (below).
+
 The cost of the replica is that `vlim` sags under a sustained load instead of
 being regulated back: down to 1.675 V from 1.831 V during a 2 µs burst of
-10 ns pulses every 20 ns (fs, 125 C, 3.63 V). Continuous toggling at minimum
+10 ns pulses every 20 ns (fs, 125 C, 3.63 V; measured with both outputs on
+`vlim`, not re-measured since the split). Continuous toggling at minimum
 supply is not screened and would sit below the figures above.
 
 ### Why the output PMOS is 8 µm wide
@@ -123,7 +135,10 @@ limiter's 0.5 µs.
 
 All simulated. **The 45-point screen has not been completed on this
 netlist**: the fleet submission of 2026-12-26 waited for Spot capacity past
-the session limit and produced no record. The record
+the session limit and produced no record. A second submission the same day,
+of the netlist with the separate sticky rail, was still refused
+(`batch_no_capacity`) after about 17 minutes and was stopped, again with no
+record. The record
 `...pvt-screen-after-366.txt` (45 of 45) is of the first revision, without
 `M25` / `M26` and with 1.6 pF, and is not evidence for this netlist. This
 decision should not be ratified until the screen has run.
@@ -131,17 +146,17 @@ decision should not be ratified until the screen has run.
 - **Level**, tt / 27 C / 3.63 V, `flag_logic` alone, idle: `vlim` 1.8267 V
   (the start-up probe above, not a committed record); the ideal half-supply
   value is 1.815 V.
-- **Level regressions**: `...tb_flag_logic-levels.txt` (above).
-- **Sequence check**, tt / 27 C / 3.3 V: `...tb_flag_logic-tt-r2.txt` (pass,
+- **Level regressions**: `...tb_flag_logic-levels-r2.txt` (above).
+- **Sequence check**, tt / 27 C / 3.3 V: `...tb_flag_logic-tt-r3.txt` (pass,
   maximum output 1.711 V).
 - **Row 6**, re-measured: filter output → `live` 0.708 ns at 3.3 V and
   0.955 ns at 2.97 V (0.704 / 0.820 ns before #366; probe deck, tt / 27 C,
   l0, not a committed record). Whole detector, l0: 3.416 / 5.877 ns
-  (`tb_supply_headroom` `-r2`); worst of `tb_latency` 3.867 ns. The 2.97 V
+  (`tb_supply_headroom` `-r3`); worst of `tb_latency` 3.867 ns (`-r3`). The 2.97 V
   miss of the < 5 ns target is #167's and remains.
-- **Row 11**, `tb_iq` `-r2`: 48.222 / 45.575 / 44.793 / 44.456 µA at codes
-  00 / 01 / 10 / 11, inside < 50 µA at this corner with 1.8 µA to spare.
-- Also re-run: `tb_min_width` (`-r2`).
+- **Row 11**, `tb_iq` `-r3`: 49.008 / 46.361 / 45.578 / 45.241 µA at codes
+  00 / 01 / 10 / 11, inside < 50 µA at this corner with 1.0 µA to spare (the sticky rail's sink adds about 0.8 µA).
+- Also re-run: `tb_min_width` (`-r3`).
 
 ## Consequences
 
@@ -150,7 +165,7 @@ decision should not be ratified until the screen has run.
   hash-bound allowances in `tests/test_lvs_reference_fresh.py` and
   `tests/test_flag_logic_layout.py`, the pattern #342 used for the comparator
   input pair; the redraw is #368.
-- **Area.** About 3.2 mm of poly (was 1.8 mm) and 4000 µm² of MIM (was
+- **Area.** About 3.2 mm of poly (was 1.8 mm) and 7200 µm² of MIM (was
   196 µm²) in this block. No bound exists (DR-003 records the detector's
   figure); the DR-003 number moves when #368 rebuilds the assembly.
 - **Margins.** Not established over PVT for this netlist (see *Evidence*). A
