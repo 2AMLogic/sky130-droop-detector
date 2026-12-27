@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 7,
+  "max_in_flight": 2,
+  "submitted": 7,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/req/dyn_2p97.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-29e3b6752d99",
+      "job_ids": [
+        "klt-sim-29e3b6752d99"
+      ],
+      "report": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/out/dyn_2p97/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-29e3b6752d99",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/req/dyn_3p30.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ee4e21443c58",
+      "job_ids": [
+        "klt-sim-ee4e21443c58"
+      ],
+      "report": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/out/dyn_3p30/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ee4e21443c58",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/req/dyn_3p63.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-90b8e688a608",
+      "job_ids": [
+        "klt-sim-90b8e688a608"
+      ],
+      "report": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/out/dyn_3p63/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-90b8e688a608",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/req/static_2p97.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1ed825156665",
+      "job_ids": [
+        "klt-sim-1ed825156665"
+      ],
+      "report": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/out/static_2p97/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1ed825156665",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/req/static_3p30.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1e3282e80332",
+      "job_ids": [
+        "klt-sim-1e3282e80332"
+      ],
+      "report": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/out/static_3p30/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1e3282e80332",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/req/static_3p63.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-3d4b1cde7aef",
+      "job_ids": [
+        "klt-sim-3d4b1cde7aef"
+      ],
+      "report": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/out/static_3p63/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-3d4b1cde7aef",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/control/control.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-e3214dfe95ba",
+      "job_ids": [
+        "klt-sim-e3214dfe95ba"
+      ],
+      "report": "/home/ubuntu/GitHub/sky130-droop-detector/.loom/worktrees/issue-373/sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/out/control/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-665ab1ed6f3d",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3e6ad4a3d689",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-e3214dfe95ba",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    }
+  ]
+}
