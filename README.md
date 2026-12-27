@@ -8,9 +8,11 @@ AI agents driving [klayout-tools](https://github.com/2AMLogic/klayout-tools)
 and the open-source xschem + ngspice flow.
 
 **The specification is ratified (PR #8). All five schematic blocks have netlists
-and single-corner simulations. The assembled layout matches the top-level
-schematic in LVS, with the comparator input pair drawn at the netlist's W=16.
-The curated `sky130` DRC deck reports zero violations for it.
+and single-corner simulations. The assembled layout predates the compensated
+flag output dividers merged in PR #370. The top-level LVS report covers the
+previous netlist. Issue #368 tracks the layout redraw and fresh LVS and DRC
+reports. The curated `sky130` DRC deck reports zero violations for the
+committed layout.
 The native `sky130A_mr.drc` deck reports zero markers with status
 `coverage_unknown`.** The [native report](layout/detector_top/drc.native.report.json)
 records the deck SHA-256 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`.
@@ -294,7 +296,8 @@ hashes to the report's input, and refuses on neither.
 no longer matches the committed GDS, or when the LVS report is neither `match`
 nor a mismatch its dated exception names.
 
-KLayout 0.30.13 matched all 66 devices, 39 nets and 8 pins, with zero errors.
+Before the flag output divider change, KLayout 0.30.13 matched all 66 devices,
+39 nets and 8 pins, with zero errors.
 The comparator input pair `XM3`/`XM4` is drawn at the netlist's W=16:
 [#337](https://github.com/2AMLogic/sky130-droop-detector/pull/337) widened it in
 `design/comparator.spice` and left the layout out of scope, #342 recorded the
@@ -304,9 +307,10 @@ request checks MOS flavour and poly-resistor length and width. The report
 lists 15 warnings, each explained in the
 [layout results](layout/detector_top/README.md#results-klt-sky130-curated-deck).
 The standalone [comparator LVS report](layout/comparator/lvs.report.json) also
-records `match`. Both were regenerated on 2026-12-24 against the committed
-netlists with each report's recorded producer, so each report's
-`environment.reference_sha256` is the sha256 of the netlist it names.
+records `match`. Both reports were regenerated on 2026-12-24 against the
+netlists committed at the time. The comparator report still matches its
+current reference hash. The top-level report's reference hash is covered by
+the dated allowance in `tests/test_lvs_reference_fresh.py` pending #368.
 
 The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
 LVS comparison, so the separate power-pin check reports
