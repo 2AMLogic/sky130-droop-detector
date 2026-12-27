@@ -14,6 +14,7 @@ on the submitting host. Ideal sources, no rail model: neither block has a monito
 report exit: 0 every point within bounds; 4 evidence incomplete; 6 negative control not
 detected; 7 complete evidence with a point outside a bound or a tt/27/3.3 disagreement."""
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -153,9 +154,10 @@ def read_object(path):
 def screen_members(block):
     for kind in DECKS[block]:
         for supply in SUPPLIES:
-            yield member(kind, supply), kind, supply, [(p, t, supply) for p in PROCS for t in TEMPS]
+            yield member(kind, supply), kind, supply, PROCS, TEMPS
     if block == "flag":
-        yield "control", "static", 3.3, [REF_POINT]
+        proc, temp, supply = REF_POINT
+        yield "control", "static", supply, [proc], [temp]
 
 
 def gen(block, work, pin_path, model_lib, klt_version):
@@ -188,7 +190,7 @@ def gen(block, work, pin_path, model_lib, klt_version):
     }
     if block == "flag":
         submission["flag_reference"] = flag_reference(submission["netlist_sha256"])
-    for name, kind, supply, _ in screen_members(block):
+    for name, kind, supply, procs, temps in screen_members(block):
         directory = req_dir
         if name == "control":
             if src.count(b"\n.ends") != 1:
@@ -199,7 +201,6 @@ def gen(block, work, pin_path, model_lib, klt_version):
             (directory / NETLIST[block]).write_bytes(bypass)
             submission["control_netlist_sha256"] = sha256(bypass)
         text, tran, cards = deck(block, kind, supply)
-        procs, temps = (["tt"], [27]) if name == "control" else (PROCS, TEMPS)
         write(directory, name, text, request(name, tran, cards, procs, temps, supply))
         print(directory.relative_to(work) / (name + ".request.json"))
     (work / "submission.json").write_text(json.dumps(submission, indent=2) + "\n")
@@ -355,8 +356,9 @@ def collect(block, work, submission):
         raise ValueError("submission is for a different screen")
     entries, problems = batch_members(work)
     data, why, envs, jobs, fleet, binaries = {}, {}, [], [], [], set()
-    for name, kind, supply, points in screen_members(block):
-        keys = {p: (name if name == "control" else kind,) + p for p in points}
+    for name, kind, supply, procs, temps in screen_members(block):
+        keys = {p: (name if name == "control" else kind,) + p
+                for p in itertools.product(procs, temps, [supply])}
         entry = entries.get(name + ".request.json", {})
         try:
             rep = member_report(work, entry)
