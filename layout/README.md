@@ -18,9 +18,9 @@ per-block evidence and the top-level assembly that cites it.
 | --- | --- | --- |
 | `comparator` | [`comparator/`](comparator/) | Curated DRC `clean`, strict LVS `match` (input pair redrawn at W=16, #344). |
 | `glitch_filter` | [`glitch_filter/`](glitch_filter/) | Curated DRC `clean`, strict LVS `match`. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). |
-| `flag_logic` | [`flag_logic/`](flag_logic/) | Curated DRC `clean`, LVS `match`. |
+| `flag_logic` | [`flag_logic/`](flag_logic/) | Curated DRC `clean`, LVS `match`; redrawn for the compensated flag output dividers (#368), one `vdd33` well. |
 | `threshold_ref` | [`threshold_ref/`](threshold_ref/) | Curated DRC `clean`, strict LVS `match` (#212). |
-| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 195.09 × 156.54 µm. |
+| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 166.54 × 156.54 µm. |
 
 ## Shape of a block directory
 
@@ -112,13 +112,13 @@ layout/detector_top/build.sh
   (`.github/klt-version`, `0.8.0`) is separate: it grades the item-2
   attestation of this stream, it did not produce it.
 - **SHA-256** of `layout/detector_top.gds`:
-  `b43936a10d70c2d0231efa1d4d7d08ae27bdadcc1971f9ccb645d7a240bb8d8a`
+  `35b9a65449db7be05ca4f378379b99657c543277f1ed1a04c7a32d8960e25bed`
   (the hash `manifests/sky130-droop-detector.json` pins for items 2, 3, 4 and 11).
 - **Geometry digest** (`klt stats --geometry-digest`, committed in
   `detector_top/stats.report.json`):
-  `sha256:28fe86b4836d4313625a57828cf10ec2f6807932339d01720ee9b2e427c939f0`.
-- **Bounding box** measured on the layout spans x 1.35 … 196.44 µm and y 0 … 156.54 µm, giving
-  195.09 × 156.54 µm = 30,539.39 µm²; the spec row 12 figure recorded in
+  `sha256:d7e145c6aa92e1db3452fb6eebe743e12d57385d4ffbdeb06417907f3a692e3f`.
+- **Bounding box** measured on the layout spans x 1.35 … 167.89 µm and y 0 … 156.54 µm, giving
+  166.54 × 156.54 µm = 26,070.17 µm²; the spec row 12 figure recorded in
   [`DR-003`](../spec/decision-records/DR-003-detector-area.md).
 - The original router reported `routed: true` when a via ladder's intermediate
   pad merged with another net inside its own block. The pinned producer rejects
@@ -134,14 +134,14 @@ and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
 | Block | Command | Deck | klt producer | Measured verdict |
 | --- | --- | --- | --- | --- |
 | `comparator` | `layout/drc-native-mr.sh comparator` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
-| `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `cc21f2dc` | 0 markers, exit 4 `coverage_unknown` |
+| `flag_logic` | `layout/drc-native-mr.sh flag_logic` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `8ee58cfe` | 0 markers, exit 4 `coverage_unknown` |
 | `glitch_filter` | `layout/glitch_filter/drc-native.sh` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `f2aba876` | 0 markers, exit 4 `coverage_unknown` |
 | `threshold_ref` | `layout/drc-native-mr.sh threshold_ref` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `52bf5283` (dev build) | 0 markers, exit 4 `coverage_unknown` |
 | `detector_top` | `layout/drc-native-mr.sh detector_top` | `sky130A_mr.drc`, `feol`/`beol`/`offgrid` = true | `8ee58cfe` | 0 markers, exit 4 `coverage_unknown` |
 
 - A zero-marker report describes only the deck and options that ran. The
-  default `sky130A.lydrc` on `flag_logic` gives 1 `m3.3ab` + 1 `m4.5ab`
-  (simulated-tool finding, not committed).
+  default `sky130A.lydrc` on `flag_logic` gives 8 `m3.3ab` + 8 `m4.5ab`,
+  one per MIM unit (simulated-tool finding, not committed).
 - `glitch_filter`'s documented entry point execs the shared runner, so
   `layout/glitch_filter/drc-native.sh` and `layout/drc-native-mr.sh
   glitch_filter` run the same deck with the same options and publish the
@@ -170,8 +170,8 @@ and standalone KLayout 0.30.12 using `klt drc --engine klayout`.
   `glitch_filter.generated.gds` are outside both checks.
 
 To replay a committed report, run `klt drc --check <report> --rerun` from
-the repository root. With klt `cc21f2dc`, `comparator` and `flag_logic`
-returned `match`; `threshold_ref` returned `match` with klt `52bf5283`
+the repository root. With klt `cc21f2dc`, `comparator` returned `match`;
+`flag_logic` returned `match` with klt `8ee58cfe`; `threshold_ref` returned `match` with klt `52bf5283`
 (exit 0) when the deck was available at the path in the report's `deck`
 field, under `$PDK_ROOT/ciel/sky130/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/sky130A/libs.tech/klayout/drc/`.
 With only a flat `$PDK_ROOT/sky130A` installation, the bare replay exited 1

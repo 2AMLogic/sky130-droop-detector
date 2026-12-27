@@ -4,15 +4,20 @@
 Two device rows around a met1/met2 routing channel (one met1 track per net,
 met2 stubs from every pin to its track):
 
-    top row     p-channel 5 V devices (vdd33 n-well + vlim n-well) and XC1,
-                n-well taps/rail on top
+    top row     p-channel 5 V devices (one vdd33 n-well) and the eight MIM
+                cap units, n-well taps/rail on top
     channel     one horizontal met1 track per net (only block ports labelled)
-    bottom row  n-channel 5 V devices and the two xhigh-poly resistors,
+    bottom row  n-channel 5 V devices and the four xhigh-poly resistors,
                 p-tap/gnd rail below
 
 Sizing comes from design/flag_logic.spice; the device table below mirrors it
-(tests/test_flag_logic_layout.py cross-checks the two).  Run with any Python
-that has the `klayout` module (e.g. the interpreter `klt` ships with):
+(tests/test_flag_logic_layout.py cross-checks the two).  Every schematic
+capacitor is `MF=2 m=2`, which is one multiplier (the symbol's `m` is an
+alias of `MF`), so each is drawn as two unit caps in parallel.  Wide devices
+carry a column of contacted taps between them so no diffusion is further than
+15 um from a tap (the PDK latch-up rule magic's drc(full) checks).  Run with
+any Python that has the `klayout` module (e.g. the interpreter `klt` ships
+with):
 
     python layout/flag_logic/generate.py [out.gds]
 """
@@ -28,34 +33,32 @@ LAYERS = {
     "via1": (68, 44), "met2": (69, 20), "via2": (69, 44), "met3": (70, 20),
     "via3": (70, 44), "met4": (71, 20), "nsdm": (93, 44), "psdm": (94, 20),
     "npc": (95, 20), "hvi": (75, 20), "polyres": (66, 13), "urpm": (79, 20),
-    "capm": (89, 44), "met1_label": (68, 5), "li1_net": (67, 23),
+    "capm": (89, 44), "met1_label": (68, 5),
 }
 
 # ------------------------------------------------------------ netlist table
 # name: (kind, W_um, drain net, gate net, source net)   (L = 0.5 everywhere)
 NFETS = {
-    "XM1": (4, "vcl", "vcl", "c1"), "XM2": (4, "c1", "c1", "c2"),
-    "XM3": (4, "c2", "c2", "gnd"), "XM4": (4, "vdd33", "vcl", "vlim"),
     "XM6": (4, "sb", "live_in", "gnd"), "XM8": (1, "rb", "clr", "gnd"),
     "XM11": (2, "q", "sb", "n_q"), "XM12": (2, "n_q", "qb", "gnd"),
     "XM15": (2, "qb", "rb", "n_qb"), "XM16": (2, "n_qb", "q", "gnd"),
-    "XM18": (1, "qn", "q", "gnd"), "XM20": (4, "live", "sb", "gnd"),
-    "XM22": (4, "sticky", "qn", "gnd"),
+    "XM18": (4, "qn", "q", "gnd"), "XM20": (20, "drv_l", "sb", "gnd"),
+    "XM22": (20, "drv_s", "qn", "gnd"),
 }
-PFETS_VDD33 = {  # body/source vdd33
+PFETS = {  # body/source vdd33
     "XM5": (8, "sb", "live_in"), "XM7": (2, "rb", "clr"),
     "XM9": (2, "q", "sb"), "XM10": (2, "q", "qb"),
     "XM13": (2, "qb", "rb"), "XM14": (2, "qb", "q"),
-    "XM17": (2, "qn", "q"),
+    "XM17": (8, "qn", "q"), "XM19": (48, "drv_l", "sb"), "XM21": (48, "drv_s", "qn"),
 }
-PFETS_VLIM = {  # body/source vlim
-    "XM19": (24, "live", "sb"), "XM21": (24, "sticky", "qn"),
-}
-RES = {"XR1": (600.0, "vcl", "vdd33"), "XR2": (1200.0, "gnd", "vlim")}
-CAP = {"XC1": (14.0, "vlim", "gnd")}  # (side, top plate, bottom plate)
+RES = {"XR1": (100.0, "live", "drv_l"), "XR2": (103.0, "gnd", "live"),
+       "XR3": (100.0, "sticky", "drv_s"), "XR4": (103.0, "gnd", "sticky")}
+CAP = {"XC1": (18.8, "drv_l", "live"), "XC2": (18.0, "live", "gnd"),
+       "XC3": (18.8, "drv_s", "sticky"), "XC4": (18.0, "sticky", "gnd")}  # (side, top plate, bottom plate)
+CAP_UNITS = 2   # m=2 per schematic capacitor: two unit caps in parallel
 
-NET_ORDER = ["live_in", "clr", "vdd33", "gnd", "vcl", "c1", "c2", "vlim", "sb",
-             "rb", "q", "qb", "n_q", "n_qb", "qn", "live", "sticky"]
+NET_ORDER = ["gnd", "live", "sticky", "drv_l", "drv_s", "n_q", "n_qb", "sb",
+             "rb", "q", "qb", "live_in", "clr", "qn", "vdd33"]
 PORTS = {"live_in", "clr", "vdd33", "gnd", "live", "sticky"}
 
 # ------------------------------------------------------------- geometry (nm)
@@ -63,7 +66,10 @@ TRACK_PITCH = 600
 TRACK_W = 340
 DEV_PITCH = 3000
 RES_W = 1410
+RES_RUNS = 4
 M2W = 280
+TAP_DEPTHS_P = (12000, 24000, 36000)   # n-taps beside the 48 um drivers
+TAP_DEPTH_N = (10000,)                # p-taps beside the 20 um drivers
 
 
 class Gen:
@@ -152,11 +158,23 @@ class Gen:
         p0 = tr.trans(db.Point(0, -495))
         return p0.y
 
+    def tap_column(self, tx, tap_ys, rail_y, kind):
+        """Contacted taps on one li1 strip between two wide devices of a row,
+        from the device depths in `tap_ys` (world y) to the row rail."""
+        imp = "nsdm" if kind == "p" else "psdm"   # p-fet row gets n taps
+        for ty in tap_ys:
+            self.box("tap", tx - 205, ty - 205, tx + 205, ty + 205)
+            self.box(imp, tx - 330, ty - 330, tx + 330, ty + 330)
+            self.box("licon", tx - 85, ty - 85, tx + 85, ty + 85)
+        lo = min([rail_y] + [y - 205 for y in tap_ys])
+        hi = max([rail_y] + [y + 205 for y in tap_ys])
+        self.box("li1", tx - 205, lo, tx + 205, hi)
+
     # ----------------------------------------------------------- resistor
     def resistor(self, l_um, x0, y_top, net_a, net_b):
         """Serpentine xhigh poly resistor, even run count, both heads on the
         +y (channel) side; y_top = y of the head tops."""
-        n = 12 if l_um <= 700 else 24
+        n = RES_RUNS
         gap = 1320  # 0.92 µm between the 0.20 µm URPM surrounds
         w = RES_W
         L = int(round(l_um * 1000))
@@ -202,7 +220,7 @@ class Gen:
 
     # ----------------------------------------------------------- MIM cap
     def mimcap(self, side_um, x0, y0, net_top, net_bot):
-        """Square met3/capm MIM cap.  capm lower-left at (x0, y0); both
+        """Square met3/capm MIM cap unit.  capm lower-left at (x0, y0); both
         terminals come out on met2 pads below the cap (channel side)."""
         s = int(round(side_um * 1000))
         self.box("met3", x0 - 140, y0 - 140, x0 + s + 140, y0 + s + 140)
@@ -231,104 +249,100 @@ class Gen:
 
 def build(out, top_x_shift=0):
     g = Gen()
-    # ---- bottom row: n-fets, then resistors
-    x_left = 4000                       # left margin for rail stubs
-    nf_x0 = x_left
-    # channel geometry
+    # ---- channel geometry
     n_tr = len(NET_ORDER)
     ch_h = (n_tr + 1) * TRACK_PITCH
     track_y = {net: TRACK_PITCH * (i + 1) for i, net in enumerate(NET_ORDER)}
 
-    # bottom NFET group: diff bottoms aligned at y = -6000
-    nf_base = -5800
+    # ---- bottom row: n-fets, then resistors
+    x_left = 4000                       # left margin for rail stubs
+    nf_x0 = x_left
+    nf_wn = int(max(v[0] for v in NFETS.values()) * 1000)
+    # The tallest gate head ends 0.3 µm below the first channel track.
+    nf_base = -(nf_wn + 1600)
     x = nf_x0
-    for w, d, gate, s in NFETS.values():
+    dev_x = {}
+    for name, (w, d, gate, s) in NFETS.items():
+        dev_x[name] = x
         g.mos("n", w, x, nf_base, False, d, gate, s, s == "gnd")
         x += DEV_PITCH
     nf_x1 = x - DEV_PITCH + 1340
     rail_gnd = g.tap_strip(nf_x0 - 300, nf_x1 + 300, nf_base, False, "n",
                            x_left - 2500)
     gnd_stub_x = x_left - 2200
-    # NFET hvi + resistors
-    g.box("hvi", nf_x0 - 700, nf_base - 1600, nf_x1 + 700, nf_base + 7500)
+    g.tap_column(dev_x["XM20"] + (1340 + DEV_PITCH) // 2,
+                 [nf_base + d for d in TAP_DEPTH_N], rail_gnd, "n")
+    g.box("hvi", nf_x0 - 700, nf_base - 1600, nf_x1 + 700, nf_base + nf_wn + 1000)
     # resistors to the right of the NFETs
     rx = nf_x1 + 3000
     y_top_res = -400
-    bb1 = g.resistor(RES["XR1"][0], rx, y_top_res, RES["XR1"][1],
-                     RES["XR1"][2])
-    rx2 = bb1[2] + 3000
-    g.resistor(RES["XR2"][0], rx2, y_top_res, RES["XR2"][1], RES["XR2"][2])
+    res_w = (RES_RUNS - 1) * (RES_W + 1320) + RES_W
+    for name, (l, na, nb) in RES.items():
+        g.resistor(l, rx, y_top_res, na, nb)
+        rx += res_w + 1500
 
     # ---- top row
     y_ch_top = ch_h
-
-    def place_pmos_group(pfets, x0, net, rail_ext_to, mid_tap=False):
-        """One p-channel row in its own n-well: devices, rail-side tap strip
-        (rail extended to rail_ext_to(x1)), optionally a contacted mid-row
-        latch-up tap, then the nwell and hvi enclosures.  Shape insertion
-        order is part of the byte-exact GDS.  Returns (x1, rail_y)."""
-        w = max(v[0] for v in pfets.values())
-        wn = int(w * 1000)
-        base = y_ch_top + 500 + wn + 1700
-        x = x0
-        for wm, d, gate in pfets.values():
-            g.mos("p", wm, x, base, True, d, gate, net, True)
-            x += DEV_PITCH
-        x1 = x - DEV_PITCH + 1340
-        rail_y = g.tap_strip(x0 - 300, x1 + 300, base, True, "p",
-                             rail_ext_to(x1))
-        if mid_tap:
-            # A contacted n-tap midway between the two 24 µm drivers keeps
-            # their far ends within the 15 µm latch-up limit. Its LI strap
-            # meets the rail.
-            tx = x0 + (1340 + DEV_PITCH) // 2
-            ty = base - wn // 2
-            g.box("tap", tx - 205, ty - 205, tx + 205, ty + 205)
-            g.box("nsdm", tx - 330, ty - 330, tx + 330, ty + 330)
-            g.box("licon", tx - 85, ty - 85, tx + 85, ty + 85)
-            g.box("li1", tx - 205, ty - 205, tx + 205, rail_y)
-            # SKY130 li1.net names this internal bias for LVS without a port label.
-            g.label("li1_net", net, tx, ty)
-        # nwell covers tap rail and diffs; stubs margin outside
-        g.box("nwell", x0 - 700, base - wn - 600, x1 + 700, base + 1100)
-        g.box("hvi", x0 - 1000, base - wn - 1900, x1 + 1000, base + 1500)
-        return x1, rail_y
-
-    # group A (vdd33 well)
+    wn = int(max(v[0] for v in PFETS.values()) * 1000)
+    base = y_ch_top + 500 + wn + 1700
     ax0 = x_left + 800 + top_x_shift
-    ax1, railA = place_pmos_group(PFETS_VDD33, ax0, "vdd33",
-                                  lambda x1: x_left - 1400)
+    x = ax0
+    pf_x = {}
+    for name, (wm, d, gate) in PFETS.items():
+        pf_x[name] = x
+        g.mos("p", wm, x, base, True, d, gate, "vdd33", True)
+        x += DEV_PITCH
+    ax1 = x - DEV_PITCH + 1340
+    rail_vdd = g.tap_strip(ax0 - 300, ax1 + 300, base, True, "p", x_left - 1400)
     vdd_stub_x = x_left - 1100
+    g.tap_column(pf_x["XM19"] + (1340 + DEV_PITCH) // 2,
+                 [base - d for d in TAP_DEPTHS_P], rail_vdd, "p")
+    g.box("nwell", ax0 - 700, base - wn - 600, ax1 + 700, base + 1100)
+    g.box("hvi", ax0 - 1000, base - wn - 1900, ax1 + 1000, base + 1500)
 
-    # cap
-    capx = ax1 + 5000
+    # cap array: one column per schematic capacitor, CAP_UNITS rows high,
+    # lower unit of each column on the channel side
+    cap_x0 = ax1 + 5000
     cap_y0 = y_ch_top + 500 + 2500 + 400
-    cb = g.mimcap(CAP["XC1"][0], capx, cap_y0, CAP["XC1"][1],
-                  CAP["XC1"][2])
-
-    # group B (vlim well)
-    bx0 = cb[2] + 5000
-    bx1, railB = place_pmos_group(PFETS_VLIM, bx0, "vlim",
-                                  lambda x1: x1 + 1500, mid_tap=True)
-    vlim_stub_x = bx1 + 1500
+    cap_s = int(max(v[0] for v in CAP.values()) * 1000)
+    cap_pitch_x = cap_s + 140 + 1200 + 280
+    cap_pitch_y = cap_s + 140 + 2700 + 1200 + 400
+    cx = cap_x0
+    for name, (side, top, bot) in CAP.items():
+        for k in range(CAP_UNITS):
+            g.mimcap(side, cx, cap_y0 + k * cap_pitch_y, top, bot)
+        cx += cap_pitch_x
 
     # ---- rail stubs: pseudo pins on rails
     def rail_pin(net, x, y):
         g.pins.append(dict(net=net, x=x, y=y, kind="rail"))
     rail_pin("gnd", gnd_stub_x, rail_gnd)
-    rail_pin("vdd33", vdd_stub_x, railA)
-    rail_pin("vlim", vlim_stub_x, railB)
+    rail_pin("vdd33", vdd_stub_x, rail_vdd)
 
     # ---- route
     by_net = {}
     for p in g.pins:
         by_net.setdefault(p["net"], []).append(p)
-    # uniqueness of stub x
-    ps_sorted = sorted(g.pins, key=lambda p: p["x"])
+    # A met2 stub runs from its pin to its net track.  Two stubs short only if
+    # they overlap in x and in y, so pins of different nets may share an x
+    # when the lower stub ends below the upper one's track.  Stubs of one net
+    # must coincide exactly, or their via1s sit closer than the rule allows.
     wid = lambda p: 400 if p["kind"] == "m2" else M2W
-    for a, b2 in zip(ps_sorted, ps_sorted[1:]):
-        if b2["x"] - a["x"] < (wid(a) + wid(b2)) // 2 + 150:
-            raise ValueError(f"stub x conflict: {a['x']} vs {b2['x']}")
+    ps_sorted = sorted(g.pins, key=lambda p: p["x"])
+    far = 550   # the widest pair of stubs: (400 + 400) // 2 + 150
+    for i, a in enumerate(ps_sorted):
+        ya = sorted((a["y"], track_y[a["net"]]))
+        for b in ps_sorted[i + 1:]:
+            if b["x"] - a["x"] >= far:
+                break
+            if b["x"] - a["x"] < (wid(a) + wid(b)) // 2 + 150:
+                if a["net"] == b["net"]:
+                    if b["x"] != a["x"]:
+                        raise ValueError(f"stub x conflict: {a['net']} at {a['x']} vs {b['x']}")
+                    continue
+                yb = sorted((b["y"], track_y[b["net"]]))
+                if max(ya) + 160 > min(yb) - 160 and max(yb) + 160 > min(ya) - 160:
+                    raise ValueError(f"stub x conflict: {a['net']} at {a['x']} vs {b['net']} at {b['x']}")
     for net, ps in by_net.items():
         ty = track_y[net]
         xa = min(p["x"] for p in ps) - 150

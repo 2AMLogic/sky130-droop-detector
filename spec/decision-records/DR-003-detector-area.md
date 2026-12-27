@@ -6,8 +6,10 @@
 - **Author**: Builder agent, per #214 (part of #30, the layout epic).
 - **Closes**: the deferral that [DR-001](DR-001-target-spec-ratification.md) records for
   `spec/target-spec.md` row 12 (Area). **No number is changed and no bound is set.**
-- **Revised**: 2026-12-24, re-measured on the stream that redraws the comparator input
-  pair at W=16 (#344). The decision is unchanged; see [Revisions](#revisions).
+- **Revised**: 2026-12-27, re-measured on the stream that redraws `flag_logic` for the
+  compensated flag output dividers (#368); previously 2026-12-24 on the stream that
+  redraws the comparator input pair at W=16 (#344). The decision is unchanged; see
+  [Revisions](#revisions).
 
 ## Context
 
@@ -18,7 +20,7 @@ Deferred: no number until a floorplan exists. Not silently dropped; it is a row 
 deferral recorded."
 
 The floorplan now exists. `layout/detector_top.gds` assembles the four per-block layouts
-that #210–#213 verified, places them in two rows, and routes the three inter-block signals
+that #210–#213 verified, with `flag_logic` redrawn for the compensated dividers in #368, places them in two rows, and routes the three inter-block signals
 and the two supplies; its curated-deck DRC is `clean` and its LVS `match` against
 `design/detector_top.spice` (#214). That is the event the deferral was waiting for, so this
 record supplies the number.
@@ -31,13 +33,13 @@ extraction. Its width times height includes the space between blocks and the out
 | Quantity | Layout measurement |
 | --- | --- |
 | Definition | DR-003 v1. Measure recursive geometry in `detector_top` on all layers and datatypes, including markers. Exclude text. Use integer DBU (0.001 µm). |
-| Bounding box (µm) | x 1.350 … 196.440, y 0.000 … 156.540 |
-| Width × height | 195.09 µm × 156.54 µm |
-| **Row 12 bounding-box area** | **30,539.39 µm²** |
-| Drawn area, summed over instances and layers (`total.area_um2`) | 33,048.02 µm² |
-| Drawn area, merged within each layer (`total.merged_area_um2`) | 32,518.31 µm² |
-| Drawn area / bounding-box area (`total.density`) | 1.082 |
-| Stream SHA-256 (`layout/detector_top.gds`) | `b43936a10d70c2d0231efa1d4d7d08ae27bdadcc1971f9ccb645d7a240bb8d8a` |
+| Bounding box (µm) | x 1.350 … 167.890, y 0.000 … 156.540 |
+| Width × height | 166.54 µm × 156.54 µm |
+| **Row 12 bounding-box area** | **26,070.17 µm²** |
+| Drawn area, summed over instances and layers (`total.area_um2`) | 30,680.11 µm² |
+| Drawn area, merged within each layer (`total.merged_area_um2`) | 30,116.94 µm² |
+| Drawn area / bounding-box area (`total.density`) | 1.177 |
+| Stream SHA-256 (`layout/detector_top.gds`) | `35b9a65449db7be05ca4f378379b99657c543277f1ed1a04c7a32d8960e25bed` |
 
 The bounding box corresponds to `bbox_um` in `layout/detector_top/stats.report.json`.
 The drawn-area readings sum the physical area of each shape at each placement.
@@ -46,10 +48,10 @@ on each layer first. Both add overlapping layers separately, so both can exceed
 the area of the bounding rectangle.
 
 **Placement clearance.** The left edge is a met3 route, the right edge is the
-resistor implant marker (urpm), and the upper edge is the comparator's bias
-resistor in three implant markers (urpm, psdm and nsdm). The highest
-high-voltage marker (hvi) ends 11.97 µm inside that upper edge, and the
-highest nwell ends 12.37 µm inside it. The rectangle gives a
+met3 enclosure of the rightmost MIM capacitor units in `flag_logic`, and the upper
+edge is the comparator's bias resistor in three implant markers (urpm, psdm and
+nsdm). The highest high-voltage marker (hvi) ends 13.20 µm inside that upper
+edge, and the highest nwell ends 13.60 µm inside it. The rectangle gives a
 lower bound for integration. The integrator must determine legal spacing to
 adjacent geometry, guard rings and keepouts, then verify the placed assembly.
 A comparison with another detector would require a macro footprint measured
@@ -74,19 +76,18 @@ The compose report gives the following placed block footprints.
 | `threshold_ref` (#212) | 114.21 × 51.59 | 5,892.09 |
 | `glitch_filter` (#210) | 44.745 × 16.435 | 735.38 |
 | `comparator` (#213) | 47.76 × 84.04 | 4,013.75 |
-| `flag_logic` (#211) | 141.68 × 89.97 | 12,746.95 |
-| Sum of the four footprints | | 23,388.18 |
+| `flag_logic` (#211, #368) | 113.13 × 88.74 | 10,039.16 |
+| Sum of the four footprints | | 20,680.38 |
 
-The final rectangle exceeds the sum of those four footprints by 7,151.21 µm².
+The final rectangle exceeds the sum of those four footprints by 5,389.79 µm².
 Of this difference, 414.83 µm² lies west of the compose placement extent
 (x = 4 µm) because routing reaches x = 1.35 µm. The difference includes
 space inside the placement and beside those routes.
 
 For an efficiency comparison on the same stream, `klt economy` unions drawn
-shapes across layers in plan view. It reports 30.0% utilization and 70.0%
-whitespace. Its dead-margin walk identifies a 52.18 µm band along the bottom
-whose mean coverage stays below 20%. Row 12 uses the whole bounding rectangle,
-including that band.
+shapes across layers in plan view. It reports 40.3% utilization and 59.7%
+whitespace, and its dead-margin walk finds no band: all four margins measure
+0 µm. Row 12 uses the whole bounding rectangle.
 [Economy report](../../layout/detector_top/economy.report.json)
 
 ## What this record does not do
@@ -99,9 +100,10 @@ including that band.
   where the figure lives, and it supersedes only the deferral note, not the row.
 - **It relaxes nothing.** No fallback, target or stretch value anywhere moves.
 - **It makes no claim about the area being good.** The assembly is the first floorplan, not
-  an optimised one: `flag_logic` alone is 42 % of the bounding box because its two poly
-  resistors are 1800 µm of 1.41 µm poly (`layout/flag_logic/README.md`), the comparator
-  carries a 600 µm bias resistor, and the threshold reference a 367 µm resistor ladder.
+  an optimised one: `flag_logic` alone is 39 % of the bounding box because its eight MIM
+  capacitor units run four columns along its top row and its four poly resistors are
+  406 µm of 1.41 µm poly (`layout/flag_logic/README.md`), the comparator carries a
+  600 µm bias resistor, and the threshold reference a 367 µm resistor ladder.
 
 ## Reproduction and provenance
 
@@ -112,7 +114,7 @@ in the table above. CI runs this test after installing its pinned klt package.
 
 The producer was klt `0.9.3.dev7177+g8ee58cfe8783` with KLayout Python
 `0.30.13`. The assembly used open_pdks `f6eeac7d` (sky130A). The geometry
-digest in the stats report is `sha256:28fe86b4836d4313625a57828cf10ec2f6807932339d01720ee9b2e427c939f0`.
+digest in the stats report is `sha256:d7e145c6aa92e1db3452fb6eebe743e12d57385d4ffbdeb06417907f3a692e3f`.
 T1 item 2 records the build command and the byte hash from an independent
 regeneration. A future floorplan supersedes this record with a new decision.
 [Stats report](../../layout/detector_top/stats.report.json) · [Item 2 evidence](../../evidence/item2.json)
@@ -132,3 +134,14 @@ single-rectangle reproducer. [klayout-tools#8844](https://github.com/2AMLogic/kl
   30,539.39 µm² (+8.3 %), and the upper edge changed from the `flag_logic` hvi
   marker to the comparator's resistor implants. The definition, the boundary
   conventions and the absence of a bound are unchanged.
+- **2026-12-27 (#368).** Re-measured after `layout/flag_logic` was redrawn for the
+  compensated flag output dividers #370 merged (four 100/103 µm poly resistors and
+  four two-unit MIM capacitors replace the diode-string limiter's 1800 µm of poly and
+  its one 14 µm capacitor, and the two output drivers doubled to W=48). The block
+  shrank from 141.68 × 89.97 µm to 113.13 × 88.74 µm. The placement of all four blocks
+  is unchanged; the three `flag_logic` pin positions and the waypoints that name them
+  moved with the block's new channel. The bounding box narrowed from 195.09 µm to
+  166.54 µm, so the row 12 figure moved from 30,539.39 µm² to 26,070.17 µm² (−14.6 %),
+  and the right edge changed from the `flag_logic` resistor implant marker to its
+  rightmost MIM capacitor plate. The definition, the boundary conventions and the
+  absence of a bound are unchanged.

@@ -965,7 +965,7 @@
       "name": "flag_logic",
       "index": 52,
       "is_top": false,
-      "shapes": 1466,
+      "shapes": 2020,
       "instances": 0,
       "children": [],
       "parents": [
@@ -973,9 +973,9 @@
       ],
       "bbox_um": {
         "left": 1.5,
-        "bottom": -51.47,
-        "right": 143.18,
-        "top": 38.5
+        "bottom": -27.44,
+        "right": 114.63,
+        "top": 61.300000000000004
       }
     },
     {
@@ -994,7 +994,7 @@
       "bbox_um": {
         "left": 1.35,
         "bottom": 0.0,
-        "right": 196.44,
+        "right": 167.89000000000001,
         "top": 156.54
       }
     }

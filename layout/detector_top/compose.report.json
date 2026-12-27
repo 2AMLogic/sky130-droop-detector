@@ -12,7 +12,7 @@
   "bbox_um": {
     "x0": 4.0,
     "y0": 0.0,
-    "x1": 196.44,
+    "x1": 167.89,
     "y1": 156.54000000000002
   },
   "ports": [
@@ -65,8 +65,8 @@
         "layer": 68,
         "datatype": 20
       },
-      "x_um": 62.61,
-      "y_um": 107.27,
+      "x_um": 60.98,
+      "y_um": 89.84,
       "width_um": null,
       "direction_deg": null,
       "block": "logic",
@@ -79,8 +79,8 @@
         "layer": 68,
         "datatype": 20
       },
-      "x_um": 91.44,
-      "y_um": 115.66999999999999,
+      "x_um": 86.35499999999999,
+      "y_um": 83.24000000000001,
       "width_um": null,
       "direction_deg": null,
       "block": "logic",
@@ -93,8 +93,8 @@
         "layer": 68,
         "datatype": 20
       },
-      "x_um": 94.44,
-      "y_um": 116.27,
+      "x_um": 108.555,
+      "y_um": 83.84,
       "width_um": null,
       "direction_deg": null,
       "block": "logic",
@@ -424,16 +424,16 @@
       "generator": null,
       "cell_name": "flag_logic",
       "source_path": "../flag_logic/flag_logic.gds",
-      "source_digest": "sha256:7d5004213a1a89d86d8af9bb772150600bacf7256563b7c80261f5937e4b3215",
+      "source_digest": "sha256:9609d08aee365d852df52f717878f34e00fd3b34e0401717d197280cf13782a3",
       "offset_um": {
         "x": 53.26,
-        "y": 106.07
+        "y": 82.04
       },
       "bbox_um": {
         "x0": 54.76,
-        "y0": 54.599999999999994,
-        "x1": 196.44,
-        "y1": 144.57
+        "y0": 54.60000000000001,
+        "x1": 167.89,
+        "y1": 143.34
       },
       "orientation": "none",
       "placed_cell_name": "flag_logic",
@@ -442,7 +442,23 @@
         {
           "name": "clr",
           "label_um": {
-            "x": 9.35,
+            "x": 7.72,
+            "y": 7.8
+          },
+          "layer": {
+            "layer": 68,
+            "datatype": 20
+          },
+          "landing": null,
+          "label_composed_um": {
+            "x": 60.98,
+            "y": 89.84
+          }
+        },
+        {
+          "name": "live",
+          "label_um": {
+            "x": 33.095,
             "y": 1.2
           },
           "layer": {
@@ -451,31 +467,15 @@
           },
           "landing": null,
           "label_composed_um": {
-            "x": 62.61,
-            "y": 107.27
-          }
-        },
-        {
-          "name": "live",
-          "label_um": {
-            "x": 38.18,
-            "y": 9.6
-          },
-          "layer": {
-            "layer": 68,
-            "datatype": 20
-          },
-          "landing": null,
-          "label_composed_um": {
-            "x": 91.44,
-            "y": 115.66999999999999
+            "x": 86.35499999999999,
+            "y": 83.24000000000001
           }
         },
         {
           "name": "sticky",
           "label_um": {
-            "x": 41.18,
-            "y": 10.200000000000001
+            "x": 55.295,
+            "y": 1.8
           },
           "layer": {
             "layer": 68,
@@ -483,8 +483,8 @@
           },
           "landing": null,
           "label_composed_um": {
-            "x": 94.44,
-            "y": 116.27
+            "x": 108.555,
+            "y": 83.84
           }
         }
       ]
@@ -576,7 +576,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 63.930000000000014,
+      "route_length_um": 44.87000000000001,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -592,7 +592,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 63.930000000000014,
+          "route_length_um": 44.87000000000001,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -620,7 +620,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 144.25,
+      "route_length_um": 148.44,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -670,7 +670,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 37.23,
+          "route_length_um": 41.419999999999995,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -698,7 +698,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 146.13500000000005,
+      "route_length_um": 151.06500000000005,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -748,7 +748,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 37.63000000000001,
+          "route_length_um": 42.56,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -814,7 +814,7 @@
         "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
         "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
         "via": "artifact-broker",
-        "synced": "2026-11-23T07:17:37Z"
+        "synced": "2026-12-26T06:19:48Z"
       },
       "store_layout": "manager_family"
     },

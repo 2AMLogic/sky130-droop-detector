@@ -83,7 +83,6 @@
       "95/20"
     ],
     "layers_in_stream_without_rules": [
-      "67/23",
       "68/5"
     ],
     "rules_checked": [
@@ -626,6 +625,21 @@
       "vpp.8",
       "vpp.9"
     ],
+    "unmodeled_notes": [
+      {
+        "topic": "implant_enclosure_overlap",
+        "rules": [
+          "n/psdm.10a",
+          "n/psdm.10b",
+          "n/psdm.5a",
+          "n/psdm.5b",
+          "n/psdm.6",
+          "n/psdm.7",
+          "n/psdm.8"
+        ],
+        "description": "The curated sky130 deck does not check nsdm/psdm implant enclosure of diffusion and tap, overlap of the implants with them, or implant area. A clean verdict says nothing about whether diffusion or tap has implant over it."
+      }
+    ],
     "schema_version": 1,
     "known": true,
     "checked": [
@@ -951,9 +965,9 @@
   },
   "top": "flag_logic",
   "provenance": {
-    "klt_version": "0.9.3.dev6644+gf2aba876c11e",
-    "klt_git_commit": "f2aba876c11efb178efe32077232cee248a1c164",
-    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@f2aba876c11efb178efe32077232cee248a1c164",
+    "klt_version": "0.9.3.dev7177+g8ee58cfe8783",
+    "klt_git_commit": "8ee58cfe8783dd9ee7ce420bf71eff6dc13d6575",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@8ee58cfe8783dd9ee7ce420bf71eff6dc13d6575",
     "klayout_version": "0.30.13",
     "pdk": {
       "name": "sky130A",
@@ -963,7 +977,7 @@
         "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
         "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
         "via": "artifact-broker",
-        "synced": "2026-11-23T06:49:15Z"
+        "synced": "2026-12-26T06:19:48Z"
       },
       "store_layout": "manager_family"
     },
@@ -973,7 +987,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:d8b697d19ee32f761826d8793f0b6954293f66b2b7a754e3f07926c363f79fc6",
+      "content_hash": "sha256:9eb36f017b6f5731129a664b77dd9d8a2adf86cd9f16cd4e4a262474e9d060c5",
       "role": "layout"
     },
     "klayout_version_mismatch": false

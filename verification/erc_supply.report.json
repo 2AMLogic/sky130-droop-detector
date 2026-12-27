@@ -8,7 +8,7 @@
   "pdk": null,
   "findings_only": true,
   "gate_role": "poly",
-  "gate_count": 26,
+  "gate_count": 23,
   "antenna_tables_omitted": false,
   "gates": [],
   "nets": [
@@ -34,16 +34,6 @@
     },
     {
       "name": "vmon",
-      "matched_islands": 1,
-      "expected_islands": 1,
-      "roles": [],
-      "unlabelled_islands": null,
-      "unlabelled_area_um2": null,
-      "unlabelled_bbox": null,
-      "unlabelled_allowed_islands": null
-    },
-    {
-      "name": "vlim",
       "matched_islands": 1,
       "expected_islands": 1,
       "roles": [],
@@ -89,10 +79,8 @@
       "erc.floating_gate:[]",
       "erc.missing_tie:[\"p_substrate\"]",
       "erc.missing_tie:[\"vdd33_nwells\"]",
-      "erc.missing_tie:[\"vlim_nwell\"]",
       "erc.net_connectivity:[\"gnd\"]",
       "erc.net_connectivity:[\"vdd33\"]",
-      "erc.net_connectivity:[\"vlim\"]",
       "erc.net_connectivity:[\"vmon\"]"
     ],
     "skipped": [],
@@ -102,9 +90,7 @@
     "nothing_checked_reasons": [],
     "checked_by_assertion": [],
     "checked_by_well_assertion": [
-      "erc.missing_tie:[\"p_substrate\"]",
-      "erc.missing_tie:[\"vdd33_nwells\"]",
-      "erc.missing_tie:[\"vlim_nwell\"]"
+      "erc.missing_tie:[\"p_substrate\"]"
     ],
     "layers_in_stream_without_declaration": [],
     "well_assertion_coverage": []
@@ -112,7 +98,7 @@
   "ties_disclosure": null,
   "provenance": {
     "klt_version": "0.8.0",
-    "klayout_version": "0.30.13",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
       "name": "sky130",
@@ -120,18 +106,18 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:b43936a10d70c2d0231efa1d4d7d08ae27bdadcc1971f9ccb645d7a240bb8d8a",
+      "content_hash": "sha256:35b9a65449db7be05ca4f378379b99657c543277f1ed1a04c7a32d8960e25bed",
       "role": "layout"
     },
     "spec": {
-      "content_hash": "sha256:e8e0cd33577c904abdb9892154ba4180edca941e845965045b298fd1fb2f670d"
+      "content_hash": "sha256:8027dd18184d5ab5394251ddf62d8749abdad750f2723e86a33fb7b5858726b7"
     },
     "devices": [
       {
         "name": "res_xhigh_po",
         "body_layer": "66/20",
         "on": "poly",
-        "body_area_um2": 3972.03345,
+        "body_area_um2": 2006.49345,
         "source": "deck",
         "superseded_by": null
       },
@@ -147,18 +133,13 @@
         "name": "sky130_fd_pr__model__cap_mim",
         "body_layer": "70/44",
         "on": "via3",
-        "body_area_um2": 0.68,
+        "body_area_um2": 5.16,
         "source": "deck",
         "superseded_by": null
       }
     ],
     "net_exclusions": [],
     "label_layers": [
-      {
-        "name": "li1",
-        "label_layer": "67/23",
-        "label_text_count": 1
-      },
       {
         "name": "met1",
         "label_layer": "68/5",
@@ -182,10 +163,10 @@
     ]
   },
   "compact": {
-    "gate_count": 26,
-    "antenna_levels_skipped": 130,
-    "antenna_reference_levels": 26,
-    "floating_gate_checked": 26,
+    "gate_count": 23,
+    "antenna_levels_skipped": 115,
+    "antenna_reference_levels": 23,
+    "floating_gate_checked": 23,
     "skipped_reason": "findings_only"
   }
 }
