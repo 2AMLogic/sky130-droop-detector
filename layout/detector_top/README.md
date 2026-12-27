@@ -18,7 +18,7 @@ discovers `layout/*/*.gds` and would otherwise read the assembly as a block.
 | `lvs.json` / `lvs.report.json` | `klt lvs` request (inline extraction vs `design/detector_top.spice`) and report, `status: match` |
 | `drc.report.json` | `klt drc --deck sky130 --pdk sky130A --top detector_top`, `status: clean` |
 | `drc.native.report.json` | Native `sky130A_mr.drc` run on the same GDS: zero markers, status `coverage_unknown`. |
-| `measure_area.py` | Remeasures the DR-003 table from the GDS. Pass `--check` to check the table and stats report. |
+| `measure_area.py` | Remeasures the DR-003 table from the GDS. Pass `--check` to verify the published figures against the stream and the stats, compose and economy reports. |
 | `economy.report.json` | Plan-view utilization, whitespace and edge margins from `klt economy`. |
 | `stats.report.json` / `cells.report.json` | `klt stats --geometry-digest` and `klt cells` on the committed stream (bounding box, digest, cell hierarchy) |
 
@@ -84,13 +84,13 @@ stays inside `threshold_ref` and unconnected at the top, as in the schematic.
 
 Routing (`klt gen-compose` connectivity, one plane per net):
 
-| net | plane | width | route (µm, composed frame) | length |
+| net | plane | width | route (µm, composed frame) | length (µm) |
 | --- | --- | --- | --- | --- |
 | `vth` `Xref.vth → Xcmp.vth` | met3 | 0.30 | exits the reference left, runs outside the blocks at x = 1.5, enters the comparator at y = 100.14 | 118.5 |
 | `flag` `Xcmp.flag → Xfilt.flag_in` | met3 | 0.30 | leaves the comparator's pin column east at y = 103.34, drops at x = 29.2 into the filter | 54.2 |
-| `flag_f` `Xfilt.flag_f → Xlogic.live_in` | met3 | 0.30 | through the 3 µm channel between the column and `flag_logic` at x = 52.9, into `live_in` at y = 95.385 | 51.1 |
-| `vdd33` (4 pins) | met3 | 0.50 | spanning tree: comparator → filter, filter → reference, comparator → flag_logic (over the comparator at y = 104.18 to x = 42.345, down to y = 97.185 and in from the left of `logic.vdd33`) | 148.4 |
-| `gnd` (4 pins) | met3's neighbour met4 | 0.50 | comparator → filter, filter → reference (outside the blocks at x = 2), comparator → flag_logic (down at x = 49.0 to y = 88.785 and in from the left of `logic.gnd`) | 151.1 |
+| `flag_f` `Xfilt.flag_f → Xlogic.live_in` | met3 | 0.30 | through the 3 µm channel between the column and `flag_logic` at x = 52.9, into `live_in` at y = 95.385 | 54.4 |
+| `vdd33` (4 pins) | met3 | 0.50 | spanning tree: comparator → filter, filter → reference, comparator → flag_logic (over the comparator at y = 104.18 to x = 42.345, down to y = 97.185 and in from the left of `logic.vdd33`) | 145.6 |
+| `gnd` (4 pins) | met3's neighbour met4 | 0.50 | comparator → filter, filter → reference (outside the blocks at x = 2), comparator → flag_logic (down at x = 49.0 to y = 88.785 and in from the left of `logic.gnd`) | 148.3 |
 
 Every leg ends in a via ladder down to the pin's own metal (li1 → met1 → met2 → met3, one
 more hop for met4). The comparator's five pins share one column within 6 µm, and the routes

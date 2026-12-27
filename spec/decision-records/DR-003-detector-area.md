@@ -78,14 +78,14 @@ The compose report gives the following placed block footprints.
 | `comparator` (#213) | 47.76 × 84.04 | 4,013.75 |
 | `flag_logic` (#211, #368) | 116.47 × 94.89 | 11,051.26 |
 | Sum of the four footprints | | 21,692.48 |
+| Bounding-box area less placed footprints | | 4,900.53 |
 
-The final rectangle exceeds the sum of those four footprints by 4,900.54 µm².
-Of this difference, 414.83 µm² lies west of the compose placement extent
-(x = 4 µm) because routing reaches x = 1.35 µm. The difference includes
-space inside the placement and beside those routes.
+The sum and difference use the unrounded dimensions. The difference includes
+space inside the placement and beside the routes. Of that area, 414.83 µm² lies
+west of the compose placement extent (x = 4 µm) because routing reaches x = 1.35 µm.
 
 For an efficiency comparison on the same stream, `klt economy` unions drawn
-shapes across layers in plan view. It reports 40.3% utilization and 59.7%
+shapes across layers in plan view. It reports 40.0% utilization and 60.0%
 whitespace, and its dead-margin walk finds no band: all four margins measure
 0 µm. Row 12 uses the whole bounding rectangle.
 [Economy report](../../layout/detector_top/economy.report.json)
@@ -110,7 +110,9 @@ whitespace, and its dead-margin walk finds no band: all four margins measure
 Run `python3 -I layout/detector_top/measure_area.py --check` with the KLayout
 Python module installed. It remeasures the committed stream, compares the
 statistics to the report and checks the definition, displayed values and SHA-256
-in the table above. CI runs this test after installing its pinned klt package.
+in the measurement table. It also checks the footprint sum and difference, plan-view
+percentages and assembly README route lengths against the compose and economy reports.
+CI runs this test after installing its pinned klt package.
 
 The producer was klt `0.9.3.dev7177+g8ee58cfe8783` with KLayout Python
 `0.30.13`. The assembly used open_pdks `f6eeac7d` (sky130A). The geometry
