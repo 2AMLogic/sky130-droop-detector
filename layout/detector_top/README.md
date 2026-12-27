@@ -51,16 +51,16 @@ klt extract layout/detector_top.gds --deck sky130 --top detector_top --top-cell-
 The committed GDS and its compose, DRC, LVS, stats, cells and economy reports were
 regenerated on 2026-12-27 with that toolchain, and the native DRC report with the same
 klt on standalone KLayout 0.30.12, after `flag_logic` was redrawn for the compensated
-flag output dividers (#368). The block shrank from 141.68 × 89.97 µm to 113.13 × 88.74 µm,
+flag output dividers (#368). The block shrank from 141.68 × 89.97 µm to 116.47 × 94.89 µm,
 its three declared pins moved with its new channel, and the waypoints in `compose.json`
 that name them moved with it. A second `build.sh` run reproduced the stream and its
 reports byte for byte.
 The compose and curated DRC reports also record local PDK installation metadata.
 Geometry digest
 (`klt stats --geometry-digest`):
-`sha256:d7e145c6aa92e1db3452fb6eebe743e12d57385d4ffbdeb06417907f3a692e3f`;
-SHA-256 of the stream: `35b9a65449db7be05ca4f378379b99657c543277f1ed1a04c7a32d8960e25bed`.
-Bounding box x 1.35 … 167.89 µm, y 0 … 156.54 µm (166.54 × 156.54 µm); see
+`sha256:5f02bfcd4dd91917b4fa841546693f534a5db2a91ff613b50a49ca6b37a841ab`;
+SHA-256 of the stream: `f07a4a9f2c20cdf463cf517aaffc45d9b653990d15d8f079ce502b25c5ef84ce`.
+Bounding box x 1.35 … 171.23 µm, y 0 … 156.54 µm (169.88 × 156.54 µm); see
 [DR-003](../../spec/decision-records/DR-003-detector-area.md) for the spec row 12 figure.
 
 ## What is drawn
@@ -73,7 +73,7 @@ One instance of each block, placed by `klt gen-compose` under its schematic name
 | `threshold_ref` | (4, 0) | 114.21 × 51.59 |
 | `glitch_filter` | (4, 54.6), above the reference | 44.745 × 16.435 |
 | `comparator` | (4, 72.5), above the filter | 47.76 × 84.04 |
-| `flag_logic` | (54.76, 54.6), right of the column | 113.13 × 88.74 |
+| `flag_logic` | (54.76, 54.6), right of the column | 116.47 × 94.89 |
 
 Ports are read from each block's own pin labels (`ports_from_labels`), so no coordinate is
 hand-declared except three in `flag_logic` (`gnd` at (1.8, 0.6), `vdd33` at (2.9, 9.0) and
@@ -88,9 +88,9 @@ Routing (`klt gen-compose` connectivity, one plane per net):
 | --- | --- | --- | --- | --- |
 | `vth` `Xref.vth → Xcmp.vth` | met3 | 0.30 | exits the reference left, runs outside the blocks at x = 1.5, enters the comparator at y = 100.14 | 118.5 |
 | `flag` `Xcmp.flag → Xfilt.flag_in` | met3 | 0.30 | leaves the comparator's pin column east at y = 103.34, drops at x = 29.2 into the filter | 54.2 |
-| `flag_f` `Xfilt.flag_f → Xlogic.live_in` | met3 | 0.30 | through the 3 µm channel between the column and `flag_logic` at x = 52.9, into `live_in` at y = 89.24 | 44.9 |
-| `vdd33` (4 pins) | met3 | 0.50 | spanning tree: comparator → filter, filter → reference, comparator → flag_logic (over the comparator at y = 104.18 to x = 42.345, down to y = 91.04 and in from the left of `logic.vdd33`) | 148.4 |
-| `gnd` (4 pins) | met3's neighbour met4 | 0.50 | comparator → filter, filter → reference (outside the blocks at x = 2), comparator → flag_logic (down at x = 49.0 to y = 82.64 and in from the left of `logic.gnd`) | 151.1 |
+| `flag_f` `Xfilt.flag_f → Xlogic.live_in` | met3 | 0.30 | through the 3 µm channel between the column and `flag_logic` at x = 52.9, into `live_in` at y = 95.385 | 51.1 |
+| `vdd33` (4 pins) | met3 | 0.50 | spanning tree: comparator → filter, filter → reference, comparator → flag_logic (over the comparator at y = 104.18 to x = 42.345, down to y = 97.185 and in from the left of `logic.vdd33`) | 148.4 |
+| `gnd` (4 pins) | met3's neighbour met4 | 0.50 | comparator → filter, filter → reference (outside the blocks at x = 2), comparator → flag_logic (down at x = 49.0 to y = 88.785 and in from the left of `logic.gnd`) | 151.1 |
 
 Every leg ends in a via ladder down to the pin's own metal (li1 → met1 → met2 → met3, one
 more hop for met4). The comparator's five pins share one column within 6 µm, and the routes

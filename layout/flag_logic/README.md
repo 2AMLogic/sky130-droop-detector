@@ -36,8 +36,8 @@ klt lvs --check layout/flag_logic/lvs.report.json --rerun
 ```
 
 Regeneration with KLayout Python 0.30.13 and 0.30.14 reproduces the GDS byte for byte.
-The geometry digest is `sha256:9609d08aee365d852df52f717878f34e00fd3b34e0401717d197280cf13782a3`
-and the stream's SHA-256 is `9eb36f017b6f5731129a664b77dd9d8a2adf86cd9f16cd4e4a262474e9d060c5`.
+The geometry digest is `sha256:445d48a2e3f5fa1d1bd1ee359afba6674bfd7d69ca2f0a9b041a4d29490b1b0f`
+and the stream's SHA-256 is `ff535ca2408e2166e8700d03ebef1cc21e223ffe67ebc831e4a5fa916215b92d`.
 The reports use klt `0.9.3.dev7177+g8ee58cfe8783` and SKY130A open_pdks `f6eeac7d`; the native report
 was run with that klt on standalone KLayout 0.30.12. The reports are bound to the committed netlist
 `design/flag_logic.spice` (`23af072f…`).
@@ -45,7 +45,7 @@ was run with that klt on standalone KLayout 0.30.12. The reports are bound to th
 ## Structure
 
 - Two device rows around a routing channel: p-channel row and MIM capacitors on top, n-channel row and the
-  resistors below. The 15 channel nets use met1 tracks and met2 stubs. Only the six schematic ports carry met1
+  resistors below the `gnd` rail. The 15 channel nets use met1 tracks and met2 stubs. Only the six schematic ports carry met1
   pin labels. The standalone port check runs `klt extract --top-cell-pins` and compares the SPICE header with
   the schematic.
 - One n-well with its own n-tap rail: `vdd33`, the body and source of all nine p-channel devices (XM5, XM7,
@@ -56,8 +56,11 @@ was run with that klt on standalone KLayout 0.30.12. The reports are bound to th
   `drc(full)` checks); the n-channel row has its `gnd` substrate tap 0.39 µm from active and a contacted
   p-tap column between the two 20 µm drivers XM20 and XM22.
 - All MOSFETs are single-finger `g5v0d10v5` devices (`hvi` marked) at the netlist W/L, unshared diffusion.
-- `XR1`–`XR4` are serpentine xhigh-poly 1.41 µm resistors (four runs each) with a 1.32 µm fold gap and two
-  0.19 × 2.00 µm licon slots per head. Standalone extraction measures 100, 103, 100 and 103 µm.
+- `XR1`–`XR4` are straight xhigh-poly 1.41 µm resistors (100, 103, 100 and 103 µm), stacked below the `gnd`
+  rail at 2.73 µm pitch with two 0.19 × 2.00 µm licon slots per head. They are deliberately not folded: on a
+  serpentine, KLayout counts the folds and Magic 8.3.683 drops one width of length per fold (95.77 and
+  98.77 µm on the four-run layout first proposed in PR #379), so no serpentine length satisfies both LVS
+  flows. The left heads are staggered by 0.6 µm so that each met2 riser has its own x.
 - `XC1`–`XC4` are `m=2` on the schematic (the symbol's `m` repeats `MF`), so each is two unit caps in
   parallel: `XC1`/`XC3` two 18.8 × 18.8 µm plates, `XC2`/`XC4` two 18 × 18 µm plates, eight units in a
   two-row, four-column array. Top plate leaves through met4/via3/met3/via2, bottom plate on met3; the
@@ -103,10 +106,14 @@ quit -noprompt
 TCL
 ```
 
+Magic device extraction with Netgen (`sky130A_setup.tcl`) matches `design/flag_logic.spice` uniquely with no
+property errors. To repeat it, load the GDS as above, then `select top cell`, `port makeall`, `extract all`,
+`ext2spice lvs`, `ext2spice -o extracted.spice`, and compare with `netgen -batch lvs`.
+
 ## Not done / caveats
 
-- No parasitic extraction or post-layout simulation. The bounding box is 113.13 × 88.74 µm (x 1.5 … 114.63,
-  y −27.44 … 61.3), down from 141.68 × 89.97 µm before the redraw; spec row 12 area deferral is untouched.
+- No parasitic extraction or post-layout simulation. The bounding box is 116.47 × 94.89 µm (x −1.84 … 114.63,
+  y −33.585 … 61.3), against 141.68 × 89.97 µm before the redraw; spec row 12 area deferral is untouched.
 - Resistor/cap values are verified by geometry only (L, W, area), not by extracted R/C.
 
 ## klayout-tools gaps filed

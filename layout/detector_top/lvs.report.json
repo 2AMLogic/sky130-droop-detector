@@ -258,7 +258,7 @@
     "engine": "klayout",
     "engine_version": "0.30.13",
     "netgen_binary": null,
-    "layout_sha256": "35b9a65449db7be05ca4f378379b99657c543277f1ed1a04c7a32d8960e25bed",
+    "layout_sha256": "f07a4a9f2c20cdf463cf517aaffc45d9b653990d15d8f079ce502b25c5ef84ce",
     "reference_sha256": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
     "extracted_netlist": null
   },
@@ -274,7 +274,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:35b9a65449db7be05ca4f378379b99657c543277f1ed1a04c7a32d8960e25bed",
+      "content_hash": "sha256:f07a4a9f2c20cdf463cf517aaffc45d9b653990d15d8f079ce502b25c5ef84ce",
       "role": "layout"
     },
     "klayout_version_mismatch": false
@@ -629,7 +629,7 @@
   "net_correspondence": [
     {
       "layout": "clr",
-      "layout_id": 18,
+      "layout_id": 20,
       "reference": "CLR",
       "reference_id": 3,
       "pin": true
@@ -706,70 +706,70 @@
     },
     {
       "layout": "live",
-      "layout_id": 28,
+      "layout_id": 18,
       "reference": "LIVE",
       "reference_id": 6,
       "pin": true
     },
     {
-      "layout": "\\$42",
-      "layout_id": 25,
+      "layout": "\\$44",
+      "layout_id": 27,
       "reference": "LOGIC_DRV_L",
       "reference_id": 35,
       "pin": false
     },
     {
-      "layout": "\\$43",
-      "layout_id": 26,
+      "layout": "\\$45",
+      "layout_id": 28,
       "reference": "LOGIC_DRV_S",
       "reference_id": 36,
       "pin": false
     },
     {
-      "layout": "\\$37",
-      "layout_id": 20,
+      "layout": "\\$39",
+      "layout_id": 22,
       "reference": "LOGIC_N_Q",
       "reference_id": 32,
       "pin": false
     },
     {
-      "layout": "\\$40",
-      "layout_id": 23,
+      "layout": "\\$42",
+      "layout_id": 25,
       "reference": "LOGIC_N_QB",
       "reference_id": 33,
       "pin": false
     },
     {
-      "layout": "\\$38",
-      "layout_id": 21,
+      "layout": "\\$40",
+      "layout_id": 23,
       "reference": "LOGIC_Q",
       "reference_id": 30,
       "pin": false
     },
     {
-      "layout": "\\$39",
-      "layout_id": 22,
+      "layout": "\\$41",
+      "layout_id": 24,
       "reference": "LOGIC_QB",
       "reference_id": 31,
       "pin": false
     },
     {
-      "layout": "\\$41",
-      "layout_id": 24,
+      "layout": "\\$43",
+      "layout_id": 26,
       "reference": "LOGIC_QN",
       "reference_id": 34,
       "pin": false
     },
     {
-      "layout": "\\$36",
-      "layout_id": 19,
+      "layout": "\\$38",
+      "layout_id": 21,
       "reference": "LOGIC_RB",
       "reference_id": 29,
       "pin": false
     },
     {
-      "layout": "\\$34",
-      "layout_id": 17,
+      "layout": "\\$36",
+      "layout_id": 19,
       "reference": "LOGIC_SB",
       "reference_id": 28,
       "pin": false
@@ -853,7 +853,7 @@
     },
     {
       "layout": "sticky",
-      "layout_id": 29,
+      "layout_id": 17,
       "reference": "STICKY",
       "reference_id": 7,
       "pin": true
@@ -867,7 +867,7 @@
     },
     {
       "layout": "vmon",
-      "layout_id": 27,
+      "layout_id": 29,
       "reference": "VMON",
       "reference_id": 0,
       "pin": true

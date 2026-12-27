@@ -20,7 +20,7 @@ per-block evidence and the top-level assembly that cites it.
 | `glitch_filter` | [`glitch_filter/`](glitch_filter/) | Curated DRC `clean`, strict LVS `match`. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). |
 | `flag_logic` | [`flag_logic/`](flag_logic/) | Curated DRC `clean`, LVS `match`; redrawn for the compensated flag output dividers (#368), one `vdd33` well. |
 | `threshold_ref` | [`threshold_ref/`](threshold_ref/) | Curated DRC `clean`, strict LVS `match` (#212). |
-| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 166.54 × 156.54 µm. |
+| `detector_top` | [`detector_top/`](detector_top/), stream at [`detector_top.gds`](detector_top.gds) | Assembled (#214): curated DRC `clean`, LVS `match` against `design/detector_top.spice`, eight schematic ports; owns manifest item 2. Native `sky130A_mr.drc` reports zero markers (`coverage_unknown`). Bounding box 169.88 × 156.54 µm. |
 
 ## Shape of a block directory
 
@@ -112,13 +112,13 @@ layout/detector_top/build.sh
   (`.github/klt-version`, `0.8.0`) is separate: it grades the item-2
   attestation of this stream, it did not produce it.
 - **SHA-256** of `layout/detector_top.gds`:
-  `35b9a65449db7be05ca4f378379b99657c543277f1ed1a04c7a32d8960e25bed`
+  `f07a4a9f2c20cdf463cf517aaffc45d9b653990d15d8f079ce502b25c5ef84ce`
   (the hash `manifests/sky130-droop-detector.json` pins for items 2, 3, 4 and 11).
 - **Geometry digest** (`klt stats --geometry-digest`, committed in
   `detector_top/stats.report.json`):
-  `sha256:d7e145c6aa92e1db3452fb6eebe743e12d57385d4ffbdeb06417907f3a692e3f`.
-- **Bounding box** measured on the layout spans x 1.35 … 167.89 µm and y 0 … 156.54 µm, giving
-  166.54 × 156.54 µm = 26,070.17 µm²; the spec row 12 figure recorded in
+  `sha256:5f02bfcd4dd91917b4fa841546693f534a5db2a91ff613b50a49ca6b37a841ab`.
+- **Bounding box** measured on the layout spans x 1.35 … 171.23 µm and y 0 … 156.54 µm, giving
+  169.88 × 156.54 µm = 26,593.02 µm²; the spec row 12 figure recorded in
   [`DR-003`](../spec/decision-records/DR-003-detector-area.md).
 - The original router reported `routed: true` when a via ladder's intermediate
   pad merged with another net inside its own block. The pinned producer rejects

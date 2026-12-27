@@ -101,8 +101,8 @@ nominal, ±2% regulation window, 0–50 mA, per that repo's ratified spec at
 | Signoff | DRC + LVS clean | DRC + LVS clean, post-layout re-verified | — |
 
 Row 12 has no area budget. The bounding box of all non-text layout geometry,
-including routes and process markers, measures 166.54 × 156.54 µm
-(26,070.17 µm²). This is a lower bound for placement. Integrators must
+including routes and process markers, measures 169.88 × 156.54 µm
+(26,593.02 µm²). This is a lower bound for placement. Integrators must
 allow for spacing to adjacent geometry, guard rings and keepouts.
 [DR-003 boundary and clearance](spec/decision-records/DR-003-detector-area.md)
 
@@ -242,10 +242,10 @@ It evaluated 100 rules and found no violations. The gaps are in the report's
 `coverage` block, and the signoff record repeats these three lists verbatim
 under item 3's `citation.coverage`.
 
-- `layers_in_stream_without_rules` (7): `67/5`, `67/23`, `68/5`, `69/5`,
-  `70/5`, `71/5`, `83/20`. The first six carry only labels in this stream
-  (`li1.label`, `li1.net` and `met1.label` to `met4.label` in the PDK's
-  `sky130A.lyp`). `83/20` carries 41 boxes and is the curated deck's own
+- `layers_in_stream_without_rules` (6): `67/5`, `68/5`, `69/5`,
+  `70/5`, `71/5`, `83/20`. The first five carry only labels in this stream
+  (`li1.label` and `met1.label` to `met4.label` in the PDK's
+  `sky130A.lyp`). `83/20` carries 42 boxes and is the curated deck's own
   extraction-only dummy-device marker, which no DRC rule reads.
 - `rules_skipped` (53): `areaid_re.ongrid.1`, `capm2.enclosing.via4.1`,
   `capm2.separation.via4.1`, `capm2.space.1`, `capm2.width.1`,
@@ -317,7 +317,8 @@ The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
 LVS comparison, so the separate power-pin check reports
 `power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
 For item 11, the ERC report finds one island each for `vdd33` and `gnd` and
-zero findings on the well and substrate ties of its single `vdd33` well.
+zero findings on the well and substrate ties (the `vdd33` n-well assertion
+covers the assembly's seven disjoint n-well regions).
 Both reports identify the same assembled GDS, regenerated for the redrawn flag logic.
 
 Item 9 grades `unmet`. Its [inventory](sim/inventory.json) still declares

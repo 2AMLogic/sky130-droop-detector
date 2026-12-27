@@ -971,7 +971,7 @@
     "klayout_version": "0.30.13",
     "pdk": {
       "name": "sky130A",
-      "source": "search root: ~/.ciel",
+      "source": "PDK_ROOT environment variable",
       "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
       "install": {
         "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
@@ -987,7 +987,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:9eb36f017b6f5731129a664b77dd9d8a2adf86cd9f16cd4e4a262474e9d060c5",
+      "content_hash": "sha256:ff535ca2408e2166e8700d03ebef1cc21e223ffe67ebc831e4a5fa916215b92d",
       "role": "layout"
     },
     "klayout_version_mismatch": false

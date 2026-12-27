@@ -260,7 +260,7 @@
     "engine": "klayout",
     "engine_version": "0.30.13",
     "netgen_binary": null,
-    "layout_sha256": "9eb36f017b6f5731129a664b77dd9d8a2adf86cd9f16cd4e4a262474e9d060c5",
+    "layout_sha256": "ff535ca2408e2166e8700d03ebef1cc21e223ffe67ebc831e4a5fa916215b92d",
     "reference_sha256": "23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7",
     "extracted_netlist": null
   },
@@ -276,7 +276,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:9eb36f017b6f5731129a664b77dd9d8a2adf86cd9f16cd4e4a262474e9d060c5",
+      "content_hash": "sha256:ff535ca2408e2166e8700d03ebef1cc21e223ffe67ebc831e4a5fa916215b92d",
       "role": "layout"
     },
     "klayout_version_mismatch": false
@@ -480,21 +480,21 @@
   "net_correspondence": [
     {
       "layout": "clr",
-      "layout_id": 2,
+      "layout_id": 4,
       "reference": "CLR",
       "reference_id": 1,
       "pin": true
     },
     {
-      "layout": "\\$11",
-      "layout_id": 9,
+      "layout": "\\$13",
+      "layout_id": 11,
       "reference": "DRV_L",
       "reference_id": 13,
       "pin": false
     },
     {
-      "layout": "\\$12",
-      "layout_id": 10,
+      "layout": "\\$14",
+      "layout_id": 12,
       "reference": "DRV_S",
       "reference_id": 14,
       "pin": false
@@ -508,70 +508,70 @@
     },
     {
       "layout": "live",
-      "layout_id": 11,
+      "layout_id": 1,
       "reference": "LIVE",
       "reference_id": 4,
       "pin": true
     },
     {
       "layout": "live_in",
-      "layout_id": 0,
+      "layout_id": 2,
       "reference": "LIVE_IN",
       "reference_id": 0,
       "pin": true
     },
     {
-      "layout": "\\$6",
-      "layout_id": 4,
+      "layout": "\\$8",
+      "layout_id": 6,
       "reference": "N_Q",
       "reference_id": 10,
       "pin": false
     },
     {
-      "layout": "\\$9",
-      "layout_id": 7,
+      "layout": "\\$11",
+      "layout_id": 9,
       "reference": "N_QB",
       "reference_id": 11,
       "pin": false
     },
     {
-      "layout": "\\$7",
-      "layout_id": 5,
+      "layout": "\\$9",
+      "layout_id": 7,
       "reference": "Q",
       "reference_id": 8,
       "pin": false
     },
     {
-      "layout": "\\$8",
-      "layout_id": 6,
+      "layout": "\\$10",
+      "layout_id": 8,
       "reference": "QB",
       "reference_id": 9,
       "pin": false
     },
     {
-      "layout": "\\$10",
-      "layout_id": 8,
+      "layout": "\\$12",
+      "layout_id": 10,
       "reference": "QN",
       "reference_id": 12,
       "pin": false
     },
     {
-      "layout": "\\$5",
-      "layout_id": 3,
+      "layout": "\\$7",
+      "layout_id": 5,
       "reference": "RB",
       "reference_id": 7,
       "pin": false
     },
     {
-      "layout": "\\$3",
-      "layout_id": 1,
+      "layout": "\\$5",
+      "layout_id": 3,
       "reference": "SB",
       "reference_id": 6,
       "pin": false
     },
     {
       "layout": "sticky",
-      "layout_id": 12,
+      "layout_id": 0,
       "reference": "STICKY",
       "reference_id": 5,
       "pin": true

@@ -7,8 +7,8 @@ met2 stubs from every pin to its track):
     top row     p-channel 5 V devices (one vdd33 n-well) and the eight MIM
                 cap units, n-well taps/rail on top
     channel     one horizontal met1 track per net (only block ports labelled)
-    bottom row  n-channel 5 V devices and the four xhigh-poly resistors,
-                p-tap/gnd rail below
+    bottom row  n-channel 5 V devices, p-tap/gnd rail below
+    resistors   the four xhigh-poly resistors, straight, under the gnd rail
 
 Sizing comes from design/flag_logic.spice; the device table below mirrors it
 (tests/test_flag_logic_layout.py cross-checks the two).  Every schematic
@@ -66,7 +66,10 @@ TRACK_PITCH = 600
 TRACK_W = 340
 DEV_PITCH = 3000
 RES_W = 1410
-RES_RUNS = 4
+RES_PITCH = RES_W + 1320              # 0.92 µm between the URPM surrounds
+RES_STAGGER = 600
+RES_X0 = 160                          # left end of the first resistor
+RES_DROP = 3000                       # first resistor below the gnd rail centre
 M2W = 280
 TAP_DEPTHS_P = (12000, 24000, 36000)   # n-taps beside the 48 um drivers
 TAP_DEPTH_N = (10000,)                # p-taps beside the 20 um drivers
@@ -171,52 +174,31 @@ class Gen:
         self.box("li1", tx - 205, lo, tx + 205, hi)
 
     # ----------------------------------------------------------- resistor
-    def resistor(self, l_um, x0, y_top, net_a, net_b):
-        """Serpentine xhigh poly resistor, even run count, both heads on the
-        +y (channel) side; y_top = y of the head tops."""
-        n = RES_RUNS
-        gap = 1320  # 0.92 µm between the 0.20 µm URPM surrounds
+    def resistor(self, l_um, x0, y0, net_left, net_right):
+        """Straight horizontal xhigh poly resistor with a contact head on each
+        end; (x0, y0) is the lower-left corner of the left head.  It is not
+        folded: Magic's extractor drops one width of length per fold while
+        KLayout counts it, so a serpentine cannot satisfy both LVS flows."""
         w = RES_W
         L = int(round(l_um * 1000))
-        h = (L - (n - 1) * gap) // n
-        assert n * h + (n - 1) * gap == L, "serpentine length not on grid"
         hh = 2080  # 2 µm licon slots plus 80 nm outer poly enclosure
-        y1 = y_top - hh            # body top / head bottom
-        y0 = y1 - h                # body bottom
-        pitch = w + gap
-        body = db.Region()
-        for i in range(n):
-            xi = x0 + i * pitch
-            body.insert(db.Box(xi, y0, xi + w, y1))
-            if i < n - 1:
-                xn = x0 + (i + 1) * pitch
-                if i % 2 == 0:     # bottom link
-                    body.insert(db.Box(xi, y0, xn + w, y0 + w))
-                else:              # top link
-                    body.insert(db.Box(xi, y1 - w, xn + w, y1))
-        body.merge()
-        tgt = self.top.shapes(self.li["poly"])
-        tgt.insert(body)
-        self.top.shapes(self.li["polyres"]).insert(body)
-        heads = (x0, x0 + (n - 1) * pitch)
-        all_poly = body.dup()
-        for xi in heads:
-            head = db.Box(xi, y1, xi + w, y_top)
-            tgt.insert(head)
-            all_poly.insert(head)
-        all_poly.merge()
-        for layer, enclosure in (("urpm", 200), ("psdm", 125), ("npc", 95)):
-            self.top.shapes(self.li[layer]).insert(all_poly.sized(enclosure))
-        for xi, net in zip(heads, (net_a, net_b)):
-            cx, cy = xi + w // 2, y1 + 1000
+        x1, x2 = x0 + hh, x0 + hh + L        # body ends
+        x3 = x2 + hh
+        cy = y0 + w // 2
+        self.box("poly", x0, y0, x3, y0 + w)
+        self.box("polyres", x1, y0, x2, y0 + w)
+        for layer, enc in (("urpm", 200), ("psdm", 125), ("npc", 95)):
+            self.box(layer, x0 - enc, y0 - enc, x3 + enc, y0 + w + enc)
+        for xa, li_x0, li_x1, net in ((x0 + 80, x0, x1 + 80, net_left),
+                                      (x2, x2 - 80, x3, net_right)):
+            cx = (li_x0 + li_x1) // 2
             # Two 0.19 × 2.00 µm precision-resistor slots at 0.52 µm spacing.
-            for dx in (-355, 355):
-                self.box("licon", cx + dx - 95, y1, cx + dx + 95, y1 + 2000)
-            self.box("li1", xi, y1 - 80, xi + w, y_top)
+            for dy in (-355, 355):
+                self.box("licon", xa, cy + dy - 95, xa + 2000, cy + dy + 95)
+            self.box("li1", li_x0, y0, li_x1, y0 + w)
             self.box("mcon", cx - 85, cy - 85, cx + 85, cy + 85)
             self.box("met1", cx - 200, cy - 200, cx + 200, cy + 200)
             self.pins.append(dict(net=net, x=cx, y=cy, kind="m1"))
-        return (x0, y0, x0 + (n - 1) * pitch + w, y_top)
 
     # ----------------------------------------------------------- MIM cap
     def mimcap(self, side_um, x0, y0, net_top, net_bot):
@@ -273,14 +255,6 @@ def build(out, top_x_shift=0):
     g.tap_column(dev_x["XM20"] + (1340 + DEV_PITCH) // 2,
                  [nf_base + d for d in TAP_DEPTH_N], rail_gnd, "n")
     g.box("hvi", nf_x0 - 700, nf_base - 1600, nf_x1 + 700, nf_base + nf_wn + 1000)
-    # resistors to the right of the NFETs
-    rx = nf_x1 + 3000
-    y_top_res = -400
-    res_w = (RES_RUNS - 1) * (RES_W + 1320) + RES_W
-    for name, (l, na, nb) in RES.items():
-        g.resistor(l, rx, y_top_res, na, nb)
-        rx += res_w + 1500
-
     # ---- top row
     y_ch_top = ch_h
     wn = int(max(v[0] for v in PFETS.values()) * 1000)
@@ -312,6 +286,12 @@ def build(out, top_x_shift=0):
         for k in range(CAP_UNITS):
             g.mimcap(side, cx, cap_y0 + k * cap_pitch_y, top, bot)
         cx += cap_pitch_x
+
+    # ---- resistors: stacked below the gnd rail.  The left heads are
+    # staggered west of the gnd rail stub so every met2 riser has its own x.
+    for i, (l, na, nb) in enumerate(RES.values()):
+        g.resistor(l, RES_X0 - i * RES_STAGGER,
+                   rail_gnd - RES_DROP - i * RES_PITCH, na, nb)
 
     # ---- rail stubs: pseudo pins on rails
     def rail_pin(net, x, y):

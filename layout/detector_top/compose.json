@@ -95,7 +95,7 @@
       "layer_role": "metal4",
       "width_um": 0.3,
       "pins": [{ "block": "filt", "port": "flag_f" }, { "block": "logic", "port": "live_in" }],
-      "waypoints_um": [[52.9, 56.735], [52.9, 89.24]]
+      "waypoints_um": [[52.9, 56.735], [52.9, 95.385]]
     },
     {
       "net": "vdd33",
@@ -121,7 +121,7 @@
         {
           "from_pin": { "block": "cmp", "port": "vdd33" },
           "to_pin": { "block": "logic", "port": "vdd33" },
-          "waypoints_um": [[42.345, 104.18], [42.345, 91.04]]
+          "waypoints_um": [[42.345, 104.18], [42.345, 97.185]]
         }
       ]
     },
@@ -149,7 +149,7 @@
         {
           "from_pin": { "block": "cmp", "port": "gnd" },
           "to_pin": { "block": "logic", "port": "gnd" },
-          "waypoints_um": [[49.0, 98.02], [49.0, 82.64]]
+          "waypoints_um": [[49.0, 98.02], [49.0, 88.785]]
         }
       ]
     }

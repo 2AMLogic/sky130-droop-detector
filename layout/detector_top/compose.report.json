@@ -12,7 +12,7 @@
   "bbox_um": {
     "x0": 4.0,
     "y0": 0.0,
-    "x1": 167.89,
+    "x1": 171.23,
     "y1": 156.54000000000002
   },
   "ports": [
@@ -65,8 +65,8 @@
         "layer": 68,
         "datatype": 20
       },
-      "x_um": 60.98,
-      "y_um": 89.84,
+      "x_um": 64.32000000000001,
+      "y_um": 95.985,
       "width_um": null,
       "direction_deg": null,
       "block": "logic",
@@ -79,8 +79,8 @@
         "layer": 68,
         "datatype": 20
       },
-      "x_um": 86.35499999999999,
-      "y_um": 83.24000000000001,
+      "x_um": 57.89,
+      "y_um": 89.385,
       "width_um": null,
       "direction_deg": null,
       "block": "logic",
@@ -93,8 +93,8 @@
         "layer": 68,
         "datatype": 20
       },
-      "x_um": 108.555,
-      "y_um": 83.84,
+      "x_um": 56.690000000000005,
+      "y_um": 89.985,
       "width_um": null,
       "direction_deg": null,
       "block": "logic",
@@ -424,16 +424,16 @@
       "generator": null,
       "cell_name": "flag_logic",
       "source_path": "../flag_logic/flag_logic.gds",
-      "source_digest": "sha256:9609d08aee365d852df52f717878f34e00fd3b34e0401717d197280cf13782a3",
+      "source_digest": "sha256:445d48a2e3f5fa1d1bd1ee359afba6674bfd7d69ca2f0a9b041a4d29490b1b0f",
       "offset_um": {
-        "x": 53.26,
-        "y": 82.04
+        "x": 56.6,
+        "y": 88.185
       },
       "bbox_um": {
         "x0": 54.76,
-        "y0": 54.60000000000001,
-        "x1": 167.89,
-        "y1": 143.34
+        "y0": 54.6,
+        "x1": 171.23,
+        "y1": 149.485
       },
       "orientation": "none",
       "placed_cell_name": "flag_logic",
@@ -451,14 +451,14 @@
           },
           "landing": null,
           "label_composed_um": {
-            "x": 60.98,
-            "y": 89.84
+            "x": 64.32000000000001,
+            "y": 95.985
           }
         },
         {
           "name": "live",
           "label_um": {
-            "x": 33.095,
+            "x": 1.29,
             "y": 1.2
           },
           "layer": {
@@ -467,14 +467,14 @@
           },
           "landing": null,
           "label_composed_um": {
-            "x": 86.35499999999999,
-            "y": 83.24000000000001
+            "x": 57.89,
+            "y": 89.385
           }
         },
         {
           "name": "sticky",
           "label_um": {
-            "x": 55.295,
+            "x": 0.09,
             "y": 1.8
           },
           "layer": {
@@ -483,8 +483,8 @@
           },
           "landing": null,
           "label_composed_um": {
-            "x": 108.555,
-            "y": 83.84
+            "x": 56.690000000000005,
+            "y": 89.985
           }
         }
       ]
@@ -576,7 +576,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 44.87000000000001,
+      "route_length_um": 54.35500000000001,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -592,7 +592,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 44.87000000000001,
+          "route_length_um": 54.35500000000001,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -620,7 +620,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 148.44,
+      "route_length_um": 145.63500000000002,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -670,7 +670,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 41.419999999999995,
+          "route_length_um": 38.615,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -698,7 +698,7 @@
         }
       ],
       "routed": true,
-      "route_length_um": 151.06500000000005,
+      "route_length_um": 148.26000000000005,
       "status": "routed",
       "landed_on_block": true,
       "legs": [
@@ -748,7 +748,7 @@
             }
           ],
           "routed": true,
-          "route_length_um": 42.56,
+          "route_length_um": 39.75500000000001,
           "reason": null,
           "channel_track": 0,
           "landed_on_block": true
@@ -808,7 +808,7 @@
     "klayout_version": "0.30.13",
     "pdk": {
       "name": "sky130A",
-      "source": "search root: ~/.ciel",
+      "source": "PDK_ROOT environment variable",
       "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
       "install": {
         "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",

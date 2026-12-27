@@ -12,6 +12,7 @@ Exit 0 = pass.
 import json
 import pathlib
 import re
+import struct
 import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -69,8 +70,19 @@ for name, (w, d, g, s) in table.items():
 for name, card in cards.items():
     if name.startswith("XM") and name not in table:
         fails.append(f"{name} missing from generator table")
+# Compare the passive instance-name sets in both directions first, so a
+# generator entry that disappears cannot pass by never being visited.
+for prefix in ("XR", "XC"):
+    drawn = set(re.findall(rf'"({prefix}\d+)":', src))
+    wanted = {name for name in cards if name.startswith(prefix)}
+    for name in sorted(wanted - drawn):
+        fails.append(f"{name} missing from generator table")
+    for name in sorted(drawn - wanted):
+        fails.append(f"{name}: not in netlist")
 for m in re.finditer(r'"(XR\d)": \(([0-9.]+), "(\w+)", "(\w+)"\)', src):
     name, l, a, b = m.groups()
+    if name not in cards:
+        continue
     if param(cards[name], "L") != float(l):
         fails.append(f"{name}: L mismatch")
     if nodes(cards[name])[:2] != (a, b):
@@ -78,6 +90,8 @@ for m in re.finditer(r'"(XR\d)": \(([0-9.]+), "(\w+)", "(\w+)"\)', src):
 units = int(re.search(r"^CAP_UNITS = (\d+)", src, re.M).group(1))
 for m in re.finditer(r'"(XC\d)": \(([0-9.]+), "(\w+)", "(\w+)"\)', src):
     name, side, top, bot = m.groups()
+    if name not in cards:
+        continue
     c = cards[name]
     if param(c, "W") != float(side) or param(c, "L") != float(side):
         fails.append(f"{name}: W/L mismatch")
@@ -85,6 +99,42 @@ for m in re.finditer(r'"(XC\d)": \(([0-9.]+), "(\w+)", "(\w+)"\)', src):
         fails.append(f"{name}: generator nets {(top, bot)} vs netlist {nodes(c)[:2]}")
     if param(c, "m") != units or param(c, "MF") != units:
         fails.append(f"{name}: generator draws {units} unit cap(s) vs netlist m")
+
+
+def polyres_shapes(path):
+    """Point lists (dbu = 1 nm) of every polyres (66/13) boundary in the GDS."""
+    data, pos, layer, dtype, shapes = path.read_bytes(), 0, None, None, []
+    while pos + 4 <= len(data):
+        size, rec = struct.unpack(">HH", data[pos:pos + 4])
+        if size < 4:
+            break
+        body = data[pos + 4:pos + size]
+        if rec == 0x0D02:      # LAYER
+            layer = struct.unpack(">h", body)[0]
+        elif rec == 0x0E02:    # DATATYPE
+            dtype = struct.unpack(">h", body)[0]
+        elif rec == 0x1003 and (layer, dtype) == (66, 13):    # XY
+            xy = struct.unpack(f">{len(body) // 4}i", body)
+            shapes.append(list(zip(xy[::2], xy[1::2])))
+        elif rec == 0x1100:    # ENDEL
+            layer = dtype = None
+        pos += size
+    return shapes
+
+
+# Each resistor body must be one straight rectangle of the netlist length: a
+# folded body extracts short by one width per fold in Magic (PR #379).
+bodies = []
+for pts in polyres_shapes(lay / "flag_logic.gds"):
+    xs, ys = {x for x, _ in pts}, {y for _, y in pts}
+    if len(pts) != 5 or len(xs) != 2 or len(ys) != 2:
+        fails.append("resistor body is not a straight rectangle")
+        continue
+    bodies.append(max(max(xs) - min(xs), max(ys) - min(ys)))
+lengths = sorted(round(param(c, "L") * 1000) for n, c in cards.items() if n.startswith("XR"))
+if sorted(bodies) != lengths:
+    fails.append(f"GDS resistor body lengths {sorted(bodies)} nm vs netlist {lengths} nm")
+
 if len(cards) != 26:
     fails.append(f"netlist has {len(cards)} devices, expected 26")
 
