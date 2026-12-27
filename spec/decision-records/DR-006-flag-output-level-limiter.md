@@ -125,9 +125,17 @@ loop. [Review and reproduction fixture](https://github.com/2AMLogic/sky130-droop
   returned `batch_launch_credentials` before any worker started. The canonical
   retry with KLT 0.10.12 and the runner's 600 s capacity wait was refused at
   submission preflight because the provisioner was unavailable (zero jobs).
-  Issue [#373](https://github.com/2AMLogic/sky130-droop-detector/issues/373) tracks
-  completion on a provisioned submit host.
-  [Point-by-point local results](../../sim/tb_flag_logic/records/2026-12-26-divider/pvt.txt) · [Failed Batch retry record](../../sim/tb_flag_logic/records/2026-12-26-divider/batch-retry.md)
+  Issue [#373](https://github.com/2AMLogic/sky130-droop-detector/issues/373) was
+  opened for the canonical submission on a provisioned submit host. On
+  2026-12-27 that screen ran there as seven Spot jobs on `main` `b46e98a`,
+  each worker verifying the pinned model library and the submitted netlist:
+  all 45 points graded within bounds, with the static high spanning
+  1.5065–1.8420 V, the worst static low at 3.91 µV and the highest switching
+  peak at 1.8631 V, every point row equal to the local result; the bypass
+  control reached 3.3201 V (detected) and the nominal dynamic maxima agreed
+  with the standalone sequence. A first submission that lost `dyn_3p63` to
+  `batch_no_capacity` is kept as an explicitly incomplete 30-point record.
+  [Point-by-point local results](../../sim/tb_flag_logic/records/2026-12-26-divider/pvt.txt) · [Failed Batch retry record](../../sim/tb_flag_logic/records/2026-12-26-divider/batch-retry.md) · [Canonical fleet record](../../sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen.txt) · [Retained receipts and worker reports](../../sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-fleet/README.md) · [Incomplete first submission](../../sim/tb_flag_logic/records/2026-12-27-tb_flag_logic-pvt-screen-partial.txt)
 - **Device mismatch.** The final circuit was simulated in the pinned
   `tt_mm` section at 27 °C with independent per-instance mismatch and
   100 seeded samples at each supply endpoint. All 200 draws stayed within

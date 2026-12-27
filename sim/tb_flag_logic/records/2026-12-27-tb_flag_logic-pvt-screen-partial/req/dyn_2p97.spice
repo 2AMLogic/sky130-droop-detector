@@ -1,0 +1,8 @@
+* pvt screen: flag dyn, supply 2.97 V (circuit body for klt sim)
+.include "flag_logic.spice"
+Vdd vdd33 0 2.97
+Vli live_in 0 pwl(0 0 50.0000n 0 50.2000n 2.97 80.0000n 2.97 80.2000n 0 150.0000n 0 150.2000n 2.97 300.0000n 2.97 300.2000n 0 380.0000n 0 380.2000n 2.97 385.0000n 2.97 385.2000n 0)
+Vclr clr 0 pwl(0 0 0.0000n 0 0.2000n 2.97 20.0000n 2.97 20.2000n 0 110.0000n 0 110.2000n 2.97 130.0000n 2.97 130.2000n 0 170.0000n 0 170.2000n 2.97 200.0000n 2.97 200.2000n 0 330.0000n 0 330.2000n 2.97 350.0000n 2.97 350.2000n 0)
+Xdut live_in clr vdd33 0 live sticky flag_logic
+Cl1 live 0 100f
+Cl2 sticky 0 100f

@@ -16,9 +16,11 @@ both upper divider arms shorted and is reported separately in the text.
 The canonical Batch invocation is `sim/tb_flag_logic/run_screen.sh`.
 The original submission returned `batch_launch_credentials` before launch.
 A subsequent canonical retry also refused launch at preflight because the
-fleet provisioner was unavailable. See [batch-retry.md](batch-retry.md) and
-[#373](https://github.com/2AMLogic/sky130-droop-detector/issues/373) for the
-remaining receipt.
+fleet provisioner was unavailable ([batch-retry.md](batch-retry.md)). The
+canonical receipt was then obtained on a provisioned submit host on
+2026-12-27 ([#373](https://github.com/2AMLogic/sky130-droop-detector/issues/373)):
+[fleet record](../2026-12-27-tb_flag_logic-pvt-screen.txt), whose 45 point
+rows equal this local result to the printed digits.
 The local results came from seven explicit KLT 0.10.12 invocations using
 the same generated decks and measurement cards. Each report identifies
 the simulator binary, model library, circuit and deck. All 91 simulations
