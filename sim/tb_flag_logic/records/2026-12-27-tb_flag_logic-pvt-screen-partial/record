@@ -1,0 +1,78 @@
+label: SIMULATED (not measured); BLOCK-LEVEL SCREEN, not spec row 10 evidence for the detector and not part of the full-grid evidence (#34); testbench sim/tb_flag_logic/run_screen.sh
+corner box: process tt/ss/ff/sf/fs x temperature -40/27/125 C x detector supply 2.97/3.3/3.63 V = 45 points
+stimulus: design/flag_logic.spice alone; IDEAL SOURCES, no rail model; live_in / clr 0 -> supply, 0.2 ns edges; 100 fF on live and sticky (ASSUMPTION, spec row 10)
+static conditions (tran, 1 ns max step, each value the mean of the last 200 ns of a state about 2 us long): set = live_in high, clr low (live and sticky high: VOH); hold = live_in low, clr low (sticky held high; live VOL); clear = live_in low, clr high (VOL); idle = live_in low, clr low after clear (VOL). Both divider taps must settle across consecutive windows in every state. Idd is the whole block's current from vdd33, outputs loaded capacitively only.
+maximum output: transient maximum over the static run and over a separate 450 ns run of the tb_flag_logic part A sequence (0.02 ns step); reported separately from static VOH
+ngspice: ngspice-47 (batch worker report; engine_version); worker binary sha256 b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e; worker cpu: Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz, Intel(R) Xeon(R) Platinum 8488C
+klt: klt 0.10.14.dev18+g5014065f81ae (submitting client); batch runner klt: 0.10.0; runner compatibility: match
+worker pool: 8 ngspice processes per job, 1 thread(s) per process (runner thread pin, ngspice_init sha256 sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc)
+batch capacity: spot (batch.capacity in every request); observed on the workers: capacity spot, lifecycle spot, spot True; instance types c7i.4xlarge, m6i.4xlarge
+pdk_sources_local: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+worker_pdk_stamp_sha256: 4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67
+models_lib_sha256 (verified workers): 48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84
+netlist_sha256 (submitted copy): 23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7  design/flag_logic.spice
+generator_sha256: 31a38b544eb633e31111a8c7e0e309f8141c9fb29e062dbf016877a1aad40404  sim/lib/pvt_screen.py
+control_netlist_sha256 (submitted bypass copy): 3f31ea904895add6d5ac1728060f5494ba32f775a3115f5679fffb12982d79c2
+batch job ids:
+  dyn_2p97: klt-sim-0f44ab77e548
+  dyn_3p30: klt-sim-317fdb57fa6d
+  static_2p97: klt-sim-fe28d79d1b43
+  static_3p30: klt-sim-f223bd7f1953
+  static_3p63: klt-sim-ffa1ae89fcce
+  control: klt-sim-48b46e8ff1c5
+results (30 of 45 points):
+  tt  -40 C 2.97 V: VOH live 1.5069 sticky 1.5069; VOL live 3.11e-06 sticky 3.12e-06; max live 1.5253 sticky 1.5216 V; Idd set/hold/clear/idle 19.819/9.9098/0.00040064/4.2718e-05 uA; within bounds
+  tt  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.48e-06 sticky 3.53e-06; max live 1.6923 sticky 1.6913 V; Idd set/hold/clear/idle 22.026/11.013/0.00091858/4.8791e-05 uA; within bounds
+  tt  -40 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  tt   27 C 2.97 V: VOH live 1.5067 sticky 1.5067; VOL live 3.12e-06 sticky 3.13e-06; max live 1.5237 sticky 1.5168 V; Idd set/hold/clear/idle 19.817/9.9087/0.00041553/7.4238e-05 uA; within bounds
+  tt   27 C 3.30 V: VOH live 1.6743 sticky 1.6743; VOL live 3.47e-06 sticky 3.49e-06; max live 1.6931 sticky 1.6900 V; Idd set/hold/clear/idle 22.023/11.012/0.00043169/6.9478e-05 uA; within bounds
+  tt   27 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  tt  125 C 2.97 V: VOH live 1.5065 sticky 1.5065; VOL live 3.12e-06 sticky 3.14e-06; max live 1.5232 sticky 1.5175 V; Idd set/hold/clear/idle 19.823/9.9128/0.0021711/0.0026442 uA; within bounds
+  tt  125 C 3.30 V: VOH live 1.6741 sticky 1.6741; VOL live 3.49e-06 sticky 3.50e-06; max live 1.6922 sticky 1.6876 V; Idd set/hold/clear/idle 22.03/11.017/0.0024753/0.0028991 uA; within bounds
+  tt  125 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  ss  -40 C 2.97 V: VOH live 1.5068 sticky 1.5068; VOL live 3.12e-06 sticky 3.18e-06; max live 1.5245 sticky 1.5230 V; Idd set/hold/clear/idle 19.819/9.9097/0.00078448/6.3198e-05 uA; within bounds
+  ss  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.47e-06 sticky 3.49e-06; max live 1.6938 sticky 1.6915 V; Idd set/hold/clear/idle 22.025/11.013/0.00046555/4.46e-05 uA; within bounds
+  ss  -40 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  ss   27 C 2.97 V: VOH live 1.5067 sticky 1.5067; VOL live 3.15e-06 sticky 3.17e-06; max live 1.5234 sticky 1.5246 V; Idd set/hold/clear/idle 19.816/9.9086/0.00054094/7.4027e-05 uA; within bounds
+  ss   27 C 3.30 V: VOH live 1.6742 sticky 1.6742; VOL live 3.48e-06 sticky 3.48e-06; max live 1.6934 sticky 1.6854 V; Idd set/hold/clear/idle 22.023/11.011/0.00031687/6.7439e-05 uA; within bounds
+  ss   27 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  ss  125 C 2.97 V: VOH live 1.5065 sticky 1.5065; VOL live 3.13e-06 sticky 3.13e-06; max live 1.5225 sticky 1.5159 V; Idd set/hold/clear/idle 19.82/9.9105/0.0010321/0.0012346 uA; within bounds
+  ss  125 C 3.30 V: VOH live 1.6740 sticky 1.6740; VOL live 3.48e-06 sticky 3.49e-06; max live 1.6922 sticky 1.6857 V; Idd set/hold/clear/idle 22.026/11.014/0.001236/0.0013425 uA; within bounds
+  ss  125 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  ff  -40 C 2.97 V: VOH live 1.5069 sticky 1.5069; VOL live 3.13e-06 sticky 3.15e-06; max live 1.5249 sticky 1.5230 V; Idd set/hold/clear/idle 19.82/9.9103/0.00082793/4.326e-05 uA; within bounds
+  ff  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.47e-06 sticky 3.54e-06; max live 1.6925 sticky 1.6890 V; Idd set/hold/clear/idle 22.026/11.013/0.0011281/5.4851e-05 uA; within bounds
+  ff  -40 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  ff   27 C 2.97 V: VOH live 1.5068 sticky 1.5068; VOL live 3.12e-06 sticky 3.12e-06; max live 1.5245 sticky 1.5208 V; Idd set/hold/clear/idle 19.818/9.909/0.00036835/9.3571e-05 uA; within bounds
+  ff   27 C 3.30 V: VOH live 1.6743 sticky 1.6743; VOL live 3.48e-06 sticky 3.51e-06; max live 1.6918 sticky 1.6892 V; Idd set/hold/clear/idle 22.024/11.012/0.00074514/0.00010486 uA; within bounds
+  ff   27 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  ff  125 C 2.97 V: VOH live 1.5066 sticky 1.5066; VOL live 3.12e-06 sticky 3.15e-06; max live 1.5234 sticky 1.5192 V; Idd set/hold/clear/idle 19.829/9.9178/0.0044587/0.0059492 uA; within bounds
+  ff  125 C 3.30 V: VOH live 1.6741 sticky 1.6741; VOL live 3.49e-06 sticky 3.51e-06; max live 1.6915 sticky 1.6875 V; Idd set/hold/clear/idle 22.036/11.022/0.0049607/0.0065745 uA; within bounds
+  ff  125 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  sf  -40 C 2.97 V: VOH live 1.5068 sticky 1.5068; VOL live 3.13e-06 sticky 3.14e-06; max live 1.5238 sticky 1.5218 V; Idd set/hold/clear/idle 19.819/9.9097/0.00063528/5.4445e-05 uA; within bounds
+  sf  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.48e-06 sticky 3.52e-06; max live 1.6905 sticky 1.6899 V; Idd set/hold/clear/idle 22.025/11.013/0.00092876/3.8676e-05 uA; within bounds
+  sf  -40 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  sf   27 C 2.97 V: VOH live 1.5067 sticky 1.5067; VOL live 3.12e-06 sticky 3.12e-06; max live 1.5223 sticky 1.5169 V; Idd set/hold/clear/idle 19.817/9.9085/0.00040907/0.00018608 uA; within bounds
+  sf   27 C 3.30 V: VOH live 1.6742 sticky 1.6742; VOL live 3.48e-06 sticky 3.50e-06; max live 1.6914 sticky 1.6887 V; Idd set/hold/clear/idle 22.023/11.012/0.00086486/0.00019874 uA; within bounds
+  sf   27 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  sf  125 C 2.97 V: VOH live 1.5065 sticky 1.5065; VOL live 3.12e-06 sticky 3.13e-06; max live 1.5217 sticky 1.5172 V; Idd set/hold/clear/idle 19.84/9.9266/0.0077367/0.011059 uA; within bounds
+  sf  125 C 3.30 V: VOH live 1.6740 sticky 1.6740; VOL live 3.47e-06 sticky 3.48e-06; max live 1.6902 sticky 1.6864 V; Idd set/hold/clear/idle 22.049/11.031/0.0083826/0.012152 uA; within bounds
+  sf  125 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  fs  -40 C 2.97 V: VOH live 1.5069 sticky 1.5069; VOL live 3.12e-06 sticky 3.11e-06; max live 1.5263 sticky 1.5227 V; Idd set/hold/clear/idle 19.82/9.91/0.0002022/5.1212e-05 uA; within bounds
+  fs  -40 C 3.30 V: VOH live 1.6744 sticky 1.6744; VOL live 3.47e-06 sticky 3.53e-06; max live 1.6947 sticky 1.6922 V; Idd set/hold/clear/idle 22.026/11.013/0.00077794/6.0174e-05 uA; within bounds
+  fs  -40 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  fs   27 C 2.97 V: VOH live 1.5067 sticky 1.5067; VOL live 3.14e-06 sticky 3.16e-06; max live 1.5255 sticky 1.5256 V; Idd set/hold/clear/idle 19.817/9.909/0.00057409/6.1745e-05 uA; within bounds
+  fs   27 C 3.30 V: VOH live 1.6743 sticky 1.6743; VOL live 3.47e-06 sticky 3.47e-06; max live 1.6950 sticky 1.6907 V; Idd set/hold/clear/idle 22.024/11.012/0.00023822/6.6802e-05 uA; within bounds
+  fs   27 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+  fs  125 C 2.97 V: VOH live 1.5066 sticky 1.5066; VOL live 3.17e-06 sticky 3.16e-06; max live 1.5244 sticky 1.5175 V; Idd set/hold/clear/idle 19.82/9.911/0.0018021/0.0017977 uA; within bounds
+  fs  125 C 3.30 V: VOH live 1.6741 sticky 1.6741; VOL live 3.53e-06 sticky 3.52e-06; max live 1.6942 sticky 1.6868 V; Idd set/hold/clear/idle 22.026/11.014/0.0020815/0.0020042 uA; within bounds
+  fs  125 C 3.63 V: FAIL, no result (dyn_3p63: not_launched)
+range over 30 points with results:
+  VOH V (bound >= 1.44): 1.5065 (ss  125 C 2.97 V) .. 1.6744 (ff  -40 C 3.30 V)
+  VOL V (bound <= 0.36): 3.11e-06 (fs  -40 C 2.97 V) .. 3.54e-06 (ff  -40 C 3.30 V)
+  maximum output V (bound <= 1.95): 1.5159 (ss  125 C 2.97 V) .. 1.6950 (fs   27 C 3.30 V)
+  supply current uA, all states: 3.86762e-05 (sf  -40 C 3.30 V) .. 22.049 (sf  125 C 3.30 V)
+  supply current uA, idle: 3.86762e-05 (sf  -40 C 3.30 V) .. 0.0121524 (sf  125 C 3.30 V)
+negative control: limiter bypassed in a scratch netlist, tt 27 C 3.30 V: maximum output 3.3201 V > 1.95 V, bypass detected
+agreement at tt 27 C 3.30 V with sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-tt-r5.txt: transient maxima live 1.68352 / sticky 1.68427 V vs record 1.68352 / 1.68427 V, tolerance 0.010 V: agrees
+evidence problem: klt sim --batch-set exited 4
+screen result: incomplete evidence

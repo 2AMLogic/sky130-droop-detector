@@ -1,0 +1,143 @@
+{
+ "netlist": "control.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "temperature_c": [
+   27
+  ],
+  "supply_v": {
+   "Vdd": [
+    3.3
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "1n 8100n"
+ },
+ "measurements": [
+  {
+   "name": "live_set",
+   "unit": "V",
+   "spice": ".meas tran live_set AVG v(live) from=1900n to=2100n"
+  },
+  {
+   "name": "live_prev_set",
+   "unit": "V",
+   "spice": ".meas tran live_prev_set AVG v(live) from=1700n to=1900n"
+  },
+  {
+   "name": "sticky_set",
+   "unit": "V",
+   "spice": ".meas tran sticky_set AVG v(sticky) from=1900n to=2100n"
+  },
+  {
+   "name": "sticky_prev_set",
+   "unit": "V",
+   "spice": ".meas tran sticky_prev_set AVG v(sticky) from=1700n to=1900n"
+  },
+  {
+   "name": "ivdd_set",
+   "unit": "A",
+   "spice": ".meas tran ivdd_set AVG i(vdd) from=1900n to=2100n"
+  },
+  {
+   "name": "live_hold",
+   "unit": "V",
+   "spice": ".meas tran live_hold AVG v(live) from=3900n to=4100n"
+  },
+  {
+   "name": "live_prev_hold",
+   "unit": "V",
+   "spice": ".meas tran live_prev_hold AVG v(live) from=3700n to=3900n"
+  },
+  {
+   "name": "sticky_hold",
+   "unit": "V",
+   "spice": ".meas tran sticky_hold AVG v(sticky) from=3900n to=4100n"
+  },
+  {
+   "name": "sticky_prev_hold",
+   "unit": "V",
+   "spice": ".meas tran sticky_prev_hold AVG v(sticky) from=3700n to=3900n"
+  },
+  {
+   "name": "ivdd_hold",
+   "unit": "A",
+   "spice": ".meas tran ivdd_hold AVG i(vdd) from=3900n to=4100n"
+  },
+  {
+   "name": "live_clear",
+   "unit": "V",
+   "spice": ".meas tran live_clear AVG v(live) from=5900n to=6100n"
+  },
+  {
+   "name": "live_prev_clear",
+   "unit": "V",
+   "spice": ".meas tran live_prev_clear AVG v(live) from=5700n to=5900n"
+  },
+  {
+   "name": "sticky_clear",
+   "unit": "V",
+   "spice": ".meas tran sticky_clear AVG v(sticky) from=5900n to=6100n"
+  },
+  {
+   "name": "sticky_prev_clear",
+   "unit": "V",
+   "spice": ".meas tran sticky_prev_clear AVG v(sticky) from=5700n to=5900n"
+  },
+  {
+   "name": "ivdd_clear",
+   "unit": "A",
+   "spice": ".meas tran ivdd_clear AVG i(vdd) from=5900n to=6100n"
+  },
+  {
+   "name": "live_idle",
+   "unit": "V",
+   "spice": ".meas tran live_idle AVG v(live) from=7900n to=8100n"
+  },
+  {
+   "name": "live_prev_idle",
+   "unit": "V",
+   "spice": ".meas tran live_prev_idle AVG v(live) from=7700n to=7900n"
+  },
+  {
+   "name": "sticky_idle",
+   "unit": "V",
+   "spice": ".meas tran sticky_idle AVG v(sticky) from=7900n to=8100n"
+  },
+  {
+   "name": "sticky_prev_idle",
+   "unit": "V",
+   "spice": ".meas tran sticky_prev_idle AVG v(sticky) from=7700n to=7900n"
+  },
+  {
+   "name": "ivdd_idle",
+   "unit": "A",
+   "spice": ".meas tran ivdd_idle AVG i(vdd) from=7900n to=8100n"
+  },
+  {
+   "name": "max_live",
+   "unit": "V",
+   "spice": ".meas tran max_live MAX v(live) from=0 to=8100n"
+  },
+  {
+   "name": "max_sticky",
+   "unit": "V",
+   "spice": ".meas tran max_sticky MAX v(sticky) from=0 to=8100n"
+  }
+ ],
+ "options": {
+  "timeout_s": 230
+ },
+ "batch": {
+  "job_ceiling_check": "split",
+  "capacity": "spot"
+ }
+}
