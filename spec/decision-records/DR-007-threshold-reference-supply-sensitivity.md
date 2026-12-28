@@ -2,7 +2,7 @@
 
 - **Status**: **proposed** — becomes ratified when the operator merges the PR carrying it
   (the ratify-by-merge path of DR-001).
-- **Date**: 2026-11-14. Evidence re-measured 2026-12-25 and 2026-12-26.
+- **Date**: 2026-11-14. Detector baseline re-measured 2026-12-28 after the DR-006 flag-output change.
 - **Number**: filed and reviewed as DR-003; renumbered because DR-003 (detector area), DR-004
   and DR-005 landed on main first, and renumbered again from DR-006 when main took that number
   for the flag output level limiter. Review comments and `sim/` records that say "DR-003" or
@@ -27,27 +27,27 @@ baseline cited in #83 was at 3.3 V. The December 10 W1 simulation already showed
 code 00 asserting inside the healthy window at 3.63 V on an earlier detector netlist
 (`sim/tb_false_flag/records/2026-12-10-tb_false_flag-tt-3p63V.txt`, tt / 27 °C).
 
-This DR compares static trip voltages at all three supplies on the current detector
-netlist. It uses the change in trip voltage to decide whether row 3's architecture
-can meet row 5 untrimmed or needs supply compensation.
+This DR compares static trip voltages at all three supplies on the detector with
+DR-006's compensated flag-output dividers. It uses the change in trip voltage to
+decide whether row 3's architecture can meet row 5 untrimmed or needs supply compensation.
 
 ## Evidence
 
-All circuit results are **SIMULATED** at **tt / 27 °C**. The December 25–26 runs use
-ngspice-47 and open_pdks
-`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`--pdk-root` pinned explicitly, because two
-installs provide `sky130A` on the sweep host and resolution is otherwise first-match-wins),
-against `design/detector_top.spice` sha256 `e033d5e3…` (main after the #84 resize and the
-later comparator input-pair widening) and `design/threshold_ref.spice` sha256 `3bbe5a2a…`.
-One corner, untrimmed, **no Monte Carlo** — the statistical row 5 verdict is #35's under
-DR-002, not this record's.
+The trip and idle-current tables use the December 28 runs on `design/detector_top.spice`
+at commit `5c51cd8f`, SHA-256 `b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e`.
+The December 25–26 supply sweeps on `e033d5e3…` predate the output dividers.
+The isolated reference measurements still apply to `design/threshold_ref.spice`
+(`3bbe5a2a…`). All three benches use ngspice-47 and the explicitly selected open_pdks
+revision `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`.
+Results are **SIMULATED**, untrimmed, at **tt / 27 °C**. Issue #35 owns the
+statistical row 5 verdict under DR-002.
 
 ### Trip point vs detector supply — `sim/tb_threshold_accuracy`
 
 Real reference + comparator + filter + flag logic. All three supply points used a
 20 µs hold at 1.9 V followed by a 1 mV/µs sweep to 1.45 V on one netlist and toolchain.
-See `2026-12-26-tb_threshold_accuracy-tt-vsup{2p97,3p3,3p63}.txt`. Each trip agrees
-with its December 25 counterpart within 0.01 mV at the records' displayed precision.
+Each linked record gives all four trips at the external `live` pin's 0.9 V crossing,
+downstream of the output divider.
 
 At 3.3 V the code-00 trip was **1.74737 V** on pre-resize netlist `0fca89f6…`
 with both ngspice-46 (`2026-11-05-tb_threshold_accuracy-tt.txt`) and ngspice-47
@@ -58,9 +58,9 @@ comparator input pair (`e033d5e3…`) gives **1.74043 V**.
 
 | `VSUP` | code-00 trip | vs nominal 1.728 V | row 5 band | code-00 vs the 1.764 V window edge |
 |---|---|---|---|---|
-| 2.97 V | 1.66489 V | −63.11 mV (−3.506 %) | **OUTSIDE fallback** | +99.11 mV below |
-| 3.30 V | 1.74043 V | +12.43 mV (+0.691 %) | inside target | +23.57 mV below |
-| 3.63 V | 1.80791 V | **+79.91 mV (+4.439 %)** | **OUTSIDE fallback** | **−43.91 mV: inside the window** |
+| 2.97 V | [1.66489 V](../../sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup2p97.txt) | −63.11 mV (−3.506 %) | **OUTSIDE fallback** | +99.11 mV below |
+| 3.30 V | [1.74043 V](../../sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup3p3.txt) | +12.43 mV (+0.691 %) | inside target | +23.57 mV below |
+| 3.63 V | [1.80791 V](../../sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup3p63.txt) | **+79.91 mV (+4.439 %)** | **OUTSIDE fallback** | **43.91 mV inside the window** |
 
 - **Two different quantities are quoted below; do not conflate them.** *Total one-sided
   error* at a corner is the trip minus the specified 1.728 V (+79.91 mV = +4.44 % of 1.8 V
@@ -72,7 +72,7 @@ comparator input pair (`e033d5e3…`) gives **1.74043 V**.
   ±54 mV fallback band (108 mV peak-to-peak) — from the supply term **alone**, at one
   corner, before any process, temperature or mismatch contribution.
 - The defect is **two-sided**, not a single bad corner. At 3.63 V all four levels sit
-  outside the fallback band (+79.91 / +78.20 / +75.78 / +73.37 mV); at 2.97 V **all four**
+  outside the fallback band (+79.91 / +78.21 / +75.78 / +73.36 mV); at 2.97 V **all four**
   are outside it too (−63.11 / −61.87 / −59.91 / −57.93 mV). **No level is inside the
   ±27 mV target band at either end of the box.**
 
@@ -88,7 +88,7 @@ Ideal comparator, so this isolates the reference from the comparator. Two record
 | 3.63 V | 2.47994 V | 1.79409 V |
 
 - `vref` moves **+191.74 mV (+0.2905 V/V)**; the code-00 tap **+138.73 mV (+0.2102 V/V)**.
-- **The whole error is in the bias core, none in the tap ladder.** The divider ratio
+- **The bias core accounts for the isolated tap's supply drift.** The divider ratio
   `vth`/`vref` is constant to about 1.1e-5 across the box (0.723430 to 0.723441, at the
   precision limit of the 5-decimal records), so `XR2`–`XR6` and the select mux contribute
   about 0.03 mV at most. **Do not resize the ladder.**
@@ -110,18 +110,15 @@ Ideal comparator, so this isolates the reference from the comparator. Two record
 
 ### The row 8 violation, as committed evidence
 
-`sim/tb_threshold_accuracy/records/2026-12-26-tb_threshold_accuracy-tt-vsup3p63.txt` carries
-the bench's own line `NO MARGIN: would flag inside the LDO window`. At 3.63 V **two** of the
-four levels trip inside the LDO ±2 % window (1.764–1.836 V): code 00 at 1.80791 V and
-code 01 at 1.77020 V. Row 8 requires **zero** flags for any excursion inside that window,
+The 3.63 V sweep reports `NO MARGIN: would flag inside the LDO window`. **Two** of the
+four levels trip inside the LDO ±2 % window (1.764–1.836 V), code 00 at 1.80791 V and
+code 01 at 1.77021 V. Row 8 requires **zero** flags for any excursion inside that window,
 and waveform W1 is exactly "static rail anywhere in 1.764–1.836 V".
 
-With a 1.8 V start and 3.63 V detector supply, the current bench exits 3 when the
-code-00 live output exceeds its idle limit during the constant-voltage hold. See
-`sim/tb_threshold_accuracy/records/2026-12-26-tb_threshold_accuracy-tt-vsup3p63-flag-not-idle.txt`.
-The December 25 transcript sampled the live flag during a descending rail between
-1.798 V and 1.780 V. The row 8 verdict uses the full `sim/tb_false_flag` bench, which
-#90 reruns.
+With the rail held at 1.8 V and the detector supplied at 3.63 V, the code-00
+`live` pin exceeded the 0.36 V idle limit during the 2–20 µs check. The runner
+exited 3 before reporting any trip. [1.8 V hold transcript](../../sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup3p63-flag-not-idle.txt)
+The row 8 verdict uses the full `sim/tb_false_flag` bench, which #90 reruns.
 
 ### The cost at the low corner is missed detection, not false flagging
 
@@ -185,19 +182,19 @@ detection at the other.
    - **Row 11 requires < 50 µA with the flag idle at a 1.8 V monitored rail.**
      At 3.63 V supply, code 00 asserts at that operating point and the bench exits 3
      before reporting current. Raising the rail to 1.9 V idles the flags and gives
-     52.187–55.646 µA across the four codes. The table gives the code-00 results
-     from `sim/tb_iq`, tt / 27 °C, netlist `e033d5e3…`.
+     50.209–53.669 µA across the four codes. The table gives code-00 results on
+     the same detector as the trip sweep. Each successful run checks both flags
+     on all four codes throughout the 20–40 µs current averaging window.
 
-     | `VDD` | monitored rail 1.8 V (the bench) | monitored rail 1.9 V (`RAIL_V=1.9`) |
+     | `VDD` | monitored rail 1.8 V (row 11) | monitored rail 1.9 V (diagnostic) |
      |---|---|---|
-     | 2.97 V | 34.821 µA | — |
-     | 3.30 V | 46.738 µA | 44.223 µA |
-     | 3.63 V | idle current unmeasured (flag asserted) | **55.646 µA** |
+     | 2.97 V | [33.500 µA](../../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup2p97.txt) | [33.428 µA](../../sim/tb_iq/records/2026-12-28-tb_iq-tt-rail1p9-vsup2p97.txt) |
+     | 3.30 V | [45.097 µA](../../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p3.txt) | [42.581 µA](../../sim/tb_iq/records/2026-12-28-tb_iq-tt-rail1p9-vsup3p3.txt) |
+     | 3.63 V | [Unmeasured (code 00 asserted)](../../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p63-flag-not-idle.txt) | [53.669 µA](../../sim/tb_iq/records/2026-12-28-tb_iq-tt-rail1p9-vsup3p63.txt) |
 
-     Sources: `2026-12-26-tb_iq-tt-vsup{2p97,3p3}.txt`,
-     `2026-12-26-tb_iq-tt-rail1p9-vsup{3p3,3p63}.txt`, and
-     `2026-12-25-tb_iq-tt-vsup3p63-flag-not-idle.txt` in `sim/tb_iq/records/`.
-     The 1.9 V results are diagnostic. At 3.63 V the asserted flag leaves no idle
+     At 3.30 V supply and 1.8 V rail the rerun reproduces all four currents in
+     `2026-12-26-tb_iq-tt-r5.txt`. The code-00 no-increase limit at that point
+     is **45.097 µA**. At 3.63 V the asserted flag leaves no idle
      baseline at the specified 1.8 V rail. #90 must demonstrate **< 50 µA at 1.8 V
      for every code and supply corner**. Require current no higher than the baseline
      where both designs reach idle at the same monitored rail, detector supply,
@@ -222,10 +219,10 @@ detection at the other.
    trip is **3.75 %** (+67.48 mV); the other 0.69 % (+12.43 mV) is present at nominal
    supply. **Holding the measured code-00 total error fixed**, the estimated nominal
    placement to reach the 1.764 V edge is **6.44 % below 1.8 V** (2 % + 4.44 %).
-   Error varies with the tap, from +79.91 mV at code 00 to +73.37 mV at code 11.
+   Error varies with the tap, from +79.91 mV at code 00 to +73.36 mV at code 11.
    The measured trips at 3.63 V establish which settings violate immunity directly.
-   The required 4 % and 6 % settings trip inside the window (1.80791 and 1.77020 V).
-   The 9 % and 12 % settings clear it (1.71378 and 1.65737 V). Meeting row 8 at the
+   The required 4 % and 6 % settings trip inside the window (1.80791 and 1.77021 V).
+   The 9 % and 12 % settings clear it (1.71378 and 1.65736 V). Meeting row 8 at the
    required shallow settings calls for reducing the supply term in clause 2.
 
 5. **No operator decision is triggered *by this DR*.** Implementation Guidance on #83
@@ -280,7 +277,7 @@ codes 00 and 01 trip inside the healthy window.
 
 **Row 11's specified idle condition was unachieved at 3.63 V supply and 1.8 V rail.**
 Code 00 asserts, so the idle current at that operating point is unmeasured. The
-52.187–55.646 µA range is a diagnostic measurement at a 1.9 V rail (clause 3).
+50.209–53.669 µA range is a diagnostic measurement at a 1.9 V rail (clause 3).
 Issue #90 owns the correction and must rerun rows 5, 6, 8 and 11 at all three
 supplies, including the < 50 µA check with the flags idle at 1.8 V for every code.
 The operator-decision trigger in clause 5 stands.
@@ -297,7 +294,7 @@ measured figures are recorded as failing the rows they fail.
 - #90 has a proposed topology hypothesis and a constraint set, and is no longer blocked on
   an undecided architecture. The topology stays unsimulated until #90 shows it.
 - #76 (row 5 error budget) gains the supply-sensitivity term as committed evidence at all
-  three corners, in the `2026-12-26` set this DR cites. #92, which already merged,
+  three corners, in the `2026-12-28` set this DR cites. #92, which already merged,
   apportioned its budget from earlier-netlist figures — whether it needs a correction pass
   is #76's call. This DR does not assemble the budget.
 - #35 keeps the statistical row 5 verdict (3σ, N ≥ 300 per corner, DR-002). Three static
@@ -326,5 +323,5 @@ measured figures are recorded as failing the rows they fail.
   misses open.
 - Toolchain: the cited records ran ngspice-47, the `sim/toolchain.json` pin
   ([DR-004](DR-004-ngspice-toolchain-pin.md)). The December 25 runs used
-  `klt 0.10.12.dev16` and the December 26 runs used `klt 0.9.2.dev111+g978f7464fae1`
+  `klt 0.10.12.dev16` and the December 28 runs used `klt 0.9.2.dev111+g978f7464fae1`
   for PDK discovery. Signoff verification uses the separate klt 0.8.0 pin.

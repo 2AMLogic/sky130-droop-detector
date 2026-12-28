@@ -1,4 +1,4 @@
-"""Exercise the reference, accuracy and idle-current runners without a PDK.
+"""Exercise the reference, accuracy and idle-current runners and DR-007 evidence without a PDK.
 
 Check rendered timing and voltages, and rejection of invalid inputs, incomplete
 results and non-idle flags. The simulator double only emits keys present in the deck.
@@ -7,6 +7,7 @@ results and non-idle flags. The simulator double only emits keys present in the 
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -160,6 +161,66 @@ class ReferenceBenchTest(unittest.TestCase):
                 with self.subTest(key=key):
                     result = self.run_bench("tb_ref_droop", VSUP="3.63", NEGCTL_DROP=key)
                     self.assert_rejected(result, f"missing or invalid '{key}'")
+
+
+class DecisionBaselineTest(unittest.TestCase):
+    def setUp(self):
+        self.dr = ROOT / "spec/decision-records/DR-007-threshold-reference-supply-sensitivity.md"
+        self.decision = self.dr.read_text()
+        # The redesign in #90 will still be compared to this DR-006 detector.
+        nominal = (ROOT / "sim/tb_iq/records/2026-12-26-tb_iq-tt-r5.txt").read_text()
+        self.pin, = re.findall(r"^netlist_sha256: ([0-9a-f]{64})  design/detector_top\.spice$", nominal, re.M)
+        self.assertIn(f"SHA-256 `{self.pin}`", self.decision)
+
+    def table_rows(self, bench):
+        rows = {}
+        for line in self.decision.splitlines():
+            if line.lstrip().startswith("|") and f"(../../sim/{bench}/records/" in line:
+                supply_cell, *cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                supply = format(float(supply_cell.removesuffix(" V")), "g")
+                self.assertNotIn(supply, rows)
+                rows[supply] = cells
+        self.assertEqual(set(rows), {"2.97", "3.3", "3.63"})
+        return rows
+
+    def read_citation(self, cell, bench, supply):
+        link = re.fullmatch(r"\[([^\]]+)\]\(([^)]+)\)", cell)
+        self.assertIsNotNone(link, cell)
+        label, path = link.groups()
+        record = (self.dr.parent / path).read_text()
+        self.assertIn(f"netlist_sha256: {self.pin}  design/detector_top.spice", record.splitlines(), path)
+        self.assertIn(f"sim/{bench}/{bench}.spice; corner tt, 27 C, detector supply {supply} V", record, path)
+        return label, record
+
+    def test_trip_sweep_and_nominal_rail_hold(self):
+        bench = "tb_threshold_accuracy"
+        for supply, cells in self.table_rows(bench).items():
+            with self.subTest(supply=supply):
+                trip, record = self.read_citation(cells[0], bench, supply)
+                self.assertIn("hold at 1.9 V", record)
+                self.assertIn(f"  vtrip_l0 = {trip};", record)
+        hold, = re.findall(r"\[1\.8 V hold transcript\]\([^)]+\)", self.decision)
+        _, record = self.read_citation(hold, bench, "3.63")
+        self.assertIn("RAMP_START=1.8", record)
+        self.assertIn("FAIL: live flag not idle (VOL > 0.36 V) before the ramp, level 0", record.splitlines())
+        self.assertIn("exit: 3", record.splitlines())
+
+    def test_idle_current_at_specified_and_diagnostic_rails(self):
+        for supply, cells in self.table_rows("tb_iq").items():
+            self.assertEqual(len(cells), 2)
+            for rail, cell in zip(("1.8", "1.9"), cells):
+                with self.subTest(supply=supply, rail=rail):
+                    label, record = self.read_citation(cell, "tb_iq", supply)
+                    if (supply, rail) == ("3.63", "1.8"):
+                        self.assertIn("Unmeasured", label)
+                        self.assertIn("RAIL_V=1.8", record)
+                        self.assertIn("FAIL: live flag not idle (VOL > 0.36 V) in the averaging window, level 0",
+                                      record.splitlines())
+                        self.assertIn("exit: 3", record.splitlines())
+                        self.assertNotIn("iq_code0 =", record)
+                    else:
+                        self.assertIn(f"IDEAL DC SOURCE at {rail} V;", record)
+                        self.assertIn(f"  iq_code0 = {label.replace('µA', 'uA')};", record)
 
 
 if __name__ == "__main__":
