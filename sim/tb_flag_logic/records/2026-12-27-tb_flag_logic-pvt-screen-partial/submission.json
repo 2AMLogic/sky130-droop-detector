@@ -1,0 +1,16 @@
+{
+  "block": "flag",
+  "capacity": "spot",
+  "klt_version": "klt 0.10.14.dev18+g5014065f81ae",
+  "ngspice": "47",
+  "pdk_sources": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+  "netlist_sha256": "23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7",
+  "generator_sha256": "31a38b544eb633e31111a8c7e0e309f8141c9fb29e062dbf016877a1aad40404",
+  "flag_reference": {
+    "record": "sim/tb_flag_logic/records/2026-12-26-tb_flag_logic-tt-r5.txt",
+    "live": 1.68352,
+    "sticky": 1.68427
+  },
+  "control_netlist_sha256": "3f31ea904895add6d5ac1728060f5494ba32f775a3115f5679fffb12982d79c2"
+}

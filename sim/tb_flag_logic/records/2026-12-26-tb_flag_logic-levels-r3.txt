@@ -1,0 +1,44 @@
+label: SIMULATED (not measured); testbench sim/tb_flag_logic/run_levels.sh; corners as stated per result; 100 fF per output (ASSUMPTION, spec row 10); rail = BEHAVIOURAL ENVELOPE
+ngspice: ngspice-47
+ngspice_version_banner:
+  ******
+  ** ngspice-47 : Circuit level simulation program
+  ** Compiled with KLU Direct Linear Solver
+  ** The U. C. Berkeley CAD Group
+  ** Copyright 1985-1994, Regents of the University of California.
+  ** Copyright 2001-2026, The ngspice team.
+  ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+  ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+  ** Creation Date: Mon Dec  7 11:16:27 UTC 2026
+  ******
+ngspice_threads: 1
+klt: klt 0.10.13.dev218+g7cb163f75861
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: 729503b654edaa87d7d29317f3083cd8136304016a3829f9c8e74c80c7661405  design/flag_logic.spice
+netlist_sha256: c204eba1c2d8d1a4fc4cf1a76dd19bbd880ac46401cd74ad89881639dd144354  design/detector_top.spice
+testbench_sha256: a1007e4b480c412e87d02de188ca430e6fbeca33283f6fce90b92a3b9f27defe  sim/tb_flag_logic/run_levels.sh
+model_files_sha256:
+  dddf98199f127049c8f4386ee3e2e173a9098d0a4916be93055eb394d2a4555d  sky130A/libs.tech/combined/continuous/models_bjt.spice
+  c31dc25abbb8948f2cbc0173e2dcd6eeaabb621d8d3aa7f017c15a89486293df  sky130A/libs.tech/combined/continuous/models_capacitors.spice
+  afdcf7595bee58671b42d06647dc525da132e03d0891589d86af296f93bdaebf  sky130A/libs.tech/combined/continuous/models_diodes.spice
+  1adf908f0c00903a8056215e59fec1e548ccfeef02ac539e08dcde0e73a54361  sky130A/libs.tech/combined/continuous/models_fet.spice
+  ac9df6f40a23e46d0aa65268e3006915e6da4e398017b562afbd17ce1d9e171f  sky130A/libs.tech/combined/continuous/models_global.spice
+  d406fec360a7a35e473b7ce260c5b5f0ad75c95faa26d1d24fb2aa32d2f1ae6f  sky130A/libs.tech/combined/continuous/models_resistors.spice
+  74a1f0933e3220061816ba11b15a2192760a1c95e250e67ffd1bde6b8a5e5ae9  sky130A/libs.tech/combined/continuous/parameters_cap_nom.spice
+  1f77a3d84a81d6c1fda2e3baf9c703d7a5b9e770937b4f5fb5122026db8a6a4c  sky130A/libs.tech/combined/continuous/parameters_fet_fs.spice
+  1079c5af023f59628e61e4749be70e94d165c9dde71b93b8da63cbf7a857f35f  sky130A/libs.tech/combined/continuous/parameters_fet_tt.spice
+  bc2401ac75547b56a48cf11c1ab5dedb37c72d518a8ef3d5abf5d2cdea083be6  sky130A/libs.tech/combined/continuous/parameters_res_nom.spice
+  39035286ec5005abb81d0c8f3e3eeae17eecc832f050eda870a8f0eb5f266c90  sky130A/libs.tech/combined/corners/fs.spice
+  1cdb33f29b6f1b5a2eb3af8956711aa0085d164eb483134e69e6ee40864ea922  sky130A/libs.tech/combined/corners/fs/specialized_cells.spice
+  a1855dbd79d8a8aa1335aa4b99086c14a629bca1cf77250313bf6aa9719a72b9  sky130A/libs.tech/combined/corners/tt.spice
+  658f71e2e534f48984ca055aa3c73982dedc3e52abdaf16b324576dc0fdb62ac  sky130A/libs.tech/combined/corners/tt/specialized_cells.spice
+  27fc61d71d8b34bfc54421c9a7b251dedb7e9eb18d2949c998363b7582be7f4a  sky130A/libs.tech/combined/rescap/res_typical__cap_typical.spice
+  8857d79fd6ff76382e41703fa80608c3ec580ed93bf5dc21a82b4438cb0891f7  sky130A/libs.tech/combined/rescap/res_typical__cap_typical__lin.spice
+  48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  sky130A/libs.tech/combined/sky130.lib.spice
+results:
+  capture (tt / 27 C / 2.97 V): live peak 1.51099 V (>= 1.44 V)
+  held (tt / 27 C / 2.97 V): sticky minimum over the second droop 1.47072 V (>= 1.44 V)
+  close (tt / 27 C / 2.97 V): second droop 100 ns after the first: sticky minimum 1.46515 V, live peak 1.50677 V (>= 1.44 V)
+  train (tt / 27 C / 2.97 V): 40 droops every 30 ns: lowest per-event live peak 1.4688 V (>= 1.44 V)
+  burst (fs / 125 C / 3.63 V): maximum live 1.87414 V, sticky 1.88686 V (<= 1.95 V)
+  verdict: pass

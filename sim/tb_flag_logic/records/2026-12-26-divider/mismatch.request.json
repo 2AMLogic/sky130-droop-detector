@@ -1,0 +1,76 @@
+{
+  "netlist": "mismatch.spice",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/combined/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt_mm"
+    ],
+    "temperature_c": [
+      27
+    ],
+    "supply_v": {
+      "Vdd": [
+        2.97,
+        3.63
+      ]
+    }
+  },
+  "monte_carlo": {
+    "n": 100,
+    "seed": 20261226,
+    "vary": "mismatch"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "0.1n 1200n"
+  },
+  "measurements": [
+    {
+      "name": "live_high",
+      "unit": "V",
+      "spice": ".meas tran live_high min v(live) from=28n to=1019n"
+    },
+    {
+      "name": "live_static",
+      "unit": "V",
+      "spice": ".meas tran live_static avg v(live) from=960n to=1019n"
+    },
+    {
+      "name": "live_low",
+      "unit": "V",
+      "spice": ".meas tran live_low max v(live) from=1150n to=1200n"
+    },
+    {
+      "name": "live_peak",
+      "unit": "V",
+      "spice": ".meas tran live_peak max v(live) from=0 to=1200n"
+    },
+    {
+      "name": "sticky_high",
+      "unit": "V",
+      "spice": ".meas tran sticky_high min v(sticky) from=28n to=1019n"
+    },
+    {
+      "name": "sticky_static",
+      "unit": "V",
+      "spice": ".meas tran sticky_static avg v(sticky) from=960n to=1019n"
+    },
+    {
+      "name": "sticky_low",
+      "unit": "V",
+      "spice": ".meas tran sticky_low max v(sticky) from=1150n to=1200n"
+    },
+    {
+      "name": "sticky_peak",
+      "unit": "V",
+      "spice": ".meas tran sticky_peak max v(sticky) from=0 to=1200n"
+    }
+  ],
+  "options": {
+    "timeout_s": 90,
+    "threads_per_worker": 1
+  }
+}

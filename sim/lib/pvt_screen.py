@@ -14,6 +14,7 @@ on the submitting host. Ideal sources, no rail model: neither block has a monito
 report exit: 0 every point within bounds; 4 evidence incomplete; 6 negative control not
 detected; 7 complete evidence with a point outside a bound or a tt/27/3.3 disagreement."""
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -34,11 +35,25 @@ SPACING = 40  # ns between pulse starts, as in tb_filter part A
 # flag: state name -> end of the state in ns; each state is read over its last WIN ns
 STATES = {"set": 2100, "hold": 4100, "clear": 6100, "idle": 8100}
 WIN = 200
-DRIFT_V = 0.005  # vlim change between the last two windows above this = not settled
+DRIFT_V = 0.005  # pin movement between adjacent averaging windows
 VOH, VOL, VMAX = 1.44, 0.36, 1.95
-# 2026-12-23 records at tt / 27 C / 3.3 V, and the agreement tolerances
 REF_BRACKET, TOL_NS = (0.590, 0.600), 0.010
-REF_MAX, TOL_V = {"live": 1.77237, "sticky": 1.80542}, 0.010
+TOL_V = 0.010
+
+
+def flag_reference(digest):
+    """Select the nominal block-only sequence measured on the submitted circuit."""
+    records = ROOT / "sim/tb_flag_logic/records"
+    for path in sorted(records.glob("*-tb_flag_logic-tt*.txt"), reverse=True):
+        text = path.read_text()
+        if f"netlist_sha256: {digest}  design/flag_logic.spice" not in text.splitlines():
+            continue
+        match = re.search(r"^  output extremes A: live \S+ \.\. (\S+) V; sticky \S+ \.\. (\S+) V$", text, re.M)
+        if match:
+            return {"record": str(path.relative_to(ROOT)),
+                    "live": float(match[1]), "sticky": float(match[2])}
+    return None
+
 
 # per-unit budget, about ten times what the batch workers need (measured, 8 workers on a
 # 16-vCPU instance: pulse 22-24 s and static 4 s per unit; the same decks took 212 s and
@@ -93,11 +108,11 @@ def deck(block, kind, v):
         cards = []
         for s, end in STATES.items():
             last = "from=%dn to=%dn" % (end - WIN, end)
-            cards += [meas("vlim_" + s, "AVG v(xdut.vlim) " + last),
-                      meas("vlimprev_" + s, "AVG v(xdut.vlim) from=%dn to=%dn" % (end - 2 * WIN, end - WIN)),
-                      meas("live_" + s, "AVG v(live) " + last),
-                      meas("sticky_" + s, "AVG v(sticky) " + last),
-                      meas("ivdd_" + s, "AVG i(vdd) " + last, "A")]
+            prev = "from=%dn to=%dn" % (end - 2 * WIN, end - WIN)
+            for pin in ("live", "sticky"):
+                cards += [meas(f"{pin}_{s}", f"AVG v({pin}) {last}"),
+                          meas(f"{pin}_prev_{s}", f"AVG v({pin}) {prev}")]
+            cards.append(meas("ivdd_" + s, "AVG i(vdd) " + last, "A"))
         end = STATES["idle"]
         cards += [meas("max_%s" % n, "MAX v(%s) from=0 to=%dn" % (n, end)) for n in ("live", "sticky")]
         tran = "1n %dn" % end
@@ -139,9 +154,10 @@ def read_object(path):
 def screen_members(block):
     for kind in DECKS[block]:
         for supply in SUPPLIES:
-            yield member(kind, supply), kind, supply, [(p, t, supply) for p in PROCS for t in TEMPS]
+            yield member(kind, supply), kind, supply, PROCS, TEMPS
     if block == "flag":
-        yield "control", "static", 3.3, [REF_POINT]
+        proc, temp, supply = REF_POINT
+        yield "control", "static", supply, [proc], [temp]
 
 
 def gen(block, work, pin_path, model_lib, klt_version):
@@ -172,18 +188,19 @@ def gen(block, work, pin_path, model_lib, klt_version):
         "netlist_sha256": sha256(src),
         "generator_sha256": sha256(pathlib.Path(__file__).read_bytes()),
     }
-    for name, kind, supply, _ in screen_members(block):
+    if block == "flag":
+        submission["flag_reference"] = flag_reference(submission["netlist_sha256"])
+    for name, kind, supply, procs, temps in screen_members(block):
         directory = req_dir
         if name == "control":
             if src.count(b"\n.ends") != 1:
                 die("flag netlist does not have exactly one .ends", 2)
             directory = work / "control"
             directory.mkdir()
-            bypass = src.replace(b"\n.ends", b"\nVbypass vdd33 vlim 0\n.ends")
+            bypass = src.replace(b"\n.ends", b"\nVbypass drv_l live 0\nVbypass_s drv_s sticky 0\n.ends")
             (directory / NETLIST[block]).write_bytes(bypass)
             submission["control_netlist_sha256"] = sha256(bypass)
         text, tran, cards = deck(block, kind, supply)
-        procs, temps = (["tt"], [27]) if name == "control" else (PROCS, TEMPS)
         write(directory, name, text, request(name, tran, cards, procs, temps, supply))
         print(directory.relative_to(work) / (name + ".request.json"))
     (work / "submission.json").write_text(json.dumps(submission, indent=2) + "\n")
@@ -333,15 +350,15 @@ def verified_jobs(env, submission):
     return workers, None if legacy and not problems else coverage, problems
 
 
-def collect(block, work):
+def collect(block, work, submission):
     """Collect usable measurements and keep a reason for every missing point."""
-    submission = read_object(work / "submission.json")
     if submission["block"] != block:
         raise ValueError("submission is for a different screen")
     entries, problems = batch_members(work)
     data, why, envs, jobs, fleet, binaries = {}, {}, [], [], [], set()
-    for name, kind, supply, points in screen_members(block):
-        keys = {p: (name if name == "control" else kind,) + p for p in points}
+    for name, kind, supply, procs, temps in screen_members(block):
+        keys = {p: (name if name == "control" else kind,) + p
+                for p in itertools.product(procs, temps, [supply])}
         entry = entries.get(name + ".request.json", {})
         try:
             rep = member_report(work, entry)
@@ -362,6 +379,10 @@ def collect(block, work):
         if entry.get("exit_code", 0) or rep.get("status") in {"error", "inconclusive", "not_checked"}:
             problems.append(f"{name}: batch member status {rep.get('status', entry.get('status', 'unknown'))}")
         expected_names = [card["name"] for card in deck(block, kind, supply)[2]]
+        if block == "flag" and kind == "static" and "flag_reference" not in submission:
+            # Retained pre-divider runs measured settling on the physical vlim rail.
+            expected_names = [n for n in expected_names if "_prev_" not in n]
+            expected_names += [probe + s for s in STATES for probe in ("vlim_", "vlimprev_")]
         found = set()
         for corner in corners:
             try:
@@ -427,7 +448,7 @@ def tag(p):
 
 
 def report_filter(work):
-    data, why, provenance, problems = collect("filter", work)
+    data, why, provenance, problems = collect("filter", work, read_object(work / "submission.json"))
     rows, failures, hi_of = [], [], {}
     for p in POINTS:
         got = data.get(("pulse",) + p)
@@ -472,7 +493,16 @@ def report_filter(work):
 
 
 def report_flag(work):
-    data, why, provenance, problems = collect("flag", work)
+    submission = read_object(work / "submission.json")
+    data, why, provenance, problems = collect("flag", work, submission)
+    ref = submission.get("flag_reference") or flag_reference(submission["netlist_sha256"])
+    if ref is None:
+        problems.append("no matching nominal part A record; run sim/tb_flag_logic/run.sh on this netlist")
+    return grade_flag(data, why, provenance, problems, ref, legacy="flag_reference" not in submission)
+
+
+def grade_flag(data, why, provenance, problems, ref, legacy=False):
+    """Grade measured voltages and currents after verifying their provenance."""
     rows, failures, seen = [], [], {}
     for p in POINTS:
         dyn, st = data.get(("dyn",) + p), data.get(("static",) + p)
@@ -480,9 +510,12 @@ def report_flag(work):
             reasons = [why[key] for key in (("dyn",) + p, ("static",) + p) if key in why]
             rows.append("  %s: FAIL, no result (%s)" % (tag(p), "; ".join(reasons)))
             continue
+        if legacy:
+            settling = [st["vlim_" + s] - st["vlimprev_" + s] for s in STATES]
+        else:
+            settling = [st[f"{pin}_{s}"] - st[f"{pin}_prev_{s}"]
+                        for pin in ("live", "sticky") for s in STATES]
         r = {
-            "vlim_lo": min(st["vlim_" + s] for s in STATES),
-            "vlim_hi": max(st["vlim_" + s] for s in STATES),
             "voh_live": st["live_set"],
             "voh_sticky": min(st["sticky_set"], st["sticky_hold"]),
             "vol_live": max(st["live_" + s] for s in ("hold", "clear", "idle")),
@@ -490,9 +523,14 @@ def report_flag(work):
             "max_live": max(dyn["max_live"], st["max_live"]),
             "max_sticky": max(dyn["max_sticky"], st["max_sticky"]),
             "idd": {s: -st["ivdd_" + s] * 1e6 for s in STATES},
-            "drift": max(abs(st["vlim_" + s] - st["vlimprev_" + s]) for s in STATES),
+            "drift": max(map(abs, settling)),
             "dyn_max": (dyn["max_live"], dyn["max_sticky"]),
         }
+        rail_range = ""
+        if legacy:
+            rail = [st["vlim_" + s] for s in STATES]
+            r["vlim"] = (min(rail), max(rail))
+            rail_range = "vlim %.4f..%.4f; " % r["vlim"]
         seen[p] = r
         bad = []
         if min(r["voh_live"], r["voh_sticky"]) < VOH:
@@ -502,11 +540,11 @@ def report_flag(work):
         if max(r["max_live"], r["max_sticky"]) > VMAX:
             bad.append("maximum > %.2f V" % VMAX)
         if r["drift"] > DRIFT_V:
-            bad.append("vlim not settled (%.4f V)" % r["drift"])
+            bad.append("output not settled (%.4f V)" % r["drift"])
         if bad:
             failures.append(tag(p))
-        rows.append("  %s: vlim %.4f..%.4f; VOH live %.4f sticky %.4f; VOL live %.2e sticky %.2e; max live %.4f sticky %.4f V; Idd set/hold/clear/idle %.3f/%.3f/%.3f/%.3f uA; %s" % (
-            (tag(p), r["vlim_lo"], r["vlim_hi"], r["voh_live"], r["voh_sticky"], r["vol_live"], r["vol_sticky"],
+        rows.append("  %s: %sVOH live %.4f sticky %.4f; VOL live %.2e sticky %.2e; max live %.4f sticky %.4f V; Idd set/hold/clear/idle %.5g/%.5g/%.5g/%.5g uA; %s" % (
+            (tag(p), rail_range, r["voh_live"], r["voh_sticky"], r["vol_live"], r["vol_sticky"],
              r["max_live"], r["max_sticky"]) + tuple(r["idd"][s] for s in STATES) +
             ("within bounds" if not bad else "FAIL: " + ", ".join(bad),)))
 
@@ -516,19 +554,20 @@ def report_flag(work):
             lo, hi = min(seen, key=lambda p: f(seen[p], min)), max(seen, key=lambda p: f(seen[p], max))
             summary.append(("  %s: " + fmt + " (%s) .. " + fmt + " (%s)") % (
                 label, f(seen[lo], min), tag(lo), f(seen[hi], max), tag(hi)))
-        span("vlim V", lambda r, m: m(r["vlim_lo"], r["vlim_hi"]))
+        if legacy:
+            span("vlim V", lambda r, m: m(r["vlim"]))
         span("VOH V (bound >= 1.44)", lambda r, m: m(r["voh_live"], r["voh_sticky"]))
         span("VOL V (bound <= 0.36)", lambda r, m: m(r["vol_live"], r["vol_sticky"]), "%.2e")
         span("maximum output V (bound <= 1.95)", lambda r, m: m(r["max_live"], r["max_sticky"]))
-        span("supply current uA, all states", lambda r, m: m(r["idd"].values()), "%.3f")
-        span("supply current uA, idle", lambda r, m: r["idd"]["idle"], "%.3f")
+        span("supply current uA, all states", lambda r, m: m(r["idd"].values()), "%.6g")
+        span("supply current uA, idle", lambda r, m: r["idd"]["idle"], "%.6g")
 
     agree = "no result"
-    if REF_POINT in seen:
+    if REF_POINT in seen and ref is not None:
         got = dict(zip(("live", "sticky"), seen[REF_POINT]["dyn_max"]))
-        ok = all(abs(got[n] - REF_MAX[n]) <= TOL_V for n in got)
+        ok = all(abs(got[n] - ref[n]) <= TOL_V for n in got)
         agree = "transient maxima live %.5f / sticky %.5f V vs record %.5f / %.5f V, tolerance %.3f V: %s" % (
-            got["live"], got["sticky"], REF_MAX["live"], REF_MAX["sticky"], TOL_V, "agrees" if ok else "DISAGREES")
+            got["live"], got["sticky"], ref["live"], ref["sticky"], TOL_V, "agrees" if ok else "DISAGREES")
         if not ok:
             failures.append("agreement check")
 
@@ -542,17 +581,20 @@ def report_flag(work):
         control += f"<= {VMAX:.2f} V, bypass not detected" if control_failed else f"> {VMAX:.2f} V, bypass detected"
     else:
         control += f"FAIL, no result ({why[control_key]})"
+    settle_note = ("The vlim rail must settle across consecutive windows in every state."
+                   if legacy else "Both divider taps must settle across consecutive windows in every state.")
     out = [
         "label: SIMULATED (not measured); BLOCK-LEVEL SCREEN, not spec row 10 evidence for the detector and not part of the full-grid evidence (#34); testbench sim/tb_flag_logic/run_screen.sh",
         "corner box: process %s x temperature %s C x detector supply %s V = %d points" % (
             "/".join(PROCS), "/".join(map(str, TEMPS)), "/".join(map(str, SUPPLIES)), len(POINTS)),
         "stimulus: design/flag_logic.spice alone; IDEAL SOURCES, no rail model; live_in / clr 0 -> supply, 0.2 ns edges; 100 fF on live and sticky (ASSUMPTION, spec row 10)",
-        "static conditions (tran, 1 ns max step, each value the mean of the last %d ns of a state about 2 us long): set = live_in high, clr low (live and sticky high: VOH); hold = live_in low, clr low (sticky held high; live VOL); clear = live_in low, clr high (VOL); idle = live_in low, clr low after clear (VOL). vlim is the range over the four states. Idd is the whole block's current from vdd33, outputs loaded capacitively only." % WIN,
+        "static conditions (tran, 1 ns max step, each value the mean of the last %d ns of a state about 2 us long): set = live_in high, clr low (live and sticky high: VOH); hold = live_in low, clr low (sticky held high; live VOL); clear = live_in low, clr high (VOL); idle = live_in low, clr low after clear (VOL). %s Idd is the whole block's current from vdd33, outputs loaded capacitively only." % (WIN, settle_note),
         "maximum output: transient maximum over the static run and over a separate 450 ns run of the tb_flag_logic part A sequence (0.02 ns step); reported separately from static VOH",
     ] + provenance + ["results (%d of %d points):" % (len(seen), len(POINTS))] + rows + \
         ["range over %d points with results:" % len(seen)] + summary + [
         control,
-        "agreement at tt 27 C 3.30 V with sim/tb_flag_logic/records/2026-12-23-tb_flag_logic-tt.txt: " + agree]
+        ("agreement at tt 27 C 3.30 V with " + ref["record"] + ": " + agree
+         if ref else "agreement at tt 27 C 3.30 V: matching nominal record unavailable")]
     return out, failures, problems, bool(why), control_failed
 
 

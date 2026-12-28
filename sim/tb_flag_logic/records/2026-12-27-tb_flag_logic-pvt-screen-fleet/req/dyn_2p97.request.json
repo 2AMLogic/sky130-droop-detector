@@ -1,0 +1,49 @@
+{
+ "netlist": "dyn_2p97.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt",
+   "ss",
+   "ff",
+   "sf",
+   "fs"
+  ],
+  "temperature_c": [
+   -40,
+   27,
+   125
+  ],
+  "supply_v": {
+   "Vdd": [
+    2.97
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "0.02n 450n"
+ },
+ "measurements": [
+  {
+   "name": "max_live",
+   "unit": "V",
+   "spice": ".meas tran max_live MAX v(live) from=0 to=450n"
+  },
+  {
+   "name": "max_sticky",
+   "unit": "V",
+   "spice": ".meas tran max_sticky MAX v(sticky) from=0 to=450n"
+  }
+ ],
+ "options": {
+  "timeout_s": 230
+ },
+ "batch": {
+  "job_ceiling_check": "split",
+  "capacity": "spot"
+ }
+}

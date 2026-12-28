@@ -114,7 +114,7 @@ evidence.
   It then sweeps to `RAMP_END` at 1 mV/µs. Set endpoint overrides in decimal volts
   without unit suffixes. Scientific notation is accepted. The default 1.9 → 1.45 V
   window spans all levels at the three nominal-process supply points in
-  [DR-006](../spec/decision-records/DR-006-threshold-reference-supply-sensitivity.md).
+  [DR-007](../spec/decision-records/DR-007-threshold-reference-supply-sensitivity.md).
   Start above the highest trip and end below the lowest trip at the chosen corner.
   A non-idle flag during the hold or a missing trip fails closed (exit 3).
   To check a narrow window at the upper supply corner, use
@@ -150,12 +150,19 @@ evidence.
   the condition persists) and `detector_top` under rail-model droops, graded by
   `verification/flag_logic/check.py`: `sim/tb_flag_logic/run.sh`. Cold start: CLR
   asserted for the first 20-30 ns, latch power-up state not assumed. Same pin
-  fail-closed behaviour; records in `tb_flag_logic/records/`. Neither new bench is wired
-  into `package.json` checks (they write records and run for minutes).
+  fail-closed behaviour; records in `tb_flag_logic/records/`.
+  `sim/tb_flag_logic/run_levels.sh` probes repeated assertions and clears.
+  `sim/tb_flag_logic/run_loads.sh` sweeps equal capacitive pin loads at selected
+  block corners and exercises row 6 timing and a level-00 10 ns capture on
+  the assembled schematic at TT / 27 C (all four codes and three starts at
+  3.30 V, code 00 from 1.8 V at the two supply endpoints). Its 5 ns
+  level window is a load-sensitivity diagnostic; the full PVT and extracted
+  campaigns remain separate. These probes run explicitly and write to
+  `$RECORD` (stdout by default).
 - `tb_filter/run_screen.sh`, `tb_flag_logic/run_screen.sh` — block-level PVT screens of
   the glitch filter and the flag logic over the 45-point detector-supply corner box
   (`lib/pvt_screen.py`, `lib/pvt_screen.sh`): reject-width bracket per point; static
-  `vlim` / VOH / VOL / supply current and maximum output per point, with a
+  pin VOH / VOL / supply current and maximum output per point, with a
   limiter-bypass negative control. Ideal sources, no rail model: not row 9 / 10
   evidence for the detector. The grids run on the batch fleet (`klt sim --batch-set`,
   KLT 0.10.0 or later, Spot by default). `CAPACITY=on-demand` requires KLT
