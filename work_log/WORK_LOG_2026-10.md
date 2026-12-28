@@ -2,6 +2,11 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-27
+
+- **PR #41**: feat: attest T1 item 10 (repo hygiene) and document bench reproduction
+- **Issue #28** (closed): T1 item 10 (repo hygiene): README reproduction for every bench, PDK-free checks in CI, --attest 10
+
 ### 2026-10-24
 
 - **PR #24**: refactor(sim): generate rail-model point inputs from one template
