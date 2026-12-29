@@ -58,9 +58,9 @@
           "names": ["clr", "live", "sticky"]
         },
         "ports": [
-          { "name": "gnd", "x_um": 1.8, "y_um": 2.4, "layer": { "layer": 68, "datatype": 20 } },
-          { "name": "vdd33", "x_um": 2.9, "y_um": 1.8, "layer": { "layer": 68, "datatype": 20 } },
-          { "name": "live_in", "x_um": 6.3, "y_um": 0.6, "layer": { "layer": 68, "datatype": 20 } }
+          { "name": "gnd", "x_um": 1.8, "y_um": 0.6, "layer": { "layer": 68, "datatype": 20 } },
+          { "name": "vdd33", "x_um": 2.9, "y_um": 9.0, "layer": { "layer": 68, "datatype": 20 } },
+          { "name": "live_in", "x_um": 4.67, "y_um": 7.2, "layer": { "layer": 68, "datatype": 20 } }
         ]
       }
     }
@@ -95,7 +95,7 @@
       "layer_role": "metal4",
       "width_um": 0.3,
       "pins": [{ "block": "filt", "port": "flag_f" }, { "block": "logic", "port": "live_in" }],
-      "waypoints_um": [[52.9, 56.735], [52.9, 106.67]]
+      "waypoints_um": [[52.9, 56.735], [52.9, 95.385]]
     },
     {
       "net": "vdd33",
@@ -121,7 +121,7 @@
         {
           "from_pin": { "block": "cmp", "port": "vdd33" },
           "to_pin": { "block": "logic", "port": "vdd33" },
-          "waypoints_um": [[42.345, 104.18], [42.345, 110.0], [56.16, 110.0]]
+          "waypoints_um": [[42.345, 104.18], [42.345, 97.185]]
         }
       ]
     },
@@ -149,7 +149,7 @@
         {
           "from_pin": { "block": "cmp", "port": "gnd" },
           "to_pin": { "block": "logic", "port": "gnd" },
-          "waypoints_um": [[49.0, 98.02], [49.0, 108.47]]
+          "waypoints_um": [[49.0, 98.02], [49.0, 88.785]]
         }
       ]
     }

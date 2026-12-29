@@ -28,20 +28,10 @@ from pathlib import Path
 repo = Path(__file__).resolve().parent.parent
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 
-# 2026-12-26: #366 replaced the flag logic's level limiter in the schematic (26 devices
-# against the 25 the block layout draws) and detector_top inlines that block. Both layouts
-# are redrawn under #368; until then each report above still describes the netlist it was
-# compared with, which is what these entries bind.
-ALLOWANCES = (
-    {"block": "flag_logic", "date": "2026-12-26",
-     "recorded": "a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26",
-     "current": "23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7",
-     "reason": "independent compensated output dividers (#366); layout/flag_logic redraw is #368"},
-    {"block": "detector_top", "date": "2026-12-26",
-     "recorded": "e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd",
-     "current": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
-     "reason": "assembles flag_logic, whose limiter changed in #366; rebuild after the #368 redraw"},
-)
+# Every committed report names the netlist it was compared with (the #368 redraw
+# re-ran LVS for flag_logic and detector_top on the compensated-divider netlists),
+# so no divergence is carried.
+ALLOWANCES = ()
 FIELDS = ("block", "recorded", "current", "date", "reason")
 
 

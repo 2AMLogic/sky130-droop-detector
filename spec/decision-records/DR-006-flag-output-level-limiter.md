@@ -171,7 +171,10 @@ loop. [Review and reproduction fixture](https://github.com/2AMLogic/sky130-droop
 
 ## Physical verification
 
-The flag layout and assembled GDS still contain the original 25-device
-limiter implementation. The dated guards bind those LVS results to the old
-references and identify the current schematic hashes. Issue #368 covers the
-redraw, extracted verification and the updated area. [Flag layout status](../../layout/flag_logic/README.md) · [Assembly status](../../layout/detector_top/README.md)
+Since 2026-12-27 (#368) the flag layout and the assembled GDS carry this
+26-device implementation: both LVS reports `match` the committed netlists
+(`design/flag_logic.spice` `23af072f…`, `design/detector_top.spice`
+`b3d8fd32…`), the dated allowances are gone from the guards, and the
+assembly's row 12 figure is re-measured in
+[DR-003](DR-003-detector-area.md). Extracted (post-layout) verification of
+the divider levels against this layout remains open. [Flag layout status](../../layout/flag_logic/README.md) · [Assembly status](../../layout/detector_top/README.md)

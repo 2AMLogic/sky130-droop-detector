@@ -76,7 +76,7 @@
   2.97 V and code 00 is falsely asserted at 3.63 V (#83).
   The compensation ratio must be co-designed with the declared total
   capacitive load; wiring, pad and receiver parasitics and receiver
-  leakage require extracted verification (#368).
+  leakage require extracted verification (#36; the layout exists since #368).
   [Load sweep](../sim/tb_flag_logic/records/2026-12-26-divider/loads.txt)
 - **Simulated pin levels.** At TT / 27 °C / 3.63 V the static high is
   **1.8418 V** on both pins. Across all 45 process, temperature and supply
@@ -94,7 +94,7 @@
 - **Row 6 timing.** At TT / 27 °C / 2.97 V, code 00, the output stage
   contributes 0.5302 ns to a 5.4637 ns full-overdrive-to-`live` latency.
   The end-to-end result misses the 5 ns target. The corresponding 3.30 V
-  figures are 0.4769 ns and 3.1923 ns. The layout redraw is #368.
+  figures are 0.4769 ns and 3.1923 ns. The layout was redrawn for these dividers in #368.
   [Stage-delay record](../sim/tb_supply_headroom/records/2026-12-26-tb_supply_headroom-stage-r5.txt)
 - `detector_top.sch` — wires `threshold_ref`, `comparator`, `glitch_filter` and
   `flag_logic`. Pins: `vmon s0 s1 clr vdd33 gnd live sticky`. `vmon` goes

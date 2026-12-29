@@ -8,11 +8,11 @@ AI agents driving [klayout-tools](https://github.com/2AMLogic/klayout-tools)
 and the open-source xschem + ngspice flow.
 
 **The specification is ratified (PR #8). All five schematic blocks have netlists
-and single-corner simulations. The assembled layout predates the compensated
-flag output dividers merged in PR #370. The top-level LVS report covers the
-previous netlist. Issue #368 tracks the layout redraw and fresh LVS and DRC
-reports. The curated `sky130` DRC deck reports zero violations for the
-committed layout.
+and single-corner simulations. The assembled layout carries the `flag_logic`
+redrawn for the compensated flag output dividers merged in PR #370
+([#368](https://github.com/2AMLogic/sky130-droop-detector/issues/368)): the
+top-level LVS report matches the committed netlists and the curated `sky130`
+DRC deck reports zero violations for the committed layout.
 The native `sky130A_mr.drc` deck reports zero markers with status
 `coverage_unknown`.** The [native report](layout/detector_top/drc.native.report.json)
 records the deck SHA-256 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`.
@@ -101,8 +101,8 @@ nominal, ±2% regulation window, 0–50 mA, per that repo's ratified spec at
 | Signoff | DRC + LVS clean | DRC + LVS clean, post-layout re-verified | — |
 
 Row 12 has no area budget. The bounding box of all non-text layout geometry,
-including routes and process markers, measures 195.09 × 156.54 µm
-(30,539.39 µm²). This is a lower bound for placement. Integrators must
+including routes and process markers, measures 169.88 × 156.54 µm
+(26,593.02 µm²). This is a lower bound for placement. Integrators must
 allow for spacing to adjacent geometry, guard rings and keepouts.
 [DR-003 boundary and clearance](spec/decision-records/DR-003-detector-area.md)
 
@@ -244,10 +244,10 @@ It evaluated 100 rules and found no violations. The gaps are in the report's
 `coverage` block, and the signoff record repeats these three lists verbatim
 under item 3's `citation.coverage`.
 
-- `layers_in_stream_without_rules` (7): `67/5`, `67/23`, `68/5`, `69/5`,
-  `70/5`, `71/5`, `83/20`. The first six carry only labels in this stream
-  (`li1.label`, `li1.net` and `met1.label` to `met4.label` in the PDK's
-  `sky130A.lyp`). `83/20` carries 41 boxes and is the curated deck's own
+- `layers_in_stream_without_rules` (6): `67/5`, `68/5`, `69/5`,
+  `70/5`, `71/5`, `83/20`. The first five carry only labels in this stream
+  (`li1.label` and `met1.label` to `met4.label` in the PDK's
+  `sky130A.lyp`). `83/20` carries 42 boxes and is the curated deck's own
   extraction-only dummy-device marker, which no DRC rule reads.
 - `rules_skipped` (53): `areaid_re.ongrid.1`, `capm2.enclosing.via4.1`,
   `capm2.separation.via4.1`, `capm2.space.1`, `capm2.width.1`,
@@ -298,8 +298,8 @@ hashes to the report's input, and refuses on neither.
 no longer matches the committed GDS, or when the LVS report is neither `match`
 nor a mismatch its dated exception names.
 
-Before the flag output divider change, KLayout 0.30.13 matched all 66 devices,
-39 nets and 8 pins, with zero errors.
+On the committed stream, KLayout 0.30.13 matched all 67 devices, 37 nets and
+8 pins, with zero errors.
 The comparator input pair `XM3`/`XM4` is drawn at the netlist's W=16:
 [#337](https://github.com/2AMLogic/sky130-droop-detector/pull/337) widened it in
 `design/comparator.spice` and left the layout out of scope, #342 recorded the
@@ -309,17 +309,19 @@ request checks MOS flavour and poly-resistor length and width. The report
 lists 15 warnings, each explained in the
 [layout results](layout/detector_top/README.md#results-klt-sky130-curated-deck).
 The standalone [comparator LVS report](layout/comparator/lvs.report.json) also
-records `match`. Both reports were regenerated on 2026-12-24 against the
-netlists committed at the time. The comparator report still matches its
-current reference hash. The top-level report's reference hash is covered by
-the dated allowance in `tests/test_lvs_reference_fresh.py` pending #368.
+records `match`. The comparator report was regenerated on 2026-12-24 and the
+top-level report on 2026-12-27, after #368 redrew `flag_logic` for the
+compensated flag output dividers and rerouted the assembly to it. Each report
+names the hash of the netlist committed beside it, which
+`tests/test_lvs_reference_fresh.py` checks without a carried allowance.
 
 The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
 LVS comparison, so the separate power-pin check reports
 `power_connectivity.status` as `unchecked`. A `mismatch` there fails item 4.
 For item 11, the ERC report finds one island each for `vdd33` and `gnd` and
-zero findings on the declared checks, including the well and substrate ties.
-Both reports identify the same assembled GDS, regenerated for the redrawn pair.
+zero findings on the well and substrate ties (the `vdd33` n-well assertion
+covers the assembly's seven disjoint n-well regions).
+Both reports identify the same assembled GDS, regenerated for the redrawn flag logic.
 
 Item 9 grades `unmet`. Its [inventory](sim/inventory.json) still declares
 ngspice 46, and the [attestation](evidence/item9.json) omits the executing
