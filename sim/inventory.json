@@ -7,6 +7,7 @@
     "sim/tb_rail_model_check/run.sh",
     "sim/tb_supply_headroom/run.sh",
     "sim/tb_ref_droop/run.sh",
+    "sim/tb_ref_droop/run_loaded.sh",
     "sim/tb_threshold_select/run.sh",
     "sim/tb_threshold_accuracy/run.sh",
     "sim/tb_latency/run.sh",

@@ -1,7 +1,7 @@
 # Threshold reference layout
 
-`threshold_ref.gds` implements the six-port `threshold_ref` subcircuit in
-`design/threshold_ref.spice`. The bias resistor and diode-connected NMOS pair
+`threshold_ref.gds` implements the six-port `threshold_ref` subcircuit from before schematic issue #90
+(netlist SHA-256 `3bbe5a2a…`, recorded in `lvs.report.json`). The bias resistor and diode-connected NMOS pair
 produce `vref`. Two select inverters and six transmission gates connect one
 of four ladder taps to `vth`. Only the block ports `s0 s1 vdd33 gnd vref vth`
 carry pin labels, on met1. The NMOS substrate rings connect to `gnd` and
@@ -9,9 +9,9 @@ the PMOS n-well ring connects to `vdd33`.
 
 ## Regenerate and verify
 
-From the repository root, run the following with `klt` on PATH and sky130A
-installed. This rebuilds the GDS, records the curated DRC and LVS reports,
-and replays both. The recorded toolchain is klayout-tools
+To reproduce the recorded layout, run the following from the repository root
+at `34d2a9e` with `klt` on PATH and sky130A installed. This rebuilds the GDS,
+records the curated DRC and LVS reports, and replays both. The recorded toolchain is klayout-tools
 `0.9.3.dev6657+g1383e8136faf`, KLayout Python `0.30.13`, and open_pdks
 `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`.
 

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# One tt / 27 C / VSUP corner. Run the pre-biased collapse and the cold
+# power-up separately so the collapse resolves a 5 ns edge and start-up
+# begins at the actual 0 V operating point. Both use the loaded code-00 DUT.
+# NEGCTL_DROP=<result key> removes one measurement before validation.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+sim="$here/.."
+VSUP="${VSUP-3.3}"
+if [[ ! $VSUP =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ || $VSUP != *[1-9]* ]]; then
+  echo "FAIL: VSUP must be a positive decimal voltage" >&2
+  exit 3
+fi
+. "$sim/lib/pdk_pin.sh"
+. "$sim/lib/ngspice_run.sh"
+pdk_pin_resolve
+net="$sim/../design/detector_top.spice"
+sim_workdir
+for leg in loaded startup; do
+  sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__VSUP__#$VSUP#g" \
+    "$here/tb_$leg.spice" > "$work/$leg.spice"
+  ngspice_run "$work/$leg.spice" "$work/$leg.log"
+  if grep -Eiq 'measure.*failed|simulation\s+interrupted|tran simulation\(s\) aborted' "$work/$leg.log"; then
+    ngspice_log_fail "incomplete $leg analysis" "$work/$leg.log"
+  fi
+  if [[ -n ${NEGCTL_DROP:-} ]]; then
+    sed -i "/^RESULT ${NEGCTL_DROP} = /d" "$work/$leg.log"
+  fi
+done
+loaded="$work/loaded.log"
+for node in vref vth; do
+  require_results "$loaded" "${node}_base" "${node}_min_mv" "${node}_max_mv" "${node}_end_mv"
+done
+require_results "$loaded" rail_before rail_after
+require_results "$RESULT_LOG" cold_ref ready_ref ready_tap settled_ref settled_tap \
+  ramp_live_min up_live_max latched_min cleared_max
+pdk_model_files tt "$work/files"
+verdict=pass
+# Compare power-up to the independently pre-biased DUT at the same rail.
+# 1 mV is a fixture settling tolerance. The output limits come from row 10.
+awk -v before="$(result_of "$loaded" rail_before)" -v after="$(result_of "$loaded" rail_after)" \
+    -v ref="$(result_of "$loaded" vref_base)" -v tap="$(result_of "$loaded" vth_base)" \
+    -v cold="$(get cold_ref)" -v ready="$(get ready_ref)" -v bias="$(get ready_tap)" \
+    -v onref="$(get settled_ref)" -v ontap="$(get settled_tap)" \
+    -v ramp="$(get ramp_live_min)" -v idle="$(get up_live_max)" \
+    -v held="$(get latched_min)" -v cleared="$(get cleared_max)" 'BEGIN {
+      valid = (before >= 1.7999 && before <= 1.8001 && after >= 0.8999 && after <= 0.9001)
+      started = (cold < 0.001 && ready > 2 && bias > 1.62 && onref > ref-0.001 && onref < ref+0.001 && ontap > tap-0.001 && ontap < tap+0.001)
+      exit !(valid && started && ramp >= 1.44 && idle <= 0.36 && held >= 1.44 && cleared <= 0.36)
+    }' || verdict=fail
+{
+  echo "label: SIMULATED (not measured); sim/tb_ref_droop/tb_loaded.spice + tb_startup.spice; tt, 27 C, detector supply $VSUP V; code 00"
+  echo "stimulus: behavioural envelope, 1 kohm rail load, 100 fF on each flag, real detector_top"
+  pdk_record_header netlist_sha256 "$net" design/detector_top.spice
+  echo "collapse: rail $(result_of "$loaded" rail_before) -> $(result_of "$loaded" rail_after) V over 5 ns; excursion relative to 19 ns, from 20 ns through 2 us"
+  for node in vref vth; do
+    echo "  $node: initial $(result_of "$loaded" "${node}_base") V; min $(result_of "$loaded" "${node}_min_mv") mV; max $(result_of "$loaded" "${node}_max_mv") mV; final $(result_of "$loaded" "${node}_end_mv") mV"
+  done
+  echo "cold start: detector supply ramps over 1-6 us; monitored rail ramps 0 -> 1.8 V over 20-22 us; clear pulsed at 24-25.1 us"
+  echo "  vref cold max $(get cold_ref) V; biased before enable: vref min $(get ready_ref) V, vth min $(get ready_tap) V"
+  echo "  after enable: vref $(get settled_ref) V, vth $(get settled_tap) V (within 1 mV of the independently pre-biased fixture required)"
+  echo "  live min while rail rises to 1.62 V: $(get ramp_live_min) V; max once rail is up: $(get up_live_max) V"
+  echo "  sticky min before clear: $(get latched_min) V; max after clear: $(get cleared_max) V"
+  echo "stimulus, cold-start and row 10 checks: $verdict"
+} > "$work/record"
+cat "$work/record" > "${RECORD:-/dev/stdout}"
+[[ $verdict == pass ]] || exit 4

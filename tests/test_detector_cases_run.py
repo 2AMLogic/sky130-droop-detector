@@ -68,6 +68,12 @@ if os.environ.get("DCR_CAPTURE"):
     open(os.environ["DCR_CAPTURE"], "w").write(text)
 with open(log, "w") as out:
     for key in re.findall(r'^echo "RESULT (\S+) = \$&\S+"', text, re.M):
+        if os.environ.get("DCR_PREASSERT") and key.startswith("r6_l0_lo_"):
+            if key.endswith("_lat_ns"):
+                continue  # ngspice skips the crossing when live is already high
+            if key.endswith("_vol"):
+                out.write(f"RESULT {key} = 1.6\n")
+                continue
         width = re.search(r"_w(\d+)_wid_ns$", key)
         if width:
             out.write(f"RESULT {key} = {width.group(1)}\n")
@@ -106,7 +112,7 @@ def executable_tmpdir():
     raise RuntimeError("Fixture needs an executable tempdir or checkout")
 
 
-def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS):
+def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS, supply=None, preassert=False):
     """Run the real sim/<bench>/run.sh over the stub ngspice. Returns (proc, record
     path, captured deck, fake model lib)."""
     pin = json.loads(PIN.read_text(encoding="utf-8"))
@@ -114,7 +120,7 @@ def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS):
     bin_dir.mkdir()
     env = {k: v for k, v in os.environ.items()
            if k not in ("PDK_ROOT", "KLT", "PDK_PIN", "RECORD", "NEGCTL_DROP_KEY",
-                        "SUPPLIES_OVERRIDE", "LEVELS_OVERRIDE")}
+                        "SUPPLIES_OVERRIDE", "LEVELS_OVERRIDE", "VSUP", "DCR_PREASSERT")}
     env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
     for name, body in (("ngspice", NGSPICE_STUB), ("klt", KLT_STUB)):
         stub = bin_dir / name
@@ -133,6 +139,10 @@ def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS):
     if record is not None:
         record_path.write_bytes(record)
     env.update(RECORD=str(record_path), DCR_FAKE_PDK_ROOT=str(pdk_root), DCR_CAPTURE=str(capture))
+    if preassert:
+        env["DCR_PREASSERT"] = "1"
+    if supply is not None:
+        env["VSUP"] = supply
     if drop:
         env["NEGCTL_DROP_KEY"] = drop
     if fail:
@@ -164,6 +174,27 @@ class DetectorCasesRunTest(unittest.TestCase):
                     f"label: SIMULATED (not measured); testbench sim/{bench}/run.sh "
                     "+ sim/lib/detector_top_cases.spice;".encode()), written)
                 self.assertIn(("\n" + result_line).encode(), written)
+
+    def test_latency_selects_follow_detector_supply(self):
+        with executable_tmpdir() as tmp:
+            proc, record, deck, _ = run_bench(pathlib.Path(tmp), "tb_latency", supply="2.97")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            lines = deck.read_text().splitlines()
+            self.assertIn("alter Vdd dc = 2.97", lines)
+            for source in ("Vs0", "Vs1"):
+                values = [line.split()[-1] for line in lines if line.startswith(f"alter {source} dc = ")]
+                self.assertEqual(values.count("2.97"), 8)
+                self.assertEqual(values.count("0"), 8)
+            self.assertIn("detector supply 2.97 V", record.read_text())
+
+    def test_latency_preasserted_case_preserves_other_measurements(self):
+        with executable_tmpdir() as tmp:
+            proc, record, _, _ = run_bench(pathlib.Path(tmp), "tb_latency", preassert=True)
+            self.assertEqual(proc.returncode, 4, proc.stderr)
+            text = record.read_text()
+            self.assertIn("r6_l0_lo: latency unavailable", text)
+            self.assertEqual(text.count("  r6 l"), 11)
+            self.assertNotIn("tier at this single corner", text)
 
     def test_negctl_drop_key_fails_closed_and_keeps_the_record(self):
         for bench, (key, _, _, _) in BENCHES.items():

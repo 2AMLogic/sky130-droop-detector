@@ -3,15 +3,16 @@
 - `threshold_ref.sch` — threshold reference and four-level tap network with a
   2-bit select (`s1 s0`: 00 → 4%, 01 → 6%, 10 → 9%, 11 → 12% below 1.8 V,
   i.e. 1.728 / 1.692 / 1.638 / 1.584 V). Generated from the 3.3 V detector
-  supply (DR-001 (a)/(b)): a resistor-fed diode-connected `nfet_g5v0d10v5`
-  stack, a poly-resistor tap ladder scaled from that reference, and
-  `g5v0d10v5` transmission-gate muxes. No device is connected to the monitored
-  1.8 V rail. The tap values are scaled at tt / 27 C / 3.3 V only; the
-  reference is not compensated for supply or temperature (see the records in
-  `sim/tb_ref_droop/records/`). How much of the row 5 trip-point error each
-  mechanism contributes — supply sensitivity, process corner, mismatch and the
-  systematic offset at tt, read out of the committed records — is split out in
-  [`row5-error-budget.md`](row5-error-budget.md).
+  supply through the self-biased beta multiplier adopted in DR-007. M19 and
+  the four parallel M20 devices develop a gate-source voltage difference
+  across R1. R7 sets the cascode gate voltage. M22/M26 close the bias loop,
+  and the 9× M23/M24 branch drives the diode stack M1/M2 and the tap ladder.
+  At cold start, low `vref` turns on M25, feeding the NMOS bias node from
+  `pbias`. The rising reference turns M25 off. XR2–XR6 set the tap ratios
+  and the transmission gates select the output. All devices use the
+  detector supply domain. The prior core and its measured supply term are
+  documented in [DR-007](../spec/decision-records/DR-007-threshold-reference-supply-sensitivity.md)
+  and the [baseline error budget](row5-error-budget.md).
 - `threshold_ref.spice` — committed `klt netlist --block` output. Staleness
   check: `klt netlist design/threshold_ref.sch -o design/threshold_ref.spice
   --block --check --pdk sky130A --rcfile <PDK>/libs.tech/xschem/xschemrc`
@@ -122,6 +123,30 @@ least one committed record, simulated at corner tt, 27 C, except
 {tt, ss, ff, sf, fs}_mm + mc at 27 C and predates the 2026-11-14 sizing, so
 for the current netlist it is superseded pending #35's Monte Carlo campaign
 (see "Records superseded by this sizing" below). See the repo README for scope.
+
+## Compensated threshold reference (#90)
+
+SIMULATED at tt / 27 °C, ngspice-47. At 3.63 V the full detector now trips
+at 1.73596 V for code 00, 28.04 mV below the 1.764 V window edge. The
+pre-change trip was 1.80791 V. [Static trip records](../sim/tb_threshold_accuracy/records/)
+
+At 3.3 V the loaded detector trips at 1.72406 / 1.68810 / 1.63426 /
+1.58043 V. At a 1.8 V rail its code-00 idle current falls from 45.097
+to 27.194 µA, and worst latency across the twelve envelope cases rises
+from 3.644 to 3.831 ns. All graded false-flag cases pass at this supply.
+[Idle current](../sim/tb_iq/records/2026-12-29-tb_iq-tt-vsup3p3.txt) ·
+[Latency](../sim/tb_latency/records/2026-12-29-tb_latency-tt-vsup3p3.txt) ·
+[False flags](../sim/tb_false_flag/records/2026-12-29-tb_false_flag-tt-vsup3p3.txt)
+
+A 5 ns collapse from 1.8 to 0.9 V at 3.3 V supply couples through the real
+comparator. The negative excursion at `vref` increases from 1.511 to
+6.181 mV, while the excursion at the selected `vth` falls from 24.681
+to 24.422 mV. At 2.97 V supply, a cold 5 µs power ramp brings `vref`
+to 2.35141 V. The live flag stays above 1.506 V as the monitored rail
+rises through 1.62 V and deasserts once the rail reaches 1.8 V.
+[Loaded baseline](../sim/tb_ref_droop/records/2026-12-29-tb_loaded-before-tt-vsup3p3.txt) ·
+[Loaded revised reference](../sim/tb_ref_droop/records/2026-12-29-tb_loaded-tt-vsup3p3.txt) ·
+[Low-supply start-up](../sim/tb_ref_droop/records/2026-12-29-tb_loaded-tt-vsup2p97.txt)
 
 ## Row 6 sizing at the 2.97 V supply corner (#77, 2026-11-14)
 
