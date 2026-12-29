@@ -9,6 +9,18 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #381**: chore(loom): resync installed Loom to v0.20.196
+
+### 2026-12-27
+
+- **Issue #376** (closed): Use one set of PVT member axes for Batch requests and report collection
+- **Issue #373** (closed): Obtain the final flag-divider PVT Batch receipt on a provisioned submit host
+- **PR #380**: chore(loom): resync installed Loom to v0.20.192
+- **PR #378**: Record the canonical flag-divider PVT Batch receipt (#373)
+- **PR #377**: sim: use one set of PVT member axes for batch requests and report collection (#376)
+
 ### 2026-12-26
 
 - **Issue #366** (closed): Flag output limiter misses the 1.44 V VOH floor at slow hot corners and the 1.95 V ceiling at fast cold corners
@@ -334,9 +346,4 @@ triage role. Newest first.
 ### 2026-11-01
 
 - **PR #49**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-27
-
-- **PR #41**: feat: attest T1 item 10 (repo hygiene) and document bench reproduction
-- **Issue #28** (closed): T1 item 10 (repo hygiene): README reproduction for every bench, PDK-free checks in CI, --attest 10
 

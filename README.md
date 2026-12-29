@@ -156,16 +156,18 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2026-12-23-tb_false_flag-tt.txt` |
 | `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2026-12-23-tb_filter-tt.txt` |
 | `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2026-12-23-tb_flag_logic-tt.txt` |
-| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2026-12-23-tb_iq-tt.txt` |
+| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p3.txt` |
 | `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2026-12-23-tb_latency-tt.txt` |
 | `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2026-12-23-tb_min_width-tt.txt` |
 | `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2026-12-23-tb_supply_headroom-tt.txt` |
-| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2026-12-23-tb_threshold_accuracy-tt.txt` |
+| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup3p3.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
 | `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-12-25-flag_logic-tt.txt` |
 
-The ten single-corner records dated 2026-12-23 were taken at the 16 um
-comparator input pair (issue #167); the November 6 Monte Carlo run predates
+The single-corner records dated 2026-12-23 were taken at the 16 um
+comparator input pair (issue #167). The historical
+`sim/tb_threshold_accuracy/records/2026-12-23-tb_threshold_accuracy-tt.txt`
+uses a 1.8 → 1.55 V sweep. The November 6 Monte Carlo run predates
 both resizes. The 2026-12-25 flag-logic record was taken on the same netlists
 and includes the negative controls; the historical
 `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` predates both
@@ -323,7 +325,10 @@ Both reports identify the same assembled GDS, regenerated for the redrawn flag l
 
 Item 9 grades `unmet`. Its [inventory](sim/inventory.json) still declares
 ngspice 46, and the [attestation](evidence/item9.json) omits the executing
-engine version. [Issue #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
+engine version. For the DR-007 bench changes, the file hashes come from the
+`.fresh` envelope in pinned klt 0.8.0's item 9 `--check --format json` report.
+The report lists `bash sim/run_all.sh` in `skipped_checks` and carries its
+historical exit status. [Issue #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
 tracks a cold start with ngspice 47 and worker provenance.
 
 CI re-attests items 9 and 10 with `--check` and compares a fresh signoff
