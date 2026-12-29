@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 39/39 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 40/40 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 39,
-    "passed_count": 39,
+    "check_count": 40,
+    "passed_count": 40,
     "checks": [
       {
         "check": "present",
@@ -52,21 +52,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:6df05b73450cc89a61b13757a6494bb3e0ae70969c03d1cbd3f4238e4f172882"
+        "content_hash": "sha256:2e449f633e98a38bf267828cacfd8f4ba9d64d4fcefb643f3ff145c0ea2dc3ce"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:fa28d301e09686eb6abff46c3f7e3b0231e65e35a32fa7bc4af9e01ef38dbc42"
+        "content_hash": "sha256:b15d72ab2b1964f59149d58b42660009dd6b441474e467e37b674497d2d42c27"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:42be2598b8c4bd24c205809ab57d3778018522cf37264de7591c205bff6bc940"
+        "content_hash": "sha256:c10850930d4d608cc008294f60685ade5b5490ee00c47c28f73b3f2e1cf50f55"
       },
       {
         "check": "present",
@@ -101,7 +101,7 @@
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:8bc51d11ade1fe2d37272230a259f96ec36e29fcfbea28efe1bd5a17088b5224"
+        "content_hash": "sha256:3a62f4e1480f24d5b498d00d4d513285fddd68bef2e3155233ef0ad3a9f9d8c8"
       },
       {
         "check": "command",
@@ -272,6 +272,19 @@
           "python3",
           "-I",
           "tests/test_detector_cases_run.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "reference-bench-runner-validation",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_reference_bench_runners.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -458,7 +471,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:c1853ce3b9a997138cb24b7cb406c4fa8cd510d1ae8ae9b81d9215fb3150411a"
+      "content_hash": "sha256:52fa701e647865b4a542a396653d33ba45de9c56a19f0801f64fc1d4746539d4"
     }
   }
 }
