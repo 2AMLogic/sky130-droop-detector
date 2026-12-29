@@ -66,6 +66,9 @@ evidence.
   comparator only: `sim/tb_comparator/run.sh`. Same PDK-pin fail-closed
   behaviour and `PDK_PIN` negative control as the benches above; records in
   `tb_comparator/records/`. Not wired into `package.json` checks.
+- [Cell PEX comparisons](cell_pex/README.md) cover the isolated comparator
+  and glitch filter. The local runner compares schematic, device-only and
+  routed RC netlists. A separate fleet run screens the comparator taps.
 - `tb_threshold_mc/` — spec row 5 statistical bench: static trip point of
   `design/detector_top.spice` at all four select codes, mismatch Monte Carlo
   (N = 300 per group, fixed recorded seed) over `tt/ss/ff/sf/fs_mm` plus the
