@@ -151,6 +151,9 @@ evidence.
   `verification/flag_logic/check.py`: `sim/tb_flag_logic/run.sh`. Cold start: CLR
   asserted for the first 20-30 ns, latch power-up state not assumed. Same pin
   fail-closed behaviour; records in `tb_flag_logic/records/`.
+  The cold start (`run_all.sh`) runs this bench once, nested in
+  `verification/flag_logic/run.sh`, when `inventory.json` lists both. It also launches
+  it directly if only this bench is listed or `TRACE_DIR` is set (to keep the traces).
   `sim/tb_flag_logic/run_levels.sh` probes repeated assertions and clears.
   `sim/tb_flag_logic/run_loads.sh` sweeps equal capacitive pin loads at selected
   block corners and exercises row 6 timing and a level-00 10 ns capture on
