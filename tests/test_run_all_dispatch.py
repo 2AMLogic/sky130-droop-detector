@@ -20,19 +20,29 @@ POSITIVE = "sim/tb_flag_logic/run.sh"
 WRAPPER = "verification/flag_logic/run.sh"
 SHIPPED = json.loads((ROOT / "sim/inventory.json").read_text())["testbenches"]
 
-BENCH = """#!/bin/sh
-echo "bench {path} $RECORD" >> "$CALLS"
-[ "$FAIL_BENCH" != "{path}" ] || exit 3
-if [ "{path}" = sim/tb_flag_logic/run.sh ] && [ -n "$TRACE_DIR" ]; then
-  mkdir -p "$TRACE_DIR"
-  : > "$TRACE_DIR/trace_a.txt"; : > "$TRACE_DIR/trace_b.txt"
-  printf 'ngspice: stub\\nresults:\\n' > "$RECORD"
-fi
+# One fixed stub for every bench: it works out which bench it is from the path it was
+# launched as, so an inventory entry is never pasted into code. Log fields are
+# tab-separated (run_all.sh rejects control characters in bench paths).
+BENCH = """#!/usr/bin/env python3
+import os, sys
+name = os.path.relpath(os.path.realpath(sys.argv[0]), os.path.realpath(os.environ["TREE"]))
+record = os.environ["RECORD"]
+with open(os.environ["CALLS"], "a") as log:
+    print("bench", name, record, sep="\\t", file=log)
+if os.environ["FAIL_BENCH"] == name:
+    sys.exit(3)
+traces = os.environ["TRACE_DIR"]
+if name == "sim/tb_flag_logic/run.sh" and traces:
+    os.makedirs(traces, exist_ok=True)
+    for part in "ab":
+        open(os.path.join(traces, "trace_%s.txt" % part), "w").close()
+    with open(record, "w") as out:
+        out.write("ngspice: stub\\nresults:\\n")
 """
 
 CHECKER = """import os, sys
 with open(os.environ["CALLS"], "a") as log:
-    print("control", sys.argv[-1], file=log)
+    print("control", sys.argv[-1], sep="\\t", file=log)
 print("stub verdict")
 sys.exit(0 if os.environ["UNCAUGHT"] else 1)
 """
@@ -43,14 +53,27 @@ class RunAllDispatchTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.tree = Path(temporary.name)
-        for path in SHIPPED:
-            self.write(path, BENCH.format(path=path))
+        self.stub(SHIPPED)
         for path in ("sim/run_all.sh", WRAPPER):
             shutil.copy(ROOT / path, self.tree / path)
         self.write("verification/flag_logic/check.py", CHECKER)
 
+    def inside(self, path):
+        """The destination of a fixture file; refuses one outside the scratch tree."""
+        root = self.tree.resolve()
+        target = (root / path).resolve()
+        if Path(path).is_absolute() or not target.is_relative_to(root):
+            raise ValueError(f"fixture path leaves the scratch tree: {path!r}")
+        return target
+
+    def stub(self, benches):
+        for path in benches:
+            self.inside(path)  # reject the whole list before writing any of it
+        for path in benches:
+            self.write(path, BENCH)
+
     def write(self, path, text):
-        target = self.tree / path
+        target = self.inside(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
         target.chmod(0o755)
@@ -64,10 +87,11 @@ class RunAllDispatchTest(unittest.TestCase):
         result = subprocess.run(
             ["bash", str(self.tree / "sim/run_all.sh")],
             env={"PATH": os.environ["PATH"], "CALLS": str(calls),
+                 "TREE": str(self.tree),
                  "FAIL_BENCH": "", "UNCAUGHT": "", "TRACE_DIR": "", **env},
             text=True, capture_output=True, timeout=60,
         )
-        lines = [line.split() for line in calls.read_text().splitlines()]
+        lines = [line.split("\t") for line in calls.read_text().splitlines()]
         ran = [line[1] for line in lines if line[0] == "bench"]
         records = [line[2] for line in lines if line[0] == "bench"]
         controls = sum(line[0] == "control" for line in lines)
@@ -96,6 +120,25 @@ class RunAllDispatchTest(unittest.TestCase):
         total = len(SHIPPED)
         self.assertIn(f"all {total} benches ran ({total - 1} launched directly, 1 nested)",
                       result.stderr)
+
+    def test_bench_path_with_shell_characters_stays_data(self):
+        bench = "sim/extra bench $(exit 9) 'q'/run.sh"
+        self.stub([bench])
+        result, ran, records, _ = self.run_all([SMOKE, bench])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(ran, [SMOKE, bench])
+        self.assertEqual(records, ["/dev/null", "/dev/null"])
+
+    def test_fixture_refuses_to_write_outside_the_scratch_tree(self):
+        with tempfile.TemporaryDirectory() as other:
+            victim = Path(other) / "run.sh"
+            victim.write_text("keep")
+            for path in (str(victim), os.path.relpath(victim, self.tree.resolve())):
+                with self.subTest(path=path):
+                    with self.assertRaises(ValueError):
+                        self.stub(["sim/early/run.sh", path])
+                    self.assertEqual(victim.read_text(), "keep")
+                    self.assertFalse((self.tree / "sim/early").exists())
 
     def test_positive_bench_failure_stops_the_run(self):
         result, ran, _, controls = self.run_all(FAIL_BENCH=POSITIVE)
