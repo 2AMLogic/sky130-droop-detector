@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 40/40 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 41/41 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 40,
-    "passed_count": 40,
+    "check_count": 41,
+    "passed_count": 41,
     "checks": [
       {
         "check": "present",
@@ -59,14 +59,14 @@
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:d9e0dfec0691662fbb88a75593929fd74120411dfedc392f1b07b2a4682fd64f"
+        "content_hash": "sha256:e2df172f2b317d43d504697f91a37f3a37a85140fd6c29e751a0f0acb8991c83"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:c10850930d4d608cc008294f60685ade5b5490ee00c47c28f73b3f2e1cf50f55"
+        "content_hash": "sha256:6c04d3459d4514e356f1436818007861caf80eeec9bd4dd7c2ad471f1a157a3c"
       },
       {
         "check": "present",
@@ -259,6 +259,19 @@
           "python3",
           "-I",
           "tests/test_require_results.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "cold-start-dispatch",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_run_all_dispatch.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -471,7 +484,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:52fa701e647865b4a542a396653d33ba45de9c56a19f0801f64fc1d4746539d4"
+      "content_hash": "sha256:1d533e93899a627c776314e84fbef1dcfd0b01871c7d1183cddce5ca0e767820"
     }
   }
 }
