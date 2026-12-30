@@ -9,6 +9,12 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #391**: sim: run the row 10 transients once in the item 9 cold start
+- **Issue #369** (closed): Remove the unused start_live_max measurement from the false-flag envelope
+- **PR #390**: refactor: drop the ungraded startup probe from the false-flag bench
+
 ### 2026-12-29
 
 - **PR #388**: chore(loom): resync installed Loom to v0.20.203
