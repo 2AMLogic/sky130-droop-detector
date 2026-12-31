@@ -1,0 +1,158 @@
+{
+  "label": "SIMULATED",
+  "testbench": "sim/cell_pex/run.sh filter",
+  "pdk_sources": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "pdk_stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67",
+  "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+  "ngspice": "47",
+  "layout": "layout/glitch_filter/glitch_filter.gds",
+  "schematic": "design/glitch_filter.spice",
+  "schematic_sha256": "e806a4af52b93bb775dff4b515df8a8a46f0e85bf17e65821f3afb94c7401c48",
+  "pdk_wrapper_file_sha256": "6fdcd3241206ee569767c2056d29c26e8b6deb63680c84ab3368aa3f3fc5c5c4",
+  "reference_netlist_sha256": "sha256:8d0acaf52b771ccbe3839cc11fb6aed90d4eff5ad8d1b4d7f85a697cf09c04f7",
+  "provenance": {
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "PDK_ROOT environment variable",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "install": {
+        "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:50:51Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": {
+      "name": "sky130",
+      "content_hash": "sha256:e11392e92a6911256ea6c4e446ac0595a4432d1dd01187477aaac85647ba2db0",
+      "released": true,
+      "options": {
+        "parasitic_corner": "nominal"
+      },
+      "options_explicit": {
+        "parasitic_corner": false
+      },
+      "options_hash": "sha256:a433e944a4ca6fd4ae89a3d0239b2c0eb35742dd4ccc3b013da947e9d8c0913d"
+    },
+    "input": {
+      "content_hash": "sha256:dd3c72d110efbd9049721c727c00d4300d839c609cbe0d209591e4ac990f8b45",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": false
+  },
+  "body_bias": {
+    "status": "biased",
+    "unbiased_device_count": 0,
+    "unbiased_nets": [],
+    "unbiased_pmos_body_nets": []
+  },
+  "extraction_sha256": "efe1ab8386bd0937847793cf31a5ae192f6dd46a1079b732ea0cbca33589ef37",
+  "flattened_schematic_sha256": "sha256:13f73c013c7f16fc8ed314bd342bb0929db18da0ce16e11f4133672b94670327",
+  "device_only_sha256": "f9735affd89aef605d56027707d0a27d93dd22e733835f2903abbfa73ed45d0c",
+  "instance_params_not_carried": {
+    "sky130_fd_pr__cap_mim_m3_1": [
+      "m",
+      "mf"
+    ],
+    "sky130_fd_pr__nfet_g5v0d10v5": [
+      "m",
+      "mult",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "sky130_fd_pr__pfet_g5v0d10v5": [
+      "m",
+      "mult",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "sky130_fd_pr__res_xhigh_po": [
+      "m",
+      "mult"
+    ]
+  },
+  "model_mismatch": null,
+  "delta": [
+    {
+      "spec_row": "rejected_ns",
+      "testbench": null,
+      "measurement": "rejected_ns",
+      "corner_id": "tt/3.300V/27C",
+      "schematic_value": 0.59,
+      "extracted_value": 0.58,
+      "delta_pct": -1.695,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass",
+      "device_only_value": 0.59,
+      "representation_delta_pct": 0.0,
+      "parasitic_delta_pct": -1.695,
+      "device_only_status": "pass"
+    },
+    {
+      "spec_row": "passed_ns",
+      "testbench": null,
+      "measurement": "passed_ns",
+      "corner_id": "tt/3.300V/27C",
+      "schematic_value": 0.6,
+      "extracted_value": 0.59,
+      "delta_pct": -1.667,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass",
+      "device_only_value": 0.6,
+      "representation_delta_pct": 0.0,
+      "parasitic_delta_pct": -1.667,
+      "device_only_status": "pass"
+    },
+    {
+      "spec_row": "rejected_ns",
+      "testbench": null,
+      "measurement": "rejected_ns",
+      "corner_id": "fs/2.970V/125C",
+      "schematic_value": 0.7,
+      "extracted_value": 0.75,
+      "delta_pct": 7.143,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass",
+      "device_only_value": 0.71,
+      "representation_delta_pct": 1.429,
+      "parasitic_delta_pct": 5.634,
+      "device_only_status": "pass"
+    },
+    {
+      "spec_row": "passed_ns",
+      "testbench": null,
+      "measurement": "passed_ns",
+      "corner_id": "fs/2.970V/125C",
+      "schematic_value": 0.71,
+      "extracted_value": 0.76,
+      "delta_pct": 7.042,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass",
+      "device_only_value": 0.72,
+      "representation_delta_pct": 1.408,
+      "parasitic_delta_pct": 5.556,
+      "device_only_status": "pass"
+    }
+  ],
+  "parasitic_variant": [
+    "drop-c-ground:\\$4",
+    "drop-c-ground:\\$2"
+  ]
+}
