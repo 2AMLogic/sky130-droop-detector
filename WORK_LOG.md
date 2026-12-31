@@ -9,6 +9,24 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #391**: sim: run the row 10 transients once in the item 9 cold start
+- **Issue #369** (closed): Remove the unused start_live_max measurement from the false-flag envelope
+- **PR #390**: refactor: drop the ungraded startup probe from the false-flag bench
+
+### 2026-12-29
+
+- **PR #388**: chore(loom): resync installed Loom to v0.20.203
+- **Issue #368** (closed): Redraw layout/flag_logic for the regulated output-level limiter (#366) and refresh detector_top LVS/DRC
+- **PR #379**: layout: redraw flag_logic for the compensated output dividers and refresh detector_top
+- **Issue #219** (closed): Remove the duplicate trip-point key list in tb_ref_droop
+- **Issue #225** (closed): Run the item-9 cold start for the reference-droop validation fix
+- **PR #385**: chore(loom): resync installed Loom to v0.20.200
+- **Issue #83** (closed): Threshold reference drifts into the LDO ±2% window at a 3.63 V detector supply, so the detector flags continuously at a nominal rail
+- **PR #93**: measure the threshold reference's supply sensitivity across row 2's box and decide its topology
+- **PR #384**: chore(loom): resync installed Loom to v0.20.199
+
 ### 2026-12-28
 
 - **PR #381**: chore(loom): resync installed Loom to v0.20.196
