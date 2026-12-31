@@ -3,7 +3,7 @@
 The comparator bench measures delay at the two outer threshold taps. The filter
 bench measures the widest rejected and narrowest passed input pulses. Each
 comparison runs the same stimulus on the schematic, the layout devices alone
-and the layout devices with nominal wiring RC. The [dated results](records/2026-12-29/README.md)
+and the layout devices with nominal wiring RC. The [dated results](records/2026-12-31/README.md)
 give the margins and identify the internal nets that contribute to the shift.
 
 Run from the repository root with ngspice 47, klt 0.10.14, and the sky130A
