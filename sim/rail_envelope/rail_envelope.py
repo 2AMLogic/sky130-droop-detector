@@ -38,9 +38,6 @@ class Pwl:
     def hold(self, dur):
         self.to(self.t + dur, self.pts[-1][1])
 
-    def level(self):
-        return self.pts[-1][1]
-
     def pwl_text(self):
         return " ".join(f"{fmt(t)} {fmt(v)}" for t, v in self.pts)
 
