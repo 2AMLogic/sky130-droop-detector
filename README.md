@@ -153,28 +153,30 @@ reproduce into a scratch path, never over a committed record.
 | Bench | Command | Committed record |
 |---|---|---|
 | `sim/smoke` | `RECORD=/tmp/smoke.txt sim/smoke/run.sh` | `sim/smoke/records/2026-12-07-smoke-tt.txt` |
-| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt.txt` |
-| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup2p97.txt` |
+| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt-r2.txt` |
+| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup2p97-r2.txt` |
 | `sim/tb_rail_model_check` (batch fleet) | `RECORD=/tmp/rm.txt sim/tb_rail_model_check/run.sh` | `sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt` |
 | `sim/tb_comparator` | `RECORD=/tmp/tb_comparator.txt sim/tb_comparator/run.sh` | `sim/tb_comparator/records/2026-12-23-tb_comparator-tt.txt` |
-| `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3.txt` |
-| `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2027-01-01-tb_filter-tt.txt` |
-| `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2027-01-01-tb_flag_logic-tt.txt` |
-| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3.txt` |
-| `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3.txt` |
-| `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2027-01-01-tb_min_width-tt.txt` |
-| `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt.txt` |
-| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3.txt` |
+| `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3-r2.txt` |
+| `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2027-01-01-tb_filter-tt-r2.txt` |
+| `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2027-01-01-tb_flag_logic-tt-r2.txt` |
+| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3-r2.txt` |
+| `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3-r2.txt` |
+| `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2027-01-01-tb_min_width-tt-r2.txt` |
+| `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r2.txt` |
+| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3-r2.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
 | `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-12-29-flag_logic-tt.txt` |
 
-The records dated 2027-01-01 were taken on the batch fleet at the
-compensated threshold reference (#90), `detector_top.spice` `92208727…`;
+The `2027-01-01-…-r2` records were taken on the batch fleet at the
+compensated threshold reference (#90), `detector_top.spice` `5fb1374d…`;
 `tb_ref_droop`'s is its 2.97 V run, which also reports the 3.3 V level. The
-[fleet receipt](sim/fleet-receipts/2027-01-01-supply-grid.md) lists the
-2.97 / 3.3 / 3.63 V runs and the pre-change baselines, and
+[fleet receipt](sim/fleet-receipts/2027-01-01-temperature-grid.md) lists the
+−40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V runs and the pre-change baselines. The
+2027-01-01 records without `-r2` name `92208727…`, the first #90 sizing, which
+DR-008 replaced because it failed over temperature;
 [`design/README.md`](design/README.md#compensated-threshold-reference-90)
-tabulates them. `tb_comparator`'s record names `comparator.spice`, which #90
+tabulates the current set. `tb_comparator`'s record names `comparator.spice`, which #90
 does not change; the `smoke` and rail-model records name no detector netlist.
 
 The single-corner records dated 2026-12-23 were taken at the 16 um
@@ -327,11 +329,11 @@ top-level report on 2026-12-27, after #368 redrew `flag_logic` for the
 compensated flag output dividers and rerouted the assembly to it.
 
 **Items 4 and 11 are not demonstrated for the committed netlist.** #90
-replaced the `threshold_ref` bias core (24 → 33 devices) and did not redraw
+replaced the `threshold_ref` bias core (24 → 34 devices) and did not redraw
 the layout. The top-level report's `reference_sha256` is `b3d8fd32…`, the
-pre-#90 `detector_top.spice`; the committed one is `92208727…`. The
+pre-#90 `detector_top.spice`; the committed one is `5fb1374d…`. The
 [`threshold_ref` report](layout/threshold_ref/lvs.report.json) likewise names
-`3bbe5a2a…` against the committed `0fadd650…`. The pinned grader (klt 0.8.0)
+`3bbe5a2a…` against the committed `476bcad3…`. The pinned grader (klt 0.8.0)
 passes item 4 on `status: match` and the GDS hash and does not compare the
 reference, so the record still reads `met`; klt 0.10.19.dev160 run on the same
 manifest grades items 4 and 11 `unmet`, `stale_evidence` (`reference_drift`).

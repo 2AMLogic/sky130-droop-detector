@@ -30,12 +30,12 @@ evidence.
   model lib and the netlist, inserts the cases into the `.control` block at
   `__CASES__`, runs the deck and validates the log. No bench keeps a copy of the
   fixture or of that block, so a change to either is one edit, not three.
-- `run_points.sh` — benches at chosen detector supplies for a batch-fleet shard:
-  `sim/run_points.sh <outdir> <runner> <VSUP> [<runner> <VSUP>]...` runs each
-  bench listed in `inventory.json` with `VSUP` and `RECORD` set, one after another,
-  and returns every point's record, stderr and exit status under `<outdir>/NN/`. A
+- `run_points.sh` — benches at chosen detector supplies and temperatures for a
+  batch-fleet shard: `sim/run_points.sh [-j <N>] <outdir> <runner> <VSUP>[@<TEMP_C>]...`
+  runs each bench listed in `inventory.json` with `VSUP`, `RECORD` and, when given,
+  `TEMP_C` set, up to `N` at once (default 1; only for a shard instance), and returns every point's record, stderr and exit status under `<outdir>/NN/`. A
   failing point does not stop the rest; the script exits 1 if any bench failed. The
-  benches are single-threaded, so a supply grid packs into one shard per netlist;
+  benches are single-threaded, so a grid packs into one shard per netlist;
   the header gives the submit command. PDK-free guard: `tests/test_run_points.py`.
 - `fleet-receipts/` — one dated note per batch-fleet run that produced committed
   records: job ids, the trees and netlist hashes simulated, each point's exit
@@ -63,12 +63,12 @@ evidence.
   moves from 3.3 V to `VSUP` (positive decimal volts, default 2.97, upper corner
   3.63). The 1.8 → 0.9 V rail collapse drives only the ideal comparator in
   this fixture. For row 3, `sim/tb_ref_droop/run_loaded.sh` applies the same collapse
-  to code 00 of the full detector at `VSUP` (default 3.3 V). It also starts
+  to code 00 of the full detector at `VSUP` (default 3.3 V) and `TEMP_C` (default 27). It also starts
   the supply from zero, ramps the monitored rail and clears the sticky flag.
   Use `NEGCTL_DROP=vref_min_mv` or `NEGCTL_DROP=ramp_live_min` to exercise
   missing measurements in either transient. Select highs follow the detector supply, and the record names the
   perturbed corner. `NEGCTL_DROP=vtrip_l1_supply` checks rejection of a missing
-  result. Run `sim/tb_ref_droop/run.sh`. Both benches are tt / 27 C, fail closed on the PDK
+  result. Run `sim/tb_ref_droop/run.sh`. Both benches are tt / 27 C by default, fail closed on the PDK
   pin (`PDK_PIN` points a negative control at a different pin file), write the
   record to `$RECORD` (stdout by default) and are not wired into
   `package.json` checks because they write records. Records, including the

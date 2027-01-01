@@ -3,10 +3,12 @@
 - `threshold_ref.sch` — threshold reference and four-level tap network with a
   2-bit select (`s1 s0`: 00 → 4%, 01 → 6%, 10 → 9%, 11 → 12% below 1.8 V,
   i.e. 1.728 / 1.692 / 1.638 / 1.584 V). Generated from the 3.3 V detector
-  supply through the self-biased beta multiplier adopted in DR-007. M19 and
+  supply through the self-biased beta multiplier adopted in DR-007 and DR-008. M19 and
   the four parallel M20 devices develop a gate-source voltage difference
   across R1. R7 sets the cascode gate voltage. M22/M26 close the bias loop,
-  and the 9× M23/M24 branch drives the diode stack M1/M2 and the tap ladder.
+  and the 14× M23/M24 branch drives R8 in series with the diode stack M1/M2, in
+  parallel with the tap ladder. R8's drop rises with temperature and offsets the
+  stack's fall ([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)).
   At cold start, low `vref` turns on M25, feeding the NMOS bias node from
   `pbias`. The rising reference turns M25 off. XR2–XR6 set the tap ratios
   and the transmission gates select the output. All devices use the
