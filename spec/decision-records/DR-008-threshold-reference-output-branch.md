@@ -82,6 +82,11 @@ local run; otherwise the fleet, [receipt](../../sim/fleet-receipts/2027-01-01-te
   [1.70475 V](../../sim/tb_threshold_accuracy/records/2027-01-01-npn-sf-m40c-vsup2p97-r5-local.txt) (sf, low) to
   [1.74975 V](../../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r5-local.txt) (ff, high), inside 1.701 to 1.755 V by 3.75 and
   5.25 mV. `XR2` therefore stays at 33. The 45-corner grid of this screen is **pending**.
+- **Row 8 at ss, 125 °C, 3.3 V: a graded flag, open and not explained.** In the netlist-derived W1 case code 00
+  [asserts](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt) on the committed netlist; with `XM8` at 0.8 it [did not](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r4.txt).
+  The LDO model takes the rail to 1.7515 V there, below the healthy window but 31.65 mV above the static trip of
+  1.71985 V, so the static trip does not account for it. Every envelope case stays quiet. This point failed review on an
+  earlier sizing too, so the 1.0 µm size is **not shown to be adequate** until it is understood.
 - **Supply recovery with both rails in range: a false flag, fixed at tt, 27 °C, 3.3 V and open at two other points.**
   `sim/tb_supply_headroom/run_recovery.sh` holds the monitored rail at 1.764 V, code 00, and lowers the supply by
   0.3 V for about 100 ns. When the supply recovers, the edge lifts the tap above its settled value, and if it
@@ -121,7 +126,7 @@ local run; otherwise the fleet, [receipt](../../sim/fleet-receipts/2027-01-01-te
   | tt, 125 °C | 3.30 V | **pending** | **pending** | **pending** | **pending** |
   | tt, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [37.809 / 33.938 / 33.008 / 32.554 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r5-local.txt) |
   | ss, 125 °C | 2.97 V | **pending** | **pending** | **pending** | **pending** |
-  | ss, 125 °C | 3.30 V | [1.71985 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r5-local.txt) (-8.15 mV) | -8.15 mV | [FLAGS ASSERTED](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt) | **pending** |
+  | ss, 125 °C | 3.30 V | [1.71985 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r5-local.txt) (-8.15 mV) | -8.15 mV | [**FLAGS ASSERTED**](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt) | **pending** |
   | ss, 125 °C | 3.63 V | **pending** | **pending** | **pending** | **pending** |
   | ff, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [44.019 / 36.452 / 34.716 / 33.948 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r5-local.txt) |
   | sf, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [39.357 / 37.045 / 35.856 / 35.065 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r5-local.txt) |

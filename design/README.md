@@ -155,7 +155,7 @@ current is at a 1.8 V rail with both flags idle.
 | tt, 125 °C | 3.30 V | **pending** | **pending** | **pending** | **pending** |
 | tt, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [37.809 / 33.938 / 33.008 / 32.554 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r5-local.txt) |
 | ss, 125 °C | 2.97 V | **pending** | **pending** | **pending** | **pending** |
-| ss, 125 °C | 3.30 V | [1.71985 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r5-local.txt) (-8.15 mV) | -8.15 mV | [FLAGS ASSERTED](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt) | **pending** |
+| ss, 125 °C | 3.30 V | [1.71985 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r5-local.txt) (-8.15 mV) | -8.15 mV | [**FLAGS ASSERTED**](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt) | **pending** |
 | ss, 125 °C | 3.63 V | **pending** | **pending** | **pending** | **pending** |
 | ff, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [44.019 / 36.452 / 34.716 / 33.948 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r5-local.txt) |
 | sf, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [39.357 / 37.045 / 35.856 / 35.065 µA](../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r5-local.txt) |
@@ -189,6 +189,10 @@ At tt, 27 °C the idle current is below `main` at every code where `main` is idl
 `main` [is not idle](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p63-flag-not-idle.txt). Worst latency is 1.06 ns
 better than `main` at 2.97 V and **0.49 ns worse at 3.3 V**. `vref` dips more than on `main` at every supply; that row has no limit.
 
+- **Open miss, not explained: a graded flag at ss, 125 °C, 3.3 V.** In the netlist-derived W1 case code 00
+  [asserts](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt); with `M8` at 0.8 µm it [did not](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r4.txt). The LDO model takes
+  the rail to 1.7515 V there, below the healthy window but 31.65 mV above the static trip of 1.71985 V, so the static
+  trip does not account for it. Every envelope case stays quiet.
 - **Open miss: a false flag on supply recovery** (`sim/tb_supply_headroom/run_recovery.sh`, rail 1.764 V, code 00, a
   0.3 V supply dip). Quiet at tt, 3.3 V, [27 °C](../sim/tb_supply_headroom/records/2027-01-01-recovery-tt-vsup3p3-r5-local.txt) and
   [125 °C](../sim/tb_supply_headroom/records/2027-01-01-recovery-tt-125c-vsup3p3-r5-local.txt). **Latches** at

@@ -172,7 +172,8 @@ reproduce into a scratch path, never over a committed record.
 comparator `XM8` of 1.0 µm, DR-008), and the `-r2` records above predate it.** Its
 records are named `-r5`; [`design/README.md`](design/README.md#compensated-threshold-reference-90)
 lists them and the points that still have none. The `-r4` records name `ea4bafaa…`, with `XM8` at 0.8 µm.
-**One miss is recorded on it**: with the monitored rail healthy at 1.764 V, a 0.3 V dip of the
+**Two misses are recorded on it.** At ss / 125 °C / 3.3 V a graded `tb_false_flag` case asserts at code 00, which is not
+explained ([record](sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt)). And with the monitored rail healthy at 1.764 V, a 0.3 V dip of the
 detector supply that stays inside 2.97–3.63 V latches a false flag on recovery at tt / 27 °C / 3.63 V and
 at ff / 125 °C / 3.3 V, where `main` stays quiet
 ([record](sim/tb_supply_headroom/records/2027-01-01-recovery-ff-125c-vsup3p3-r5-local.txt), #402).
