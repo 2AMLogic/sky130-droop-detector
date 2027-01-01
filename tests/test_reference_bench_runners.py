@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PREVIOUS_RECORD = "previous record\n"
 
 NGSPICE = r"""#!/usr/bin/env python3
+import json
 import os
 from pathlib import Path
 import re
@@ -26,10 +27,14 @@ if sys.argv[1:] == ["--version"]:
     sys.exit(0)
 
 deck = Path(sys.argv[4]).read_text()
+values = json.loads(os.environ.get("TEST_VALUES", "{}"))
+deck = deck.replace("foreach node vref vth\n", "")
+for node in ("vref", "vth"):
+    deck += "".join(f'\necho "RESULT {node}_{k} = 0"' for k in ("base", "min_mv", "max_mv", "end_mv") if "{$node}_base" in deck)
 Path(os.environ["TEST_DECK"]).write_text(deck)
 with Path(sys.argv[3]).open("w") as log:
     for key in re.findall(r'^echo "RESULT (\w+) = ', deck, re.MULTILINE):
-        value = 0
+        value = values.get(key, 0)
         if key.startswith("vtrip_l"):
             value = (1.81, 1.77, 1.71, 1.66)[int(key.split("_")[1][1:])]
         if key == os.environ.get("FLAG_KEY"):
@@ -71,10 +76,10 @@ class ReferenceBenchTest(unittest.TestCase):
             "TEST_DECK": str(self.deck),
         }
 
-    def run_bench(self, bench, **overrides):
+    def run_bench(self, bench, script="run.sh", **overrides):
         self.record.write_text(PREVIOUS_RECORD)
         return subprocess.run(
-            ["bash", str(ROOT / "sim" / bench / "run.sh")],
+            ["bash", str(ROOT / "sim" / bench / script)],
             env={**self.env, **overrides}, text=True, capture_output=True, timeout=10,
         )
 
@@ -162,6 +167,38 @@ class ReferenceBenchTest(unittest.TestCase):
                 with self.subTest(key=key):
                     result = self.run_bench("tb_ref_droop", VSUP="3.63", NEGCTL_DROP=key)
                     self.assert_rejected(result, f"missing or invalid '{key}'")
+
+    # A start-up that passes every check of run_loaded.sh; each test below moves one value.
+    STARTUP = {"rail_before": 1.8, "rail_after": 0.9, "vref_base": 1.88, "vth_base": 1.72,
+               "ready_ref": 1.88, "ready_ref_max": 1.88, "ready_tap": 1.72, "settled_ref": 1.88,
+               "settled_tap": 1.72, "ramp_live_min": 1.5, "latched_min": 1.5,
+               "live_peak": 1.95, "sticky_peak": 1.95}
+
+    def run_startup(self, moved=None, **overrides):
+        return self.run_bench("tb_ref_droop", "run_loaded.sh",
+                              TEST_VALUES=json.dumps({**self.STARTUP, **(moved or {})}), **overrides)
+
+    def test_startup_bounds_pin_peaks_and_both_sides_of_readiness(self):
+        result = self.run_startup()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("row 10 checks: pass", self.record.read_text())
+        for key, value in (("live_peak", 1.951), ("sticky_peak", 1.951),
+                           ("ready_ref_max", 1.88 * 1.051), ("ready_ref", 1.88 * 0.949)):
+            with self.subTest(key=key):
+                result = self.run_startup({key: value})
+                self.assertEqual(result.returncode, 4, result.stderr)
+                self.assertIn("row 10 checks: fail", self.record.read_text())
+                self.assert_rejected(self.run_startup(NEGCTL_DROP=key), f"missing or invalid '{key}'")
+
+    def test_startup_pin_gain_control_scales_both_pins_behind_their_loads(self):
+        self.assertEqual(self.run_startup().returncode, 0)
+        self.assertIn(" live sticky detector_top\n", self.deck.read_text())
+        self.assertEqual(self.run_startup(NEGCTL_PIN_GAIN="1.5").returncode, 0)
+        deck = self.deck.read_text()
+        for line in (" pin_live pin_sticky detector_top", "Elive live 0 pin_live 0 1.5",
+                     "Esticky sticky 0 pin_sticky 0 1.5", "Cl pin_live 0 100f", "Cs pin_sticky 0 100f"):
+            self.assertIn(line + "\n", deck)
+        self.assert_rejected(self.run_startup(NEGCTL_PIN_GAIN="1.5x"), "NEGCTL_PIN_GAIN")
 
 
 class DecisionBaselineTest(unittest.TestCase):
