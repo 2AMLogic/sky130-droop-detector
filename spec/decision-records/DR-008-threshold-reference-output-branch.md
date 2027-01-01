@@ -46,9 +46,12 @@ range, in the opposite direction.
 ## Evidence
 
 The committed records are tabulated in
-[`design/README.md`](../../design/README.md#compensated-threshold-reference-90): static trip,
-false flags, idle current and the loaded start-up at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V,
-with the `main` netlist as baseline. All are **SIMULATED** at process corner **tt**.
+[`design/README.md`](../../design/README.md#compensated-threshold-reference-90): static trip and
+false flags at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V, with the `main` netlist as baseline. All
+are **SIMULATED** at process corner **tt**. Code 00 trips between 1.70864 and 1.74273 V over
+those nine points, every code is within ±27 mV, and no graded case flags. That section also
+lists the benches that still have no record on this netlist, row 11 among them: the wider
+output branch draws more current, so clause 3's idle-current limit is open until it is measured.
 
 Single-run sizing probes, **SIMULATED**, tt, 3.3 V, ngspice-47, `threshold_ref` alone, **not
 committed bench records**:

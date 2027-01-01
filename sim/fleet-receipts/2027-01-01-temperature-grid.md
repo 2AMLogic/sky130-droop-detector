@@ -1,0 +1,77 @@
+# Fleet receipt: reference temperature and supply grid, 2027-01-01 (#90, DR-008)
+
+Every record named here is **SIMULATED**, process corner tt, at the temperature and detector
+supply in its row. The benches ran on the Spot batch fleet, not on a dispatch worker: `repo-script`
+jobs (2am `infra/aws/repo-script-submit.py`, image profile `sim`, `--needs pdk:sky130A
+tool:ngspice tool:klt`, `--wait-for-capacity 600`), each running `sim/run_points.sh -j 14` on
+one instance. Each record's header gives the engine (ngspice-47, one thread), the klt build on
+the image, the PDK revision (checked against `sim/pdk.json` by the bench) and the SHA-256 of the
+netlist it simulated.
+
+| job | tree | netlist | instance | wall | exit |
+|---|---|---|---|---|---|
+| `rs-20270101T193328Z-0e08f296-19f013ccbf010acfa4b2f3f5be964152-s00` (resized reference: row 5 and row 8) | `0e08f2961e2c` | `design/detector_top.spice` `5fb1374d…`, `design/threshold_ref.spice` `476bcad3…` | c7i.4xlarge, `ami-00f5f0a43cd344b55` | 216 s | 0 |
+| `rs-20270101T193328Z-177a2901-0911b92fee3a76d32a64ee243c57af06-s00` (pre-change baseline) | `177a29018e5b` (scratch, see below) | `design/detector_top.spice` `b3d8fd32…` (the netlist on `main`) | c7i.4xlarge, `ami-00f5f0a43cd344b55` | 193 s | 1 |
+
+The first tree is a commit of this branch. The baseline tree is that commit with
+`design/detector_top.spice` replaced by the one on `main` and nothing else; it was built only to
+run the matched baseline and is not part of any branch. Its records are the `-before-` files.
+The launcher warned that the `sim` image is stale against its checkout's pin digest and launched
+anyway (its default).
+
+**Not run.** These shards were still waiting for the shared Spot vCPU budget when this receipt
+was written and produced no record:
+
+- `rs-20270101T193328Z-0e08f296-19f013ccbf010acfa4b2f3f5be964152-s01` (resized reference: loaded row 3 / row 10 bench and row 11)
+- `rs-20270101T193328Z-0e08f296-19f013ccbf010acfa4b2f3f5be964152-s02` (resized reference: row 6 and the default-corner benches)
+
+## Points
+
+| bench | temperature | supply | bench exit | record |
+|---|---|---|---|---|
+| `sim/tb_false_flag/run.sh` | −40 °C | 2.97 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup2p97-r2.txt` |
+| `sim/tb_false_flag/run.sh` | −40 °C | 3.3 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup3p3-r2.txt` |
+| `sim/tb_false_flag/run.sh` | −40 °C | 3.63 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup3p63-r2.txt` |
+| `sim/tb_false_flag/run.sh` | 27 °C | 2.97 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup2p97-r2.txt` |
+| `sim/tb_false_flag/run.sh` | 27 °C | 3.3 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3-r2.txt` |
+| `sim/tb_false_flag/run.sh` | 27 °C | 3.63 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p63-r2.txt` |
+| `sim/tb_false_flag/run.sh` | 125 °C | 2.97 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup2p97-r2.txt` |
+| `sim/tb_false_flag/run.sh` | 125 °C | 3.3 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup3p3-r2.txt` |
+| `sim/tb_false_flag/run.sh` | 125 °C | 3.63 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup3p63-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | −40 °C | 2.97 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup2p97-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | −40 °C | 3.3 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup3p3-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | −40 °C | 3.63 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup3p63-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | 27 °C | 2.97 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup2p97-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | 27 °C | 3.3 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | 27 °C | 3.63 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p63-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | 125 °C | 2.97 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup2p97-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | 125 °C | 3.3 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup3p3-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` | 125 °C | 3.63 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup3p63-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | −40 °C | 2.97 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-m40c-vsup2p97-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | −40 °C | 3.3 V | 4 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-m40c-vsup3p3-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | −40 °C | 3.63 V | 4 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-m40c-vsup3p63-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | 27 °C | 2.97 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-vsup2p97-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | 27 °C | 3.3 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-vsup3p3-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | 27 °C | 3.63 V | 4 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-vsup3p63-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | 125 °C | 2.97 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-125c-vsup2p97-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | 125 °C | 3.3 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-125c-vsup3p3-r2.txt` |
+| `sim/tb_false_flag/run.sh` (baseline) | 125 °C | 3.63 V | 0 | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-125c-vsup3p63-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | −40 °C | 2.97 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-m40c-vsup2p97-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | −40 °C | 3.3 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-m40c-vsup3p3-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | −40 °C | 3.63 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-m40c-vsup3p63-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | 27 °C | 2.97 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup2p97-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | 27 °C | 3.3 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup3p3-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | 27 °C | 3.63 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup3p63-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | 125 °C | 2.97 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-125c-vsup2p97-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | 125 °C | 3.3 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-125c-vsup3p3-r2.txt` |
+| `sim/tb_threshold_accuracy/run.sh` (baseline) | 125 °C | 3.63 V | 0 | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-125c-vsup3p63-r2.txt` |
+| `sim/tb_iq/run.sh` (baseline) | −40 °C | 2.97 V | 0 | `sim/tb_iq/records/2027-01-01-tb_iq-before-tt-m40c-vsup2p97-r2.txt` |
+| `sim/tb_iq/run.sh` (baseline) | −40 °C | 3.3 V | 0 | `sim/tb_iq/records/2027-01-01-tb_iq-before-tt-m40c-vsup3p3-r2.txt` |
+| `sim/tb_iq/run.sh` (baseline) | −40 °C | 3.63 V | 3 | none: live flag not idle (VOL > 0.36 V) in the averaging window, level 0 |
+| `sim/tb_iq/run.sh` (baseline) | 125 °C | 2.97 V | 0 | `sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup2p97-r2.txt` |
+| `sim/tb_iq/run.sh` (baseline) | 125 °C | 3.3 V | 0 | `sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup3p3-r2.txt` |
+| `sim/tb_iq/run.sh` (baseline) | 125 °C | 3.63 V | 0 | `sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup3p63-r2.txt` |
+
+The 4 points with a non-zero exit are all the baseline. `tb_false_flag` exits 4 after writing its
+record because a graded case flags; `tb_iq` exits 3 without a record because code 00 is not idle at
+a 1.8 V rail.

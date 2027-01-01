@@ -100,8 +100,7 @@
   contributes 0.5302 ns to a 5.4637 ns full-overdrive-to-`live` latency.
   The end-to-end result misses the 5 ns target. The corresponding 3.30 V
   figures are 0.4769 ns and 3.1923 ns. The layout was redrawn for these dividers in #368.
-  These are pre-#90 figures; with the compensated reference the 2.97 V
-  end-to-end latency is 3.883 ns (below).
+  These are pre-#90 figures; the section below has the compensated reference's.
   [Stage-delay record](../sim/tb_supply_headroom/records/2026-12-26-tb_supply_headroom-stage-r5.txt)
 - `detector_top.sch` — wires `threshold_ref`, `comparator`, `glitch_filter` and
   `flag_logic`. Pins: `vmon s0 s1 clr vdd33 gnd live sticky`. `vmon` goes
@@ -132,129 +131,86 @@ for the current netlist it is superseded pending #35's Monte Carlo campaign
 
 ## Compensated threshold reference (#90)
 
-Every figure here is **SIMULATED**, single corner **tt / 27 °C**, ngspice-47
-(one thread), open_pdks `f6eeac7`, run on the batch fleet on 2027-01-01
-([receipt](../sim/fleet-receipts/2027-01-01-supply-grid.md)). Each paragraph
-names its testbench; the supply is in each row. "Before" is
-`detector_top.spice` `b3d8fd32…`, "after" is `92208727…`. The before
-latency and collapse figures are same-day fleet runs; the before trip and
-idle-current figures are the 2026-12-28 records of that netlist. No process,
-temperature or Monte Carlo verdict is made: #34, #35 and #166 own those, and
-DR-007 has no temperature evidence.
+Every figure here is **SIMULATED**, process corner **tt** only, ngspice-47 (one
+thread), open_pdks `f6eeac7`, run on the batch fleet on 2027-01-01
+([receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)). Each paragraph
+names its testbench; supply and temperature are in each row. "After" is
+`detector_top.spice` `5fb1374d…`, sized by
+[DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md);
+"before" is `b3d8fd32…`, the netlist on `main`. An earlier #90 sizing
+(`92208727…`, the 2027-01-01 records without `-r2`) held the supply term but
+moved its code-00 tap by 663 mV from −40 to 125 °C and flagged a healthy rail when
+warm; it is superseded. No process-corner or Monte Carlo verdict is made:
+#34, #35 and #166 own those.
 
-### Row 5: static trip (`sim/tb_threshold_accuracy`)
+### Row 5: static trip over temperature and supply (`sim/tb_threshold_accuracy`)
 
-| supply | code 00 | code 01 | code 10 | code 11 | code 00 vs 1.728 V | code 00 before |
-|---|---|---|---|---|---|---|
-| 2.97 V | [1.71074 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup2p97.txt) | 1.67501 V | 1.62153 V | 1.56805 V | −17.26 mV | [1.66489 V](../sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup2p97.txt) |
-| 3.30 V | [1.72406 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3.txt) | 1.68810 V | 1.63426 V | 1.58043 V | −3.94 mV | [1.74043 V](../sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup3p3.txt) |
-| 3.63 V | [1.73596 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p63.txt) | 1.69979 V | 1.64563 V | 1.59148 V | +7.96 mV | [1.80791 V](../sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup3p63.txt) |
+Code 00, nominal 1.728 V, window edge 1.764 V:
 
-Code 00 moves **25.22 mV** across row 2's box (+0.0382 V/V), against 143.02 mV
-before. All four codes are inside ±27 mV of nominal at all three supplies;
-the largest error is −17.26 mV (code 00, 2.97 V), which leaves 9.74 mV to the
-band edge at this one corner before any process, temperature or mismatch term.
-Code 00 sits 53.26 / 39.94 / 28.04 mV below the 1.764 V window edge.
-
-The isolated reference (`sim/tb_ref_droop`, ideal comparator) puts `vref` at
-2.36677 V at 3.3 V and moves it −15.36 mV at 2.97 V and +14.03 mV at 3.63 V:
-29.38 mV across the box, against 191.74 mV. The code-00 tap reads 1.70109 /
-1.71221 / 1.72236 V, a 21.27 mV swing against 138.73 mV. The ladder is
-unchanged, so the tap sits 15.79 mV under nominal at 3.3 V; the full-chain
-residual (trip minus tap, +9.65 / +11.85 / +13.60 mV) brings the trip to the
-figures above and contributes the other 3.95 mV of swing.
-[2.97 V](../sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup2p97.txt) ·
-[3.63 V](../sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup3p63.txt)
-
-### Row 8: false flags (`sim/tb_false_flag`)
-
-Zero flags in every graded case (W1–W5 on the envelope rail, W5 as an ideal
-step, the netlist-derived settled level) at all four codes and all three
-supplies. Before, codes 00 and 01 tripped inside the window at 3.63 V
-([2026-12-10 record](../sim/tb_false_flag/records/2026-12-10-tb_false_flag-tt-3p63V.txt)).
-The netlist-derived load-step excursion, which takes the rail to 1.6185 V and
-is reported rather than graded, flags at codes 00, 01 and 10 at every supply
-and not at code 11.
-[2.97 V](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup2p97.txt) ·
-[3.3 V](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3.txt) ·
-[3.63 V](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p63.txt)
-
-### Row 6: latency (`sim/tb_latency`, worst of 4 levels × 3 starts)
-
-| supply | after | before |
-|---|---|---|
-| 2.97 V | [4.191 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97.txt) | [5.508 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) |
-| 3.30 V | [3.831 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3.txt) | [3.644 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p3.txt) |
-| 3.63 V | [3.570 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p63.txt) | [incomplete](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p63.txt) |
-
-The 2.97 V corner now meets the < 5 ns target in this bench. At 3.3 V the
-worst case is **0.187 ns slower**: the bench drives the rail to the nominal
-threshold minus 100 mV, and the trip at that supply is 16.37 mV lower than
-before, so the real overdrive is smaller (the mechanism measured under *What
-the 2.97 V latency miss actually was* below; it is not re-measured here).
-Before, at 3.63 V, code 00 from the 1.764 V and 1.8 V starts and code 01 from
-1.764 V were already asserted and have no latency; the nine cases that do
-span 2.203–3.058 ns, so the after figure there is slower for the same reason.
-
-### Row 11: idle current (`sim/tb_iq`, rail 1.8 V, both flags idle)
-
-| supply | code 00 | code 01 | code 10 | code 11 | before, codes 00 / 01 / 10 / 11 |
-|---|---|---|---|---|---|
-| 2.97 V | [23.759 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup2p97.txt) | 23.239 µA | 22.858 µA | 22.649 µA | [33.500 / 33.260 / 33.037 / 32.892 µA](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup2p97.txt) |
-| 3.30 V | [27.194 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3.txt) | 26.107 µA | 25.534 µA | 25.252 µA | [45.097 / 42.450 / 41.667 / 41.330 µA](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p3.txt) |
-| 3.63 V | [33.696 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p63.txt) | 29.215 µA | 28.262 µA | 27.877 µA | [no idle baseline: code 00 asserted](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p63-flag-not-idle.txt) |
-
-Every code at every supply is under 50 µA with the flags idle at 1.8 V, and
-lower than before wherever both designs are idle. The reference alone draws
-6.836 µA at 3.3 V, code 00
-([`tb_threshold_select`](../sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt.txt)).
-
-### Row 3: rail collapse on the loaded detector (`sim/tb_ref_droop/run_loaded.sh`)
-
-The monitored rail falls 1.8 → 0.9 V in 5 ns with the real comparator, filter
-and output loads connected, code 00. Excursions are the most negative value
-from 20 ns to 2 µs relative to 19 ns; both nodes are back within 0.001 mV at
-2 µs in every run.
-
-| supply | `vref` after | `vref` before | `vth` after | `vth` before |
+| temperature | supply | after | vs 1.728 V | before |
 |---|---|---|---|---|
-| 2.97 V | [−5.669 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup2p97.txt) | [−1.552 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup2p97.txt) | −25.834 mV | −24.462 mV |
-| 3.30 V | [−6.181 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup3p3.txt) | [−1.511 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup3p3.txt) | −24.422 mV | −24.681 mV |
-| 3.63 V | [−6.641 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup3p63.txt) | [−1.288 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup3p63.txt) | −24.796 mV | −22.146 mV |
+| −40 °C | 2.97 V | [1.70864 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup2p97-r2.txt) | -19.36 mV | [1.71478 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-m40c-vsup2p97-r2.txt) |
+| −40 °C | 3.30 V | [1.71699 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup3p3-r2.txt) | -11.01 mV | [1.78327 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-m40c-vsup3p3-r2.txt) |
+| −40 °C | 3.63 V | [1.72420 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup3p63-r2.txt) | -3.80 mV | [1.84301 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-m40c-vsup3p63-r2.txt) |
+| 27 °C | 2.97 V | [1.72087 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup2p97-r2.txt) | -7.13 mV | [1.66489 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup2p97-r2.txt) |
+| 27 °C | 3.30 V | [1.72756 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3-r2.txt) | -0.44 mV | [1.74043 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup3p3-r2.txt) |
+| 27 °C | 3.63 V | [1.73344 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p63-r2.txt) | +5.44 mV | [1.80791 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup3p63-r2.txt) |
+| 125 °C | 2.97 V | [1.72941 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup2p97-r2.txt) | +1.41 mV | [1.59862 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-125c-vsup2p97-r2.txt) |
+| 125 °C | 3.30 V | [1.73645 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup3p3-r2.txt) | +8.45 mV | [1.68271 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-125c-vsup3p3-r2.txt) |
+| 125 °C | 3.63 V | [1.74273 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup3p63-r2.txt) | +14.73 mV | [1.75975 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-125c-vsup3p63-r2.txt) |
 
-`vref` moves 3.7 to 5.2 times further than before, and `vth` within 2.65 mV
-of before: the selected tap dips about 25 mV in both designs. No limit is
-set and row 3 is not declared met from these figures.
+Code 00 moves **34.09 mV** over the whole table, against 244.39 mV
+before, and 12.57 mV over supply alone at 27 °C. The largest error of any code is
+-19.36 mV (code 00, −40 °C, 2.97 V); all four codes are inside ±27 mV at all nine points.
+The highest code-00 trip is 21.27 mV below the window edge. This is the tt
+corner before any process or mismatch term, so it is not a row 5 verdict.
 
-### Start-up and row 10 (same bench, cold leg)
+### Row 8: false flags over temperature and supply (`sim/tb_false_flag`)
 
-Both rails start at 0 V with no initial condition and the supply ramps over
-1–6 µs. At 2.97 / 3.3 / 3.63 V `vref` reaches 2.35141 / 2.36677 / 2.38080 V
-and `vth` 1.70110 / 1.71220 / 1.72236 V, each within 1 mV of the pre-biased
-fixture. `live` holds at or above 1.507 / 1.674 / 1.842 V while the rail
-rises to 1.62 V and is at most 0.18 mV once the rail is up; `sticky`
-stays set until the clear pulse and is at most 3 µV after it. With the output
-mirror `XM23` switched off the same bench exits 4
-([negative controls](../sim/tb_ref_droop/records/2026-12-29-loaded-negative-tt-vsup3p3.txt)).
+Graded cases (W1–W5 on the envelope rail, W5 as an ideal step, the
+netlist-derived settled level), all four codes:
 
-### Supply sag: improved at 0.1 V, still missed at 0.3 V (`sim/tb_supply_headroom`)
+| temperature | supply | after | before |
+|---|---|---|---|
+| −40 °C | 2.97 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup2p97-r2.txt) | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-m40c-vsup2p97-r2.txt) |
+| −40 °C | 3.30 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup3p3-r2.txt) | [**flags asserted**](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-m40c-vsup3p3-r2.txt) |
+| −40 °C | 3.63 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup3p63-r2.txt) | [**flags asserted**](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-m40c-vsup3p63-r2.txt) |
+| 27 °C | 2.97 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup2p97-r2.txt) | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-vsup2p97-r2.txt) |
+| 27 °C | 3.30 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3-r2.txt) | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-vsup3p3-r2.txt) |
+| 27 °C | 3.63 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p63-r2.txt) | [**flags asserted**](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-vsup3p63-r2.txt) |
+| 125 °C | 2.97 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup2p97-r2.txt) | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-125c-vsup2p97-r2.txt) |
+| 125 °C | 3.30 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup3p3-r2.txt) | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-125c-vsup3p3-r2.txt) |
+| 125 °C | 3.63 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup3p63-r2.txt) | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-125c-vsup3p63-r2.txt) |
 
-At a static 2.97 V supply the four levels now flag in 3.883–4.166 ns
-(5.943–5.973 ns in the 2026-12-26 record). With the supply sagging 0.1 V they
-flag in 5.109–5.283 ns (8.082–10.171 ns before), still over the 5 ns target.
-With a 0.3 V sag the four droop cases still do not assert: 4 of 32, the same
-four as before.
-[Record](../sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt.txt)
+The netlist-derived load-step excursion is reported, not graded: the LDO model
+itself takes the rail to 1.5901 / 1.6061 / 1.6185 V at 2.97 / 3.3 / 3.63 V
+(27 °C), outside the ±2 % window, so a flag there is not a false flag.
 
-That last miss is no longer the static reference drift described under *The
-four non-asserting cases* below. Single-run exploration probes, **not
-committed bench records**, show the detector tripping at 1.69570 V at a
-static 2.67 V supply, above the 1.628 V the bench drives the rail to, while
-during the bench's 10 ns sag edge `vref` falls about 190 mV (104 mV in the old
-core) and the tap sits near 1.58 V until the supply returns. The compensation
-removes the DC supply term, not the response to a fast supply edge.
-[#402](https://github.com/2AMLogic/sky130-droop-detector/issues/402) carries
-the probe figures and asks for a committed supply-transient case.
+
+### Not re-recorded on this sizing
+
+The fleet jobs for the other rows were still waiting for shared vCPU budget when this was
+written (job ids in the receipt). **On `5fb1374d…` there is no record of** row 6 latency at
+3.3 and 3.63 V, row 11 idle current at any point, the loaded collapse and cold start beyond
+the one point below, the supply-sag cases, or the default-corner select, minimum-width,
+filter and flag-logic benches. The 2027-01-01 records of those benches without `-r2` are the
+superseded sizing, and no figure from them carries over.
+
+Two single-corner runs were made on the dispatch host instead:
+
+| bench | point | result | before |
+|---|---|---|---|
+| `sim/tb_latency` | 27 °C, 2.97 V | worst of 12 cases [4.039 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-local.txt) | [5.508 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) |
+| `sim/tb_ref_droop/run_loaded.sh` | 125 °C, 2.97 V | [passes](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup2p97-local.txt): `live` ≥ 1.507 V while the rail rises, 0.141 mV once it is up; `vref` dips 3.625 mV and `vth` 27.915 mV in the collapse | not run at 125 °C |
+
+Single-run probes, **not committed bench records**: `threshold_ref` alone draws 9.9 µA at
+3.3 V, 27 °C and 15.1 µA at 125 °C, against 6.836 µA at 27 °C in the superseded sizing, so row 11
+has to be measured again. When the isolated reference's supply falls from 2.97 to 2.67 V in
+10 ns, `vref` dips 108 mV, against 106 mV for the `main` core and 190 mV for the superseded
+sizing. [#402](https://github.com/2AMLogic/sky130-droop-detector/issues/402) owns the committed
+supply-transient case. Against the static 2.97 V sag-bench baseline, the
+[matching record of `b3d8fd32…`](../sim/tb_supply_headroom/records/2026-12-26-tb_supply_headroom-tt-r5.txt)
+reads 5.464–5.495 ns static and 7.622–9.713 ns with the 0.1 V sag.
 
 ## Row 6 sizing at the 2.97 V supply corner (#77, 2026-11-14)
 
@@ -514,13 +470,12 @@ for the detector. The code-00 mismatch before and after is the fleet record
 full corner campaign (`tb_threshold_mc`, 216 groups) is #166's and has not
 been re-run on this netlist.
 
-Re-run on 2027-01-01 at the compensated reference (`detector_top.spice`
-`92208727…`, `threshold_ref.spice` `0fadd650…`), on the batch fleet:
-`tb_threshold_accuracy`, `tb_false_flag`, `tb_iq`, `tb_latency` and the loaded
-`tb_ref_droop/run_loaded.sh` at 2.97 / 3.3 / 3.63 V, `tb_ref_droop` at 2.97 and
-3.63 V, and `tb_threshold_select`, `tb_supply_headroom`, `tb_min_width`,
-`tb_filter` and `tb_flag_logic` at their default corner, each under
-`records/2027-01-01-…`; `verification/flag_logic` has its 2026-12-29 record.
+Re-run on 2027-01-01 at the compensated reference as sized by DR-008
+(`detector_top.spice` `5fb1374d…`, `threshold_ref.spice` `476bcad3…`), on the batch
+fleet, each under `records/2027-01-01-…-r2.txt`: `tb_threshold_accuracy` and
+`tb_false_flag` at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V. The other detector benches
+have 2027-01-01 records at the first #90 sizing (`92208727…`, `0fadd650…`) only.
+`verification/flag_logic` has its 2026-12-29 record.
 Earlier records of those benches name `b3d8fd32…` or `3bbe5a2a…` and are
 superseded for the detector. `tb_comparator` exercises `comparator.spice`
 only and is unaffected. **Not** re-run: `tb_threshold_mc` (#35, #166) and
