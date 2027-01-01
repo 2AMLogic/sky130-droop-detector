@@ -39,11 +39,11 @@ ALLOWANCES = (
      "reason": "#90 replaces the resistor-fed core with a cascoded beta multiplier; the redraw is #399"},
     {"block": "detector_top", "date": "2027-01-01",
      "recorded": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
-     "current": "ea4bafaa3f1b712f0ab1688b2c28f950421199ddc84633eb422ef1eae22e8359",
+     "current": "5a7ecc64d928c30a9474eca5061f529d9145e931f1d6b0027be54bdd08d25734",
      "reason": "inlines the #90 threshold_ref and comparator; rebuilt after both redraws (#399)"},
     {"block": "comparator", "date": "2027-01-01",
      "recorded": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",
-     "current": "e1cbe65bd853862005b3acde5423fd0460628089899186f941d736891149ea75",
+     "current": "29bb92aa487bc479e7ae7fd67a851e7f8961a1980282bf7c996539d803550ebe",
      "reason": "#90 lengthens XM8 from 0.5 to 0.8 um to cut idle current (DR-008); the redraw is #399"},
 )
 FIELDS = ("block", "recorded", "current", "date", "reason")

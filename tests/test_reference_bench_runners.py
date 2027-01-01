@@ -161,6 +161,7 @@ class ReferenceBenchTest(unittest.TestCase):
             with self.subTest(bench=bench, script=script):
                 self.assertEqual(self.run_bench(bench, script, TEMP_C="-40").returncode, 0)
                 self.assert_rejected(self.run_bench(bench, script, TEMP_C="m40"), "ignored the deck temperature")
+                self.assert_rejected(self.run_bench(bench, script, TEMP_C=" "), "blank .temp")
 
     def test_sizing_requires_a_current_and_a_trip_for_every_pair(self):
         """A dropped echo must fail, not print the pair with a zero (PR #403 review)."""
@@ -188,6 +189,39 @@ class ReferenceBenchTest(unittest.TestCase):
         for key in passing:
             with self.subTest(key=key):
                 self.assert_rejected(self.run_bench(bench, script, NEGCTL_DROP=key), f"missing or invalid '{key}'")
+
+    def test_npn_screen_refuses_anything_but_one_value_per_scalar(self):
+        """TEMP_C=' ' made no points, skipped every check and replaced the record with 0 runs (PR #403 review)."""
+        for name, values in (("TEMP_C", (" ", "27 125", "m40", "27\n")), ("VSUP", (" ", "2.97 3.3", "0", "-3.3", "3p3")),
+                             ("PROC", (" ", "tt ff", "FF", "tt\n"))):
+            for value in values:
+                with self.subTest(name=name, value=value):
+                    self.deck.unlink(missing_ok=True)
+                    result = self.run_bench("tb_threshold_accuracy", "run_npn.sh", **{name: value})
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(f"FAIL: {name} ", result.stderr)
+                    self.assertEqual(self.record.read_text(), PREVIOUS_RECORD)
+                    self.assertFalse(self.deck.exists())
+
+    def test_recovery_grades_both_flags_and_refuses_an_out_of_range_sag(self):
+        """PR #403: a tap overshoot on supply recovery latched a false flag with both rails in range."""
+        bench, script = "tb_supply_headroom", "run_recovery.sh"
+        quiet = {"tap_before": 1.725, "tap_peak": 1.759, "tap_end": 1.725}
+        for moved, status, verdict in (({}, 0, "QUIET"), ({"live_max": 0.37}, 4, "FALSE FLAG"),
+                                       ({"sticky_max": 1.67}, 4, "FALSE FLAG"),
+                                       ({"sticky_before": 1.67}, 4, "NOT IDLE BEFORE THE SAG")):
+            with self.subTest(moved=moved):
+                result = self.run_bench(bench, script, TEST_VALUES=json.dumps({**quiet, **moved}))
+                self.assertEqual(result.returncode, status, result.stderr)
+                self.assertIn(f"verdict: {verdict}\n", self.record.read_text())
+        self.assertIn("PWL(0 3.3 90n 3.3 100n 3.0000 200n 3.0000 210n 3.3)", self.deck.read_text())
+        for key in ("tap_peak", "live_max", "sticky_max", "sticky_end"):
+            self.assert_rejected(self.run_bench(bench, script, NEGCTL_DROP=key), f"missing or invalid '{key}'")
+        for env in ({"VSUP": "2.97"}, {"VSUP": "3.7"}, {"SAG": " "}, {"TEMP_C": " "}, {"PROC": "FF"}, {"RAIL_V": ""}):
+            with self.subTest(env=env):
+                result = self.run_bench(bench, script, **env)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(self.record.read_text(), PREVIOUS_RECORD)
 
     def test_reference_rejects_malformed_supply_before_simulating(self):
         for supply in ("3,63", "3.63V", "0", "-3.63", ""):

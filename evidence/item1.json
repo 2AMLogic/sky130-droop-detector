@@ -17,7 +17,7 @@
         "role": "source",
         "path": "design/comparator.sch",
         "passed": true,
-        "content_hash": "sha256:917c60d9d411d8be6770a9a7732f19fe72e64bfe9141112c725529556cc6da75"
+        "content_hash": "sha256:4c6643509cc4f96ad24d295c5f5d2dd0bac2c8a4466b8705893259232284fb65"
       },
       {
         "check": "present",
@@ -87,14 +87,14 @@
         "role": "derived",
         "path": "design/comparator.spice",
         "passed": true,
-        "content_hash": "sha256:e1cbe65bd853862005b3acde5423fd0460628089899186f941d736891149ea75"
+        "content_hash": "sha256:29bb92aa487bc479e7ae7fd67a851e7f8961a1980282bf7c996539d803550ebe"
       },
       {
         "check": "present",
         "role": "derived",
         "path": "design/detector_top.spice",
         "passed": true,
-        "content_hash": "sha256:ea4bafaa3f1b712f0ab1688b2c28f950421199ddc84633eb422ef1eae22e8359"
+        "content_hash": "sha256:5a7ecc64d928c30a9474eca5061f529d9145e931f1d6b0027be54bdd08d25734"
       },
       {
         "check": "present",
@@ -256,14 +256,14 @@
             "path": "design/comparator.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:917c60d9d411d8be6770a9a7732f19fe72e64bfe9141112c725529556cc6da75"
+          "content_hash": "sha256:4c6643509cc4f96ad24d295c5f5d2dd0bac2c8a4466b8705893259232284fb65"
         },
         {
           "path": {
             "path": "design/comparator.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:e1cbe65bd853862005b3acde5423fd0460628089899186f941d736891149ea75"
+          "content_hash": "sha256:29bb92aa487bc479e7ae7fd67a851e7f8961a1980282bf7c996539d803550ebe"
         },
         {
           "path": {
@@ -284,7 +284,7 @@
             "path": "design/detector_top.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:ea4bafaa3f1b712f0ab1688b2c28f950421199ddc84633eb422ef1eae22e8359"
+          "content_hash": "sha256:5a7ecc64d928c30a9474eca5061f529d9145e931f1d6b0027be54bdd08d25734"
         },
         {
           "path": {
@@ -357,7 +357,7 @@
           "content_hash": "sha256:d0beb3ee305bd60f77a1c06c435de69ccc51a1de35c7c26bfef63a6a9a07a289"
         }
       ],
-      "content_hash": "sha256:e4a5e77253ed8cbe1e9b5933d1fbf444b2e23fac84673d41d7b2057aacf63c43"
+      "content_hash": "sha256:c7301bdbb2492b683bc811067d41a58d43c0580471982833e022e6579ebfea09"
     }
   }
 }

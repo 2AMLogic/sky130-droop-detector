@@ -128,6 +128,16 @@ class RunPointsTest(unittest.TestCase):
         self.assertEqual(self.read("00", "record.txt"), "supply 3.63 temperature -40 process ff\n")
         self.assertEqual(self.read("01", "record.txt"), "supply 3 temperature +27.5 process default\n")
 
+    def test_a_control_character_in_a_point_is_refused_before_anything_runs(self):
+        """`read` stops at a newline: "3.63@125\\n@ff" passed the ff check and ran tt (PR #403 review)."""
+        for point in ("3.63@125\n@ff", "3.63@125@ff\n", "3.3\n", "3.3\n@125", "default\n", "3.3@\t125", "3.3\r"):
+            with self.subTest(point=point):
+                run = self.points("out", LISTED, "3.3", THERMAL, point)
+                self.assertEqual(run.returncode, 2, run.stderr)
+                self.assertIn("control character", run.stderr)
+                self.assertEqual(self.ran(), [])
+                self.assertFalse((self.tree / "out").exists())
+
     def test_a_record_cannot_hash_a_section_the_model_lib_does_not_name(self):
         """A bench run directly (no run_points.sh) must fail closed on the same spelling."""
         lib = self.tree / "sky130.lib.spice"

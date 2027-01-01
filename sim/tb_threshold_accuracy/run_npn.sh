@@ -24,7 +24,13 @@ if [ "$#" -gt 0 ]; then
   [ "$1" = grid ] && [ -n "${2:-}" ] && [[ ${3:-1} =~ ^[1-9][0-9]*$ ]] && [ "$#" -le 3 ] \
     || { echo "usage: run_npn.sh [grid <record> [<N>]]" >&2; exit 2; }
   procs="tt ss ff sf fs"; temps="-40 27 125"; supplies="2.97 3.3 3.63"; RECORD="$2"; width="${3:-1}"
+else  # the loops below split on blanks, so each of these must be exactly one value
+  [[ $procs =~ ^(tt|ss|ff|sf|fs)$ ]] || { echo "FAIL: PROC '$procs' is not one of tt, ss, ff, sf, fs" >&2; exit 2; }
+  [[ $temps =~ ^[+-]?([0-9]+([.][0-9]+)?|[.][0-9]+)$ ]] || { echo "FAIL: TEMP_C '$temps' is not one signed decimal" >&2; exit 2; }
+  [[ $supplies =~ ^([0-9]+([.][0-9]+)?|[.][0-9]+)$ && $supplies == *[1-9]* ]] \
+    || { echo "FAIL: VSUP '$supplies' is not one positive decimal voltage" >&2; exit 2; }
 fi
+expected=3; [ "$#" -eq 0 ] || expected=135  # runs: one corner or the 45, three npn rows each
 . "$sim/lib/pdk_pin.sh"
 . "$sim/lib/ngspice_run.sh"
 pdk_pin_resolve
@@ -81,6 +87,8 @@ for i in "${!points[@]}"; do
   [ -e "$work/$i.ok" ] || { echo "FAIL: no complete result at ${points[i]}" >&2; exit 3; }
   echo "${points[i]} $(for k in trip tap idle flag; do result_of "$work/$i.log" "$k"; done | tr '\n' ' ')" >> "$work/rows"
 done
+[ "$(grep -c . "$work/rows")" -eq "$expected" ] \
+  || { echo "FAIL: $(grep -c . "$work/rows") results, expected $expected" >&2; exit 3; }
 for p in $procs; do pdk_model_files "$p" "$work/section"; cat "$work/section"; done | awk '!seen[$0]++' > "$work/files"
 SIM_NGSPICE_THREADS_USED="$SIM_NGSPICE_THREADS"  # ngspice_run set it in the subshells above
 {

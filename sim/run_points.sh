@@ -48,40 +48,46 @@ fi
 dest="$1"; shift
 points=("$@")
 decimal='([0-9]+([.][0-9]+)?|[.][0-9]+)'
+vsups=(); temps=(); procs=()  # the fields as checked here; run_point gets these, not a second parse
 for ((i = 0; i < ${#points[@]}; i += 2)); do
+  n=$((i / 2)); point="${points[i + 1]}"
   jq -e --arg r "${points[i]}" '.testbenches | index($r) != null' "$here/inventory.json" >/dev/null 2>&1 \
     || { echo "FAIL: ${points[i]} is not a bench in sim/inventory.json" >&2; exit 2; }
-  [ "${points[i + 1]}" != default ] || continue
-  case "${points[i + 1]}" in
+  # `read` below stops at a newline, so anything after one would go unchecked and unused.
+  [[ $point != *[[:cntrl:]]* ]] \
+    || { printf 'FAIL: control character in point %q\n' "$point" >&2; exit 2; }
+  vsups[n]=''; temps[n]=''; procs[n]=''
+  [ "$point" != default ] || continue
+  case "$point" in
     *@*@*@*|@*|*@|*@@*) usage ;;
     *@*@*) wants="VSUP TEMP_C PROC" ;;
     *@*) wants="VSUP TEMP_C" ;;
     *) wants=VSUP ;;
   esac
-  IFS=@ read -r vsup temp _ <<< "${points[i + 1]}"
+  IFS=@ read -r vsup temp proc <<< "$point"
   [[ $vsup =~ ^$decimal$ && $vsup =~ [1-9] ]] \
-    || { echo "FAIL: supply '$vsup' in ${points[i + 1]} is not a positive decimal voltage" >&2; exit 2; }
+    || { echo "FAIL: supply '$vsup' in $point is not a positive decimal voltage" >&2; exit 2; }
   [[ $wants == VSUP || $temp =~ ^[+-]?$decimal$ ]] \
-    || { echo "FAIL: temperature '$temp' in ${points[i + 1]} is not a signed decimal" >&2; exit 2; }
+    || { echo "FAIL: temperature '$temp' in $point is not a signed decimal" >&2; exit 2; }
   if [[ $wants == *PROC ]]; then
-    case "${points[i + 1]##*@}" in
+    case "$proc" in
       tt|ss|ff|sf|fs) ;;
-      *) echo "FAIL: unknown process corner in ${points[i + 1]}; use tt, ss, ff, sf or fs" >&2; exit 2 ;;
+      *) echo "FAIL: unknown process corner in $point; use tt, ss, ff, sf or fs" >&2; exit 2 ;;
     esac
   fi
   for want in $wants; do
     [[ " $(reads "${points[i]}") " == *" $want "* ]] \
-      || { echo "FAIL: ${points[i]} takes no $want; cannot run it at ${points[i + 1]}" >&2; exit 2; }
+      || { echo "FAIL: ${points[i]} takes no $want; cannot run it at $point" >&2; exit 2; }
   done
+  vsups[n]="$vsup"; temps[n]="$temp"; procs[n]="$proc"
 done
 [ ! -e "$dest" ] && mkdir -p "$dest" && out="$(cd "$dest" && pwd)" \
   || { echo "FAIL: $dest exists or cannot be created" >&2; exit 2; }
-run_point() {  # <dir> <runner> <point>
-  local rc=0 vars=("RECORD=$1/record.txt") vsup temp proc
-  IFS=@ read -r vsup temp proc <<< "$3"
-  [ "$3" = default ] || vars+=("VSUP=$vsup")
-  [ -z "$temp" ] || vars+=("TEMP_C=$temp")
-  [ -z "$proc" ] || vars+=("PROC=$proc")
+run_point() {  # <dir> <runner> <vsup> <temp> <proc>; an empty field is left unset
+  local rc=0 vars=("RECORD=$1/record.txt")
+  [ -z "$3" ] || vars+=("VSUP=$3")
+  [ -z "$4" ] || vars+=("TEMP_C=$4")
+  [ -z "$5" ] || vars+=("PROC=$5")
   env -u VSUP -u TEMP_C -u PROC "${vars[@]}" "$here/../$2" 2> "$1/stderr.txt" || rc=$?
   echo "$rc" > "$1/exit"
 }
@@ -92,7 +98,7 @@ for ((i = 0; i < ${#points[@]}; i += 2)); do
   dirs+=("$dir")
   echo "${points[i]} ${points[i + 1]}" > "$dir/point"
   while [ "$(jobs -rp | wc -l)" -ge "$width" ]; do wait -n; done
-  run_point "$dir" "${points[i]}" "${points[i + 1]}" &
+  run_point "$dir" "${points[i]}" "${vsups[i / 2]}" "${temps[i / 2]}" "${procs[i / 2]}" &
 done
 wait
 failed=0

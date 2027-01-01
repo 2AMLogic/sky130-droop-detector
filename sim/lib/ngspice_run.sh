@@ -67,6 +67,9 @@ ngspice_run() {
   # pdk_record_header sources this file first, and the assignment survives all the
   # call forms the benches use (plain, NGSPICE_CTX assignment prefix, wrapper fn).
   SIM_NGSPICE_THREADS_USED="$SIM_NGSPICE_THREADS"
+  # A blank .temp draws no warning at all: ngspice simulates 0 C and exits 0.
+  ! grep -Eq '^\.temp[[:space:]]*$' "$1" \
+    || { echo "FAIL: deck has a blank .temp, which ngspice runs at 0 C${NGSPICE_CTX:+ $NGSPICE_CTX}" >&2; exit 3; }
   ngspice -b -o "$2" "$1" >/dev/null 2>&1 \
     || ngspice_log_fail "ngspice exited non-zero${NGSPICE_CTX:+ $NGSPICE_CTX}; log:" "$2"
   # A malformed .temp is only a warning: ngspice then simulates 27 C and still exits 0.
