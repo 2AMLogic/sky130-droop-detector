@@ -6,9 +6,9 @@
   supply through the self-biased beta multiplier adopted in DR-007 and DR-008. M19 and
   the four parallel M20 devices develop a gate-source voltage difference
   across R1. R7 sets the cascode gate voltage. M22/M26 close the bias loop,
-  and the 14× M23/M24 branch drives R8 in series with the diode stack M1/M2, in
-  parallel with the tap ladder. R8's drop rises with temperature and offsets the
-  stack's fall ([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)).
+  and the 10× M23/M24 branch drives R8 in series with two diode-connected npn
+  devices Q1/Q2, in parallel with the tap ladder. R8's drop rises with temperature
+  and offsets the fall of the two base-emitter voltages ([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)).
   At cold start, low `vref` turns on M25, feeding the NMOS bias node from
   `pbias`. The rising reference turns M25 off. XR2–XR6 set the tap ratios
   and the transmission gates select the output. All devices use the
@@ -131,12 +131,25 @@ for the current netlist it is superseded pending #35's Monte Carlo campaign
 
 ## Compensated threshold reference (#90)
 
+**The tables below describe the previous sizing, not the committed netlist.** The committed
+`detector_top.spice` is `36eea8d5…` (`threshold_ref.spice` `90e25285…`): an npn output stack that
+replaces the MOS stack of `5fb1374d…` to remove the two open misses below
+([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)). Its fleet runs
+were submitted on 2027-01-01 and had not launched when this was written
+([receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)), so rows 3, 5, 6, 7, 8, 9, 10 and
+11 have **no grid on the committed netlist**. What exists, **SIMULATED**, run locally at one corner each:
+
+| corner | result | committed netlist | previous sizing (`5fb1374d…`) | note |
+|---|---|---|---|---|
+| ss, 125 °C, 3.3 V | code-00 trip | [1.71736 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r3-local.txt) | 1.77867 V | 46.64 mV below the 1.764 V window edge; all four codes inside ±27 mV |
+| ss, 125 °C, 3.3 V | code-00 idle current | [32.361 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ss-125c-vsup3p3-r3-local.txt) | 62.453 µA (review run, not committed) | codes 01 / 10 / 11: 31.090 / 30.178 / 29.646 µA |
+| tt, 125 °C, 3.63 V | code-00 idle current | [45.650 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r3-local.txt) | 56.421 µA | codes 01 / 10 / 11: 38.866 / 36.297 / 34.830 µA |
+
 Every figure here is **SIMULATED**, process corner **tt** only, ngspice-47 (one
 thread), open_pdks `f6eeac7`, run on the batch fleet on 2027-01-01
 ([receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)). Each paragraph
 names its testbench; supply and temperature are in each row. "After" is
-`detector_top.spice` `5fb1374d…`, sized by
-[DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md);
+`detector_top.spice` `5fb1374d…`, the MOS-stack sizing that DR-008 has since replaced;
 "before" is `b3d8fd32…`, the netlist on `main`. An earlier #90 sizing
 (`92208727…`, the 2027-01-01 records without `-r2`) held the supply term but
 moved its code-00 tap by 663 mV from −40 to 125 °C and flagged a healthy rail when
@@ -182,6 +195,9 @@ netlist-derived settled level), all four codes:
 | 125 °C | 3.30 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup3p3-r2.txt) | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-125c-vsup3p3-r2.txt) |
 | 125 °C | 3.63 V | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup3p63-r2.txt) | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-before-tt-125c-vsup3p63-r2.txt) |
 
+At ss, 125 °C, 3.3 V the netlist-derived W1 level, which the bench grades, also leaves the window (it
+reaches 1.7515 V). Only the envelope W1 and W4 cases show an in-window false flag there.
+
 The netlist-derived load-step excursion is reported, not graded: the LDO model
 itself takes the rail to 1.5901 / 1.6061 / 1.6185 V at 2.97 / 3.3 / 3.63 V
 (27 °C), outside the ±2 % window, so a flag there is not a false flag.
@@ -189,7 +205,8 @@ itself takes the rail to 1.5901 / 1.6061 / 1.6185 V at 2.97 / 3.3 / 3.63 V
 
 ### Open misses on this sizing
 
-Neither is resolved; no limit is changed to fit them.
+Both are on `5fb1374d…`. The npn stack is meant to remove them, which is not yet shown on the full
+detector. No limit is changed to fit them.
 
 - **Row 8 at ss, 125 °C, 3.3 V: code 00 flags a healthy rail.** The slow corner raises the two
   gate-source voltages that set `vref`, and here the tap reaches the 1.764 V window edge.
@@ -269,6 +286,7 @@ minimum while the rail rises from cold, then the maximum once it is up.
 | 125 °C | 3.30 V | [3.869 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup3p3-r2.txt) | 27.177 mV | 1.674 V / 0.163 mV | no record |
 | 125 °C | 3.63 V | [4.081 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup3p63-r2.txt) | 27.22 mV | 1.842 V / 0.185 mV | no record |
 
+The bench applies no limit to these excursions, so they characterize row 3 and do not pass it.
 The core starts from a cold supply and `live` is high while the rail rises at all nine points, as
 row 10 requires. In the collapse `vref` dips two to three times as far as on `main` at 27 °C; the
 `vth` dip differs by less than 2.6 mV either way. The 27 °C baselines are the `2027-01-01-tb_loaded-before-*` records.

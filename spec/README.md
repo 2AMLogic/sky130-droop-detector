@@ -15,7 +15,8 @@
   [`DR-007`](decision-records/DR-007-threshold-reference-supply-sensitivity.md) adopts a
   supply-compensated threshold reference, and
   [`DR-008`](decision-records/DR-008-threshold-reference-output-branch.md) amends its output
-  branch and top ladder segment to hold temperature as well (#90).
+  branch to an npn stack with a series resistor, and resizes the ladder, to hold temperature
+  and process as well (#90).
 
 Spec changes go through a new decision record; a ratified row is never
 edited to match a result.

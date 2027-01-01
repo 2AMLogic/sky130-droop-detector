@@ -35,11 +35,11 @@ root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 ALLOWANCES = (
     {"block": "threshold_ref", "date": "2027-01-01",
      "recorded": "3bbe5a2a57c66dbb302962cb5b3333e9763e82909de62def545ed515ac6217ab",
-     "current": "476bcad31fc4be5b46e7f3da24d730ffcfbb8c0a599092649886e4f06fd29b91",
+     "current": "90e252851980fb872c8bf937b05949ec208997d07b17ee7dbea261c7164fb68d",
      "reason": "#90 replaces the resistor-fed core with a cascoded beta multiplier; the redraw is #399"},
     {"block": "detector_top", "date": "2027-01-01",
      "recorded": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
-     "current": "5fb1374dac79b1194fa2c7f43919c65dc5d3ed3b61029189afa67dd2e4354b2d",
+     "current": "36eea8d5398795ebdaac96b8aaa506e7a989a8ae1708bfb592e5c03494097331",
      "reason": "inlines the #90 threshold_ref; rebuilt after the threshold_ref redraw (#399)"},
 )
 FIELDS = ("block", "recorded", "current", "date", "reason")

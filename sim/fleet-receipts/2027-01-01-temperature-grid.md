@@ -35,6 +35,18 @@ netlists, c7i.4xlarge, 186 s, exit 1): `tb_iq` and `run_loaded.sh` at −40 / 27
 **Not run.** The matching baseline points (`main` at ss, 125 °C, and the loaded fixture at −40 and
 125 °C), group `rs-20270101T201856Z-47e7d9ba-3dc153d606d1b9fdc5b3573b6fb927ef`, never launched.
 
+**Submitted for the npn stack, not launched when this was written** (`detector_top.spice`
+`36eea8d5…`, tree `194eebe55a4b`; the fleet was at its shared vCPU limit). No figure in this
+receipt comes from them. Collect a group that did run with `repo-script-submit.py --collect <group>`.
+
+| group | points |
+|---|---|
+| `rs-20270101T210400Z-194eebe5-7579df497ed33e1b53f12f28b2d15d4e` | tt grid: `tb_threshold_accuracy`, `tb_false_flag` |
+| `rs-20270101T210400Z-194eebe5-ce776531ed61ce40cde1429f3eca8835` | tt grid: `tb_iq`, `run_loaded.sh`; ss at 125 °C: trip, false flags, current at three supplies |
+| `rs-20270101T210400Z-194eebe5-6b3be3b91fa349952812ebd501c993ea` | `tb_latency` at three supplies, the fixed benches, ff / sf / fs at 125 °C, 3.63 V |
+| `rs-20270101T210400Z-194eebe5-18c90c90b47b46398fed054dcdc96454` | `tb_threshold_accuracy` at ss / ff / sf / fs |
+| `rs-20270101T210425Z-addb9751-b78a42d5620d26397e11ea218b4dbc3b` | `main` (`b3d8fd32…`, tree `addb97517da2`) at ss, 125 °C, and its loaded fixture at −40 and 125 °C |
+
 ## Points
 
 | bench | temperature | supply | bench exit | record |
