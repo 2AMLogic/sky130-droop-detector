@@ -30,13 +30,16 @@ evidence.
   model lib and the netlist, inserts the cases into the `.control` block at
   `__CASES__`, runs the deck and validates the log. No bench keeps a copy of the
   fixture or of that block, so a change to either is one edit, not three.
-- `run_points.sh` — benches at chosen detector supplies and temperatures for a
-  batch-fleet shard: `sim/run_points.sh [-j <N>] <outdir> <runner> <VSUP>[@<TEMP_C>]...`
-  runs each bench listed in `inventory.json` with `VSUP`, `RECORD` and, when given,
-  `TEMP_C` set, up to `N` at once (default 1; only for a shard instance), and returns every point's record, stderr and exit status under `<outdir>/NN/`. A
-  failing point does not stop the rest; the script exits 1 if any bench failed. The
-  benches are single-threaded, so a grid packs into one shard per netlist;
-  the header gives the submit command. PDK-free guard: `tests/test_run_points.py`.
+- `run_points.sh` — benches at chosen corners for a batch-fleet shard:
+  `sim/run_points.sh [-j <N>] <outdir> <runner> <point>...`, where a point is
+  `<VSUP>[@<TEMP_C>[@<PROC>]]` or `default`. It runs each bench listed in
+  `inventory.json`, up to `N` at once (default 1; more only on a shard instance),
+  and returns every point's record, stderr and exit status under `<outdir>/NN/`.
+  It refuses a supply, temperature or process corner the bench does not read, so a
+  fixed bench such as `tb_threshold_select` accepts only `default`. A failing point
+  does not stop the rest; the script exits 1 if any bench failed. The benches are
+  single-threaded, so a grid packs into one shard per netlist; the header gives the
+  submit command. PDK-free guard: `tests/test_run_points.py`.
 - `fleet-receipts/` — one dated note per batch-fleet run that produced committed
   records: job ids, the trees and netlist hashes simulated, each point's exit
   status and the record it became.

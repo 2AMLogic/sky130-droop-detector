@@ -187,30 +187,65 @@ itself takes the rail to 1.5901 / 1.6061 / 1.6185 V at 2.97 / 3.3 / 3.63 V
 (27 °C), outside the ±2 % window, so a flag there is not a false flag.
 
 
-### Not re-recorded on this sizing
+### Open misses on this sizing
 
-The fleet jobs for the other rows were still waiting for shared vCPU budget when this was
-written (job ids in the receipt). **On `5fb1374d…` there is no record of** row 6 latency at
-3.3 and 3.63 V, row 11 idle current at any point, the loaded collapse and cold start beyond
-the one point below, the supply-sag cases, or the default-corner select, minimum-width,
-filter and flag-logic benches. The 2027-01-01 records of those benches without `-r2` are the
-superseded sizing, and no figure from them carries over.
+Neither is resolved; no limit is changed to fit them.
 
-Two single-corner runs were made on the dispatch host instead:
+- **Row 8 at ss, 125 °C, 3.3 V: code 00 flags a healthy rail.** The slow corner raises the two
+  gate-source voltages that set `vref`, and here the tap reaches the 1.764 V window edge.
+  The full detector trips at
+  [1.77867 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-local.txt), 14.67 mV
+  inside the healthy window, and all four codes are 46.79 to 50.67 mV high. The PR #403 review
+  measured `main` at 1.72156 V there, and `tb_false_flag` exiting 4 on this netlist (code 00
+  asserts in W1 and W4) and 0 on `main`; those three runs are not committed records.
+- **Row 11 at tt, 125 °C, 3.63 V: code 00 draws
+  [56.421 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-local.txt)** against the < 50 µA target, flags idle (codes 01 / 10 / 11:
+  44.828 / 41.651 / 40.050 µA). `main` draws
+  [84.326 µA](../sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup3p63-r2.txt) there. The excess over the other codes is
+  specific to code 00, whose trip is the closest to the 1.8 V rail. The bench exits 0 because it
+  grades idleness, not the limit.
 
-| bench | point | result | before |
-|---|---|---|---|
-| `sim/tb_latency` | 27 °C, 2.97 V | worst of 12 cases [4.039 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-local.txt) | [5.508 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) |
-| `sim/tb_ref_droop/run_loaded.sh` | 125 °C, 2.97 V | [passes](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup2p97-local.txt): `live` ≥ 1.507 V while the rail rises, 0.141 mV once it is up; `vref` dips 3.625 mV and `vth` 27.915 mV in the collapse | not run at 125 °C |
+### Rows 6, 7, 9 and 10, and supply sag, at 27 °C
 
-Single-run probes, **not committed bench records**: `threshold_ref` alone draws 9.9 µA at
-3.3 V, 27 °C and 15.1 µA at 125 °C, against 6.836 µA at 27 °C in the superseded sizing, so row 11
-has to be measured again. When the isolated reference's supply falls from 2.97 to 2.67 V in
-10 ns, `vref` dips 108 mV, against 106 mV for the `main` core and 190 mV for the superseded
-sizing. [#402](https://github.com/2AMLogic/sky130-droop-detector/issues/402) owns the committed
-supply-transient case. Against the static 2.97 V sag-bench baseline, the
-[matching record of `b3d8fd32…`](../sim/tb_supply_headroom/records/2026-12-26-tb_supply_headroom-tt-r5.txt)
-reads 5.464–5.495 ns static and 7.622–9.713 ns with the 0.1 V sag.
+Row 6 latency (`sim/tb_latency`), worst of 12 envelope-rail cases:
+
+| supply | after | before |
+|---|---|---|
+| 2.97 V | [4.039 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-r2.txt) | [5.508 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) |
+| 3.30 V | [3.785 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3-r2.txt) | [3.644 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p3.txt) |
+| 3.63 V | [3.597 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p63-r2.txt) | [no worst case](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p63.txt): `live` is already high before the droop in 3 of 12 cases |
+
+At 3.3 V the worst case is 0.141 ns longer than on `main`. The trips are lower there, so the
+bench's fixed droop depth gives less overdrive.
+
+- **Supply sag** ([`sim/tb_supply_headroom`](../sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r2.txt)): 3.696–4.011 ns at a static
+  2.97 V and 4.434–4.567 ns with a 0.1 V sag. The
+  [matching record of `b3d8fd32…`](../sim/tb_supply_headroom/records/2026-12-26-tb_supply_headroom-tt-r5.txt)
+  reads 5.464–5.495 and 7.622–9.713 ns. With a 0.3 V sag, to 2.67 V and below row 2's range, all
+  four codes still miss: `live` now rises, but only to 1.340 V, under the 1.44 V VOH floor. On
+  `main` it does not rise at all.
+- **Minimum width** ([`sim/tb_min_width`](../sim/tb_min_width/records/2027-01-01-tb_min_width-tt-r2.txt)): 10 and 50 ns droops flag at all four
+  codes; the 2 ns stretch width does not.
+- **Filter** ([`sim/tb_filter`](../sim/tb_filter/records/2027-01-01-tb_filter-tt-r2.txt)): reject width 0.590–0.600 ns, as before.
+- **Flag logic** ([`sim/tb_flag_logic`](../sim/tb_flag_logic/records/2027-01-01-tb_flag_logic-tt-r2.txt)): both sequence checks pass.
+- **Reference alone** (`sim/tb_ref_droop` at [2.97 V](../sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup2p97-r2.txt) and
+  [3.63 V](../sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup3p63-r2.txt), [`sim/tb_threshold_select`](../sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt-r2.txt)): `vref` is
+  2.12579 V at 3.3 V and moves −5.559 / +5.146 mV at 2.97 / 3.63 V (`main`: 191.74 mV in total). It
+  draws 9.907 µA at 3.3 V, against 6.836 µA in the superseded sizing.
+- **Loaded collapse and cold start** (`sim/tb_ref_droop/run_loaded.sh`), 125 °C, 2.97 V only:
+  [passes](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup2p97-local.txt), with `live` ≥ 1.507 V while the rail rises and
+  0.141 mV once it is up; `vref` dips 3.625 mV and `vth` 27.915 mV in the collapse.
+
+### No record on this sizing
+
+Row 11 at the other eight temperature and supply points, and the loaded collapse and cold start at
+the other eight. Their fleet shard never launched. The 2027-01-01 records of those benches without
+`-r2` or `-local` are the superseded sizing, and no figure from them carries over.
+
+Single-run probe, **not a committed bench record**: when the isolated reference's supply falls
+from 2.97 to 2.67 V in 10 ns, `vref` dips 108 mV, against 106 mV for the `main` core and 190 mV for
+the superseded sizing. [#402](https://github.com/2AMLogic/sky130-droop-detector/issues/402) owns the
+committed supply-transient case.
 
 ## Row 6 sizing at the 2.97 V supply corner (#77, 2026-11-14)
 
@@ -473,8 +508,10 @@ been re-run on this netlist.
 Re-run on 2027-01-01 at the compensated reference as sized by DR-008
 (`detector_top.spice` `5fb1374d…`, `threshold_ref.spice` `476bcad3…`), on the batch
 fleet, each under `records/2027-01-01-…-r2.txt`: `tb_threshold_accuracy` and
-`tb_false_flag` at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V. The other detector benches
-have 2027-01-01 records at the first #90 sizing (`92208727…`, `0fadd650…`) only.
+`tb_false_flag` at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V, `tb_latency` at the three
+supplies, and `tb_supply_headroom`, `tb_min_width`, `tb_filter`, `tb_flag_logic`,
+`tb_ref_droop` and `tb_threshold_select`. `tb_iq` has one point (125 °C, 3.63 V) and the
+loaded `tb_ref_droop` fixture one (125 °C, 2.97 V), both from the dispatch host.
 `verification/flag_logic` has a 2027-01-01 single-corner record from the dispatch host.
 Earlier records of those benches name `b3d8fd32…` or `3bbe5a2a…` and are
 superseded for the detector. `tb_comparator` exercises `comparator.spice`

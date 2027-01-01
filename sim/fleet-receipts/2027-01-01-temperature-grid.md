@@ -19,11 +19,13 @@ run the matched baseline and is not part of any branch. Its records are the `-be
 The launcher warned that the `sim` image is stale against its checkout's pin digest and launched
 anyway (its default).
 
-**Not run.** These shards were still waiting for the shared Spot vCPU budget when this receipt
-was written and produced no record:
+**Collected later.** Shard `rs-20270101T193328Z-0e08f296-19f013ccbf010acfa4b2f3f5be964152-s02`
+(resized reference: row 6 and the default-corner benches; same tree and netlists as `-s00`,
+c7i.4xlarge, 87 s, exit 0) finished after this receipt was first written. Its ten points are at the
+end of the table.
 
-- `rs-20270101T193328Z-0e08f296-19f013ccbf010acfa4b2f3f5be964152-s01` (resized reference: loaded row 3 / row 10 bench and row 11)
-- `rs-20270101T193328Z-0e08f296-19f013ccbf010acfa4b2f3f5be964152-s02` (resized reference: row 6 and the default-corner benches)
+**Not run.** Shard `-s01` of the same group (resized reference: loaded row 3 / row 10 bench and
+row 11) never launched and produced no record.
 
 ## Points
 
@@ -71,6 +73,16 @@ was written and produced no record:
 | `sim/tb_iq/run.sh` (baseline) | 125 °C | 2.97 V | 0 | `sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup2p97-r2.txt` |
 | `sim/tb_iq/run.sh` (baseline) | 125 °C | 3.3 V | 0 | `sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup3p3-r2.txt` |
 | `sim/tb_iq/run.sh` (baseline) | 125 °C | 3.63 V | 0 | `sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup3p63-r2.txt` |
+| `sim/tb_latency/run.sh` | 27 °C | 2.97 V | 0 | `sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-r2.txt` |
+| `sim/tb_latency/run.sh` | 27 °C | 3.3 V | 0 | `sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3-r2.txt` |
+| `sim/tb_latency/run.sh` | 27 °C | 3.63 V | 0 | `sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p63-r2.txt` |
+| `sim/tb_supply_headroom/run.sh` | 27 °C | fixed by the bench | 0 | `sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r2.txt` |
+| `sim/tb_min_width/run.sh` | 27 °C | 3.3 V (fixed) | 0 | `sim/tb_min_width/records/2027-01-01-tb_min_width-tt-r2.txt` |
+| `sim/tb_filter/run.sh` | 27 °C | 3.3 V (fixed) | 0 | `sim/tb_filter/records/2027-01-01-tb_filter-tt-r2.txt` |
+| `sim/tb_flag_logic/run.sh` | 27 °C | 3.3 V (fixed) | 0 | `sim/tb_flag_logic/records/2027-01-01-tb_flag_logic-tt-r2.txt` |
+| `sim/tb_ref_droop/run.sh` | 27 °C | 2.97 V | 0 | `sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup2p97-r2.txt` |
+| `sim/tb_ref_droop/run.sh` | 27 °C | 3.63 V | 0 | `sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup3p63-r2.txt` |
+| `sim/tb_threshold_select/run.sh` | 27 °C | 3.3 V (fixed) | 0 | `sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt-r2.txt` |
 
 The 4 points with a non-zero exit are all the baseline. `tb_false_flag` exits 4 after writing its
 record because a graded case flags; `tb_iq` exits 3 without a record because code 00 is not idle at

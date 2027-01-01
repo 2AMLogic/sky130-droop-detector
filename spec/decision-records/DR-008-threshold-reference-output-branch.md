@@ -49,9 +49,20 @@ The committed records are tabulated in
 [`design/README.md`](../../design/README.md#compensated-threshold-reference-90): static trip and
 false flags at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V, with the `main` netlist as baseline. All
 are **SIMULATED** at process corner **tt**. Code 00 trips between 1.70864 and 1.74273 V over
-those nine points, every code is within ±27 mV, and no graded case flags. That section also
-lists the benches that still have no record on this netlist, row 11 among them: the wider
-output branch draws more current, so clause 3's idle-current limit is open until it is measured.
+those nine points, every code is within ±27 mV, and no graded case flags.
+
+**DR-007 clause 3 is not met by this sizing.** Two misses are recorded, not accepted:
+
+- **Row 11.** At tt, 125 °C, 3.63 V and a 1.8 V rail, code 00 draws
+  [56.421 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-local.txt) with the flags idle,
+  against the < 50 µA target. `main` draws 84.326 µA there.
+- **Row 8.** At ss, 125 °C, 3.3 V, code 00 flags a healthy rail; `main` does not (see *Process*).
+
+The same section lists the points that have no record on this netlist: row 11 and the loaded
+collapse and cold start at eight of nine temperature and supply points each. #90 owns these gaps
+and both misses, and stays open until they are closed. The clause 5 operator trigger is **not**
+pulled: it needs evidence that no untrimmed in-tree core can hold rows 5 and 11 together, and one
+sizing that fails does not show that.
 
 Single-run sizing probes, **SIMULATED**, tt, 3.3 V, ngspice-47, `threshold_ref` alone, **not
 committed bench records**:
@@ -66,11 +77,21 @@ committed bench records**:
 
 - **Process.** `vref` still rests on two threshold voltages and no trim. The same probes put the
   code-00 tap at 1.743 / 1.757 / 1.767 V at ss and 1.672 / 1.675 / 1.676 V at ff (−40 / 27 /
-  125 °C, 3.3 V). The 27 °C ss-to-ff spread is 82 mV, against 87 mV for `main`, so this change neither
-  causes nor cures it. At ss the tap is at or near the 1.764 V window edge, before the
-  comparator's offset. `main` is there too (1.818 V at ss / −40 °C, 1.772 V at ss / 27 °C).
-  Rows 5 and 8 over process belong to #34 and #35. If they fail there, the remedy is DR-007's
-  deferred bandgap or an operator decision, not a wider band.
+  125 °C, 3.3 V). The 27 °C ss-to-ff spread is 82 mV, against 87 mV for `main`. **That already
+  exceeds row 5's 54 mV target width**, so no re-centring of this stack holds the target at both
+  ss and ff.
+- **New exposure at ss / 125 °C.** The falling tap of the `main` core kept it clear of the window
+  when hot; holding the tap flat over temperature removes that margin. At ss, 125 °C, 3.3 V:
+
+  | | `main` (`b3d8fd32…`) | this record (`5fb1374d…`) |
+  |---|---|---|
+  | code-00 tap, reference alone (review probe) | 1.710331 V | 1.767315 V |
+  | code-00 trip, full detector | 1.72156 V (review run) | [1.77867 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-local.txt) |
+  | `tb_false_flag` exit (review run) | 0 | 4, code 00 asserts in W1 and W4 |
+
+  In the other direction `main` is worse when cold (1.818 V tap at ss / −40 °C, 1.743 V here). The
+  full process and mismatch campaigns belong to #34 and #35; this known case belongs to #90.
+  The remedy is a reference whose process term is smaller, not a wider band.
 - **Fast supply edges** (#402) and the **layout** (#399, which must draw this netlist).
 
 ## Alternatives considered
