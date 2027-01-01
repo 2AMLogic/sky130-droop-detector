@@ -88,9 +88,9 @@ submitted from 23:09 UTC with `--wait-for-capacity 600`; their records are named
 | `rs-20270101T230903Z-9c308f5f-c54b03cafd59a7ca70e9da7e5cd71ac7` | `9c308f5f` | trip, false flags, current and `run_loaded.sh` at tt, −40 and 125 °C, three supplies | **refused** after the full 600 s wait; resubmitted |
 | `rs-20270101T230903Z-9c308f5f-565a7b68c89a1166ed2d459257af162b` | `9c308f5f` | trip, false flags and current at ss, 125 °C, three supplies and ff / sf / fs, 125 °C, 3.63 V; the fixed benches | **refused** after the full 600 s wait; resubmitted |
 | `rs-20270101T230903Z-9c308f5f-2579369abb41918b0dca3aab65b4e391` | `9c308f5f` | `run_npn.sh grid` | **refused** at launch; resubmitted |
-| `rs-20270101T232027Z-90ef6e50-0b7f4aba20d26065d1f9a2f23c1132ec` | `90ef6e50` | the tt, −40 and 125 °C points again | waiting for capacity when this was written; no figure comes from it |
-| `rs-20270101T232104Z-90ef6e50-10bdd42dde6dc22525d460127dd451c3` | `90ef6e50` | the hot corners and fixed benches again | waiting for capacity when this was written; no figure comes from it |
-| `rs-20270101T232159Z-90ef6e50-62723cd16f99230595b1a9499369f40a` | `90ef6e50` | `run_npn.sh grid` again | waiting for capacity when this was written; no figure comes from it |
+| `rs-20270101T232027Z-90ef6e50-0b7f4aba20d26065d1f9a2f23c1132ec` | `90ef6e50` | the tt, −40 and 125 °C points again | done: 199 s on a c7i.4xlarge, all 24 points exit 0 |
+| `rs-20270101T232104Z-90ef6e50-10bdd42dde6dc22525d460127dd451c3` | `90ef6e50` | the hot corners and fixed benches again | launched about 23:32 UTC, **not collected when this was written**; no figure comes from it |
+| `rs-20270101T232159Z-90ef6e50-62723cd16f99230595b1a9499369f40a` | `90ef6e50` | `run_npn.sh grid` again | launched about 23:32 UTC, **not collected when this was written**; no figure comes from it |
 
 Collect with `repo-script-submit.py --collect <group> --image-profile sim --wait 0 --allow-partial`.
 
