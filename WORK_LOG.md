@@ -9,6 +9,13 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-31
+
+- **Issue #387** (closed): Extract the comparator and glitch filter layouts and compare them with the schematics
+- **PR #395**: Measure comparator and glitch-filter layout parasitics against the schematics
+- **Issue #382** (closed): Remove unused Pwl.level() from the shared rail envelope
+- **PR #394**: Remove unused Pwl.level() accessor
+
 ### 2026-12-30
 
 - **PR #391**: sim: run the row 10 transients once in the item 9 cold start

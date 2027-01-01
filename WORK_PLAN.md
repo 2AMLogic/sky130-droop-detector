@@ -4,7 +4,7 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-30T22:10:19Z (snapshot; compare against live labels)_
+_Generated: 2027-01-01T00:49:33Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -67,11 +67,9 @@ Issues carrying `loom:curated`.
 - **#90**: Compensate the threshold reference's supply term so code 00 stays below the 1.764 V window edge at 3.63 V *(curated)* *(held)*
 - **#228**: Re-attest the filter sweep fix on a batch submit host *(curated)* *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)* *(held)*
-- **#387**: Extract the comparator and glitch filter layouts and compare them with the schematics *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-- **#382**: Remove unused Pwl.level() from the shared rail envelope *(hermit)*
 - **#386**: Use STARTS for the row 6 worst latency instead of repeating lo nom hi *(hermit)*
 - **#392**: Reuse validated Batch report paths in the rail-model record *(hermit)*
 
@@ -91,7 +89,7 @@ _None._
 | Held, no other bucket | 4 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 6 |
-| Architect / Hermit proposals | 3 |
+| Curated | 5 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
