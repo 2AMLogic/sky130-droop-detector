@@ -119,9 +119,9 @@ local run; otherwise the fleet, [receipt](../../sim/fleet-receipts/2027-01-01-te
   | tt, 27 °C | 3.63 V | [1.73596 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p63-r5.txt) (+7.96 mV) | +7.96 mV | [zero flags](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p63-r5.txt) | [30.495 / 28.633 / 28.410 / 28.291 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p63-r5.txt) |
   | tt, 125 °C | 2.97 V | **pending** | **pending** | **pending** | **pending** |
   | tt, 125 °C | 3.30 V | **pending** | **pending** | **pending** | **pending** |
-  | tt, 125 °C | 3.63 V | **pending** | **pending** | **pending** | **pending** |
+  | tt, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [37.809 / 33.938 / 33.008 / 32.554 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r5-local.txt) |
   | ss, 125 °C | 2.97 V | **pending** | **pending** | **pending** | **pending** |
-  | ss, 125 °C | 3.30 V | [1.71985 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r5-local.txt) (-8.15 mV) | -8.15 mV | **pending** | **pending** |
+  | ss, 125 °C | 3.30 V | [1.71985 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r5-local.txt) (-8.15 mV) | -8.15 mV | [FLAGS ASSERTED](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt) | **pending** |
   | ss, 125 °C | 3.63 V | **pending** | **pending** | **pending** | **pending** |
   | ff, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [44.019 / 36.452 / 34.716 / 33.948 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r5-local.txt) |
   | sf, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [39.357 / 37.045 / 35.856 / 35.065 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r5-local.txt) |
