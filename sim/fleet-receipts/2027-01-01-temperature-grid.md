@@ -77,6 +77,23 @@ with state `unknown` never launched and has to be submitted again.
 | `rs-20270101T224731Z-2afe9079-24cbdd4b9d280926e2fe2b90d2b33b77` | the tt, 27 °C shard |
 | `rs-20270101T224515Z-2afe9079-01df47230a52b93a8c0154a71a906a53` | the tt, −40 and 125 °C shard |
 
+**Resized again after review (`XM8` L = 1.0, `detector_top.spice` `5a7ecc64…`).** Of the two groups above, the
+tt, 27 °C one never launched. The tt, −40 and 125 °C one finished later (198 s on a c7i.4xlarge, all 24 points exit 0),
+but it simulated the superseded `ea4bafaa…`, so its records are not committed and no figure comes from it. These groups are for `5a7ecc64…`,
+submitted from 23:09 UTC with `--wait-for-capacity 600`; their records are named `-r5`:
+
+| group | tree | points | state |
+|---|---|---|---|
+| `rs-20270101T230903Z-9c308f5f-e97887621baf16ec3c0542fa09b92576` | `9c308f5f` | trip, false flags, current, latency and `run_loaded.sh` at tt, 27 °C, three supplies | done: 171 s on a c7i.4xlarge, all 15 points exit 0 |
+| `rs-20270101T230903Z-9c308f5f-c54b03cafd59a7ca70e9da7e5cd71ac7` | `9c308f5f` | trip, false flags, current and `run_loaded.sh` at tt, −40 and 125 °C, three supplies | **refused** after the full 600 s wait; resubmitted |
+| `rs-20270101T230903Z-9c308f5f-565a7b68c89a1166ed2d459257af162b` | `9c308f5f` | trip, false flags and current at ss, 125 °C, three supplies and ff / sf / fs, 125 °C, 3.63 V; the fixed benches | **refused** after the full 600 s wait; resubmitted |
+| `rs-20270101T230903Z-9c308f5f-2579369abb41918b0dca3aab65b4e391` | `9c308f5f` | `run_npn.sh grid` | **refused** at launch; resubmitted |
+| `rs-20270101T232027Z-90ef6e50-0b7f4aba20d26065d1f9a2f23c1132ec` | `90ef6e50` | the tt, −40 and 125 °C points again | waiting for capacity when this was written; no figure comes from it |
+| `rs-20270101T232104Z-90ef6e50-10bdd42dde6dc22525d460127dd451c3` | `90ef6e50` | the hot corners and fixed benches again | waiting for capacity when this was written; no figure comes from it |
+| `rs-20270101T232159Z-90ef6e50-62723cd16f99230595b1a9499369f40a` | `90ef6e50` | `run_npn.sh grid` again | waiting for capacity when this was written; no figure comes from it |
+
+Collect with `repo-script-submit.py --collect <group> --image-profile sim --wait 0 --allow-partial`.
+
 ## Points
 
 | bench | temperature | supply | bench exit | record |

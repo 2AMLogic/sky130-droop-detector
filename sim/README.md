@@ -83,7 +83,8 @@ evidence.
 - `tb_threshold_accuracy/run_npn.sh` — code-00 trip and idle current at one corner with the npn
   process factors at nominal, low and high, which the FET corner sections leave at nominal (DR-008).
   `run_npn.sh grid <record> [<N>]` covers tt / ss / ff / sf / fs at three temperatures and three
-  supplies in one record (135 runs, a fleet shard). `NEGCTL_DROP=idle` must exit 3.
+  supplies in one record (135 runs, a fleet shard). `NEGCTL_DROP=idle` must exit 3. `PROC`, `TEMP_C`
+  and `VSUP` must each be one valid value, or it exits 2 and leaves the record alone.
   `run_sizing.sh` (deck from `gen_sizing.py`) screens comparator `XM8` against `XR2` at one corner
   and fails unless all 16 pairs return a current and a trip. PDK-free guard:
   `tests/test_reference_bench_runners.py`.
@@ -123,6 +124,10 @@ evidence.
   ideal step alongside, t = 0 at full overdrive, `live` at 50% of swing).
   `VSUP` selects both the detector supply and select-high voltage. An invalid
   low-to-high swing leaves that latency unavailable and the runner exits 4.
+  `sim/tb_supply_headroom/run_recovery.sh` holds the monitored rail at 1.764 V (code 00) while the
+  detector supply sags and recovers inside 2.97-3.63 V: neither flag may leave 0.36 V through 4 us. It
+  exits 4, after writing the record, when one does (PR #403 review, DR-008). `VSUP`, `SAG`, `RAIL_V`,
+  `TEMP_C` and `PROC` move the point, and `NETLIST` selects a matched baseline netlist.
   The other two drivers are
   `sim/tb_min_width/run.sh` (2 / 10 / 50 ns droops, every level, `live` must
   reach VOH), `sim/tb_supply_headroom/run.sh` (detector supply 3.3 / 2.97 V and

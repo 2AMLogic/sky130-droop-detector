@@ -168,13 +168,14 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
 | `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-01-flag_logic-tt-r4.txt` |
 
-**The committed `detector_top.spice` is `ea4bafaa…` (#90, npn reference stack and a
-longer comparator `XM8`, DR-008), and the `-r2` records above predate it.** Its
-records are named `-r4`; [`design/README.md`](design/README.md#compensated-threshold-reference-90)
-lists them and the points that still have none.
-**One miss is recorded on it**: with the PDK's high npn factors, code 00 draws 53.959 µA at
-ff / 125 °C / 3.63 V, against the < 50 µA target of row 11
-([record](sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt)).
+**The committed `detector_top.spice` is `5a7ecc64…` (#90, npn reference stack and a
+comparator `XM8` of 1.0 µm, DR-008), and the `-r2` records above predate it.** Its
+records are named `-r5`; [`design/README.md`](design/README.md#compensated-threshold-reference-90)
+lists them and the points that still have none. The `-r4` records name `ea4bafaa…`, with `XM8` at 0.8 µm.
+**One miss is recorded on it**: with the monitored rail healthy at 1.764 V, a 0.3 V dip of the
+detector supply that stays inside 2.97–3.63 V latches a false flag on recovery at tt / 27 °C / 3.63 V and
+at ff / 125 °C / 3.3 V, where `main` stays quiet
+([record](sim/tb_supply_headroom/records/2027-01-01-recovery-ff-125c-vsup3p3-r5-local.txt), #402).
 The `2027-01-01-…-r2` bench records were taken on the batch fleet at the previous
 #90 sizing, `detector_top.spice` `5fb1374d…`;
 `tb_ref_droop`'s is its 2.97 V run, which also reports the 3.3 V level. The
@@ -339,10 +340,10 @@ compensated flag output dividers and rerouted the assembly to it.
 **Items 4 and 11 are not demonstrated for the committed netlist.** #90
 replaced the `threshold_ref` bias core (24 → 34 devices) and did not redraw
 the layout. The top-level report's `reference_sha256` is `b3d8fd32…`, the
-pre-#90 `detector_top.spice`; the committed one is `ea4bafaa…`. The
+pre-#90 `detector_top.spice`; the committed one is `5a7ecc64…`. The
 [`threshold_ref` report](layout/threshold_ref/lvs.report.json) likewise names
 `3bbe5a2a…` against the committed `4d47a030…`, and the
-`comparator` report `50c84800…` against `e1cbe65b…` (`XM8` lengthened). The pinned grader (klt 0.8.0)
+`comparator` report `50c84800…` against `29bb92aa…` (`XM8` lengthened). The pinned grader (klt 0.8.0)
 passes item 4 on `status: match` and the GDS hash and does not compare the
 reference, so the record still reads `met`; klt 0.10.19.dev160 run on the same
 manifest grades items 4 and 11 `unmet`, `stale_evidence` (`reference_drift`).

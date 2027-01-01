@@ -1,6 +1,6 @@
 # comparator layout (sky130A)
 
-**This layout predates the committed schematic.** #90 lengthened `XM8` from L = 0.5 to 0.8 µm
+**This layout predates the committed schematic.** #90 lengthened `XM8` from L = 0.5 to 1.0 µm
 ([DR-008](../../spec/decision-records/DR-008-threshold-reference-output-branch.md)); the GDS and the
 LVS report here describe `comparator.spice` `50c84800…`, with `XM8` at 0.5 µm. #399 redraws it.
 

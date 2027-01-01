@@ -44,7 +44,7 @@ ALLOWANCES = (
     {"block": "comparator", "date": "2027-01-01",
      "recorded": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",
      "current": "29bb92aa487bc479e7ae7fd67a851e7f8961a1980282bf7c996539d803550ebe",
-     "reason": "#90 lengthens XM8 from 0.5 to 0.8 um to cut idle current (DR-008); the redraw is #399"},
+     "reason": "#90 lengthens XM8 from 0.5 to 1.0 um to cut idle current (DR-008); the redraw is #399"},
 )
 FIELDS = ("block", "recorded", "current", "date", "reason")
 
