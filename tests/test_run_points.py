@@ -2,7 +2,7 @@
 no PDK (#90).
 
 The scratch tree holds the real run_points.sh and an inventory naming stub benches. The
-wrapper must hand each point's VSUP, RECORD and (when given) TEMP_C to the bench, keep every point's record,
+wrapper must hand each point's VSUP, RECORD and (when given) TEMP_C and PROC to the bench, keep every point's record,
 stderr and exit status, run the points after a failing one, fail the shard when any bench
 failed, and refuse an unlisted runner, a supply or temperature the runner does not read or
 an incomplete pair before anything runs. `-j` changes how many run at once, nothing else.
@@ -18,8 +18,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 # Stubs stand in for real benches: run_points.sh names what each bench reads.
 LISTED = "sim/tb_latency/run.sh"  # reads VSUP only
-THERMAL = "sim/tb_iq/run.sh"  # reads VSUP and TEMP_C
-FIXED = "sim/tb_threshold_select/run.sh"  # reads neither
+THERMAL = "sim/tb_iq/run.sh"  # reads VSUP, TEMP_C and PROC
+FIXED = "sim/tb_threshold_select/run.sh"  # reads none of them
 UNLISTED = "sim/tb_other/run.sh"
 
 # Fails closed (after writing its record) at the supply STUB_FAIL_AT names.
@@ -30,7 +30,7 @@ if [ -n "${STUB_FAIL_AT:-}" ] && [ "$STUB_FAIL_AT" = "${VSUP:-}" ]; then echo "F
 """
 
 THERMAL_BENCH = """#!/usr/bin/env bash
-echo "supply $VSUP temperature ${TEMP_C:-default}" > "$RECORD"
+echo "supply $VSUP temperature ${TEMP_C:-default} process ${PROC:-default}" > "$RECORD"
 """
 
 
@@ -88,8 +88,19 @@ class RunPointsTest(unittest.TestCase):
         run = self.points("out", THERMAL, "2.97@-40", THERMAL, "3.3")
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(self.read("00", "point"), f"{THERMAL} 2.97@-40\n")
-        self.assertEqual(self.read("00", "record.txt"), "supply 2.97 temperature -40\n")
-        self.assertEqual(self.read("01", "record.txt"), "supply 3.3 temperature default\n")
+        self.assertEqual(self.read("00", "record.txt"), "supply 2.97 temperature -40 process default\n")
+        self.assertEqual(self.read("01", "record.txt"), "supply 3.3 temperature default process default\n")
+
+    def test_a_point_carries_its_process_corner_and_a_bench_without_one_is_refused(self):
+        run = self.points("out", THERMAL, "3.3@125@ss")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(self.read("00", "record.txt"), "supply 3.3 temperature 125 process ss\n")
+        run = self.points("out2", LISTED, "3.3@125@ss")
+        self.assertEqual(run.returncode, 2)
+        self.assertIn(f"{LISTED} takes no TEMP_C", run.stderr)
+        for malformed in ("3.3@", "@125", "3.3@@ss", "3.3@125@ss@x"):
+            self.assertEqual(self.points("out2", THERMAL, malformed).returncode, 2, malformed)
+        self.assertFalse((self.tree / "out2").exists())
 
     def test_a_temperature_the_bench_would_ignore_is_refused(self):
         run = self.points("out", LISTED, "3.3", LISTED, "3.3@125")
@@ -105,7 +116,7 @@ class RunPointsTest(unittest.TestCase):
             self.assertEqual(self.ran() + self.ran(FIXED), [])
             self.assertFalse((self.tree / "out").exists())
 
-    def test_a_default_point_sets_neither_supply_nor_temperature(self):
+    def test_a_default_point_sets_no_corner(self):
         run = self.points("out", FIXED, "default", env={"VSUP": "2.97", "TEMP_C": "125"})
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(self.read("00", "point"), f"{FIXED} default\n")
@@ -118,7 +129,7 @@ class RunPointsTest(unittest.TestCase):
                 ["bash", "-c", f'source <(sed -n "/^reads()/,/^}}/p" "{ROOT}/sim/run_points.sh"); reads {runner}'],
                 capture_output=True, text=True, check=True)
             text = (ROOT / runner).read_text()
-            used = [name for name in ("VSUP", "TEMP_C") if f"${name}" in text]
+            used = [name for name in ("VSUP", "TEMP_C", "PROC") if f"${name}" in text]
             self.assertEqual(run.stdout.split(), used, runner)
 
     def test_parallel_points_keep_their_own_record_and_status(self):
