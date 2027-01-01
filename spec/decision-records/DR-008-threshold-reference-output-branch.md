@@ -78,7 +78,7 @@ corner. **The tt supply and temperature grid is pending**: the fleet had no free
   the lowest-trip corner of the earlier sweep, the chosen pair trips at 1.71375 V, so these two points
   sit 12.75 and 12.25 mV inside the 1.701 to 1.755 V band. `XM8` L = 1.0 would save another 4.4 µA there, but in a one-run
   latency probe (tt, 27 °C, 2.97 V, `XR2` = 36, not a committed record) it was 0.18 ns slower than 0.8.
-- **Reference sizing.** The [excerpt of the earlier DC sweep](../../sim/tb_threshold_accuracy/records/2027-01-01-dr008-reference-sweep-excerpt.txt)
+- **Reference sizing.** The [excerpt of the earlier DC sweep](../../sim/fleet-receipts/2027-01-01-dr008-reference-sweep-excerpt.txt)
   holds the 45 corner, temperature and supply points of the chosen npn variant: trips of 1.710 to
   1.742 V with `XM8` at 0.5 and `XR2` at 35.26. Its deck was not kept, so it has no hashes and is **not a
   bench record**. The pnp and isolated-tap figures under *Alternatives considered* have no committed record.

@@ -2,7 +2,7 @@ label: SIMULATED (not measured); DR-008 reference sizing sweep, DC, code 00; 5 p
 scope: excerpt of the job's result.txt (sha256 f3dbdef920b3176d436899fd5344ec51b6c0e522e6aa9e787ac24c146a05d173, 2576 lines, 56 variants): the MOS stack it replaced ('base') and the npn variant DR-008 chose ('v40')
 NOT a bench record: the deck was generated on the fly and is not committed, so no netlist or model hash is recorded; the npn process factors were nominal in all five sections
 v40 parameters as printed by the job: 8 8 70 10 87 1.5 1.88 12 (XM19 W, XM20 mult, XR1 L, XM23/XM24 mult, XR8 L, ladder XR3-XR6 scale, vref target V, XM25 L); XR2 L was 35.26
-superseded by: run_sizing.sh in this directory's parent, which has a committed deck and hashes
+superseded by: sim/tb_threshold_accuracy/run_sizing.sh, which has a committed deck and hashes
 columns: variant section temp_C supply_V vref_V tap_V trip_V iref_uA icmp_uA (currents negative into the block)
 base tt -40 2.97 vref=2.10778 tap=1.70115 trip=1.70997 iref=-6.679 icmp=-15.349
 base tt -40 3.3 vref=2.11569 tap=1.70753 trip=1.71798 iref=-6.788 icmp=-17.870
