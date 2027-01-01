@@ -2,7 +2,7 @@
 * No nodeset, initial charge, UIC or external reference current.
 .lib "__PDK_LIB__" tt
 .include "__NETLIST__"
-.temp 27
+.temp __TEMP__
 Vdd vdd33 0 PWL(0 0 1u 0 6u __VSUP__)
 Vrail rail 0 PWL(0 0 20u 0 22u 1.8)
 Rrail rail 0 1k

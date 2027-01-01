@@ -1,7 +1,7 @@
 * Row 3: rail collapse with the comparator, filter and output loads connected.
 .lib "__PDK_LIB__" tt
 .include "__NETLIST__"
-.temp 27
+.temp __TEMP__
 Vdd vdd33 0 __VSUP__
 Vrail rail 0 PWL(0 1.8 20n 1.8 25n 0.9)
 Rrail rail 0 1k

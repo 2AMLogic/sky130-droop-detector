@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One tt / 27 C / VSUP corner. Run the pre-biased collapse and the cold
+# One tt / TEMP_C (default 27) / VSUP (default 3.3) corner. Run the pre-biased collapse and the cold
 # power-up separately so the collapse resolves a 5 ns edge and start-up
 # begins at the actual 0 V operating point. Both use the loaded code-00 DUT.
 # NEGCTL_DROP=<result key> removes one measurement before validation.
@@ -7,8 +7,13 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 sim="$here/.."
 VSUP="${VSUP-3.3}"
+TEMP_C="${TEMP_C-27}"
 if [[ ! $VSUP =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ || $VSUP != *[1-9]* ]]; then
   echo "FAIL: VSUP must be a positive decimal voltage" >&2
+  exit 3
+fi
+if [[ ! $TEMP_C =~ ^-?[0-9]+([.][0-9]+)?$ ]]; then
+  echo "FAIL: TEMP_C must be a decimal temperature in degrees C" >&2
   exit 3
 fi
 . "$sim/lib/pdk_pin.sh"
@@ -17,7 +22,7 @@ pdk_pin_resolve
 net="$sim/../design/detector_top.spice"
 sim_workdir
 for leg in loaded startup; do
-  sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__VSUP__#$VSUP#g" \
+  sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__VSUP__#$VSUP#g;s#__TEMP__#$TEMP_C#" \
     "$here/tb_$leg.spice" > "$work/$leg.spice"
   ngspice_run "$work/$leg.spice" "$work/$leg.log"
   if grep -Eiq 'measure.*failed|simulation\s+interrupted|tran simulation\(s\) aborted' "$work/$leg.log"; then
@@ -49,7 +54,7 @@ awk -v before="$(result_of "$loaded" rail_before)" -v after="$(result_of "$loade
       exit !(valid && started && ramp >= 1.44 && idle <= 0.36 && held >= 1.44 && cleared <= 0.36)
     }' || verdict=fail
 {
-  echo "label: SIMULATED (not measured); sim/tb_ref_droop/tb_loaded.spice + tb_startup.spice; tt, 27 C, detector supply $VSUP V; code 00"
+  echo "label: SIMULATED (not measured); sim/tb_ref_droop/tb_loaded.spice + tb_startup.spice; tt, $TEMP_C C, detector supply $VSUP V; code 00"
   echo "stimulus: behavioural envelope, 1 kohm rail load, 100 fF on each flag, real detector_top"
   pdk_record_header netlist_sha256 "$net" design/detector_top.spice
   echo "collapse: rail $(result_of "$loaded" rail_before) -> $(result_of "$loaded" rail_after) V over 5 ns; excursion relative to 19 ns, from 20 ns through 2 us"
