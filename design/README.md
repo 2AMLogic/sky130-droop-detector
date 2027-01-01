@@ -475,7 +475,7 @@ Re-run on 2027-01-01 at the compensated reference as sized by DR-008
 fleet, each under `records/2027-01-01-…-r2.txt`: `tb_threshold_accuracy` and
 `tb_false_flag` at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V. The other detector benches
 have 2027-01-01 records at the first #90 sizing (`92208727…`, `0fadd650…`) only.
-`verification/flag_logic` has its 2026-12-29 record.
+`verification/flag_logic` has a 2027-01-01 single-corner record from the dispatch host.
 Earlier records of those benches name `b3d8fd32…` or `3bbe5a2a…` and are
 superseded for the detector. `tb_comparator` exercises `comparator.spice`
 only and is unaffected. **Not** re-run: `tb_threshold_mc` (#35, #166) and
