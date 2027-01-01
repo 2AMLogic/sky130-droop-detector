@@ -1,11 +1,11 @@
 """Check sim/run_points.sh, the bench-at-a-supply shard entry point, with a stub bench and
 no PDK (#90).
 
-The scratch tree holds the real run_points.sh and an inventory naming one stub bench. The
+The scratch tree holds the real run_points.sh and an inventory naming stub benches. The
 wrapper must hand each point's VSUP, RECORD and (when given) TEMP_C to the bench, keep every point's record,
 stderr and exit status, run the points after a failing one, fail the shard when any bench
-failed, and refuse an unlisted runner, a temperature the runner does not read or an
-incomplete pair before anything runs. `-j` changes how many run at once, nothing else.
+failed, and refuse an unlisted runner, a supply or temperature the runner does not read or
+an incomplete pair before anything runs. `-j` changes how many run at once, nothing else.
 """
 
 import json
@@ -16,15 +16,17 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-LISTED = "sim/tb_stub/run.sh"
-THERMAL = "sim/tb_thermal/run.sh"
+# Stubs stand in for real benches: run_points.sh names what each bench reads.
+LISTED = "sim/tb_latency/run.sh"  # reads VSUP only
+THERMAL = "sim/tb_iq/run.sh"  # reads VSUP and TEMP_C
+FIXED = "sim/tb_threshold_select/run.sh"  # reads neither
 UNLISTED = "sim/tb_other/run.sh"
 
 # Fails closed (after writing its record) at the supply STUB_FAIL_AT names.
 BENCH = """#!/usr/bin/env bash
-echo "supply $VSUP" > "$RECORD"
-echo "$VSUP" >> "$(dirname "$0")/ran"
-if [ "${STUB_FAIL_AT:-}" = "$VSUP" ]; then echo "FAIL: stub miss" >&2; exit 4; fi
+echo "supply ${VSUP:-default}" > "$RECORD"
+echo "${VSUP:-default}" >> "$(dirname "$0")/ran"
+if [ -n "${STUB_FAIL_AT:-}" ] && [ "$STUB_FAIL_AT" = "${VSUP:-}" ]; then echo "FAIL: stub miss" >&2; exit 4; fi
 """
 
 THERMAL_BENCH = """#!/usr/bin/env bash
@@ -37,7 +39,7 @@ class RunPointsTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.tree = Path(temporary.name)
-        for path in (LISTED, UNLISTED):
+        for path in (LISTED, FIXED, UNLISTED):
             bench = self.tree / path
             bench.parent.mkdir(parents=True)
             bench.write_text(BENCH)
@@ -47,10 +49,10 @@ class RunPointsTest(unittest.TestCase):
         thermal.write_text(THERMAL_BENCH)
         thermal.chmod(0o755)
         shutil.copy(ROOT / "sim/run_points.sh", self.tree / "sim/run_points.sh")
-        (self.tree / "sim/inventory.json").write_text(json.dumps({"testbenches": [LISTED, THERMAL]}))
+        (self.tree / "sim/inventory.json").write_text(json.dumps({"testbenches": [LISTED, THERMAL, FIXED]}))
 
-    def points(self, *args, fail_at=None):
-        env = {"PATH": "/usr/local/bin:/usr/bin:/bin"}
+    def points(self, *args, fail_at=None, env=None):
+        env = {"PATH": "/usr/local/bin:/usr/bin:/bin", **(env or {})}
         if fail_at is not None:
             env["STUB_FAIL_AT"] = fail_at
         return subprocess.run(["bash", "sim/run_points.sh", *args], cwd=self.tree, env=env,
@@ -94,6 +96,30 @@ class RunPointsTest(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertIn(f"{LISTED} takes no TEMP_C", run.stderr)
         self.assertEqual(self.ran(), [])
+
+    def test_a_supply_a_fixed_bench_would_ignore_is_refused(self):
+        for point in ("2.97", "3.3", "3.3@27"):
+            run = self.points("out", LISTED, "3.3", FIXED, point)
+            self.assertEqual(run.returncode, 2, point)
+            self.assertIn(f"{FIXED} takes no VSUP; cannot run it at {point}", run.stderr)
+            self.assertEqual(self.ran() + self.ran(FIXED), [])
+            self.assertFalse((self.tree / "out").exists())
+
+    def test_a_default_point_sets_neither_supply_nor_temperature(self):
+        run = self.points("out", FIXED, "default", env={"VSUP": "2.97", "TEMP_C": "125"})
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(self.read("00", "point"), f"{FIXED} default\n")
+        self.assertEqual(self.read("00", "record.txt"), "supply default\n")
+
+    def test_every_listed_capability_matches_the_bench_it_names(self):
+        """The list must agree with what each real bench substitutes into its deck."""
+        for runner in json.loads((ROOT / "sim/inventory.json").read_text())["testbenches"]:
+            run = subprocess.run(
+                ["bash", "-c", f'source <(sed -n "/^reads()/,/^}}/p" "{ROOT}/sim/run_points.sh"); reads {runner}'],
+                capture_output=True, text=True, check=True)
+            text = (ROOT / runner).read_text()
+            used = [name for name in ("VSUP", "TEMP_C") if f"${name}" in text]
+            self.assertEqual(run.stdout.split(), used, runner)
 
     def test_parallel_points_keep_their_own_record_and_status(self):
         supplies = ["2.97", "3.3", "3.63", "3.1", "3.2"]

@@ -8,8 +8,10 @@
 #   <runner>  a bench listed in sim/inventory.json "testbenches"; any other path, or an
 #             incomplete pair, exits 2 before anything runs
 #   <point>   <VSUP>[@<TEMP_C>]: detector supply in volts and, optionally, temperature in
-#             degrees C, handed to the bench unchanged (the bench validates them). A
-#             temperature for a runner that does not read TEMP_C exits 2 before anything runs
+#             degrees C, handed to the bench unchanged (the bench validates them); or the
+#             word "default", which sets neither and is the only point a fixed bench accepts.
+#             What each bench reads is listed in reads() below; a supply or temperature the
+#             bench would ignore exits 2 before anything runs
 #   <outdir>  must not exist yet; point NN (two digits, argument order) gets <outdir>/NN/
 #             with point ("<runner> <point>"), record.txt (what the bench wrote to RECORD;
 #             absent when it wrote none), stderr.txt and exit (the bench's exit status)
@@ -25,7 +27,14 @@
 #     --shard "-j 12 sim/points sim/tb_iq/run.sh 2.97 sim/tb_iq/run.sh 3.3@125"
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-usage() { echo "usage: sim/run_points.sh [-j <N>] <outdir> <runner> <VSUP>[@<TEMP_C>] [<runner> <VSUP>[@<TEMP_C>]]..." >&2; exit 2; }
+usage() { echo "usage: sim/run_points.sh [-j <N>] <outdir> <runner> <VSUP>[@<TEMP_C>]|default [<runner> <point>]..." >&2; exit 2; }
+reads() {  # <runner>: the point variables its deck uses. An unlisted bench is a fixed one.
+  case "$1" in
+    sim/tb_false_flag/run.sh|sim/tb_iq/run.sh|sim/tb_ref_droop/run_loaded.sh|sim/tb_threshold_accuracy/run.sh)
+      echo "VSUP TEMP_C" ;;
+    sim/tb_latency/run.sh|sim/tb_ref_droop/run.sh) echo "VSUP" ;;
+  esac
+}
 width=1
 if [ "${1:-}" = -j ]; then
   [[ ${2:-} =~ ^[1-9][0-9]*$ ]] || usage
@@ -37,16 +46,21 @@ points=("$@")
 for ((i = 0; i < ${#points[@]}; i += 2)); do
   jq -e --arg r "${points[i]}" '.testbenches | index($r) != null' "$here/inventory.json" >/dev/null 2>&1 \
     || { echo "FAIL: ${points[i]} is not a bench in sim/inventory.json" >&2; exit 2; }
-  if [[ ${points[i + 1]} == *@* ]] && ! grep -q TEMP_C "$here/../${points[i]}"; then
-    echo "FAIL: ${points[i]} takes no TEMP_C; cannot run it at ${points[i + 1]}" >&2; exit 2
-  fi
+  [ "${points[i + 1]}" != default ] || continue
+  wants=VSUP
+  [[ ${points[i + 1]} != *@* ]] || wants="VSUP TEMP_C"
+  for want in $wants; do
+    [[ " $(reads "${points[i]}") " == *" $want "* ]] \
+      || { echo "FAIL: ${points[i]} takes no $want; cannot run it at ${points[i + 1]}" >&2; exit 2; }
+  done
 done
 [ ! -e "$dest" ] && mkdir -p "$dest" && out="$(cd "$dest" && pwd)" \
   || { echo "FAIL: $dest exists or cannot be created" >&2; exit 2; }
 run_point() {  # <dir> <runner> <point>
-  local rc=0 vars=("VSUP=${3%%@*}" "RECORD=$1/record.txt")
+  local rc=0 vars=("RECORD=$1/record.txt")
+  [ "$3" = default ] || vars+=("VSUP=${3%%@*}")
   [[ $3 != *@* ]] || vars+=("TEMP_C=${3#*@}")
-  env "${vars[@]}" "$here/../$2" 2> "$1/stderr.txt" || rc=$?
+  env -u VSUP -u TEMP_C "${vars[@]}" "$here/../$2" 2> "$1/stderr.txt" || rc=$?
   echo "$rc" > "$1/exit"
 }
 dirs=()
