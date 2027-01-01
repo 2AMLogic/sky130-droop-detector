@@ -148,6 +148,8 @@ local run per row, records named `-r4`:
 | idle current, codes 00 / 01 / 10 / 11 | ff, 125 °C, 3.63 V | [48.452 / 38.155 / 35.728 / 34.656 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r4-local.txt) | < 50 µA |
 | idle current, codes 00 / 01 / 10 / 11 | sf, 125 °C, 3.63 V | [42.189 / 38.980 / 37.321 / 36.213 µA](../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r4-local.txt) | < 50 µA |
 | code-00 trip | ss, 125 °C, 3.3 V | [1.72231 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r4-local.txt); all codes within 5.7 mV of nominal | ±27 mV |
+| idle current, code 00, npn factors low / **high** | ff, 125 °C, 3.63 V | [43.518 / **53.959 µA**](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt), without the flag logic: **a miss** | < 50 µA |
+| code-00 trip, npn factors low / high | ff, 125 °C, 3.63 V | [1.73125 / 1.75325 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt) | ±27 mV |
 | code-00 trip, npn factors low / high | ss, 125 °C, 3.3 V | [1.71075 / 1.73275 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ss-125c-vsup3p3-r4-local.txt) | ±27 mV |
 | false flags | ss, 125 °C, 3.3 V | **pending** (local run unfinished) | none |
 | latency, worst of 12 | tt, 27 °C, 2.97 V | [4.2705 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-r4-local.txt) | < 5 ns |
@@ -156,8 +158,9 @@ local run per row, records named `-r4`:
 The `-r3` records name `36eea8d5…`, the same npn stack before the comparator change. On it the PR #403
 review measured 59.589 µA at ff and 52.804 µA at sf, both at 125 °C, 3.63 V.
 
-Every figure here is **SIMULATED**, process corner **tt** only, ngspice-47 (one
-thread), open_pdks `f6eeac7`, run on the batch fleet on 2027-01-01
+Every figure in the rest of this section is **SIMULATED** on an earlier sizing, process corner
+**tt** unless a row or bullet names another, ngspice-47 (one
+thread), open_pdks `f6eeac7`, run on the batch fleet on 2027-01-01 unless the record's name ends in `-local`
 ([receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)). Each paragraph
 names its testbench; supply and temperature are in each row. "After" is
 `detector_top.spice` `5fb1374d…`, the MOS-stack sizing that DR-008 has since replaced;

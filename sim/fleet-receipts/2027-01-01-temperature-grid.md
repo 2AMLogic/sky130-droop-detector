@@ -57,6 +57,17 @@ receipt comes from them. Collect a group that did run with `repo-script-submit.p
 | `rs-20270101T215617Z-3ff839a7-983617097707c628005c47a0980a0d63` | `3ff839a79374` | `-s00`: trip, false flags, current, latency and `run_loaded.sh` at tt, 27 °C and three supplies; trip, false flags and current at ff / sf / fs / ss, 125 °C, 3.63 V and ss, 125 °C, 3.3 V. `-s01`: the same trip, false-flag, current and loaded points at −40 and 125 °C, and the fixed benches |
 | `rs-20270101T214854Z-65f8e893f54e566366add0da15b4d909` | none (tarball) | the `run_sizing.sh` combinations at 45 corners, each with the npn factors nominal, low and high. Its high gain factor is 4800/3816, not the PDK's 4850/3816, so its high points are approximate |
 
+**Neither of those two groups launched** (checked at 22:27 UTC: no status for any shard; their
+launchers had exited with the session that submitted them). Four groups replace them, all for
+`ea4bafaa…`, submitted 22:28 to 22:35 UTC with `--wait-for-capacity 600`:
+
+| group | tree | points | state |
+|---|---|---|---|
+| `rs-20270101T222827Z-2afe9079-bdd2b1271dd50ec3d16636be2e88a971` | `2afe90793abb` | trip, false flags, current, latency and `run_loaded.sh` at tt, 27 °C, three supplies | @G1@ |
+| `rs-20270101T222827Z-2afe9079-b906e131ab442992a505cc9a3d56c8f2` | `2afe90793abb` | trip, false flags, current and `run_loaded.sh` at tt, −40 and 125 °C, three supplies | @G2@ |
+| `rs-20270101T222827Z-2afe9079-49ee30c9fbacfcea16147d9b89d930ce` | `2afe90793abb` | trip, false flags and current at ss, 125 °C, three supplies and at ff / sf / fs, 125 °C, 3.63 V; the fixed benches | @G3@ |
+| `rs-20270101T223533Z-d776f527-fd00d2ea4021673657063bf21fb57b57` | `d776f527cdc4` | `run_npn.sh grid`: trip and current at 45 corners, npn factors nominal, low and high | @G4@ |
+
 ## Points
 
 | bench | temperature | supply | bench exit | record |

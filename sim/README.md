@@ -36,7 +36,10 @@ evidence.
   `inventory.json`, up to `N` at once (default 1; more only on a shard instance),
   and returns every point's record, stderr and exit status under `<outdir>/NN/`.
   It refuses a supply, temperature or process corner the bench does not read, so a
-  fixed bench such as `tb_threshold_select` accepts only `default`. A failing point
+  fixed bench such as `tb_threshold_select` accepts only `default`. The supply must be a
+  positive decimal and the temperature a signed one: ngspice only warns about `m40` and
+  simulates 27 °C, so `lib/ngspice_run.sh` also fails any bench whose log shows that
+  warning. A failing point
   does not stop the rest; the script exits 1 if any bench failed. The benches are
   single-threaded, so a grid packs into one shard per netlist; the header gives the
   submit command. PDK-free guard: `tests/test_run_points.py`.
@@ -77,9 +80,13 @@ evidence.
   record to `$RECORD` (stdout by default) and are not wired into
   `package.json` checks because they write records. Records, including the
   wrong-`sources_line` negative controls, are in each bench's `records/`.
-- `tb_threshold_accuracy/run_npn.sh` — code-00 trip at one corner with the npn process factors at
-  nominal, low and high, which the FET corner sections leave at nominal (DR-008).
-  `run_sizing.sh` (deck from `gen_sizing.py`) screens comparator `XM8` against `XR2` at one corner.
+- `tb_threshold_accuracy/run_npn.sh` — code-00 trip and idle current at one corner with the npn
+  process factors at nominal, low and high, which the FET corner sections leave at nominal (DR-008).
+  `run_npn.sh grid <record> [<N>]` covers tt / ss / ff / sf / fs at three temperatures and three
+  supplies in one record (135 runs, a fleet shard). `NEGCTL_DROP=idle` must exit 3.
+  `run_sizing.sh` (deck from `gen_sizing.py`) screens comparator `XM8` against `XR2` at one corner
+  and fails unless all 16 pairs return a current and a trip. PDK-free guard:
+  `tests/test_reference_bench_runners.py`.
 - `tb_comparator/` — nominal-corner (tt / 27 C / 3.3 V) latency at 100 mV
   overdrive, input-referred offset and idle supply current of
   `design/comparator.spice` at the 1.728 V and 1.584 V taps, ideal rail source,

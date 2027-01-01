@@ -169,9 +169,12 @@ reproduce into a scratch path, never over a committed record.
 | `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-01-flag_logic-tt-r4.txt` |
 
 **The committed `detector_top.spice` is `ea4bafaa…` (#90, npn reference stack and a
-longer comparator `XM8`, DR-008), and the `-r2` records above predate it.** Its fleet
-runs are pending; so far it has the `-r4` records, each a local run at one corner, listed in
-[`design/README.md`](design/README.md#compensated-threshold-reference-90).
+longer comparator `XM8`, DR-008), and the `-r2` records above predate it.** Its
+records are named `-r4`; [`design/README.md`](design/README.md#compensated-threshold-reference-90)
+lists them and the points that still have none.
+**One miss is recorded on it**: with the PDK's high npn factors, code 00 draws 53.959 µA at
+ff / 125 °C / 3.63 V, against the < 50 µA target of row 11
+([record](sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt)).
 The `2027-01-01-…-r2` bench records were taken on the batch fleet at the previous
 #90 sizing, `detector_top.spice` `5fb1374d…`;
 `tb_ref_droop`'s is its 2.97 V run, which also reports the 3.3 V level. The

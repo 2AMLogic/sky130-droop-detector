@@ -69,8 +69,13 @@ corner. **The tt supply and temperature grid is pending**: the fleet had no free
   | ff | **59.589** / 46.270 / 42.029 / 39.608 µA | [48.452 / 38.155 / 35.728 / 34.656 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r4-local.txt) |
   | sf | **52.804** / 48.581 / 45.440 / 43.110 µA | [42.189 / 38.980 / 37.321 / 36.213 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r4-local.txt) |
 
-  The ff margin is 1.55 µA with nominal resistors. A low-resistor corner raises the bias currents and
-  has not been run, so **row 11 stays open**.
+  Those records have the npn factors at nominal, which every FET section fixes. **With the PDK's high
+  npn factors, ff at 125 °C, 3.63 V draws [53.959 µA](../../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt) at code 00, 3.96 µA over the
+  limit** (low factors: 43.518 µA; `run_npn.sh`, without the flag logic, whose nominal run is within
+  0.01 µA of `tb_iq`). The high factors raise the tap by 10.26 mV, so the trip sits closer to the
+  1.8 V rail and the comparator conducts more. The PR #403 review measured 51.075 µA in the PDK's `ff_hh` section and 48.007 µA
+  in `ff_ll` (reviewer runs, not committed records), so the binding case is the **high** one.
+  **Row 11 stays open, with a miss recorded outside the five named process sections.**
 - **How the sizes were chosen.** `sim/tb_threshold_accuracy/run_sizing.sh` runs 16 combinations of
   `XM8` and `XR2` at one corner. At [ff, 125 °C, 3.63 V](../../sim/tb_threshold_accuracy/records/2027-01-01-sizing-ff-125c-vsup3p63-r4-local.txt)
   the old pair (0.5 / 36) draws 59.582 µA and trips at 1.74025 V; the chosen pair (0.8 / 33) draws
@@ -107,20 +112,26 @@ corner. **The tt supply and temperature grid is pending**: the fleet had no free
 Clause 5 sends the trade between rows 5, 2 and 11 to the operator if a **cascoded**, untrimmed,
 in-tree compensated core cannot bring the code-00 trip inside ±27 mV across 2.97–3.63 V without
 exceeding 50 µA. This core is such a core. It is **not pulled and not cleared**. With
-clause 3, ff and sf at 125 °C, 3.63 V are under 50 µA. What remains under #90 is to run rows 5, 8 and
-11 on the full detector over the grid. If a sizing that holds the trip still cannot hold 50 µA, #90
+clause 3, ff and sf at 125 °C, 3.63 V are under 50 µA at nominal npn factors, and ff is over it at the
+high ones. That shows this sizing fails there, not that no sizing can pass: `XM8` L = 1.0 draws 4.4 µA
+less than 0.8 at ff with nominal factors, and has not been run with the high ones. What remains under
+#90 is a sizing that covers them, and rows 5, 8 and 11 on the full detector over the grid. If a sizing that holds the trip still cannot hold 50 µA, #90
 files the trade with `loom-daemon operator-decision apply`, as clause 5 says.
 
 ## What this does not settle
 
 - **Mismatch and the full PVT campaigns** (#34, #35, #166). The stack is two unit npn devices, and
-  their mismatch has not been simulated here.
+  their mismatch has not been simulated here. The stack is adopted before that data because the MOS
+  stack it replaces already fails at ss without mismatch. Adoption claims no row 5 result: if #35 finds
+  the npn mismatch too large, this clause is what it reopens.
 - **npn process spread.** All five FET sections include `parameters_res_nom.spice`, which holds the
   npn saturation-current and gain factors (`sw_func_rdn`, `sw_func_pw_rs`) at nominal. **So no
   tt / ss / ff / sf / fs run exercises the npn stack.** With those two factors at the PDK's low and high
   values, the code-00 trip at ss, 125 °C, 3.3 V moves by
   [−11.50 and +10.50 mV](../../sim/tb_threshold_accuracy/records/2027-01-01-npn-ss-125c-vsup3p3-r4-local.txt)
-  (`run_npn.sh`; 1.71075 to 1.73275 V, inside 1.701 to 1.755 V). That is one corner. #34 owns the
+  (`run_npn.sh`; 1.71075 to 1.73275 V, inside 1.701 to 1.755 V). At ff, 125 °C, 3.63 V the same shift
+  reaches [1.75325 V](../../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt), 1.75 mV inside the upper edge before any mismatch,
+  and the idle current exceeds row 11. The review's `ff_hh` trip was 1.75440 V. #34 owns the
   corner campaign and must include sections that move them (`ll`, `hh` and their FET
   combinations); `mc` moves `sw_rdn` by a sigma of only 0.025 on 120 and does not replace them.
 - **Resistor corners.** The `ss`, `ff`, `sf` and `fs` sections use nominal resistors. `vref` now
