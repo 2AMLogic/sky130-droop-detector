@@ -4,7 +4,7 @@ The Guide generates the backlog snapshot below from GitHub labels. See
 [ROADMAP.md](ROADMAP.md) for project direction.
 
 <!-- guide:plan-body:start -->
-_Generated: 2027-01-01T00:49:33Z (snapshot; compare against live labels)_
+_Generated: 2027-01-01T18:09:18Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -15,7 +15,7 @@ _None._
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#90**: Compensate the threshold reference's supply term so code 00 stays below the 1.764 V window edge at 3.63 V *(held)*
+- **#90**: Compensate the threshold reference's supply term so code 00 stays below the 1.764 V window edge at 3.63 V
 
 ## Important
 
@@ -27,6 +27,8 @@ _None._
 - **#166**: Row 5 design revision: cut mismatch ≥27%, reduce corner spread, add supply compensation (fix the design, not the spec) *(held)*
 - **#168**: Measure and reduce the systematic sf/fs trip-point spread *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(held)*
+- **#397**: Cut a tagged release with layout renders and signoff files (Bronze requirement) *(held)*
+- **#399**: Redraw layout/threshold_ref for the DR-007 compensated bias core (#90) and refresh detector_top LVS/DRC *(held)*
 
 ## Ready
 
@@ -44,7 +46,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#90**: Compensate the threshold reference's supply term so code 00 stays below the 1.764 V window edge at 3.63 V
 
 ## PRs Awaiting Review
 
@@ -64,14 +66,14 @@ Issues carrying `loom:curated`.
 
 - **#34**: T1 item 5 (corner verification): klt sim over the PVT corner box for rows 2-11 *(curated)* *(held)*
 - **#35**: T1 item 6 (Monte Carlo): tb_threshold_mc klt yield campaign on threshold accuracy (row 5) *(curated)* *(held)*
-- **#90**: Compensate the threshold reference's supply term so code 00 stays below the 1.764 V window edge at 3.63 V *(curated)* *(held)*
+- **#90**: Compensate the threshold reference's supply term so code 00 stays below the 1.764 V window edge at 3.63 V *(curated)*
 - **#228**: Re-attest the filter sweep fix on a batch submit host *(curated)* *(held)*
 - **#272**: Re-attest the item 9 cold start with the ngspice 47 pin *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-- **#386**: Use STARTS for the row 6 worst latency instead of repeating lo nom hi *(hermit)*
-- **#392**: Reuse validated Batch report paths in the rail-model record *(hermit)*
+- **#386**: Use STARTS for the row 6 worst latency instead of repeating lo nom hi *(hermit)* *(held)*
+- **#392**: Reuse validated Batch report paths in the rail-model record *(hermit)* *(held)*
 
 ## Epics
 
@@ -83,9 +85,9 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 6 |
+| Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 4 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
