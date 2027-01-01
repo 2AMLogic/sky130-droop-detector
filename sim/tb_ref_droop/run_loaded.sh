@@ -42,7 +42,8 @@ require_results "$RESULT_LOG" cold_ref ready_ref ready_tap settled_ref settled_t
 pdk_model_files tt "$work/files"
 verdict=pass
 # Compare power-up to the independently pre-biased DUT at the same rail.
-# 1 mV is a fixture settling tolerance. The output limits come from row 10.
+# The reference must be within 5 % of that value before the rail is enabled and within 1 mV (a
+# fixture settling tolerance) after it. The output limits come from row 10.
 awk -v before="$(result_of "$loaded" rail_before)" -v after="$(result_of "$loaded" rail_after)" \
     -v ref="$(result_of "$loaded" vref_base)" -v tap="$(result_of "$loaded" vth_base)" \
     -v cold="$(get cold_ref)" -v ready="$(get ready_ref)" -v bias="$(get ready_tap)" \
@@ -50,7 +51,7 @@ awk -v before="$(result_of "$loaded" rail_before)" -v after="$(result_of "$loade
     -v ramp="$(get ramp_live_min)" -v idle="$(get up_live_max)" \
     -v held="$(get latched_min)" -v cleared="$(get cleared_max)" 'BEGIN {
       valid = (before >= 1.7999 && before <= 1.8001 && after >= 0.8999 && after <= 0.9001)
-      started = (cold < 0.001 && ready > 2 && bias > 1.62 && onref > ref-0.001 && onref < ref+0.001 && ontap > tap-0.001 && ontap < tap+0.001)
+      started = (cold < 0.001 && ready > 0.95*ref && bias > 1.62 && onref > ref-0.001 && onref < ref+0.001 && ontap > tap-0.001 && ontap < tap+0.001)
       exit !(valid && started && ramp >= 1.44 && idle <= 0.36 && held >= 1.44 && cleared <= 0.36)
     }' || verdict=fail
 {

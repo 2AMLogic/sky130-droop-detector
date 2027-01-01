@@ -133,7 +133,9 @@ def run_smoke(tmp, log, record=None):
     lib_dir = pdk_root / pin["variant"] / "libs.tech" / "combined"
     lib_dir.mkdir(parents=True)
     (pdk_root / pin["variant"] / "SOURCES").write_text(pin["sources_line"] + "\n", encoding="utf-8")
-    (lib_dir / "sky130.lib.spice").write_text("* fake model lib\n", encoding="utf-8")
+    (lib_dir / "sky130.lib.spice").write_text(
+        ".lib tt\n.include fake_model.spice\n.endl tt\n", encoding="utf-8")
+    (lib_dir / "fake_model.spice").write_text("* fake model\n", encoding="utf-8")
     fixture = tmp / "fixture.log"
     fixture.write_bytes(log)
     record_path = tmp / "record.txt"

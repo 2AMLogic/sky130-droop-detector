@@ -8,8 +8,10 @@
 #   <runner>  a bench listed in sim/inventory.json "testbenches"; any other path, or an
 #             incomplete pair, exits 2 before anything runs
 #   <point>   <VSUP>[@<TEMP_C>[@<PROC>]]: detector supply in volts and, optionally,
-#             temperature in degrees C and process corner, handed to the bench unchanged (the
-#             bench validates them); or the word "default", which sets none of them and is the
+#             temperature in degrees C and process corner, handed to the bench unchanged. The
+#             corner must be spelled as the model lib spells it (tt ss ff sf fs, lower case):
+#             ngspice also accepts SS, but the record would then lose its model hashes, so
+#             any other spelling exits 2 before anything runs. Or the word "default", which sets none of them and is the
 #             only point a fixed bench accepts. What each bench reads is listed in reads()
 #             below; a value the bench would ignore exits 2 before anything runs
 #   <outdir>  must not exist yet; point NN (two digits, argument order) gets <outdir>/NN/
@@ -53,6 +55,12 @@ for ((i = 0; i < ${#points[@]}; i += 2)); do
     *@*) wants="VSUP TEMP_C" ;;
     *) wants=VSUP ;;
   esac
+  if [[ $wants == *PROC ]]; then
+    case "${points[i + 1]##*@}" in
+      tt|ss|ff|sf|fs) ;;
+      *) echo "FAIL: unknown process corner in ${points[i + 1]}; use tt, ss, ff, sf or fs" >&2; exit 2 ;;
+    esac
+  fi
   for want in $wants; do
     [[ " $(reads "${points[i]}") " == *" $want "* ]] \
       || { echo "FAIL: ${points[i]} takes no $want; cannot run it at ${points[i + 1]}" >&2; exit 2; }

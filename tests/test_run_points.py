@@ -102,6 +102,34 @@ class RunPointsTest(unittest.TestCase):
             self.assertEqual(self.points("out2", THERMAL, malformed).returncode, 2, malformed)
         self.assertFalse((self.tree / "out2").exists())
 
+    def test_a_process_corner_the_model_lib_does_not_spell_that_way_is_refused(self):
+        """ngspice accepts SS, but the record would then hash only the top-level model lib."""
+        for corner in ("SS", "Ss", "tT", "slow", "ss "):
+            run = self.points("out", LISTED, "3.3", THERMAL, f"3.3@125@{corner}")
+            self.assertEqual(run.returncode, 2, corner)
+            self.assertIn("unknown process corner", run.stderr)
+            self.assertEqual(self.ran(), [])
+            self.assertFalse((self.tree / "out").exists())
+
+    def test_a_record_cannot_hash_a_section_the_model_lib_does_not_name(self):
+        """A bench run directly (no run_points.sh) must fail closed on the same spelling."""
+        lib = self.tree / "sky130.lib.spice"
+        lib.write_text(".lib tt\n.include a/tt.spice\n.endl tt\n.lib ss\n.include a/ss.spice\n.include b.spice\n.endl ss\n")
+        files = self.tree / "files"
+        for section, status, includes in (("ss", 0, ["a/ss.spice", "b.spice"]), ("tt", 0, ["a/tt.spice"]),
+                                          ("SS", 2, None), ("s", 2, None)):
+            files.unlink(missing_ok=True)
+            run = subprocess.run(
+                ["bash", "-euo", "pipefail", "-c",
+                 f'. "{ROOT}/sim/lib/pdk_pin.sh"; lib="$1"; pdk_model_files "$2" "$3"', "bash",
+                 str(lib), section, str(files)], capture_output=True, text=True, check=False)
+            self.assertEqual(run.returncode, status, run.stderr)
+            if includes is None:
+                self.assertIn("no model includes", run.stderr)
+                self.assertFalse(files.exists())
+            else:
+                self.assertEqual(files.read_text().split(), [str(lib), *(f"{self.tree}/{name}" for name in includes)])
+
     def test_a_temperature_the_bench_would_ignore_is_refused(self):
         run = self.points("out", LISTED, "3.3", LISTED, "3.3@125")
         self.assertEqual(run.returncode, 2)

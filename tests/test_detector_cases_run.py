@@ -134,7 +134,8 @@ def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS, supply=None, pr
     lib_dir.mkdir(parents=True)
     (pdk_root / pin["variant"] / "SOURCES").write_text(pin["sources_line"] + "\n", encoding="utf-8")
     lib = lib_dir / "sky130.lib.spice"
-    lib.write_text("* fake model lib\n", encoding="utf-8")
+    lib.write_text("".join(f".lib {s}\n.include fake_model.spice\n.endl {s}\n" for s in ("tt", "ss", "ff", "sf", "fs")), encoding="utf-8")
+    (lib_dir / "fake_model.spice").write_text("* fake model\n", encoding="utf-8")
     capture, record_path = tmp / "deck.spice", tmp / "record.txt"
     if record is not None:
         record_path.write_bytes(record)

@@ -55,7 +55,8 @@ class ReferenceBenchTest(unittest.TestCase):
         pdk = scratch / pin["variant"]
         lib = pdk / "libs.tech/combined/sky130.lib.spice"
         lib.parent.mkdir(parents=True)
-        lib.write_text("* test library\n")
+        lib.write_text(".lib tt\n.include test_model.spice\n.endl tt\n")
+        (lib.parent / "test_model.spice").write_text("* test model\n")
         (pdk / "SOURCES").write_text(pin["sources_line"] + "\n")
         for name, script in (("ngspice", NGSPICE), ("klt", KLT)):
             tool = scratch / name
