@@ -87,7 +87,7 @@
         "role": "testbench",
         "path": "sim/tb_ref_droop/run_loaded.sh",
         "passed": true,
-        "content_hash": "sha256:d8befbb8a4285976173b80ee6ccace620d6552696df6e1e902ba0ede0155c61a"
+        "content_hash": "sha256:8823920fbd6eede68a8b31d42cc43e14e9da437105678c0c7323bfe833b944b9"
       },
       {
         "check": "present",

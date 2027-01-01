@@ -17,7 +17,7 @@
         "role": "source",
         "path": "design/comparator.sch",
         "passed": true,
-        "content_hash": "sha256:51462a934f7be1e4bd84e07d330b11065e3ac77f143cf61a0dbf5c19dbf46a97"
+        "content_hash": "sha256:917c60d9d411d8be6770a9a7732f19fe72e64bfe9141112c725529556cc6da75"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "source",
         "path": "design/threshold_ref.sch",
         "passed": true,
-        "content_hash": "sha256:013553ee92ca7ac91f72855ba2537079f779d689f7e4d941d51b0ca51075c018"
+        "content_hash": "sha256:58c5a8ee02426ae09c5c803ee779667896f46b68afe10535bb3ff6b94171124f"
       },
       {
         "check": "present",
@@ -87,14 +87,14 @@
         "role": "derived",
         "path": "design/comparator.spice",
         "passed": true,
-        "content_hash": "sha256:50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd"
+        "content_hash": "sha256:e1cbe65bd853862005b3acde5423fd0460628089899186f941d736891149ea75"
       },
       {
         "check": "present",
         "role": "derived",
         "path": "design/detector_top.spice",
         "passed": true,
-        "content_hash": "sha256:36eea8d5398795ebdaac96b8aaa506e7a989a8ae1708bfb592e5c03494097331"
+        "content_hash": "sha256:ea4bafaa3f1b712f0ab1688b2c28f950421199ddc84633eb422ef1eae22e8359"
       },
       {
         "check": "present",
@@ -115,7 +115,7 @@
         "role": "derived",
         "path": "design/threshold_ref.spice",
         "passed": true,
-        "content_hash": "sha256:90e252851980fb872c8bf937b05949ec208997d07b17ee7dbea261c7164fb68d"
+        "content_hash": "sha256:4d47a03066db45a95309f72ae0453817c93b4bf40cfe80b73a929cbf283fbd0e"
       },
       {
         "check": "command",
@@ -256,14 +256,14 @@
             "path": "design/comparator.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:51462a934f7be1e4bd84e07d330b11065e3ac77f143cf61a0dbf5c19dbf46a97"
+          "content_hash": "sha256:917c60d9d411d8be6770a9a7732f19fe72e64bfe9141112c725529556cc6da75"
         },
         {
           "path": {
             "path": "design/comparator.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd"
+          "content_hash": "sha256:e1cbe65bd853862005b3acde5423fd0460628089899186f941d736891149ea75"
         },
         {
           "path": {
@@ -284,7 +284,7 @@
             "path": "design/detector_top.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:36eea8d5398795ebdaac96b8aaa506e7a989a8ae1708bfb592e5c03494097331"
+          "content_hash": "sha256:ea4bafaa3f1b712f0ab1688b2c28f950421199ddc84633eb422ef1eae22e8359"
         },
         {
           "path": {
@@ -333,14 +333,14 @@
             "path": "design/threshold_ref.sch",
             "scope": "repo"
           },
-          "content_hash": "sha256:013553ee92ca7ac91f72855ba2537079f779d689f7e4d941d51b0ca51075c018"
+          "content_hash": "sha256:58c5a8ee02426ae09c5c803ee779667896f46b68afe10535bb3ff6b94171124f"
         },
         {
           "path": {
             "path": "design/threshold_ref.spice",
             "scope": "repo"
           },
-          "content_hash": "sha256:90e252851980fb872c8bf937b05949ec208997d07b17ee7dbea261c7164fb68d"
+          "content_hash": "sha256:4d47a03066db45a95309f72ae0453817c93b4bf40cfe80b73a929cbf283fbd0e"
         },
         {
           "path": {
@@ -357,7 +357,7 @@
           "content_hash": "sha256:d0beb3ee305bd60f77a1c06c435de69ccc51a1de35c7c26bfef63a6a9a07a289"
         }
       ],
-      "content_hash": "sha256:76d4f61590ee55b0ed80758d1b1ec8fb194bded9019940e6f853ab8248c10523"
+      "content_hash": "sha256:e4a5e77253ed8cbe1e9b5933d1fbf444b2e23fac84673d41d7b2057aacf63c43"
     }
   }
 }

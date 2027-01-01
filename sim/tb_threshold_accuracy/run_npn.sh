@@ -19,8 +19,9 @@ pdk_pin_resolve
 net="$sim/../design/detector_top.spice"
 sim_workdir
 : > "$work/rows"
-# <label> <sw_func_rdn> <sw_func_pw_rs>; pw_rs is 3816 ohm/sq nominal, 2800 low, 4800 high.
-for row in "nominal 1 1" "low 0.9 {2800/3816}" "high 1.1 {4800/3816}"; do
+# <label> <sw_func_rdn> <sw_func_pw_rs>; pw_rs is 3816 ohm/sq nominal, 2800 low, 4850 high, and
+# sw_rdn is 120 nominal, 108 low, 132 high (continuous/parameters_res_{nom,low,high}.spice at corner_factor 1).
+for row in "nominal 1 1" "low 0.9 {2800/3816}" "high 1.1 {4850/3816}"; do
   read -r label rdn pw <<<"$row"
   cat > "$work/$label.spice" <<DECK
 * npn sensitivity of the code-00 trip

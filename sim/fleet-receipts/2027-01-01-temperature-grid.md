@@ -47,6 +47,16 @@ receipt comes from them. Collect a group that did run with `repo-script-submit.p
 | `rs-20270101T210400Z-194eebe5-18c90c90b47b46398fed054dcdc96454` | `tb_threshold_accuracy` at ss / ff / sf / fs |
 | `rs-20270101T210425Z-addb9751-b78a42d5620d26397e11ea218b4dbc3b` | `main` (`b3d8fd32…`, tree `addb97517da2`) at ss, 125 °C, and its loaded fixture at −40 and 125 °C |
 
+**Superseded and resubmitted.** DR-008 clause 3 changed the netlist again (`detector_top.spice`
+`ea4bafaa…`) before any group above launched, so a group in that table that runs later describes
+`36eea8d5…`, not the committed netlist. Two groups for `ea4bafaa…` were submitted with
+`--wait-for-capacity 600`. Neither had launched when this was written, and no figure comes from them:
+
+| group | tree | points |
+|---|---|---|
+| `rs-20270101T215617Z-3ff839a7-983617097707c628005c47a0980a0d63` | `3ff839a79374` | `-s00`: trip, false flags, current, latency and `run_loaded.sh` at tt, 27 °C and three supplies; trip, false flags and current at ff / sf / fs / ss, 125 °C, 3.63 V and ss, 125 °C, 3.3 V. `-s01`: the same trip, false-flag, current and loaded points at −40 and 125 °C, and the fixed benches |
+| `rs-20270101T214854Z-65f8e893f54e566366add0da15b4d909` | none (tarball) | the `run_sizing.sh` combinations at 45 corners, each with the npn factors nominal, low and high. Its high gain factor is 4800/3816, not the PDK's 4850/3816, so its high points are approximate |
+
 ## Points
 
 | bench | temperature | supply | bench exit | record |

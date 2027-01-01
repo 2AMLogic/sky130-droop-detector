@@ -4,7 +4,7 @@
   2-bit select (`s1 s0`: 00 → 4%, 01 → 6%, 10 → 9%, 11 → 12% below 1.8 V,
   i.e. 1.728 / 1.692 / 1.638 / 1.584 V). Generated from the 3.3 V detector
   supply through the self-biased beta multiplier adopted in DR-007 and DR-008. M19 and
-  the four parallel M20 devices develop a gate-source voltage difference
+  the eight parallel M20 devices develop a gate-source voltage difference
   across R1. R7 sets the cascode gate voltage. M22/M26 close the bias loop,
   and the 10× M23/M24 branch drives R8 in series with two diode-connected npn
   devices Q1/Q2, in parallel with the tap ladder. R8's drop rises with temperature
@@ -40,6 +40,10 @@
   5.75-5.78 ns again. See *Row 6 sizing* below for the measurements behind
   the earlier changes and
   `sim/tb_threshold_mc/records/2026-12-23-sizing/README.md` for this one.
+- **`M8` is L = 0.8 µm since #90** (it was 0.5). With the rail at 1.8 V and code 00 selected, `o1`
+  idles well above ground (1.247 V at ff, 125 °C, 3.63 V in the PR #403 review), so `M8` conducts
+  against `M7` all the time. A longer `M8` cuts that current and slows the asserting edge a little. See
+  [DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md).
 - `comparator.spice` — committed `klt netlist --block` output, same staleness
   command as above with `comparator` in place of `threshold_ref`.
 
@@ -131,19 +135,26 @@ for the current netlist it is superseded pending #35's Monte Carlo campaign
 
 ## Compensated threshold reference (#90)
 
-**The tables below describe the previous sizing, not the committed netlist.** The committed
-`detector_top.spice` is `36eea8d5…` (`threshold_ref.spice` `90e25285…`): an npn output stack that
-replaces the MOS stack of `5fb1374d…` to remove the two open misses below
-([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)). Its fleet runs
-were submitted on 2027-01-01 and had not launched when this was written
-([receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)), so rows 3, 5, 6, 7, 8, 9, 10 and
-11 have **no grid on the committed netlist**. What exists, **SIMULATED**, run locally at one corner each:
+**The tables further down describe an earlier sizing, not the committed netlist.** The committed
+`detector_top.spice` is `ea4bafaa…` (`threshold_ref.spice` `4d47a030…`, `comparator.spice` `e1cbe65b…`):
+the npn output stack, a longer comparator `M8` and re-centred taps
+([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)). Its tt grid over supply and
+temperature is **pending** on the fleet
+([receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)). What exists, **SIMULATED**, one
+local run per row, records named `-r4`:
 
-| corner | result | committed netlist | previous sizing (`5fb1374d…`) | note |
-|---|---|---|---|---|
-| ss, 125 °C, 3.3 V | code-00 trip | [1.71736 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r3-local.txt) | 1.77867 V | 46.64 mV below the 1.764 V window edge; all four codes inside ±27 mV |
-| ss, 125 °C, 3.3 V | code-00 idle current | [32.361 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ss-125c-vsup3p3-r3-local.txt) | 62.453 µA (review run, not committed) | codes 01 / 10 / 11: 31.090 / 30.178 / 29.646 µA |
-| tt, 125 °C, 3.63 V | code-00 idle current | [45.650 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r3-local.txt) | 56.421 µA | codes 01 / 10 / 11: 38.866 / 36.297 / 34.830 µA |
+| bench | corner | committed netlist | limit |
+|---|---|---|---|
+| idle current, codes 00 / 01 / 10 / 11 | ff, 125 °C, 3.63 V | [48.452 / 38.155 / 35.728 / 34.656 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r4-local.txt) | < 50 µA |
+| idle current, codes 00 / 01 / 10 / 11 | sf, 125 °C, 3.63 V | [42.189 / 38.980 / 37.321 / 36.213 µA](../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r4-local.txt) | < 50 µA |
+| code-00 trip | ss, 125 °C, 3.3 V | [1.72231 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r4-local.txt); all codes within 5.7 mV of nominal | ±27 mV |
+| code-00 trip, npn factors low / high | ss, 125 °C, 3.3 V | [1.71075 / 1.73275 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ss-125c-vsup3p3-r4-local.txt) | ±27 mV |
+| false flags | ss, 125 °C, 3.3 V | **pending** (local run unfinished) | none |
+| latency, worst of 12 | tt, 27 °C, 2.97 V | [4.2705 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-r4-local.txt) | < 5 ns |
+| loaded collapse and cold start | tt, 27 °C, 2.97 V | [`vref` / `vth` dip 7.121 / 26.654 mV; `live` and `sticky` peak 1.50671 V](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup2p97-r4-local.txt) | row 10 levels; row 3 has none yet |
+
+The `-r3` records name `36eea8d5…`, the same npn stack before the comparator change. On it the PR #403
+review measured 59.589 µA at ff and 52.804 µA at sf, both at 125 °C, 3.63 V.
 
 Every figure here is **SIMULATED**, process corner **tt** only, ngspice-47 (one
 thread), open_pdks `f6eeac7`, run on the batch fleet on 2027-01-01

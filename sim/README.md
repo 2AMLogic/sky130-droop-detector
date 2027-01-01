@@ -69,13 +69,17 @@ evidence.
   to code 00 of the full detector at `VSUP` (default 3.3 V) and `TEMP_C` (default 27). It also starts
   the supply from zero, ramps the monitored rail and clears the sticky flag.
   Use `NEGCTL_DROP=vref_min_mv` or `NEGCTL_DROP=ramp_live_min` to exercise
-  missing measurements in either transient. Select highs follow the detector supply, and the record names the
+  missing measurements in either transient. The start-up leg also holds both pins under the 1.95 V
+  ceiling for the whole run; `NEGCTL_PIN_GAIN=1.5` overdrives them and must fail it (exit 4). Select highs follow the detector supply, and the record names the
   perturbed corner. `NEGCTL_DROP=vtrip_l1_supply` checks rejection of a missing
   result. Run `sim/tb_ref_droop/run.sh`. Both benches are tt / 27 C by default, fail closed on the PDK
   pin (`PDK_PIN` points a negative control at a different pin file), write the
   record to `$RECORD` (stdout by default) and are not wired into
   `package.json` checks because they write records. Records, including the
   wrong-`sources_line` negative controls, are in each bench's `records/`.
+- `tb_threshold_accuracy/run_npn.sh` — code-00 trip at one corner with the npn process factors at
+  nominal, low and high, which the FET corner sections leave at nominal (DR-008).
+  `run_sizing.sh` (deck from `gen_sizing.py`) screens comparator `XM8` against `XR2` at one corner.
 - `tb_comparator/` — nominal-corner (tt / 27 C / 3.3 V) latency at 100 mV
   overdrive, input-referred offset and idle supply current of
   `design/comparator.spice` at the 1.728 V and 1.584 V taps, ideal rail source,

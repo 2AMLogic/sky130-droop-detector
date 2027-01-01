@@ -52,21 +52,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:8fb49bc635bbb2edc45fff0c137c5fe8ef14768b3a573e3ab92412b27c07b0c8"
+        "content_hash": "sha256:72905e280107d63b34e01c9982f4c62054986d5909b5e3abea3bcfda3b530040"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:8b25cce76dfac09a7e7e5dbd00ee57a609cbd7ca0101f0ebd1b041443e579661"
+        "content_hash": "sha256:e4b9b15a3d85307dea709b76de9e88d38db8387f0a851227b73a568a342a6462"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:eb53b1b2774d04b3e079239505b740c1244b9c4458dcdee2d8d68d1670c7d35a"
+        "content_hash": "sha256:90b52490c184ec6659c586c25556b19c1f8e3dbe8284374b8d30d197ba77f10d"
       },
       {
         "check": "present",

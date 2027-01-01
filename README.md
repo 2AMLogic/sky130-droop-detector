@@ -166,11 +166,11 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r2.txt` |
 | `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3-r2.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
-| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-01-flag_logic-tt-r2.txt` |
+| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-01-flag_logic-tt-r4.txt` |
 
-**The committed `detector_top.spice` is `36eea8d5…` (#90, npn reference stack,
-DR-008), and the `-r2` records above predate it.** Its fleet runs are pending; so
-far it has the flag-logic record and the single-corner local records listed in
+**The committed `detector_top.spice` is `ea4bafaa…` (#90, npn reference stack and a
+longer comparator `XM8`, DR-008), and the `-r2` records above predate it.** Its fleet
+runs are pending; so far it has the `-r4` records, each a local run at one corner, listed in
 [`design/README.md`](design/README.md#compensated-threshold-reference-90).
 The `2027-01-01-…-r2` bench records were taken on the batch fleet at the previous
 #90 sizing, `detector_top.spice` `5fb1374d…`;
@@ -181,14 +181,14 @@ The `2027-01-01-…-r2` bench records were taken on the batch fleet at the previ
 DR-008 replaced because it failed over temperature. **Two misses were found on `5fb1374d…`**: code 00 flags a healthy
 rail at ss / 125 °C / 3.3 V, and draws more than 50 µA at tt / 125 °C / 3.63 V.
 [`design/README.md`](design/README.md#compensated-threshold-reference-90)
-tabulates that set. `tb_comparator`'s record names `comparator.spice`, which #90
-does not change; the `smoke` and rail-model records name no detector netlist.
+tabulates that set. `tb_comparator`'s record above names the `comparator.spice` from before #90
+lengthened `XM8`; the `smoke` and rail-model records name no detector netlist.
 
 The single-corner records dated 2026-12-23 were taken at the 16 um
 comparator input pair (issue #167) and predate #90. The historical
 `sim/tb_threshold_accuracy/records/2026-12-23-tb_threshold_accuracy-tt.txt`
 uses a 1.8 → 1.55 V sweep. The November 6 Monte Carlo run predates
-both resizes. The `2027-01-01-flag_logic-tt-r2` record was taken on the current netlists
+both resizes. The `2027-01-01-flag_logic-tt-r4` record was taken on the current netlists
 and includes the negative controls; the historical
 `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` predates both
 resizes. The code-00 mismatch
@@ -336,18 +336,19 @@ compensated flag output dividers and rerouted the assembly to it.
 **Items 4 and 11 are not demonstrated for the committed netlist.** #90
 replaced the `threshold_ref` bias core (24 → 34 devices) and did not redraw
 the layout. The top-level report's `reference_sha256` is `b3d8fd32…`, the
-pre-#90 `detector_top.spice`; the committed one is `36eea8d5…`. The
+pre-#90 `detector_top.spice`; the committed one is `ea4bafaa…`. The
 [`threshold_ref` report](layout/threshold_ref/lvs.report.json) likewise names
-`3bbe5a2a…` against the committed `90e25285…`. The pinned grader (klt 0.8.0)
+`3bbe5a2a…` against the committed `4d47a030…`, and the
+`comparator` report `50c84800…` against `e1cbe65b…` (`XM8` lengthened). The pinned grader (klt 0.8.0)
 passes item 4 on `status: match` and the GDS hash and does not compare the
 reference, so the record still reads `met`; klt 0.10.19.dev160 run on the same
 manifest grades items 4 and 11 `unmet`, `stale_evidence` (`reference_drift`).
 `tests/test_lvs_reference_fresh.py` does compare the hashes and passes only
-under two allowances dated 2027-01-01, each bound to the recorded and the
-current hash. The `comparator`, `glitch_filter` and `flag_logic` reports name
+under three allowances dated 2027-01-01, each bound to the recorded and the
+current hash. The `glitch_filter` and `flag_logic` reports name
 the netlists committed beside them.
 [#399](https://github.com/2AMLogic/sky130-droop-detector/issues/399) redraws
-`threshold_ref`, rebuilds the assembly and removes both allowances; the
+`threshold_ref` and `comparator`, rebuilds the assembly and removes the allowances; the
 device and net counts above describe the pre-#90 netlist until then.
 
 The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary

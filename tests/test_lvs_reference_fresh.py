@@ -29,18 +29,22 @@ repo = Path(__file__).resolve().parent.parent
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 
 # 2027-01-01: #90 replaces the threshold reference's resistor-fed bias core with a
-# cascoded beta multiplier (DR-007, DR-008), and detector_top inlines that block. Both layouts
-# are redrawn under #399; until then each report above still describes the netlist it was compared with
+# cascoded beta multiplier (DR-007, DR-008) and lengthens XM8 of the comparator; detector_top
+# inlines both blocks. All three layouts are redrawn under #399; until then each report above still describes the netlist it was compared with
 # (the #368 redraw re-ran detector_top on b3d8fd32...), which is what these entries bind.
 ALLOWANCES = (
     {"block": "threshold_ref", "date": "2027-01-01",
      "recorded": "3bbe5a2a57c66dbb302962cb5b3333e9763e82909de62def545ed515ac6217ab",
-     "current": "90e252851980fb872c8bf937b05949ec208997d07b17ee7dbea261c7164fb68d",
+     "current": "4d47a03066db45a95309f72ae0453817c93b4bf40cfe80b73a929cbf283fbd0e",
      "reason": "#90 replaces the resistor-fed core with a cascoded beta multiplier; the redraw is #399"},
     {"block": "detector_top", "date": "2027-01-01",
      "recorded": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
-     "current": "36eea8d5398795ebdaac96b8aaa506e7a989a8ae1708bfb592e5c03494097331",
-     "reason": "inlines the #90 threshold_ref; rebuilt after the threshold_ref redraw (#399)"},
+     "current": "ea4bafaa3f1b712f0ab1688b2c28f950421199ddc84633eb422ef1eae22e8359",
+     "reason": "inlines the #90 threshold_ref and comparator; rebuilt after both redraws (#399)"},
+    {"block": "comparator", "date": "2027-01-01",
+     "recorded": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",
+     "current": "e1cbe65bd853862005b3acde5423fd0460628089899186f941d736891149ea75",
+     "reason": "#90 lengthens XM8 from 0.5 to 0.8 um to cut idle current (DR-008); the redraw is #399"},
 )
 FIELDS = ("block", "recorded", "current", "date", "reason")
 

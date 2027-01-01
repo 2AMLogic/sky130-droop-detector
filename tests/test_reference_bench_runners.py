@@ -4,6 +4,7 @@ Check rendered timing and voltages, and rejection of invalid inputs, incomplete
 results and non-idle flags. The simulator double only emits keys present in the deck.
 """
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -259,6 +260,24 @@ class DecisionBaselineTest(unittest.TestCase):
                     else:
                         self.assertIn(f"IDEAL DC SOURCE at {rail} V;", record)
                         self.assertIn(f"  iq_code0 = {label.replace('µA', 'uA')};", record)
+
+
+class CommittedNetlistCurrentTest(unittest.TestCase):
+    """PR #403: code 00 drew 59.6 uA at ff and 52.8 uA at sf, 125 C, 3.63 V, against row 11's 50 uA."""
+
+    def test_row_11_regression_corners_are_recorded_on_the_committed_netlist(self):
+        current = hashlib.sha256((ROOT / "design/detector_top.spice").read_bytes()).hexdigest()
+        records = [p.read_text() for p in (ROOT / "sim/tb_iq/records").glob("*.txt")]
+        records = [r for r in records if f"netlist_sha256: {current}  design/detector_top.spice" in r]
+        for process in ("ff", "sf"):
+            with self.subTest(process=process):
+                corner = f"corner {process}, 125 C, detector supply 3.63 V;"
+                found = [r for r in records if corner in r and "IDEAL DC SOURCE at 1.8 V;" in r]
+                self.assertTrue(found, f"no tb_iq record of {current[:8]} at {corner}")
+                for record in found:
+                    currents = [float(v) for v in re.findall(r"iq_code\d = ([\d.]+) uA", record)]
+                    self.assertEqual(len(currents), 4)
+                    self.assertLess(max(currents), 50)
 
 
 if __name__ == "__main__":
