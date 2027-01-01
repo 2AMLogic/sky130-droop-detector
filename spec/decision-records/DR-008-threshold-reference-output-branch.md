@@ -58,9 +58,10 @@ Everything is **SIMULATED**.
 and says which netlist each one names.
 
 The committed netlist is `detector_top.spice` `ea4bafaa…` (`threshold_ref.spice` `4d47a030…`,
-`comparator.spice` `e1cbe65b…`). Its records carry `-r4` in their names; each is one local run at one
-corner. **The tt supply and temperature grid is pending**: the fleet had no free capacity
-([receipt](../../sim/fleet-receipts/2027-01-01-temperature-grid.md)).
+`comparator.spice` `e1cbe65b…`). Its records carry `-r4` in their names (`-local`: one local
+run; otherwise the fleet, [receipt](../../sim/fleet-receipts/2027-01-01-temperature-grid.md)).
+[`design/README.md`](../../design/README.md#compensated-threshold-reference-90) tabulates them and names
+the points that have none.
 
 - **Idle current (row 11)**, 125 °C, 3.63 V, rail 1.8 V, both flags idle, codes 00 / 01 / 10 / 11:
 
@@ -87,16 +88,24 @@ corner. **The tt supply and temperature grid is pending**: the fleet had no free
   holds the 45 corner, temperature and supply points of the chosen npn variant: trips of 1.710 to
   1.742 V with `XM8` at 0.5 and `XR2` at 35.26. Its deck was not kept, so it has no hashes and is **not a
   bench record**. The pnp and isolated-tap figures under *Alternatives considered* have no committed record.
-- **Static trip (row 5)** at ss, 125 °C, 3.3 V, the corner that failed review: code 00 trips at
-  [1.72231 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r4-local.txt), 41.69 mV below the window
-  edge, and all four codes are within 5.7 mV of nominal. No mismatch run exists on this netlist.
+- **Static trip (row 5)**, full detector, 125 °C. At ss, 3.3 V, the corner that failed review, code 00 trips at
+  [1.72231 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r4.txt), 41.69 mV below the window edge. At ss it is
+  [1.71576 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup2p97-r4.txt) at 2.97 V and [1.72850 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p63-r4.txt)
+  at 3.63 V; at 3.63 V it is [1.74284 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ff-125c-vsup3p63-r4.txt) at ff,
+  [1.72838 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-sf-125c-vsup3p63-r4.txt) at sf and [1.74406 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-fs-125c-vsup3p63-r4.txt)
+  at fs. The largest error of any code is 16.06 mV. No mismatch run exists on this netlist.
   **Projection:** the last measured code-00 mismatch was 24.711 mV at 3σ (tt_mm, an earlier netlist).
   If it carries over, about 2 mV of the ±27 mV is left for every systematic term, and the
   corner spread alone exceeds that, so row 5 would miss at both edges. #35 and #166 own the verdict.
-- **False flags (row 8)** at ss, 125 °C, 3.3 V: **pending.** The local run had not finished when this was written. The review saw every graded case pass on `36eea8d5…`, whose trip was 5 mV lower.
+- **False flags (row 8)**: zero graded flags at ss, 125 °C, at [2.97](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup2p97-r4.txt),
+  [3.3](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r4.txt) and [3.63 V](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p63-r4.txt), and at
+  125 °C, 3.63 V at [ff](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ff-125c-vsup3p63-r4.txt), [sf](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-sf-125c-vsup3p63-r4.txt) and
+  [fs](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-fs-125c-vsup3p63-r4.txt). The previous sizing flagged at the 3.3 V point.
 - **Latency (row 6)** at tt, 27 °C, 2.97 V: worst of 12 cases
   [4.2705 ns](../../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-r4-local.txt) against < 5 ns.
-  The review measured 4.0285 ns before clause 3.
+  The review measured 4.0285 ns before clause 3. With a 0.1 V supply sag from 2.97 V it is
+  [5.113 to 5.212 ns](../../sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r4.txt), over 5 ns, where `5fb1374d…` gave
+  4.434 to 4.567 ns and `main` 7.622 to 9.713 ns. #402 owns the supply-transient case.
 - **Loaded collapse (row 3): characterized, not graded.** `run_loaded.sh` applies no limit to the
   excursions of `vref` and `vth`, because none has been justified; row 5's static band is a
   different test. At tt, 27 °C, 2.97 V `vref` dips

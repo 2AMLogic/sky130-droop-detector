@@ -1,7 +1,7 @@
 # Fleet receipt: reference temperature and supply grid, 2027-01-01 (#90, DR-008)
 
-Every record named here is **SIMULATED**, process corner tt, at the temperature and detector
-supply in its row. The benches ran on the Spot batch fleet, not on a dispatch worker: `repo-script`
+Every record named here is **SIMULATED**, process corner tt unless its name or row says otherwise,
+at the temperature and detector supply in its row. The benches ran on the Spot batch fleet, not on a dispatch worker: `repo-script`
 jobs (2am `infra/aws/repo-script-submit.py`, image profile `sim`, `--needs pdk:sky130A
 tool:ngspice tool:klt`, `--wait-for-capacity 600`), each running `sim/run_points.sh -j 14` on
 one instance. Each record's header gives the engine (ngspice-47, one thread), the klt build on
@@ -63,10 +63,19 @@ launchers had exited with the session that submitted them). Four groups replace 
 
 | group | tree | points | state |
 |---|---|---|---|
-| `rs-20270101T222827Z-2afe9079-bdd2b1271dd50ec3d16636be2e88a971` | `2afe90793abb` | trip, false flags, current, latency and `run_loaded.sh` at tt, 27 °C, three supplies | @G1@ |
-| `rs-20270101T222827Z-2afe9079-b906e131ab442992a505cc9a3d56c8f2` | `2afe90793abb` | trip, false flags, current and `run_loaded.sh` at tt, −40 and 125 °C, three supplies | @G2@ |
-| `rs-20270101T222827Z-2afe9079-49ee30c9fbacfcea16147d9b89d930ce` | `2afe90793abb` | trip, false flags and current at ss, 125 °C, three supplies and at ff / sf / fs, 125 °C, 3.63 V; the fixed benches | @G3@ |
-| `rs-20270101T223533Z-d776f527-fd00d2ea4021673657063bf21fb57b57` | `d776f527cdc4` | `run_npn.sh grid`: trip and current at 45 corners, npn factors nominal, low and high | @G4@ |
+| `rs-20270101T222827Z-2afe9079-bdd2b1271dd50ec3d16636be2e88a971` | `2afe90793abb` | trip, false flags, current, latency and `run_loaded.sh` at tt, 27 °C, three supplies | **refused**: the shared vCPU limit (1024) stayed full for the whole 600 s wait; no figure comes from it; resubmitted below |
+| `rs-20270101T222827Z-2afe9079-b906e131ab442992a505cc9a3d56c8f2` | `2afe90793abb` | trip, false flags, current and `run_loaded.sh` at tt, −40 and 125 °C, three supplies | **refused**: the shared vCPU limit (1024) stayed full for the whole 600 s wait; no figure comes from it; resubmitted below |
+| `rs-20270101T222827Z-2afe9079-49ee30c9fbacfcea16147d9b89d930ce` | `2afe90793abb` | trip, false flags and current at ss, 125 °C, three supplies and at ff / sf / fs, 125 °C, 3.63 V; the fixed benches | done: 185 s on a c7i.4xlarge, all 24 points exit 0; the `-r4` records without `-local` |
+| `rs-20270101T223533Z-d776f527-fd00d2ea4021673657063bf21fb57b57` | `d776f527cdc4` | `run_npn.sh grid`: trip and current at 45 corners, npn factors nominal, low and high | **refused**: the shared vCPU limit (1024) stayed full for the whole 600 s wait; no figure comes from it |
+
+Resubmitted from the same tree, **not launched when this was written**, and no figure comes from them.
+Collect with `repo-script-submit.py --collect <group> --image-profile sim --wait 0 --allow-partial`; a shard
+with state `unknown` never launched and has to be submitted again.
+
+| group | points |
+|---|---|
+| `rs-20270101T224731Z-2afe9079-24cbdd4b9d280926e2fe2b90d2b33b77` | the tt, 27 °C shard |
+| `rs-20270101T224515Z-2afe9079-01df47230a52b93a8c0154a71a906a53` | the tt, −40 and 125 °C shard |
 
 ## Points
 

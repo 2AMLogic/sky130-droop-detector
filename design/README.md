@@ -138,22 +138,50 @@ for the current netlist it is superseded pending #35's Monte Carlo campaign
 **The tables further down describe an earlier sizing, not the committed netlist.** The committed
 `detector_top.spice` is `ea4bafaa…` (`threshold_ref.spice` `4d47a030…`, `comparator.spice` `e1cbe65b…`):
 the npn output stack, a longer comparator `M8` and re-centred taps
-([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)). Its tt grid over supply and
-temperature is **pending** on the fleet
-([receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)). What exists, **SIMULATED**, one
-local run per row, records named `-r4`:
+([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)). Its records are named `-r4`
+(`-local` = one local run, the others from the fleet,
+[receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)). Everything is **SIMULATED**; idle
+current is at a 1.8 V rail with both flags idle.
 
-| bench | corner | committed netlist | limit |
+| process, temperature | supply | code-00 trip (vs 1.728 V) | worst code | graded false flags | idle current, codes 00 / 01 / 10 / 11 |
+|---|---|---|---|---|---|
+| ss, 125 °C | 2.97 V | [1.71576 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup2p97-r4.txt) (-12.24 mV) | -12.24 mV | [zero](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup2p97-r4.txt) | [27.636 / 27.200 / 26.862 / 26.657 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ss-125c-vsup2p97-r4.txt) |
+| ss, 125 °C | 3.30 V | [1.72231 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r4.txt) (-5.69 mV) | -5.69 mV | [zero](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r4.txt) | [30.582 / 29.841 / 29.415 / 29.174 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ss-125c-vsup3p3-r4.txt) |
+| ss, 125 °C | 3.63 V | [1.72850 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p63-r4.txt) (+0.50 mV) | +0.78 mV | [zero](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p63-r4.txt) | [34.486 / 32.562 / 31.991 / 31.706 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ss-125c-vsup3p63-r4.txt) |
+| ff, 125 °C | 3.63 V | [1.74284 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ff-125c-vsup3p63-r4.txt) (+14.84 mV) | +14.84 mV | [zero](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ff-125c-vsup3p63-r4.txt) | [48.452 / 38.155 / 35.728 / 34.656 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r4.txt) |
+| sf, 125 °C | 3.63 V | [1.72838 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-sf-125c-vsup3p63-r4.txt) (+0.38 mV) | +0.75 mV | [zero](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-sf-125c-vsup3p63-r4.txt) | [42.189 / 38.980 / 37.321 / 36.213 µA](../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r4.txt) |
+| fs, 125 °C | 3.63 V | [1.74406 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-fs-125c-vsup3p63-r4.txt) (+16.06 mV) | +16.06 mV | [zero](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-fs-125c-vsup3p63-r4.txt) | [40.291 / 32.342 / 31.470 / 31.282 µA](../sim/tb_iq/records/2027-01-01-tb_iq-fs-125c-vsup3p63-r4.txt) |
+
+The largest trip error of any code above is 16.06 mV, against ±27 mV, and the highest current is
+48.452 µA, against < 50 µA. No row includes mismatch, and all have the npn factors at nominal.
+**No trip, false-flag and current set exists yet at tt** for: −40 °C, 2.97 V; −40 °C, 3.30 V; −40 °C, 3.63 V; 27 °C, 2.97 V; 27 °C, 3.30 V; 27 °C, 3.63 V; 125 °C, 2.97 V; 125 °C, 3.30 V; 125 °C, 3.63 V.
+
+With the npn factors moved (`run_npn.sh`, code 00; current without the flag logic):
+
+| corner | npn factors | trip | idle current |
 |---|---|---|---|
-| idle current, codes 00 / 01 / 10 / 11 | ff, 125 °C, 3.63 V | [48.452 / 38.155 / 35.728 / 34.656 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r4-local.txt) | < 50 µA |
-| idle current, codes 00 / 01 / 10 / 11 | sf, 125 °C, 3.63 V | [42.189 / 38.980 / 37.321 / 36.213 µA](../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r4-local.txt) | < 50 µA |
-| code-00 trip | ss, 125 °C, 3.3 V | [1.72231 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r4-local.txt); all codes within 5.7 mV of nominal | ±27 mV |
-| idle current, code 00, npn factors low / **high** | ff, 125 °C, 3.63 V | [43.518 / **53.959 µA**](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt), without the flag logic: **a miss** | < 50 µA |
-| code-00 trip, npn factors low / high | ff, 125 °C, 3.63 V | [1.73125 / 1.75325 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt) | ±27 mV |
-| code-00 trip, npn factors low / high | ss, 125 °C, 3.3 V | [1.71075 / 1.73275 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ss-125c-vsup3p3-r4-local.txt) | ±27 mV |
-| false flags | ss, 125 °C, 3.3 V | **pending** (local run unfinished) | none |
-| latency, worst of 12 | tt, 27 °C, 2.97 V | [4.2705 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-r4-local.txt) | < 5 ns |
-| loaded collapse and cold start | tt, 27 °C, 2.97 V | [`vref` / `vth` dip 7.121 / 26.654 mV; `live` and `sticky` peak 1.50671 V](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup2p97-r4-local.txt) | row 10 levels; row 3 has none yet |
+| ff, 125 °C, 3.63 V | low | [1.73125 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt) | 43.518 µA |
+| ff, 125 °C, 3.63 V | **high** | [1.75325 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r4-local.txt), 1.75 mV inside the ±27 mV edge | **53.959 µA: misses < 50 µA** |
+| ss, 125 °C, 3.3 V | low / high | [1.71075 / 1.73275 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ss-125c-vsup3p3-r4-local.txt) | not in that record |
+
+Latency, loaded collapse and cold start at tt, 27 °C, beside the matched `main` (`b3d8fd32…`) records:
+
+| supply | worst latency (limit < 5 ns) | latency, `main` | code-00 current, `main` | `vref` / `vth` dip | dip, `main` | cold start: pin peaks (limit 1.95 V) |
+|---|---|---|---|---|---|---|
+| 2.97 V | [4.271 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-r4-local.txt) | [5.508 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) | [33.500 µA](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup2p97.txt) | [7.121 / 26.654 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup2p97-r4-local.txt) | 1.552 / 24.462 mV | pass: 1.507 V |
+| 3.30 V | **pending** | [3.644 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p3.txt) | [45.097 µA](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p3.txt) | **pending** | 1.511 / 24.681 mV | **pending** |
+| 3.63 V | **pending** | [no worst case](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p63.txt) | [code 00 not idle](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p63-flag-not-idle.txt) | **pending** | 1.288 / 22.146 mV | **pending** |
+
+- **Supply sag is worse than on `5fb1374d…`** ([`sim/tb_supply_headroom`](../sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r4.txt)):
+  3.896–4.241 ns at a static 2.97 V, but **5.113–5.212 ns with a 0.1 V sag, over 5 ns** (4.434–4.567 ns
+  before; `main` 7.622–9.713 ns). With a 0.3 V sag, to 2.67 V, `live` does not rise at any code.
+- **Minimum width and filter** ([`sim/tb_min_width`](../sim/tb_min_width/records/2027-01-01-tb_min_width-tt-r4.txt),
+  [`sim/tb_filter`](../sim/tb_filter/records/2027-01-01-tb_filter-tt-r4.txt)): 10 and 50 ns droops flag at all four codes, the 2 ns
+  stretch width does not; reject width 0.590–0.600 ns.
+- **Reference alone** ([2.97 V](../sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup2p97-r4.txt),
+  [3.63 V](../sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup3p63-r4.txt),
+  [`sim/tb_threshold_select`](../sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt-r4.txt)): the code-00 tap is 1.72122 / 1.72522 /
+  1.72916 V at 2.97 / 3.3 / 3.63 V, and `vref` is 1.87962 V at 3.3 V.
 
 The `-r3` records name `36eea8d5…`, the same npn stack before the comparator change. On it the PR #403
 review measured 59.589 µA at ff and 52.804 µA at sf, both at 125 °C, 3.63 V.
