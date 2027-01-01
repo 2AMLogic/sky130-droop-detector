@@ -160,7 +160,7 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3-r2.txt` |
 | `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2027-01-01-tb_filter-tt-r2.txt` |
 | `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2027-01-01-tb_flag_logic-tt-r2.txt` |
-| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3.txt` |
+| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3-r2.txt` |
 | `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3-r2.txt` |
 | `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2027-01-01-tb_min_width-tt-r2.txt` |
 | `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r2.txt` |
@@ -174,9 +174,7 @@ compensated threshold reference (#90), `detector_top.spice` `5fb1374d…`;
 [fleet receipt](sim/fleet-receipts/2027-01-01-temperature-grid.md) lists the
 −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V runs and the pre-change baselines. The
 2027-01-01 records without `-r2` name `92208727…`, the first #90 sizing, which
-DR-008 replaced because it failed over temperature. `tb_iq` has no 27 °C record on
-the current netlist (no fleet capacity), so the table still names its record at that
-first sizing. **Two misses are open on the current netlist**: code 00 flags a healthy
+DR-008 replaced because it failed over temperature. **Two misses are open on the current netlist**: code 00 flags a healthy
 rail at ss / 125 °C / 3.3 V, and draws more than 50 µA at tt / 125 °C / 3.63 V.
 [`design/README.md`](design/README.md#compensated-threshold-reference-90)
 tabulates the current set. `tb_comparator`'s record names `comparator.spice`, which #90

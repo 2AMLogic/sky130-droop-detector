@@ -51,16 +51,18 @@ false flags at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V, with the `main` net
 are **SIMULATED** at process corner **tt**. Code 00 trips between 1.70864 and 1.74273 V over
 those nine points, every code is within ±27 mV, and no graded case flags.
 
-**DR-007 clause 3 is not met by this sizing.** Two misses are recorded, not accepted:
+**DR-007 clause 3 is not met by this sizing.** Three misses are recorded, not accepted:
 
 - **Row 11.** At tt, 125 °C, 3.63 V and a 1.8 V rail, code 00 draws
   [56.421 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-local.txt) with the flags idle,
   against the < 50 µA target. `main` draws 84.326 µA there.
+- **No increase over `main` at a matched point.** At tt, 125 °C, 2.97 V, code 00 draws 39.051 µA
+  against 38.771 µA.
 - **Row 8.** At ss, 125 °C, 3.3 V, code 00 flags a healthy rail; `main` does not (see *Process*).
 
-The same section lists the points that have no record on this netlist: row 11 and the loaded
-collapse and cold start at eight of nine temperature and supply points each. #90 owns these gaps
-and both misses, and stays open until they are closed. The clause 5 operator trigger is **not**
+The same section tabulates rows 3, 6, 10 and 11 on this netlist: the other eight tt points hold row
+11, and the loaded collapse and cold start pass at all nine. #90 owns the misses and stays open
+until they are closed. The clause 5 operator trigger is **not**
 pulled: it needs evidence that no untrimmed in-tree core can hold rows 5 and 11 together, and one
 sizing that fails does not show that.
 
@@ -87,7 +89,7 @@ committed bench records**:
   |---|---|---|
   | code-00 tap, reference alone (review probe) | 1.710331 V | 1.767315 V |
   | code-00 trip, full detector | 1.72156 V (review run) | [1.77867 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-local.txt) |
-  | `tb_false_flag` exit (review run) | 0 | 4, code 00 asserts in W1 and W4 |
+  | `tb_false_flag` exit | 0 (review run) | [4](../../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r2.txt), a graded case asserts |
 
   In the other direction `main` is worse when cold (1.818 V tap at ss / −40 °C, 1.743 V here). The
   full process and mismatch campaigns belong to #34 and #35; this known case belongs to #90.

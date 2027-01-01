@@ -24,8 +24,16 @@ anyway (its default).
 c7i.4xlarge, 87 s, exit 0) finished after this receipt was first written. Its ten points are at the
 end of the table.
 
-**Not run.** Shard `-s01` of the same group (resized reference: loaded row 3 / row 10 bench and
-row 11) never launched and produced no record.
+**Resubmitted.** Shard `-s01` of that group never launched. Its points ran as
+`rs-20270101T201853Z-6dc3c51d-ff2a7cfdd257ee1019edb3c66d318ca7-s00` (tree `6dc3c51d89af`, same
+netlists, c7i.4xlarge, 186 s, exit 1): `tb_iq` and `run_loaded.sh` at −40 / 27 / 125 °C and 2.97 /
+3.3 / 3.63 V, all exit 0, and at **ss**, 125 °C: `tb_threshold_accuracy` 3.3 V (0), `tb_false_flag`
+3.3 V (**4**, a graded case flags, which fails the shard) and `tb_iq` 3.63 V (0). Each record is
+`sim/<bench>/records/2027-01-01-<bench>-<proc>[-<temp>]-vsup<v>-r2.txt` (`tb_loaded` for
+`run_loaded.sh`).
+
+**Not run.** The matching baseline points (`main` at ss, 125 °C, and the loaded fixture at −40 and
+125 °C), group `rs-20270101T201856Z-47e7d9ba-3dc153d606d1b9fdc5b3573b6fb927ef`, never launched.
 
 ## Points
 

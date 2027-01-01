@@ -196,13 +196,14 @@ Neither is resolved; no limit is changed to fit them.
   The full detector trips at
   [1.77867 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-local.txt), 14.67 mV
   inside the healthy window, and all four codes are 46.79 to 50.67 mV high. The PR #403 review
-  measured `main` at 1.72156 V there, and `tb_false_flag` exiting 4 on this netlist (code 00
-  asserts in W1 and W4) and 0 on `main`; those three runs are not committed records.
+  measured `main` at 1.72156 V there and saw no graded flag; those `main` runs are not committed
+  records. On this netlist [`tb_false_flag`](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r2.txt) exits 4: a graded case asserts.
 - **Row 11 at tt, 125 °C, 3.63 V: code 00 draws
   [56.421 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-local.txt)** against the < 50 µA target, flags idle (codes 01 / 10 / 11:
   44.828 / 41.651 / 40.050 µA). `main` draws
   [84.326 µA](../sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup3p63-r2.txt) there. The excess over the other codes is
-  specific to code 00, whose trip is the closest to the 1.8 V rail. The bench exits 0 because it
+  specific to code 00, whose trip is the closest to the 1.8 V rail. At ss, 125 °C, 3.63 V codes 00 and
+  01 draw [82.959 and 50.518 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ss-125c-vsup3p63-r2.txt). The bench exits 0 because it
   grades idleness, not the limit.
 
 ### Rows 6, 7, 9 and 10, and supply sag, at 27 °C
@@ -232,15 +233,45 @@ bench's fixed droop depth gives less overdrive.
   [3.63 V](../sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup3p63-r2.txt), [`sim/tb_threshold_select`](../sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt-r2.txt)): `vref` is
   2.12579 V at 3.3 V and moves −5.559 / +5.146 mV at 2.97 / 3.63 V (`main`: 191.74 mV in total). It
   draws 9.907 µA at 3.3 V, against 6.836 µA in the superseded sizing.
-- **Loaded collapse and cold start** (`sim/tb_ref_droop/run_loaded.sh`), 125 °C, 2.97 V only:
-  [passes](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup2p97-local.txt), with `live` ≥ 1.507 V while the rail rises and
-  0.141 mV once it is up; `vref` dips 3.625 mV and `vth` 27.915 mV in the collapse.
 
-### No record on this sizing
+### Row 11: idle current, rail at 1.8 V (`sim/tb_iq`)
 
-Row 11 at the other eight temperature and supply points, and the loaded collapse and cold start at
-the other eight. Their fleet shard never launched. The 2027-01-01 records of those benches without
-`-r2` or `-local` are the superseded sizing, and no figure from them carries over.
+| temperature | supply | codes 00 / 01 / 10 / 11, after | code 00, before |
+|---|---|---|---|
+| −40 °C | 2.97 V | [22.028 / 21.953 / 21.867 / 21.787 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-m40c-vsup2p97-r2.txt) | [30.670 µA](../sim/tb_iq/records/2027-01-01-tb_iq-before-tt-m40c-vsup2p97-r2.txt) |
+| −40 °C | 3.30 V | [24.658 / 24.547 / 24.442 / 24.348 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-m40c-vsup3p3-r2.txt) | [71.756 µA](../sim/tb_iq/records/2027-01-01-tb_iq-before-tt-m40c-vsup3p3-r2.txt) |
+| −40 °C | 3.63 V | [27.370 / 27.151 / 27.020 / 26.912 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-m40c-vsup3p63-r2.txt) | code 00 not idle |
+| 27 °C | 2.97 V | [27.045 / 26.380 / 25.942 / 25.711 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup2p97-r2.txt) | [33.500 µA](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup2p97.txt) |
+| 27 °C | 3.30 V | [30.494 / 29.238 / 28.628 / 28.336 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3-r2.txt) | [45.097 µA](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p3.txt) |
+| 27 °C | 3.63 V | [35.923 / 32.245 / 31.347 / 30.974 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p63-r2.txt) | code 00 not idle |
+| 125 °C | 2.97 V | [39.051 / 36.884 / 35.159 / 34.008 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup2p97-r2.txt) | [38.771 µA](../sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup2p97-r2.txt) |
+| 125 °C | 3.30 V | [45.122 / 40.572 / 38.348 / 36.999 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p3-r2.txt) | [49.486 µA](../sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup3p3-r2.txt) |
+| 125 °C | 3.63 V | [**56.421** / 44.828 / 41.651 / 40.050 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r2.txt) | [84.326 µA](../sim/tb_iq/records/2027-01-01-tb_iq-before-tt-125c-vsup3p63-r2.txt) |
+
+All four codes are below 50 µA at eight of the nine points. Code 00 draws less than `main` wherever
+both idle **except at 125 °C, 2.97 V**, where it draws 0.280 µA more. DR-007 clause 3 allows no
+increase at a matched point, so that is a miss too.
+
+### Rows 3 and 10: loaded collapse and cold start (`sim/tb_ref_droop/run_loaded.sh`)
+
+Code 00, rail 1.8 → 0.9 V in 5 ns. Dips are from the value before the collapse. `live` is the
+minimum while the rail rises from cold, then the maximum once it is up.
+
+| temperature | supply | `vref` dip | `vth` dip | `live` rising / up | `vref` / `vth` dip, before |
+|---|---|---|---|---|---|
+| −40 °C | 2.97 V | [3.238 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-m40c-vsup2p97-r2.txt) | 24.916 mV | 1.507 V / 0.126 mV | no record |
+| −40 °C | 3.30 V | [3.5 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-m40c-vsup3p3-r2.txt) | 21.976 mV | 1.674 V / 0.147 mV | no record |
+| −40 °C | 3.63 V | [3.775 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-m40c-vsup3p63-r2.txt) | 22.238 mV | 1.842 V / 0.167 mV | no record |
+| 27 °C | 2.97 V | [3.283 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup2p97-r2.txt) | 26.194 mV | 1.507 V / 0.135 mV | 1.552 / 24.462 mV |
+| 27 °C | 3.30 V | [3.521 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup3p3-r2.txt) | 24.426 mV | 1.674 V / 0.156 mV | 1.511 / 24.681 mV |
+| 27 °C | 3.63 V | [3.765 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup3p63-r2.txt) | 24.685 mV | 1.842 V / 0.177 mV | 1.288 / 22.146 mV |
+| 125 °C | 2.97 V | [3.625 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup2p97-r2.txt) | 27.915 mV | 1.507 V / 0.141 mV | no record |
+| 125 °C | 3.30 V | [3.869 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup3p3-r2.txt) | 27.177 mV | 1.674 V / 0.163 mV | no record |
+| 125 °C | 3.63 V | [4.081 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-125c-vsup3p63-r2.txt) | 27.22 mV | 1.842 V / 0.185 mV | no record |
+
+The core starts from a cold supply and `live` is high while the rail rises at all nine points, as
+row 10 requires. In the collapse `vref` dips two to three times as far as on `main` at 27 °C; the
+`vth` dip differs by less than 2.6 mV either way. The 27 °C baselines are the `2027-01-01-tb_loaded-before-*` records.
 
 Single-run probe, **not a committed bench record**: when the isolated reference's supply falls
 from 2.97 to 2.67 V in 10 ns, `vref` dips 108 mV, against 106 mV for the `main` core and 190 mV for
@@ -510,8 +541,8 @@ Re-run on 2027-01-01 at the compensated reference as sized by DR-008
 fleet, each under `records/2027-01-01-…-r2.txt`: `tb_threshold_accuracy` and
 `tb_false_flag` at −40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V, `tb_latency` at the three
 supplies, and `tb_supply_headroom`, `tb_min_width`, `tb_filter`, `tb_flag_logic`,
-`tb_ref_droop` and `tb_threshold_select`. `tb_iq` has one point (125 °C, 3.63 V) and the
-loaded `tb_ref_droop` fixture one (125 °C, 2.97 V), both from the dispatch host.
+`tb_ref_droop` and `tb_threshold_select` at their default corner. `tb_iq` and the loaded
+`tb_ref_droop` fixture cover the same nine points, and three benches the ss / 125 °C misses.
 `verification/flag_logic` has a 2027-01-01 single-corner record from the dispatch host.
 Earlier records of those benches name `b3d8fd32…` or `3bbe5a2a…` and are
 superseded for the detector. `tb_comparator` exercises `comparator.spice`
