@@ -129,6 +129,14 @@
       ]
     },
     {
+      "name": "supply-point-dispatch",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/test_run_points.py"
+      ]
+    },
+    {
       "name": "detector-cases-run-validation",
       "argv": [
         "python3",

@@ -30,6 +30,13 @@ evidence.
   model lib and the netlist, inserts the cases into the `.control` block at
   `__CASES__`, runs the deck and validates the log. No bench keeps a copy of the
   fixture or of that block, so a change to either is one edit, not three.
+- `run_points.sh` — benches at chosen detector supplies for a batch-fleet shard:
+  `sim/run_points.sh <outdir> <runner> <VSUP> [<runner> <VSUP>]...` runs each
+  bench listed in `inventory.json` with `VSUP` and `RECORD` set, one after another,
+  and returns every point's record, stderr and exit status under `<outdir>/NN/`. A
+  failing point does not stop the rest; the script exits 1 if any bench failed. The
+  benches are single-threaded, so a supply grid packs into one shard per netlist;
+  the header gives the submit command. PDK-free guard: `tests/test_run_points.py`.
 - `smoke/` — one-command check that the pinned PDK and toolchain run:
   `sim/smoke/run.sh`. It fails closed on a missing or mismatched PDK
   revision. Smoke is tt / 27 C / 1.8 V by design; PVT corners belong to the

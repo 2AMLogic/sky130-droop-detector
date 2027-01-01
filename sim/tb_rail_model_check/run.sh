@@ -120,6 +120,7 @@ EOF
 done
 nf_rc=0
 (cd "$work/nf" && $KLT sim --batch-set netlist_form_*.request.json --capacity-retries 5 \
+  --wait-for-capacity 600 \
   -o "$work/nf/out" --format json \
   >"$work/nf/set.json" 2>"$work/nf/stderr.log") || nf_rc=$?
 for pt in "${POINTS[@]}"; do
