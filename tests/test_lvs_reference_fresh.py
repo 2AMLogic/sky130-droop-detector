@@ -28,23 +28,19 @@ from pathlib import Path
 repo = Path(__file__).resolve().parent.parent
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 
-# 2026-12-26: #366 replaced the flag logic's level limiter in the schematic (26 devices
-# against the 25 the block layout draws) and detector_top inlines that block. Both layouts
-# are redrawn under #368; until then each report above still describes the netlist it was
-# compared with, which is what these entries bind.
+# 2027-01-01: #90 replaces the threshold reference's resistor-fed bias core with a
+# cascoded beta multiplier (DR-007), and detector_top inlines that block. Neither layout
+# is redrawn yet; each report above still describes the netlist it was compared with
+# (the #368 redraw re-ran detector_top on b3d8fd32...), which is what these entries bind.
 ALLOWANCES = (
-    {"block": "flag_logic", "date": "2026-12-26",
-     "recorded": "a60ec817721baf6310383ce8991b2ce1641ae8b75f5797b59d5c54fbb7f9cb26",
-     "current": "23af072f722a43f573a530c501e814f08e0d4ab50ea18bbc7cf22b321f90e2c7",
-     "reason": "independent compensated output dividers (#366); layout/flag_logic redraw is #368"},
-    {"block": "threshold_ref", "date": "2026-12-29",
+    {"block": "threshold_ref", "date": "2027-01-01",
      "recorded": "3bbe5a2a57c66dbb302962cb5b3333e9763e82909de62def545ed515ac6217ab",
      "current": "0fadd650d95f51e0a18f1773582db93b3e3218cce22457148a934d0e2351e0ab",
      "reason": "#90 replaces the resistor-fed core with a cascoded beta multiplier; redraw threshold_ref"},
-    {"block": "detector_top", "date": "2026-12-29",
-     "recorded": "e033d5e328828c3dd36831f21ddd251ecb49392d649f43e9c887ec1a2d07a3bd",
+    {"block": "detector_top", "date": "2027-01-01",
+     "recorded": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
      "current": "922087270aa04c788084d489d8217e0bae78abf19c75fc06a417282db9b04a57",
-     "reason": "rebuild after the #368 flag_logic redraw and the compensated threshold_ref redraw for #90"},
+     "reason": "inlines the #90 threshold_ref; rebuild after the threshold_ref redraw"},
 )
 FIELDS = ("block", "recorded", "current", "date", "reason")
 

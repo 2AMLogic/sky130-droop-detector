@@ -95,7 +95,7 @@ The claim belongs on the issue. Add `loom:review-requested` to a new PR at creat
 ```bash
 loom-daemon park-record apply --issue <number> --blocked-by <N> --by builder --remove-label loom:building
 ```
-The body record gives Guide and `merge-pr.sh` the release condition. Use an open numbered blocker. The command refuses a closed blocker. If waiting for a release or a date, park on the issue or PR whose closing is the signal. For a cross-repository dependency, capability request or exceptional reason-only park, follow the exact recording and release rules in `.loom/docs/label-state-machine.md` → "Routing to a human". Never invent a blocker.
+The body record gives Guide and `merge-pr.sh` the release condition. Use an open numbered blocker. The command refuses a closed blocker. If waiting for a release or a date, park on the issue or PR whose closing is the signal. For a cross-repository dependency or exceptional reason-only park, follow the exact recording and release rules in `.loom/docs/label-state-machine.md` → "Routing to a human". A capability this session lacks is not a park: add the `<!-- loom:capability=<name> -->` marker to the issue body and release the claim (`builder-workflow.md`, #17963). Never invent a blocker.
 
 **Cause clears by itself (`batch_no_capacity`)?** Park with `loom-daemon park-record apply --issue <number> --transient capacity:batch --by builder --remove-label loom:building` (no `--blocked-by`/`--reason`). It records `attempt` and a retry time (30 min doubling to 24 h); Guide releases it once that passes. Do not use it for a cause a person must fix. Nothing needs clearing after a later successful run: the old record is harmless once the issue is no longer `loom:blocked`.
 
@@ -155,6 +155,8 @@ Not an override: "find work" / "look for issues", no issue number, or an autonom
 ## Worktree & Implementation Workflow
 
 Always work inside `.loom/worktrees/issue-<N>` (created via `./.loom/scripts/worktree.sh <issue-number> --require-ownership`), use **absolute paths** on every Write/Edit/Bash mutation (`cwd` does not persist across tool calls), never use bare `git stash` (use `./.loom/scripts/worktree.sh snapshot`), and verify `./.loom/scripts/check-main-clean.sh` before committing.
+
+A comment opening `<!-- loom:ac-route ... -->` makes this a [step-only pass](./references/builder-pr-checks.md#step-only-pass-on-a-merged-issue-18044): no PR (#18044).
 
 Before coding: read `gh issue view <N> --comments`, re-verify date-stamped facts, check open dependencies, and compile/check incrementally (`cargo check`, clippy, `cargo fmt`). See [`builder-workflow.md`](./references/builder-workflow.md) for the full pre-work validation script, `.no-changes-needed` signaling, root-cause check, and role-autonomy close/rescope paths, and [`builder-worktree.md`](./references/builder-worktree.md) for recovery/installed-surface rules.
 

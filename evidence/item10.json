@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 40/40 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 41/41 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 40,
-    "passed_count": 40,
+    "check_count": 41,
+    "passed_count": 41,
     "checks": [
       {
         "check": "present",
@@ -52,21 +52,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:2e449f633e98a38bf267828cacfd8f4ba9d64d4fcefb643f3ff145c0ea2dc3ce"
+        "content_hash": "sha256:feea132e32addabff3623c2e6b24efdc3fcc87fbaa957129fcb3513ee50e16db"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:ed7063cb377b12390bf97c5b4109111629b3db4af501f70edf99d2e1421e59c0"
+        "content_hash": "sha256:e2df172f2b317d43d504697f91a37f3a37a85140fd6c29e751a0f0acb8991c83"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:032cb6557e2901a6cd2bc2a59f1a5ab8a5fb2b34ff3f367848c4a1fd25338cb0"
+        "content_hash": "sha256:0fabbc2e71414fc90fd086ab254aed2225393da2396d91a18d3f4889e5aa17ce"
       },
       {
         "check": "present",
@@ -259,6 +259,19 @@
           "python3",
           "-I",
           "tests/test_require_results.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "cold-start-dispatch",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_run_all_dispatch.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -471,7 +484,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:52fa701e647865b4a542a396653d33ba45de9c56a19f0801f64fc1d4746539d4"
+      "content_hash": "sha256:1d533e93899a627c776314e84fbef1dcfd0b01871c7d1183cddce5ca0e767820"
     }
   }
 }

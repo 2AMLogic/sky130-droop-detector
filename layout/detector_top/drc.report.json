@@ -84,7 +84,6 @@
     ],
     "layers_in_stream_without_rules": [
       "67/5",
-      "67/23",
       "68/5",
       "69/5",
       "70/5",
@@ -977,13 +976,13 @@
     "klayout_version": "0.30.13",
     "pdk": {
       "name": "sky130A",
-      "source": "search root: ~/.ciel",
+      "source": "PDK_ROOT environment variable",
       "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
       "install": {
         "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
         "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
         "via": "artifact-broker",
-        "synced": "2026-11-23T07:17:37Z"
+        "synced": "2026-12-26T06:19:48Z"
       },
       "store_layout": "manager_family"
     },
@@ -993,7 +992,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:b43936a10d70c2d0231efa1d4d7d08ae27bdadcc1971f9ccb645d7a240bb8d8a",
+      "content_hash": "sha256:f07a4a9f2c20cdf463cf517aaffc45d9b653990d15d8f079ce502b25c5ef84ce",
       "role": "layout"
     },
     "klayout_version_mismatch": false

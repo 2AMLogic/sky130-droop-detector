@@ -69,6 +69,9 @@ evidence.
   comparator only: `sim/tb_comparator/run.sh`. Same PDK-pin fail-closed
   behaviour and `PDK_PIN` negative control as the benches above; records in
   `tb_comparator/records/`. Not wired into `package.json` checks.
+- [Cell PEX comparisons](cell_pex/README.md) cover the isolated comparator
+  and glitch filter. The local runner compares schematic, device-only and
+  routed RC netlists. A separate fleet run screens the comparator taps.
 - `tb_threshold_mc/` — spec row 5 statistical bench: static trip point of
   `design/detector_top.spice` at all four select codes, mismatch Monte Carlo
   (N = 300 per group, fixed recorded seed) over `tt/ss/ff/sf/fs_mm` plus the
@@ -157,6 +160,9 @@ evidence.
   `verification/flag_logic/check.py`: `sim/tb_flag_logic/run.sh`. Cold start: CLR
   asserted for the first 20-30 ns, latch power-up state not assumed. Same pin
   fail-closed behaviour; records in `tb_flag_logic/records/`.
+  The cold start (`run_all.sh`) runs this bench once, nested in
+  `verification/flag_logic/run.sh`, when `inventory.json` lists both. It also launches
+  it directly if only this bench is listed or `TRACE_DIR` is set (to keep the traces).
   `sim/tb_flag_logic/run_levels.sh` probes repeated assertions and clears.
   `sim/tb_flag_logic/run_loads.sh` sweeps equal capacitive pin loads at selected
   block corners and exercises row 6 timing and a level-00 10 ns capture on

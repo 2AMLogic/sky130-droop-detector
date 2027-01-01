@@ -102,7 +102,7 @@ structurally cannot.
 | A human action that waits on something named first | `loom:operator`, plus a literal `Blocked by #N` line in the body or comment |
 | Waiting on something automation will resolve: an issue, a PR, infrastructure | `loom:blocked` with a park record (`loom-daemon park-record apply`, [`park-record.md`](park-record.md)), or at least a literal `Blocked by #N` / `Depends on #N` / `Requires #N` line in the same comment (the phrasings `detect-dependency-cycle.sh` and `warn-operator-gated.sh` parse; a backtick-quoted reference does not count) |
 | Cross-repo or time-gated leftover (a sweep standing down, not a human ask) | File the child in the other repo and `loom-daemon park-record apply <N> --blocked-by OWNER/REPO#N --by <role> --remove-label loom:building`; the park releases when the child closes. For a time-gated wait, park on the tracking issue or PR whose closing is the signal; with none, file a same-repo tracking issue. If the fleet identity cannot see the other repo (404 on filing), use the capability row below, not `loom:operator`. A reason-only `--reason "wait until <date>: ..."` park is the last resort: **no date release exists today**, so it sits until a human or a fingerprint change moves it, and the reason must say so. Never `loom:operator` just to stop re-dispatch |
-| Waiting on a capability a fleet host may hold (host or admin access, a credential profile) | `loom:blocked` with a reason-only park record and a `<!-- loom:capability=<name> -->` marker naming it, plus a linked capability-request issue: the capability lane (below) proposes it on a host that holds it |
+| Waiting on a capability a fleet host may hold (host or admin access, a credential profile) | Add the `<!-- loom:capability=<name> -->` marker to the **unblocked** item's body and leave `loom:issue` on: dispatch draws it only where a runtime holds the capability ("Capability marker", #17963) and elsewhere passes it unlabelled (`capability_missing`), to be drawn again later or by another host. Do **not** add `loom:blocked`: a park needs a person or a merge to release it, and nothing releases a capability wait. An item already parked with the marker still takes the capability lane (below), which proposes it on a host that holds the capability |
 
 **An operator comment that gives direction is input, not a hold (#17032).** A
 trusted operator comment that says what should happen, a scope note or a
@@ -234,7 +234,7 @@ the migration table in `priority-model.md`.
 |---|---|---|
 | Champion (PR merge) | Posts a merge-risk hold (`champion:merge-risk-hold`) because a safety axis is red (the `merge-risk` criterion) | `loom:blocked` (#11861) — `champion-pr-merge.md`, "Hold behavior" |
 | Champion (PR merge) | Posts a critical-file hold (`champion:critical-file-hold`) because the `critical-files` criterion matched a critical-file pattern | `loom:blocked` (#11861) — `champion-critical-file-hold.md` |
-| Champion (issue close) | Holds a merged PR's linked **issue** open because one of its acceptance criteria needs out-of-band verification and no `loom:ac-verified` marker attests it | `loom:operator` (#6883) — `champion-pr-merge.md`, Step 4; per-repo off switch `champion.outOfBandAcGate=false` (#12703, first use: 2AMLogic/loom-ui) |
+| Champion (issue close) | Holds a merged PR's linked **issue** open because one of its acceptance criteria needs out-of-band verification and no `loom:ac-verified` marker attests it | `loom:operator` (#6883), when a person is needed; else `loom:issue` or `loom:triage` (#18044) — `out-of-band-ac-gate.md`; per-repo off switch `champion.outOfBandAcGate=false` (#12703, first use: 2AMLogic/loom-ui) |
 | Champion (promotion) | A proposal's only recurring finding is an open dependency | `loom:blocked` + one park record per blocker (#11860, #11861) — Step 4 `park-record apply --blocked-by` |
 | Curator / Builder / Doctor / Judge | Encounters work that needs a ruling or a human's hands | `loom:operator` (#11795) — "Routing to a human" above |
 | Daemon (the per-head bound, #15967) | A PR's no-change review passes at one head (Judge without a verdict, Doctor without a change) reach `rework.noChangePassesPerHead`; `lease pr release` / `reap` writes the evidence comment and the label | `loom:operator` — `lease-record.md` § "The per-head bound"; lifted by a new head, a CI state change, `backstop-clear` or a human |
@@ -487,14 +487,20 @@ so a second pass finds the episode routed and writes nothing.
 
 ### The out-of-band AC hold on an issue (#6883)
 
-Champion's Step 4 gate applies `loom:operator` to an **issue** whose acceptance
-criteria include a step CI structurally cannot perform, when nothing attests it
-was performed (`champion-pr-merge.md` → "Out-of-Band Acceptance-Criteria Gate").
-A human clears it: by performing the step, posting a comment ending
-`<!-- loom:ac-verified sha=<head> -->` and closing the issue, or by rewording a
-criterion that was never really out-of-band. There is no automated release,
-deliberately: the PR that would re-evaluate it is already merged, and "a human
-must observe something in the world" cannot be discharged by an engine re-read.
+After a merge the daemon holds open an **issue** whose acceptance criteria
+include a step CI structurally cannot perform, when nothing attests it was
+performed. It routes by kind of step (#18044, rule in
+[`out-of-band-ac-gate.md`](out-of-band-ac-gate.md)): a batch or simulation job
+returns to `loom:issue` for that step only, a doubtful match goes to
+`loom:triage`, and `loom:operator` is left for a step a person must do, a route
+that cannot be established, or two worker passes with no evidence.
+
+Whoever performs a step (a Builder on a returned issue, or a human) posts a
+comment ending `<!-- loom:ac-verified sha=<head> -->` and closes the issue; a
+criterion that was never really out-of-band is reworded. The `loom:operator`
+route has no automated release, deliberately: the PR that would re-evaluate it
+is already merged, and "a human must observe something in the world" cannot be
+discharged by an engine re-read.
 
 ### The author gate on promotion (#10827)
 
@@ -754,11 +760,19 @@ Builder session on the refusal.
 
 ### Capability marker (`<!-- loom:capability=<name> -->`, #6885/#6892)
 
-The marker states, machine-readably, what capability an item needs. On a
-`loom:blocked` item whose only blocker is that capability (no park record
-naming a blocker, no decision block) it makes the item one the capability lane
-may propose on a host that holds it (#11861; the old `loom:needs-capability`).
-On a `loom:operator` item it is inert: no role acts on that label.
+The marker states, machine-readably, what capability an item needs. On an
+**unblocked** item it is a constraint on where the work may run, not a park
+(#17963): the step classifier draws a Builder step for it only on a host
+where some execution environment holds every declared capability, and the
+spawn lands the step on a runtime whose environment holds them ("Held per
+runtime" below). On a `loom:blocked` item whose only blocker is that
+capability (no park record naming a blocker, no decision block) it makes the
+item one the capability lane may propose on a host that holds it (#11861;
+the old `loom:needs-capability`). On a `loom:operator` item it is inert: no
+role acts on that label. Curator adds the marker when acceptance needs a
+cloud run (`curator-activities.md`); a Builder that stops because its session
+lacks a capability adds it, releases the claim and parks nothing
+(`builder-workflow.md`).
 
 **Marker syntax.** Mirrors the `<!-- loom:complexity=<tier> -->` convention
 (see `defaults/.claude/commands/loom/curator.md` → "Complexity routing
@@ -812,6 +826,42 @@ to it, so the two surfaces cannot diverge on what counts as a valid marker.
 **Alerters never write a marker.** An alert issue or a Champion merge-risk PR
 must never become lane-eligible, and the lane requires the marker.
 
+#### Held per runtime (#17963)
+
+A capability is held by the **execution environment** a launch runs in, not
+by the host alone and not by the runtime name:
+
+| Environment | Holds |
+|---|---|
+| The host's own environment — a runtime launched directly on it | `LOOM_WORKER_CAPABILITIES` |
+| A seat container — a session seat, a private clone, an ephemeral container | `LOOM_SEAT_CAPABILITIES_<RUNTIME>` (e.g. `LOOM_SEAT_CAPABILITIES_CLAUDE=cloud-profile:prod-aws`); unset, **nothing**, `forge-admin-token` included: a seat's read-only forge config is a repo-write credential, not an admin token |
+
+Both are read from the environment only, like `LOOM_WORKER_CAPABILITIES`
+always was, and a value outside the vocabulary grants nothing. A Codex seat
+on a host that declares `cloud-profile:prod-aws` cannot submit with that
+profile; Claude launched on that host can; a Claude account adopted into a
+seat cannot again. Where the placement is not yet decided (seats
+registered, no account selected, containment off), the launch is credited only
+with what both the host and the seat declare. The daemon asks the environment it is about to place a
+launch in, so for an item with a marker:
+
+1. The classifier draws a Builder step only where **some** environment on the
+   host — its own, or a seat declared to hold the value — holds every
+   declared capability. Elsewhere the item passes `capability_missing`
+   (weight 0): no label, no comment, drawn again later or by another host.
+2. The runtime walk asks each candidate's environment once its seat is
+   reserved and passes over one that lacks a value, exactly like a dry pool,
+   so Claude on the host is chosen over a Codex seat, and a seat the operator
+   declares as holding the value may take the item.
+3. With nothing free that holds it, the step is refused `capability_missing`,
+   naming the capability and the runtime, and cools down like a pool gate.
+   An operator pin (`LOOM_RUNTIME`), the Codex escalation (#16802) and a
+   rate-limit relaunch (#16601) onto a runtime that lacks the value start
+   nothing.
+
+No runtime gains access from any of this: a seat holds a capability only by
+the operator's declaration. The propose-only contract below is unchanged.
+
 ### Dispatch path (#6893) — propose-only, opt-in per host, fail-closed
 
 Two surfaces read the marker and may route a capability-only `loom:blocked`
@@ -838,7 +888,8 @@ exactly as before":
    `loom:frozen`.
 3. **The body declares ≥1 marker and every declared value is recognized** (the
    fail-closed rule above).
-4. **The host holds every declared capability** (markers are ANDed).
+4. **The host's own environment holds every declared capability** (markers
+   are ANDed): a parked item is proposed from the host, never from a seat.
 
 **What the lane may then do is produce a proposal — never a live credentialed
 action.** The worker emits the exact commands (or a PR) for an operator to
@@ -882,9 +933,10 @@ item is **not** underdetermined — it is an incomplete analysis wearing a
 judgement call as a disguise. Keep working; don't park it. The options' whys
 in the decision block carry the axis.
 
-**A missing capability is not operator-by-right.** A block that is really
-"automation could do this once a tool/agent capability exists" is
-`loom:blocked` + capability marker, linked (`Depends on #N`) to a filed or
+**A missing capability is not operator-by-right.** A credential some runtime
+or host already holds is a capability marker alone, with no park (see the
+routing table below). A block that is really "automation could do this once a
+tool/agent capability is **built**" is `loom:blocked`, linked (`Depends on #N`) to a filed or
 reused capability-request issue in the repo that owns the capability, with a
 comment on that issue naming what it unblocks (#5817, #5818). An existing
 `loom:operator` item of that shape is a human's to re-park (#11861: no role

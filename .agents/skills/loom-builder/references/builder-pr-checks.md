@@ -641,3 +641,32 @@ When a criterion calls for a real browser, external payload, credentialed endpoi
 If the live resource is unavailable, leave that criterion unchecked. In the Test Plan or Acceptance Criteria Verification, describe the missing resource, the scope of offline coverage, and the exact live check still due. Link the tracking issue for the live run, filing one if necessary.
 
 A named live criterion remains open until a trusted author posts the observations and the `<!-- loom:ac-verified sha=<head> -->` marker. Stamp only a check you performed. See the Out-of-Band Acceptance-Criteria Gate in `champion-pr-merge.md`.
+
+### Step-only pass on a merged issue (#18044)
+
+A daemon comment opening `<!-- loom:ac-route ... -->` means the PR merged and
+the quoted criteria are still unmet. Do not stop because the PR is merged, and
+do not rebuild it or open a PR for it. These steps replace any checkout the
+notice itself gives: an older one says `origin/<default>`, which you must not
+use.
+
+1. Read the PR number and full merged PR head SHA from the route notice.
+   Fetch the PR head with `git fetch origin refs/pull/<PR>/head`, which works
+   even if the source branch was deleted after a squash merge. Use that SHA
+   for `git worktree add --detach .loom/worktrees/ac-step-<N> <head>`.
+   Verify that `git -C .loom/worktrees/ac-step-<N> rev-parse HEAD` prints
+   the full SHA from the notice. If the fetch, checkout or verification fails,
+   keep the criterion open and post no marker. Never substitute a branch tip.
+2. Run only the quoted criteria from the verified worktree. For a batch or
+   simulation job, check that the job used that revision. Remove the worktree
+   afterwards. If every quoted criterion passed on that head, comment on the
+   issue with what you ran and observed, ending
+   `<!-- loom:ac-verified sha=<head> -->`.
+3. Run `./.loom/scripts/classify-ac-verification.sh --issue <N> --pr <PR>`. Only
+   on exit `11`: `gh issue close <N> --reason completed`, then remove
+   `loom:building`.
+
+If the step was not performed, post no marker: comment why and release the claim
+to `loom:issue`, or to `loom:operator` if it needs a person. Two passes without
+evidence end in `loom:operator`. If the step shows the code is wrong, fix it
+through the normal PR flow.

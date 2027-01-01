@@ -6,34 +6,34 @@
   "bbox_um": {
     "left": 1.35,
     "bottom": 0.0,
-    "right": 196.44,
+    "right": 171.23,
     "top": 156.54,
-    "width": 195.09,
+    "width": 169.88,
     "height": 156.54
   },
-  "bbox_area_um2": 30539.388600000002,
-  "bbox_area_mm2": 0.0305393886,
-  "aspect_ratio": 1.246262935990801,
-  "drawn_area_um2": 9172.28815,
-  "utilization": 0.3003428873490938,
+  "bbox_area_um2": 26593.015199999998,
+  "bbox_area_mm2": 0.026593015199999997,
+  "aspect_ratio": 1.0852178356969464,
+  "drawn_area_um2": 10624.15265,
+  "utilization": 0.39950914065585164,
   "tight_bbox_um": {
     "left": 1.35,
     "bottom": 0.0,
-    "right": 196.44,
+    "right": 171.23,
     "top": 156.54,
-    "width": 195.09,
+    "width": 169.88,
     "height": 156.54
   },
-  "tight_bbox_area_um2": 30539.388600000002,
+  "tight_bbox_area_um2": 26593.015199999998,
   "bbox_tightness": 1.0,
   "dead_margins_um": {
     "left": 0.0,
     "right": 0.0,
-    "bottom": 52.18,
+    "bottom": 0.0,
     "top": 0.0
   },
-  "whitespace_area_um2": 21367.10045,
-  "whitespace_fraction": 0.6996571126509061,
+  "whitespace_area_um2": 15968.862549999998,
+  "whitespace_fraction": 0.6004908593441484,
   "whitespace_grid": {
     "cols": 4,
     "rows": 4,
@@ -44,51 +44,51 @@
         "bbox_um": {
           "left": 1.35,
           "bottom": 0.0,
-          "right": 50.122,
+          "right": 43.82,
           "top": 39.135,
-          "width": 48.772,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.24769249596459297,
-        "whitespace_fraction": 0.752307504035407
+        "covered_fraction": 0.2549040471349033,
+        "whitespace_fraction": 0.7450959528650967
       },
       {
         "row": 0,
         "col": 1,
         "bbox_um": {
-          "left": 50.122,
+          "left": 43.82,
           "bottom": 0.0,
-          "right": 98.895,
+          "right": 86.29,
           "top": 39.135,
-          "width": 48.773,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.4131360905945824,
-        "whitespace_fraction": 0.5868639094054175
+        "covered_fraction": 0.3664109213159101,
+        "whitespace_fraction": 0.6335890786840899
       },
       {
         "row": 0,
         "col": 2,
         "bbox_um": {
-          "left": 98.895,
+          "left": 86.29,
           "bottom": 0.0,
-          "right": 147.668,
+          "right": 128.76,
           "top": 39.135,
-          "width": 48.773,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.1433744980838333,
-        "whitespace_fraction": 0.8566255019161667
+        "covered_fraction": 0.30223458075562637,
+        "whitespace_fraction": 0.6977654192443736
       },
       {
         "row": 0,
         "col": 3,
         "bbox_um": {
-          "left": 147.668,
+          "left": 128.76,
           "bottom": 0.0,
-          "right": 196.44,
+          "right": 171.23,
           "top": 39.135,
-          "width": 48.772,
+          "width": 42.47,
           "height": 39.135
         },
         "covered_fraction": 0.0,
@@ -100,55 +100,55 @@
         "bbox_um": {
           "left": 1.35,
           "bottom": 39.135,
-          "right": 50.122,
+          "right": 43.82,
           "top": 78.27,
-          "width": 48.772,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.1709346308332519,
-        "whitespace_fraction": 0.8290653691667481
+        "covered_fraction": 0.19105233317055376,
+        "whitespace_fraction": 0.8089476668294462
       },
       {
         "row": 1,
         "col": 1,
         "bbox_um": {
-          "left": 50.122,
+          "left": 43.82,
           "bottom": 39.135,
-          "right": 98.895,
+          "right": 86.29,
           "top": 78.27,
-          "width": 48.773,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.1704628045993408,
-        "whitespace_fraction": 0.8295371954006592
+        "covered_fraction": 0.48854954965768604,
+        "whitespace_fraction": 0.511450450342314
       },
       {
         "row": 1,
         "col": 2,
         "bbox_um": {
-          "left": 98.895,
+          "left": 86.29,
           "bottom": 39.135,
-          "right": 147.668,
+          "right": 128.76,
           "top": 78.27,
-          "width": 48.773,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.4447444622189905,
-        "whitespace_fraction": 0.5552555377810096
+        "covered_fraction": 0.2957937315810657,
+        "whitespace_fraction": 0.7042062684189343
       },
       {
         "row": 1,
         "col": 3,
         "bbox_um": {
-          "left": 147.668,
+          "left": 128.76,
           "bottom": 39.135,
-          "right": 196.44,
+          "right": 171.23,
           "top": 78.27,
-          "width": 48.772,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.4109428915679239,
-        "whitespace_fraction": 0.5890571084320761
+        "covered_fraction": 0.15439157873305018,
+        "whitespace_fraction": 0.8456084212669498
       },
       {
         "row": 2,
@@ -156,55 +156,55 @@
         "bbox_um": {
           "left": 1.35,
           "bottom": 78.27,
-          "right": 50.122,
+          "right": 43.82,
           "top": 117.405,
-          "width": 48.772,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.3452789680255521,
-        "whitespace_fraction": 0.6547210319744479
+        "covered_fraction": 0.3629282624559249,
+        "whitespace_fraction": 0.6370717375440751
       },
       {
         "row": 2,
         "col": 1,
         "bbox_um": {
-          "left": 50.122,
+          "left": 43.82,
           "bottom": 78.27,
-          "right": 98.895,
+          "right": 86.29,
           "top": 117.405,
-          "width": 48.773,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.30411871135212737,
-        "whitespace_fraction": 0.6958812886478727
+        "covered_fraction": 0.5685761575468132,
+        "whitespace_fraction": 0.43142384245318677
       },
       {
         "row": 2,
         "col": 2,
         "bbox_um": {
-          "left": 98.895,
+          "left": 86.29,
           "bottom": 78.27,
-          "right": 147.668,
+          "right": 128.76,
           "top": 117.405,
-          "width": 48.773,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.454148981064965,
-        "whitespace_fraction": 0.545851018935035
+        "covered_fraction": 0.4285517198516098,
+        "whitespace_fraction": 0.5714482801483902
       },
       {
         "row": 2,
         "col": 3,
         "bbox_um": {
-          "left": 147.668,
+          "left": 128.76,
           "bottom": 78.27,
-          "right": 196.44,
+          "right": 171.23,
           "top": 117.405,
-          "width": 48.772,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.4543452794081175,
-        "whitespace_fraction": 0.5456547205918825
+        "covered_fraction": 0.43476324565106106,
+        "whitespace_fraction": 0.5652367543489389
       },
       {
         "row": 3,
@@ -212,55 +212,55 @@
         "bbox_um": {
           "left": 1.35,
           "bottom": 117.405,
-          "right": 50.122,
+          "right": 43.82,
           "top": 156.54,
-          "width": 48.772,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.8986426318644501,
-        "whitespace_fraction": 0.10135736813554985
+        "covered_fraction": 0.8840883902476767,
+        "whitespace_fraction": 0.11591160975232329
       },
       {
         "row": 3,
         "col": 1,
         "bbox_um": {
-          "left": 50.122,
+          "left": 43.82,
           "bottom": 117.405,
-          "right": 98.895,
+          "right": 86.29,
           "top": 156.54,
-          "width": 48.773,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.25348590765933116,
-        "whitespace_fraction": 0.7465140923406688
+        "covered_fraction": 0.6717680964586521,
+        "whitespace_fraction": 0.3282319035413479
       },
       {
         "row": 3,
         "col": 2,
         "bbox_um": {
-          "left": 98.895,
+          "left": 86.29,
           "bottom": 117.405,
-          "right": 147.668,
+          "right": 128.76,
           "top": 156.54,
-          "width": 48.773,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.09418040916501841,
-        "whitespace_fraction": 0.9058195908349815
+        "covered_fraction": 0.48911851108933296,
+        "whitespace_fraction": 0.510881488910667
       },
       {
         "row": 3,
         "col": 3,
         "bbox_um": {
-          "left": 147.668,
+          "left": 128.76,
           "bottom": 117.405,
-          "right": 196.44,
+          "right": 171.23,
           "top": 156.54,
-          "width": 48.772,
+          "width": 42.47,
           "height": 39.135
         },
-        "covered_fraction": 0.0,
-        "whitespace_fraction": 1.0
+        "covered_fraction": 0.4990151248437597,
+        "whitespace_fraction": 0.5009848751562402
       }
     ]
   },
@@ -269,37 +269,37 @@
       "bbox_um": {
         "left": 30.385,
         "bottom": 0.0,
-        "right": 196.44,
-        "top": 108.3,
-        "width": 166.055,
-        "height": 108.3
+        "right": 171.23,
+        "top": 101.045,
+        "width": 140.845,
+        "height": 101.045
       },
-      "area_um2": 8127.183875,
-      "fill_fraction": 0.45191803364330474
+      "area_um2": 4481.735425,
+      "fill_fraction": 0.3149125382519542
     },
     {
       "bbox_um": {
-        "left": 49.82,
-        "bottom": 105.87,
-        "right": 196.44,
+        "left": 42.595,
+        "bottom": 91.355,
+        "right": 171.23,
         "top": 156.54,
-        "width": 146.62,
-        "height": 50.67
+        "width": 128.635,
+        "height": 65.185
       },
-      "area_um2": 5676.8293,
-      "fill_fraction": 0.764120261958586
+      "area_um2": 2974.889875,
+      "fill_fraction": 0.3547840384051063
     },
     {
       "bbox_um": {
-        "left": 94.53,
-        "bottom": 56.465,
-        "right": 195.395,
-        "top": 110.7,
-        "width": 100.86500000000001,
-        "height": 54.235
+        "left": 57.980000000000004,
+        "bottom": 64.6,
+        "right": 158.5,
+        "top": 89.215,
+        "width": 100.52,
+        "height": 24.615000000000002
       },
-      "area_um2": 1027.8852000000002,
-      "fill_fraction": 0.18789900293227846
+      "area_um2": 1748.3342,
+      "fill_fraction": 0.706597559438836
     },
     {
       "bbox_um": {
@@ -341,13 +341,25 @@
       "bbox_um": {
         "left": 32.205,
         "bottom": 56.885,
-        "right": 54.92,
-        "top": 108.22,
-        "width": 22.715,
-        "height": 51.335
+        "right": 52.75,
+        "top": 97.72,
+        "width": 20.545,
+        "height": 40.835
       },
-      "area_um2": 532.265425,
-      "fill_fraction": 0.4564591830011894
+      "area_um2": 487.628925,
+      "fill_fraction": 0.5812336554493099
+    },
+    {
+      "bbox_um": {
+        "left": 4.5600000000000005,
+        "bottom": 104.48,
+        "right": 49.5,
+        "top": 118.67,
+        "width": 44.94,
+        "height": 14.19
+      },
+      "area_um2": 428.9522,
+      "fill_fraction": 0.6726566437498843
     },
     {
       "bbox_um": {
@@ -363,30 +375,18 @@
     },
     {
       "bbox_um": {
-        "left": 4.5600000000000005,
-        "bottom": 104.48,
-        "right": 49.5,
-        "top": 118.67,
-        "width": 44.94,
-        "height": 14.19
+        "left": 1.35,
+        "bottom": 100.29,
+        "right": 6.17,
+        "top": 156.54,
+        "width": 4.82,
+        "height": 56.25
       },
-      "area_um2": 386.22535000000005,
-      "fill_fraction": 0.6056550069264697
-    },
-    {
-      "bbox_um": {
-        "left": 98.44500000000001,
-        "bottom": 56.410000000000004,
-        "right": 128.195,
-        "top": 107.7,
-        "width": 29.75,
-        "height": 51.29
-      },
-      "area_um2": 374.6777,
-      "fill_fraction": 0.2455490037699619
+      "area_um2": 234.4386,
+      "fill_fraction": 0.8646882434301522
     }
   ],
-  "empty_region_count": 1155,
+  "empty_region_count": 1159,
   "cells": [
     {
       "name": "c1_0__core",
@@ -421,28 +421,28 @@
       "bbox_um": {
         "left": 1.35,
         "bottom": 9.68,
-        "right": 59.805,
-        "top": 110.25,
-        "width": 58.455,
-        "height": 100.57000000000001
+        "right": 61.515,
+        "top": 104.43,
+        "width": 60.165,
+        "height": 94.75
       },
-      "bbox_area_um2": 5878.819350000001,
-      "drawn_area_um2": 213.963375,
-      "utilization": 0.03639563699129486
+      "bbox_area_um2": 5700.63375,
+      "drawn_area_um2": 212.195875,
+      "utilization": 0.03722320785824909
     },
     {
       "name": "flag_logic",
       "bbox_um": {
-        "left": 1.5,
-        "bottom": -51.47,
-        "right": 143.18,
-        "top": 38.5,
-        "width": 141.68,
-        "height": 89.97
+        "left": -1.84,
+        "bottom": -33.585,
+        "right": 114.63,
+        "top": 61.300000000000004,
+        "width": 116.47,
+        "height": 94.885
       },
-      "bbox_area_um2": 12746.9496,
-      "drawn_area_um2": 4483.7402,
-      "utilization": 0.351750053204886
+      "bbox_area_um2": 11051.25595,
+      "drawn_area_um2": 5938.7393,
+      "utilization": 0.5373813914788572
     },
     {
       "name": "glitch_filter",
@@ -875,7 +875,7 @@
     "pdk": null,
     "deck": null,
     "input": {
-      "content_hash": "sha256:b43936a10d70c2d0231efa1d4d7d08ae27bdadcc1971f9ccb645d7a240bb8d8a",
+      "content_hash": "sha256:f07a4a9f2c20cdf463cf517aaffc45d9b653990d15d8f079ce502b25c5ef84ce",
       "role": "layout"
     }
   }

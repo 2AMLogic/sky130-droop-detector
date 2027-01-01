@@ -359,6 +359,17 @@ those hooks, and Loom agents run with `--dangerously-skip-permissions`, which is
 exactly the configuration where the hook is the only thing between an agent and
 a destructive command.
 
+The project launcher resolves `CLAUDE_PROJECT_DIR` (or the working directory)
+through Git and passes the result as `LOOM_PROJECT_ROOT`. In a primary checkout
+this is the checkout's toplevel, including after `git init --separate-git-dir`.
+In a linked worktree it reads `core.worktree` through the explicit common Git
+directory, which Git also uses as the base for relative paths. With no
+recorded path, the launcher uses the parent of a conventional `.git` directory
+or the common directory itself when metadata lives elsewhere. In the latter
+case, set `CLAUDE_PROJECT_DIR` to the primary checkout to reach its hooks.
+Outside Git the launcher uses the project directory directly. A root reached
+through a symlinked ancestor keeps the caller's spelling, not the physical one.
+
 **Every wiring now routes through `defaults/hooks/hook-wiring.sh`**, which
 resolves the hook down a strict ladder — the first rung that can actually RUN it
 wins:
@@ -2017,6 +2028,16 @@ There is **no toggle**: those per-command forms are the way out. It is not a mem
 
 **Where it lives.** The logic is `loom-daemon command-analysis disk-wide-find --command <cmd>` on the shared command lexer (`loom-daemon/src/role_tool_policy/command_match_find.rs`), so `sudo`, `timeout`, `bash -c`, `eval` and `$( … )` are seen through. It is not in `guard-destructive-generic.sh`, whose [read-only fast path](#read-only-fast-path-guard-toggle-guardsreadonlyfastpath--loom_guard_readonly_fastpath) admits a plain `find` before any deny rule. `guard-loom-workflow.sh` is Loom-owned, so the rule also applies where the Repo Skills guard is the generic engine, and it stays when `loom-guard` replaces the bash guard (#17177). A `loom-daemon` without the verb leaves the rule inert.
 
+### `gh` Worker & Shim Bypass Deny (`loom:gh-worker-bypass`, #18048)
+
+`guard-loom-workflow.sh` **denies** Bash commands that bypass Loom's `agent_gh` front (`loom-daemon/src/agent_gh/`) and Cloudflare Workers (`github-proxy` / `github-write`) or extract raw tokens for direct `curl` / `urllib` calls against `api.github.com`:
+
+- **Direct binary paths**: `/usr/bin/gh`, `/usr/local/bin/gh`, `/opt/homebrew/bin/gh`, `command -p gh`
+- **Shim opt-out**: `LOOM_GH_SHIM=0`
+- **Raw token extraction**: `gh auth token`, `gh auth status --show-token`, `gh auth status -t` (`-at`, `-ta`)
+
+The check scans the hook's masked command buffer (`GH_PR_MERGE_SCAN_TEXT`), so commit messages, PR/issue bodies, search strings, and `grep`/`echo` narration mentioning those phrases never trip it, while live invocations (`bash -c`, `eval`, `$( … )`, piped commands) are denied with guidance to use plain `gh`, `loom-daemon forge …`, or `./.loom/scripts/{create-issue,create-pr,post-comment,merge-pr}.sh` (and to defer on `EX_TEMPFAIL` exit 75 rather than extracting a token). `LOOM_GH_UNSAFE=1` is the operator-only break-glass override, matching `agent_gh::guard`.
+
 ### Workspace Registry Guard (`guards.workspaceRegistry` / `LOOM_GUARD_WORKSPACE_REGISTRY`)
 
 `guard-loom-workflow.sh` (issue #4326) ASKS for confirmation before a `loom-daemon workspace add|remove|set-weight` command runs — these mutate the machine-level workspace registry (Issue #3926), normally the operator's **real** `~/.loom/workspaces.json`, a file shared across every repo and session on the host. The hazard it backstops: an ad-hoc verification step (a builder/auditor sweep exercising registry behavior) that calls the real CLI directly leaves dangling or incorrect entries in the operator's actual registry. Issue #4326 found exactly this — a leaked `/private/tmp/mig-test` entry sat at explicit dispatch priority `3`, ahead of every real managed repo, for most of a day, because the scratch directory was deleted without a matching `workspace remove`. `loom-daemon workspace list` is read-only and is **never** matched by this guard.
@@ -2239,12 +2260,42 @@ guard wins on one decisive property, and the rest is consequence:
 A spoofable ownership check is precisely the failure #8460's acceptance
 criteria name — "another session's private directory must still be refused" —
 so the mechanism whose identity channel the acting session cannot touch is the
-only one that can meet it. **Both were not built**: there is no daemon-side
-remover for this, deliberately. What #16718 added is the other half, a
-daemon-side **creator** — `loom-daemon scratch dir`, the recipe below — and it
-changes nothing about that decision: it creates a directory and its marker and
-never deletes anything, and ownership is still proven at `rm` time from the
-hook's stdin.
+only one that can meet it. The session uses `loom-daemon scratch dir` to
+allocate space (#16718) and the guard checks the hook's stdin at `rm` time.
+
+**Abandoned directories (#18084).** On scheduled and eager scratch-reaper
+passes, the host daemon discovers marked session directories itself. It skips
+sessions of live issue and PR claims, including a surviving process group (a
+live claim that names no session holds every directory), and defers during roll pause and recovery. The entire
+tree must be older than both 24 hours and `scratchReclaim.maxAgeHours`, judged
+by mtime and, below the session directory, by ctime (which a
+timestamp-preserving copy cannot hold back). This
+idle window also protects recent work by interactive sessions outside the
+daemon registry. A host process reference, an inconclusive process scan, a
+mount boundary or an incomplete tree walk preserves the directory. Symlinks
+inside an eligible tree are unlinked without following them.
+Before unlinking, the daemon renames the tree to `.reaping-<session-id>` and
+repeats the process scan, so a process that arrived after the first scan is
+seen and none can arrive through the old path. A veto restores the name, and so
+does `scratch dir` when the session asks for its directory again. Only a
+`.reaping-` directory whose marker names that session is restored, and removal
+rechecks under the directory lock that it still has the quarantine name.
+`scratch dir` and the rename share a lock on the scratch root, so an allocation
+cannot put a replacement in the place of a tree being moved. A busy `.reaping-`
+directory, or any other entry under such a name, does not stop the pass.
+
+The default is **preview**. Set
+`autonomous.worktreeReaper.scratchReclaim.dryRun` to `false` to enable
+removal. A tick handles only the roots its own workspace configures, so a
+workspace with both reapers disabled keeps a root nobody else shares. Each distinct scratch root shares one cooldown across registered
+workspaces. Paths naming one directory (bind mounts) are one root. A root that is
+no longer the directory its policy was read for waits for the next pass. A workspace
+whose config cannot be read stops the whole pass. A workspace with reclaim
+disabled protects its whole shared root.
+An explicit `dryRun: true` keeps that root in preview even when the host sets
+`LOOM_SCRATCH_RECLAIM_DRY_RUN=0`. The daemon logs and publishes `daemon.session_scratch.reaped`
+with the root, count, apparent bytes, `dry_run` and the number of inconclusive
+process checks. In preview, count and bytes describe eligible directories.
 
 **What this does *not* claim to prevent.** A determined session could already
 `mv` an out-of-repo directory into `/tmp` (on the ephemeral allowlist) and

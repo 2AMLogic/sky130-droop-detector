@@ -1,0 +1,174 @@
+{
+  "label": "SIMULATED",
+  "testbench": "sim/cell_pex/run.sh comparator",
+  "pdk_sources": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "pdk_stamp_sha256": "4ca10280ae9f293aa1ff69f0060a52e0026929111bda881503717469b429ce67",
+  "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+  "ngspice": "47",
+  "layout": "layout/comparator/comparator.gds",
+  "schematic": "design/comparator.spice",
+  "schematic_sha256": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",
+  "pdk_wrapper_file_sha256": "6fdcd3241206ee569767c2056d29c26e8b6deb63680c84ab3368aa3f3fc5c5c4",
+  "reference_netlist_sha256": "sha256:5cdfc65abd41b6f4860842951d2647ec17ef14dca9652a3509c9c7668c5bea60",
+  "provenance": {
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "PDK_ROOT environment variable",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "install": {
+        "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-12-04T04:00:57Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": {
+      "name": "sky130",
+      "content_hash": "sha256:e11392e92a6911256ea6c4e446ac0595a4432d1dd01187477aaac85647ba2db0",
+      "released": true,
+      "options": {
+        "parasitic_corner": "nominal"
+      },
+      "options_explicit": {
+        "parasitic_corner": false
+      },
+      "options_hash": "sha256:a433e944a4ca6fd4ae89a3d0239b2c0eb35742dd4ccc3b013da947e9d8c0913d"
+    },
+    "input": {
+      "content_hash": "sha256:a700fa2808334f5c4a7b68df299236e3cd8a8cc77e8912ff3a3571f22a13a20c",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": false
+  },
+  "body_bias": {
+    "status": "biased",
+    "unbiased_device_count": 0,
+    "unbiased_nets": [],
+    "unbiased_pmos_body_nets": []
+  },
+  "extraction_sha256": "e4b3e4416294d49efd8c01e069957b8dfcc326e2ce0d7dce099e0cecbdbb1fe1",
+  "flattened_schematic_sha256": "sha256:57654a079e4ed180bb532428e2d1a1950fef9ec31289913428e30644a117daba",
+  "device_only_sha256": "885f4e7cbba7e00f0b42880d4774e54378952ee73b373f0f73ea40bce3ad556c",
+  "instance_params_not_carried": {
+    "sky130_fd_pr__nfet_g5v0d10v5": [
+      "m",
+      "mult",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "sky130_fd_pr__pfet_g5v0d10v5": [
+      "m",
+      "mult",
+      "nf",
+      "nrd",
+      "nrs",
+      "sa",
+      "sb",
+      "sd"
+    ],
+    "sky130_fd_pr__res_xhigh_po": [
+      "m",
+      "mult"
+    ]
+  },
+  "model_mismatch": {
+    "kind": "count_only",
+    "reference_only": [],
+    "extracted_only": [],
+    "counts": {
+      "reference": {
+        "sky130_fd_pr__nfet_g5v0d10v5": 6,
+        "sky130_fd_pr__pfet_g5v0d10v5": 4,
+        "sky130_fd_pr__res_xhigh_po": 1
+      },
+      "extracted": {
+        "sky130_fd_pr__nfet_g5v0d10v5": 13,
+        "sky130_fd_pr__pfet_g5v0d10v5": 6,
+        "sky130_fd_pr__res_xhigh_po": 15
+      }
+    },
+    "detail": "the reference (schematic) and extracted netlists instantiate the same device models/`.subckt`s and differ only in how many instances of each they carry. The usual cause is finger/multiplier decomposition: the layout draws a device as several fingers while the schematic has one instance (with `nf`/`m`, or none), a difference `klt lvs` has already reconciled. It does not by itself make `delta[]` unrelated, but representation effects (fingering, AS/AD) are folded into `delta[]` alongside the parasitics. See docs/cli/pex.md's `model_mismatch` section"
+  },
+  "delta": [
+    {
+      "spec_row": "delay_l4_ns",
+      "testbench": null,
+      "measurement": "delay_l4_ns",
+      "corner_id": "tt/3.300V/27C",
+      "schematic_value": 1.391999999999996,
+      "extracted_value": 3.1500000000000057,
+      "delta_pct": 126.293,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass",
+      "device_only_value": 1.4739999999999895,
+      "representation_delta_pct": 5.891,
+      "parasitic_delta_pct": 113.704,
+      "device_only_status": "pass"
+    },
+    {
+      "spec_row": "delay_l12_ns",
+      "testbench": null,
+      "measurement": "delay_l12_ns",
+      "corner_id": "tt/3.300V/27C",
+      "schematic_value": 1.7980000000000018,
+      "extracted_value": 3.844999999999999,
+      "delta_pct": 113.849,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass",
+      "device_only_value": 1.9230000000000018,
+      "representation_delta_pct": 6.952,
+      "parasitic_delta_pct": 99.948,
+      "device_only_status": "pass"
+    },
+    {
+      "spec_row": "delay_l4_ns",
+      "testbench": null,
+      "measurement": "delay_l4_ns",
+      "corner_id": "fs/2.970V/125C",
+      "schematic_value": 1.9350000000000023,
+      "extracted_value": 4.019999999999996,
+      "delta_pct": 107.752,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass",
+      "device_only_value": 2.013999999999996,
+      "representation_delta_pct": 4.083,
+      "parasitic_delta_pct": 99.603,
+      "device_only_status": "pass"
+    },
+    {
+      "spec_row": "delay_l12_ns",
+      "testbench": null,
+      "measurement": "delay_l12_ns",
+      "corner_id": "fs/2.970V/125C",
+      "schematic_value": 2.464999999999989,
+      "extracted_value": 5.051000000000002,
+      "delta_pct": 104.909,
+      "status": "pass",
+      "schematic_status": "pass",
+      "extracted_status": "pass",
+      "device_only_value": 2.6400000000000006,
+      "representation_delta_pct": 7.099,
+      "parasitic_delta_pct": 91.326,
+      "device_only_status": "pass"
+    }
+  ],
+  "screen_sha256": "949aed05cf61b7c97830c5fc16cb0e82b1a86d2661119b593a0d5dd23ceb56d7",
+  "row6_reference": {
+    "record": "sim/tb_latency/records/2026-12-26-tb_latency-tt-r5.txt",
+    "record_sha256": "0753865e14062a73a5b55ca5144b693897c68ab23086c08073b1cdf08fe9f3a8",
+    "detector_top_sha256": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
+    "worst_ns": 3.6441
+  }
+}

@@ -5,6 +5,9 @@
 # inventory that is missing, malformed, empty, holds more than one JSON value, or lists
 # a path containing a control character (a newline would split one entry into two
 # benches) stops the run before any bench is dispatched (exit 2).
+# One exception to direct dispatch (#372): when both row 10 paths are listed,
+# sim/tb_flag_logic runs once, inside verification/flag_logic, which fails if it fails.
+# A nonempty TRACE_DIR keeps the direct launch too, so the traces land there.
 # Each bench is a single local ngspice process, except tb_rail_model_check, whose 4-point
 # netlist-form grid goes to the Spot batch fleet through `klt sim --batch-set`
 # (KLT_SIM_BACKEND=batch; never run locally).
@@ -28,8 +31,23 @@ raw="$(jq -er -s '
   | .[]
 ' "$inv")" || { echo "FAIL: could not parse testbenches from $inv" >&2; exit 2; }
 mapfile -t benches <<<"$raw"
+# The row 10 verification driver runs the positive row 10 bench itself (then its negative
+# controls), so launching that bench directly as well would only repeat its transients.
+positive=sim/tb_flag_logic/run.sh
+wrapper=verification/flag_logic/run.sh
+listed() { local b; for b in "${benches[@]}"; do [ "$b" != "$1" ] || return 0; done; return 1; }
+nest=
+if [ -z "${TRACE_DIR:-}" ] && listed "$positive" && listed "$wrapper"; then nest=1; fi
+direct=0 nested=0
 for b in "${benches[@]}"; do
+  if [ -n "$nest" ] && [ "$b" = "$positive" ]; then
+    echo "== ${b%/run.sh}: not launched directly; runs nested in ${wrapper%/run.sh}" >&2
+    nested=$((nested + 1))
+    continue
+  fi
   echo "== ${b%/run.sh}" >&2
+  if [ -n "$nest" ] && [ "$b" = "$wrapper" ]; then echo "   (includes nested $positive)" >&2; fi
   "$root/$b" >/dev/null || { echo "FAIL: $b exited $?" >&2; exit 1; }
+  direct=$((direct + 1))
 done
-echo "all ${#benches[@]} benches ran" >&2
+echo "all ${#benches[@]} benches ran ($direct launched directly, $nested nested)" >&2

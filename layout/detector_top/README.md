@@ -1,10 +1,5 @@
 # detector_top layout (sky130A)
 
-**Stale since 2026-12-26.** The assembly includes `flag_logic`, whose level limiter changed in
-#366; `design/detector_top.spice` is `b3d8fd32…` and the LVS report below still names
-`e033d5e3…`. `tests/test_lvs_reference_fresh.py` carries the divergence as a dated, hash-bound
-allowance until the block is redrawn (#368) and `build.sh` is re-run.
-
 Top-level assembly of the four verified block layouts into `detector_top`, the cell
 `design/detector_top.spice` describes (`.subckt detector_top vmon s0 s1 clr vdd33 gnd live
 sticky`), issue #214, the last layout deliverable of #30. Layout evidence is from
@@ -23,7 +18,7 @@ discovers `layout/*/*.gds` and would otherwise read the assembly as a block.
 | `lvs.json` / `lvs.report.json` | `klt lvs` request (inline extraction vs `design/detector_top.spice`) and report, `status: match` |
 | `drc.report.json` | `klt drc --deck sky130 --pdk sky130A --top detector_top`, `status: clean` |
 | `drc.native.report.json` | Native `sky130A_mr.drc` run on the same GDS: zero markers, status `coverage_unknown`. |
-| `measure_area.py` | Remeasures the DR-003 table from the GDS. Pass `--check` to check the table and stats report. |
+| `measure_area.py` | Remeasures the DR-003 table from the GDS. Pass `--check` to verify the published figures against the stream and the stats, compose and economy reports. |
 | `economy.report.json` | Plan-view utilization, whitespace and edge margins from `klt economy`. |
 | `stats.report.json` / `cells.report.json` | `klt stats --geometry-digest` and `klt cells` on the committed stream (bounding box, digest, cell hierarchy) |
 
@@ -54,17 +49,18 @@ klt extract layout/detector_top.gds --deck sky130 --top detector_top --top-cell-
 ```
 
 The committed GDS and its compose, DRC, LVS, stats, cells and economy reports were
-regenerated on 2026-12-24 with that toolchain, and the native DRC report with the same
-klt on standalone KLayout 0.30.12, after the comparator input pair was redrawn at
-W=16 (#344). The block grew 12 µm taller, its pins moved up by the same amount, and
-the waypoints in `compose.json` that name them moved with it. A second `build.sh`
-run reproduced the stream and its reports byte for byte.
+regenerated on 2026-12-27 with that toolchain, and the native DRC report with the same
+klt on standalone KLayout 0.30.12, after `flag_logic` was redrawn for the compensated
+flag output dividers (#368). The block shrank from 141.68 × 89.97 µm to 116.47 × 94.89 µm,
+its three declared pins moved with its new channel, and the waypoints in `compose.json`
+that name them moved with it. A second `build.sh` run reproduced the stream and its
+reports byte for byte.
 The compose and curated DRC reports also record local PDK installation metadata.
 Geometry digest
 (`klt stats --geometry-digest`):
-`sha256:28fe86b4836d4313625a57828cf10ec2f6807932339d01720ee9b2e427c939f0`;
-SHA-256 of the stream: `b43936a10d70c2d0231efa1d4d7d08ae27bdadcc1971f9ccb645d7a240bb8d8a`.
-Bounding box x 1.35 … 196.44 µm, y 0 … 156.54 µm (195.09 × 156.54 µm); see
+`sha256:5f02bfcd4dd91917b4fa841546693f534a5db2a91ff613b50a49ca6b37a841ab`;
+SHA-256 of the stream: `f07a4a9f2c20cdf463cf517aaffc45d9b653990d15d8f079ce502b25c5ef84ce`.
+Bounding box x 1.35 … 171.23 µm, y 0 … 156.54 µm (169.88 × 156.54 µm); see
 [DR-003](../../spec/decision-records/DR-003-detector-area.md) for the spec row 12 figure.
 
 ## What is drawn
@@ -77,23 +73,24 @@ One instance of each block, placed by `klt gen-compose` under its schematic name
 | `threshold_ref` | (4, 0) | 114.21 × 51.59 |
 | `glitch_filter` | (4, 54.6), above the reference | 44.745 × 16.435 |
 | `comparator` | (4, 72.5), above the filter | 47.76 × 84.04 |
-| `flag_logic` | (54.76, 54.6), right of the column | 141.68 × 89.97 |
+| `flag_logic` | (54.76, 54.6), right of the column | 116.47 × 94.89 |
 
 Ports are read from each block's own pin labels (`ports_from_labels`), so no coordinate is
-hand-declared except three in `flag_logic`, whose pin labels sit 0.05 µm off the centre of
+hand-declared except three in `flag_logic` (`gnd` at (1.8, 0.6), `vdd33` at (2.9, 9.0) and
+`live_in` at (4.67, 7.2) µm, block frame), whose pin labels sit 0.05 µm off the centre of
 the via1 the block already draws under them: declaring those ports at the cut centres keeps
 the router's cut coincident with the block's instead of merging into a 0.2 µm via. `vref`
 stays inside `threshold_ref` and unconnected at the top, as in the schematic.
 
 Routing (`klt gen-compose` connectivity, one plane per net):
 
-| net | plane | width | route (µm, composed frame) | length |
+| net | plane | width | route (µm, composed frame) | length (µm) |
 | --- | --- | --- | --- | --- |
 | `vth` `Xref.vth → Xcmp.vth` | met3 | 0.30 | exits the reference left, runs outside the blocks at x = 1.5, enters the comparator at y = 100.14 | 118.5 |
 | `flag` `Xcmp.flag → Xfilt.flag_in` | met3 | 0.30 | leaves the comparator's pin column east at y = 103.34, drops at x = 29.2 into the filter | 54.2 |
-| `flag_f` `Xfilt.flag_f → Xlogic.live_in` | met3 | 0.30 | through the 3 µm channel between the column and `flag_logic` at x = 52.9 | 63.9 |
-| `vdd33` (4 pins) | met3 | 0.50 | spanning tree: comparator → filter, filter → reference, comparator → flag_logic (in from above `logic.vdd33`, clearing the `gnd` ladder) | 144.3 |
-| `gnd` (4 pins) | met3's neighbour met4 | 0.50 | comparator → filter, filter → reference (outside the blocks at x = 2), comparator → flag_logic | 146.1 |
+| `flag_f` `Xfilt.flag_f → Xlogic.live_in` | met3 | 0.30 | through the 3 µm channel between the column and `flag_logic` at x = 52.9, into `live_in` at y = 95.385 | 54.4 |
+| `vdd33` (4 pins) | met3 | 0.50 | spanning tree: comparator → filter, filter → reference, comparator → flag_logic (over the comparator at y = 104.18 to x = 42.345, down to y = 97.185 and in from the left of `logic.vdd33`) | 145.6 |
+| `gnd` (4 pins) | met3's neighbour met4 | 0.50 | comparator → filter, filter → reference (outside the blocks at x = 2), comparator → flag_logic (down at x = 49.0 to y = 88.785 and in from the left of `logic.gnd`) | 148.3 |
 
 Every leg ends in a via ladder down to the pin's own metal (li1 → met1 → met2 → met3, one
 more hop for met4). The comparator's five pins share one column within 6 µm, and the routes
@@ -120,10 +117,12 @@ eight pins, the schematic's port set.
   The deck reads the high-voltage marker for one DRC rule, `nwell.enclosed.hvi.1`.
   Other checks inside hvi use general-case thresholds.
   [T1 item 3](../../README.md#t1-evidence) cites this report and lists its coverage limits.
-- **LVS**: `match`, 0 errors, 66/66 devices, 39/39 nets, 8/8 pins, against the
-  committed `design/detector_top.spice` (regenerated 2026-12-24 with the producer
-  above, with the comparator input pair `CMP_3`/`CMP_4` drawn at the netlist's `W=16`);
-  `body_verification: verified` (54 inspected, 0 findings); `power_connectivity:
+- **LVS**: `match`, 0 errors, 67/67 devices, 37/37 nets, 8/8 pins, against the
+  committed `design/detector_top.spice` (regenerated 2026-12-27 with the producer
+  above, with `flag_logic` drawn at the 26-device compensated-divider netlist: its eight
+  MIM units combine pairwise into the four `m=2` capacitor cards under
+  `combine_devices`);
+  `body_verification: verified` (50 inspected, 0 findings); `power_connectivity:
   unchecked`, the `subckt-call` form's recorded reason (its power pins take part in the
   ordinary compare). `klt lvs --check lvs.report.json --rerun` exits 0 (`match`).
   The request is the union of the four blocks' strictness: `anchor_top_level_pins`,
