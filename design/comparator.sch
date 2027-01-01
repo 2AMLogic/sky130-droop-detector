@@ -44,7 +44,7 @@ C {devices/lab_pin.sym} 680 170 0 0 {name=p28 sig_type=std_logic lab=vdd33}
 C {devices/lab_pin.sym} 640 200 0 0 {name=p29 sig_type=std_logic lab=o1}
 C {devices/lab_pin.sym} 680 230 0 0 {name=p30 sig_type=std_logic lab=n2}
 C {devices/lab_pin.sym} 680 200 0 0 {name=p31 sig_type=std_logic lab=vdd33}
-C {sky130_fd_pr/nfet_g5v0d10v5.sym} 660 0 0 0 {name=M8 L=0.8 W=0.5 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 660 0 0 0 {name=M8 L=1.0 W=0.5 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}
 C {devices/lab_pin.sym} 680 -30 0 0 {name=p32 sig_type=std_logic lab=n2}
 C {devices/lab_pin.sym} 640 0 0 0 {name=p33 sig_type=std_logic lab=o1}
 C {devices/lab_pin.sym} 680 30 0 0 {name=p34 sig_type=std_logic lab=gnd}
