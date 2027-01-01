@@ -29,18 +29,18 @@ repo = Path(__file__).resolve().parent.parent
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 
 # 2027-01-01: #90 replaces the threshold reference's resistor-fed bias core with a
-# cascoded beta multiplier (DR-007), and detector_top inlines that block. Neither layout
-# is redrawn yet; each report above still describes the netlist it was compared with
+# cascoded beta multiplier (DR-007), and detector_top inlines that block. Both layouts
+# are redrawn under #399; until then each report above still describes the netlist it was compared with
 # (the #368 redraw re-ran detector_top on b3d8fd32...), which is what these entries bind.
 ALLOWANCES = (
     {"block": "threshold_ref", "date": "2027-01-01",
      "recorded": "3bbe5a2a57c66dbb302962cb5b3333e9763e82909de62def545ed515ac6217ab",
      "current": "0fadd650d95f51e0a18f1773582db93b3e3218cce22457148a934d0e2351e0ab",
-     "reason": "#90 replaces the resistor-fed core with a cascoded beta multiplier; redraw threshold_ref"},
+     "reason": "#90 replaces the resistor-fed core with a cascoded beta multiplier; the redraw is #399"},
     {"block": "detector_top", "date": "2027-01-01",
      "recorded": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
      "current": "922087270aa04c788084d489d8217e0bae78abf19c75fc06a417282db9b04a57",
-     "reason": "inlines the #90 threshold_ref; rebuild after the threshold_ref redraw"},
+     "reason": "inlines the #90 threshold_ref; rebuilt after the threshold_ref redraw (#399)"},
 )
 FIELDS = ("block", "recorded", "current", "date", "reason")
 
