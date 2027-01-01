@@ -69,6 +69,9 @@ ngspice_run() {
   SIM_NGSPICE_THREADS_USED="$SIM_NGSPICE_THREADS"
   ngspice -b -o "$2" "$1" >/dev/null 2>&1 \
     || ngspice_log_fail "ngspice exited non-zero${NGSPICE_CTX:+ $NGSPICE_CTX}; log:" "$2"
+  # A malformed .temp is only a warning: ngspice then simulates 27 C and still exits 0.
+  ! grep -aq 'Could not set temperature' "$2" \
+    || ngspice_log_fail "ngspice ignored the deck temperature${NGSPICE_CTX:+ $NGSPICE_CTX}; log:" "$2"
 }
 
 # require_results <log> <key>...: the first result for each key must be a complete

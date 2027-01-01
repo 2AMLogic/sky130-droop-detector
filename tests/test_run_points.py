@@ -111,6 +111,23 @@ class RunPointsTest(unittest.TestCase):
             self.assertEqual(self.ran(), [])
             self.assertFalse((self.tree / "out").exists())
 
+    def test_a_malformed_temperature_or_supply_is_refused_before_anything_runs(self):
+        """ngspice only warns about `.temp m40`, simulates 27 C and exits 0 (PR #403 review)."""
+        for point, message in (("3.63@m40@ff", "temperature 'm40'"), ("3.3@125C", "temperature '125C'"),
+                               ("3.3@-", "temperature '-'"), ("3.3@1e2", "temperature '1e2'"),
+                               ("3p3@27", "supply '3p3'"), ("3.3V", "supply '3.3V'"), ("-3.3", "supply '-3.3'"),
+                               ("0.0", "supply '0.0'"), ("3,3", "supply '3,3'"), ("3.3 ", "supply '3.3 '")):
+            with self.subTest(point=point):
+                run = self.points("out", LISTED, "3.3", THERMAL, point)
+                self.assertEqual(run.returncode, 2, run.stderr)
+                self.assertIn(message, run.stderr)
+                self.assertEqual(self.ran(), [])
+                self.assertFalse((self.tree / "out").exists())
+        run = self.points("out", THERMAL, "3.63@-40@ff", THERMAL, "3@+27.5")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(self.read("00", "record.txt"), "supply 3.63 temperature -40 process ff\n")
+        self.assertEqual(self.read("01", "record.txt"), "supply 3 temperature +27.5 process default\n")
+
     def test_a_record_cannot_hash_a_section_the_model_lib_does_not_name(self):
         """A bench run directly (no run_points.sh) must fail closed on the same spelling."""
         lib = self.tree / "sky130.lib.spice"

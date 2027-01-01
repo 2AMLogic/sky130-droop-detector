@@ -11,7 +11,9 @@
 #             temperature in degrees C and process corner, handed to the bench unchanged. The
 #             corner must be spelled as the model lib spells it (tt ss ff sf fs, lower case):
 #             ngspice also accepts SS, but the record would then lose its model hashes, so
-#             any other spelling exits 2 before anything runs. Or the word "default", which sets none of them and is the
+#             any other spelling exits 2 before anything runs. The supply must be a positive
+#             plain decimal and the temperature a signed one (-40, not m40: ngspice warns and
+#             simulates 27 C instead). Or the word "default", which sets none of them and is the
 #             only point a fixed bench accepts. What each bench reads is listed in reads()
 #             below; a value the bench would ignore exits 2 before anything runs
 #   <outdir>  must not exist yet; point NN (two digits, argument order) gets <outdir>/NN/
@@ -45,6 +47,7 @@ fi
 [ "$#" -ge 3 ] && [ $(( ($# - 1) % 2 )) -eq 0 ] || usage
 dest="$1"; shift
 points=("$@")
+decimal='([0-9]+([.][0-9]+)?|[.][0-9]+)'
 for ((i = 0; i < ${#points[@]}; i += 2)); do
   jq -e --arg r "${points[i]}" '.testbenches | index($r) != null' "$here/inventory.json" >/dev/null 2>&1 \
     || { echo "FAIL: ${points[i]} is not a bench in sim/inventory.json" >&2; exit 2; }
@@ -55,6 +58,11 @@ for ((i = 0; i < ${#points[@]}; i += 2)); do
     *@*) wants="VSUP TEMP_C" ;;
     *) wants=VSUP ;;
   esac
+  IFS=@ read -r vsup temp _ <<< "${points[i + 1]}"
+  [[ $vsup =~ ^$decimal$ && $vsup =~ [1-9] ]] \
+    || { echo "FAIL: supply '$vsup' in ${points[i + 1]} is not a positive decimal voltage" >&2; exit 2; }
+  [[ $wants == VSUP || $temp =~ ^[+-]?$decimal$ ]] \
+    || { echo "FAIL: temperature '$temp' in ${points[i + 1]} is not a signed decimal" >&2; exit 2; }
   if [[ $wants == *PROC ]]; then
     case "${points[i + 1]##*@}" in
       tt|ss|ff|sf|fs) ;;

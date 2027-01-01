@@ -34,6 +34,9 @@ for node in ("vref", "vth"):
     deck += "".join(f'\necho "RESULT {node}_{k} = 0"' for k in ("base", "min_mv", "max_mv", "end_mv") if "{$node}_base" in deck)
 Path(os.environ["TEST_DECK"]).write_text(deck)
 with Path(sys.argv[3]).open("w") as log:
+    for temp in re.findall(r"^\.temp (\S+)", deck, re.MULTILINE):
+        if not re.fullmatch(r"[+-]?[\d.]+", temp):  # as ngspice-47 does, before exiting 0
+            print(f"Warning: Could not set temperature to {temp}", file=log)
     for key in re.findall(r'^echo "RESULT (\w+) = ', deck, re.MULTILINE):
         value = values.get(key, 0)
         if key.startswith("vtrip_l"):
@@ -150,6 +153,41 @@ class ReferenceBenchTest(unittest.TestCase):
                 self.assertIn(f"{key} max v(st{code}) from=20u to=40u", self.deck.read_text())
                 result = self.run_bench("tb_iq", NEGCTL_DROP=key)
                 self.assert_rejected(result, f"missing or invalid '{key}'")
+
+    def test_a_temperature_ngspice_ignores_is_not_recorded(self):
+        """A bench run directly, without run_points.sh, must not record a corner it did not run."""
+        for bench, script in (("tb_iq", "run.sh"), ("tb_threshold_accuracy", "run.sh"),
+                              ("tb_threshold_accuracy", "run_sizing.sh")):
+            with self.subTest(bench=bench, script=script):
+                self.assertEqual(self.run_bench(bench, script, TEMP_C="-40").returncode, 0)
+                self.assert_rejected(self.run_bench(bench, script, TEMP_C="m40"), "ignored the deck temperature")
+
+    def test_sizing_requires_a_current_and_a_trip_for_every_pair(self):
+        """A dropped echo must fail, not print the pair with a zero (PR #403 review)."""
+        bench, script = "tb_threshold_accuracy", "run_sizing.sh"
+        result = self.run_bench(bench, script)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(re.findall(r"^  XM8 L=.* idle .* trip ", self.record.read_text(), re.M)), 16)
+        for key in ("iq_m0p8_r33", "trip_m0p8_r33", "iq_m0p5_r36", "trip_m1_r34"):
+            with self.subTest(key=key):
+                self.assert_rejected(self.run_bench(bench, script, NEGCTL_DROP=key),
+                                     f"missing or invalid '{key}'")
+
+    def test_npn_screen_requires_every_result_and_marks_a_limit_miss(self):
+        bench, script = "tb_threshold_accuracy", "run_npn.sh"
+        passing = {"trip": 1.73, "tap": 1.72, "idle": 48, "flag": 0}
+        for moved, marks in (({}, ()), ({"idle": 50}, ("NOT UNDER 50 uA",)),
+                             ({"trip": 1.7551}, ("OUTSIDE 1.701 to 1.755 V",)), ({"flag": 3.3}, ("FLAG NOT IDLE",))):
+            with self.subTest(moved=moved):
+                result = self.run_bench(bench, script, TEST_VALUES=json.dumps({**passing, **moved}))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                rows = re.findall(r"^  tt .*", self.record.read_text(), re.M)
+                self.assertEqual(len(rows), 3)
+                for mark in ("NOT UNDER 50 uA", "OUTSIDE 1.701 to 1.755 V", "FLAG NOT IDLE"):
+                    self.assertEqual(all(mark in row for row in rows), mark in marks, mark)
+        for key in passing:
+            with self.subTest(key=key):
+                self.assert_rejected(self.run_bench(bench, script, NEGCTL_DROP=key), f"missing or invalid '{key}'")
 
     def test_reference_rejects_malformed_supply_before_simulating(self):
         for supply in ("3,63", "3.63V", "0", "-3.63", ""):
