@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 17/17 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 18/18 attestation checks passed (klt signoff --attest)",
   "source": "sim/inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 17,
-    "passed_count": 17,
+    "check_count": 18,
+    "passed_count": 18,
     "checks": [
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "testbench",
         "path": "sim/tb_latency/run.sh",
         "passed": true,
-        "content_hash": "sha256:917289466b4b4a4cf1174fd0b2074bf47a89cf9ee1db4ec95a16cd29f42af146"
+        "content_hash": "sha256:4b190a777ab2d8b123e1d910617cd596ac681bac5babd5fc5eaff93bef737c88"
       },
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/tb_rail_model_check/run.sh",
         "passed": true,
-        "content_hash": "sha256:75693cb0bcd6d4766a22b1d4d87de5215cee9f075053f0631fecbf5438b52de1"
+        "content_hash": "sha256:aa989c089108cd30c0679039739dbdc63dde3c5fa512ba013f784d327fc83560"
       },
       {
         "check": "present",
@@ -81,6 +81,13 @@
         "path": "sim/tb_ref_droop/run.sh",
         "passed": true,
         "content_hash": "sha256:e53785c6e7f7755c1f19eefcaca34f38a7357edb3d55020ad88deafe37c0f1c4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/tb_ref_droop/run_loaded.sh",
+        "passed": true,
+        "content_hash": "sha256:bdda7c69e18b82b89f758c35d0599c2b4122c8ce4823f7d47dc041ba2e11e04a"
       },
       {
         "check": "present",
@@ -153,7 +160,7 @@
         "path": "sim/inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:2c824e5713b473b1b44a4b9b8db3040689727ffcdc5190feae5c4dd57436282a"
+      "content_hash": "sha256:5a7acb2d11491da5959351e6bebcd4aca79e1e3e7a3cacc8b66de041e191f36f"
     }
   }
 }

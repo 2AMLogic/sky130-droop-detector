@@ -37,6 +37,9 @@ evidence.
   failing point does not stop the rest; the script exits 1 if any bench failed. The
   benches are single-threaded, so a supply grid packs into one shard per netlist;
   the header gives the submit command. PDK-free guard: `tests/test_run_points.py`.
+- `fleet-receipts/` — one dated note per batch-fleet run that produced committed
+  records: job ids, the trees and netlist hashes simulated, each point's exit
+  status and the record it became.
 - `smoke/` — one-command check that the pinned PDK and toolchain run:
   `sim/smoke/run.sh`. It fails closed on a missing or mismatched PDK
   revision. Smoke is tt / 27 C / 1.8 V by design; PVT corners belong to the

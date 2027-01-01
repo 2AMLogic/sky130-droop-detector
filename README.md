@@ -10,9 +10,13 @@ and the open-source xschem + ngspice flow.
 **The specification is ratified (PR #8). All five schematic blocks have netlists
 and single-corner simulations. The assembled layout carries the `flag_logic`
 redrawn for the compensated flag output dividers merged in PR #370
-([#368](https://github.com/2AMLogic/sky130-droop-detector/issues/368)): the
-top-level LVS report matches the committed netlists and the curated `sky130`
-DRC deck reports zero violations for the committed layout.
+([#368](https://github.com/2AMLogic/sky130-droop-detector/issues/368)) and
+predates the compensated threshold reference
+([#90](https://github.com/2AMLogic/sky130-droop-detector/issues/90)): its LVS
+report matches the pre-#90 netlists, not the committed `threshold_ref` and
+`detector_top`, until the redraw in
+[#399](https://github.com/2AMLogic/sky130-droop-detector/issues/399). The
+curated `sky130` DRC deck reports zero violations for the committed layout.
 The native `sky130A_mr.drc` deck reports zero markers with status
 `coverage_unknown`.** The [native report](layout/detector_top/drc.native.report.json)
 records the deck SHA-256 `caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc`.
@@ -149,26 +153,35 @@ reproduce into a scratch path, never over a committed record.
 | Bench | Command | Committed record |
 |---|---|---|
 | `sim/smoke` | `RECORD=/tmp/smoke.txt sim/smoke/run.sh` | `sim/smoke/records/2026-12-07-smoke-tt.txt` |
-| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2026-12-23-tb_threshold_select-tt.txt` |
-| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2026-12-07-tb_ref_droop-tt.txt` |
+| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt.txt` |
+| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup2p97.txt` |
 | `sim/tb_rail_model_check` (batch fleet) | `RECORD=/tmp/rm.txt sim/tb_rail_model_check/run.sh` | `sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt` |
 | `sim/tb_comparator` | `RECORD=/tmp/tb_comparator.txt sim/tb_comparator/run.sh` | `sim/tb_comparator/records/2026-12-23-tb_comparator-tt.txt` |
-| `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2026-12-23-tb_false_flag-tt.txt` |
-| `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2026-12-23-tb_filter-tt.txt` |
-| `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2026-12-23-tb_flag_logic-tt.txt` |
-| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p3.txt` |
-| `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2026-12-23-tb_latency-tt.txt` |
-| `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2026-12-23-tb_min_width-tt.txt` |
-| `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2026-12-23-tb_supply_headroom-tt.txt` |
-| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2026-12-28-tb_threshold_accuracy-tt-vsup3p3.txt` |
+| `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3.txt` |
+| `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2027-01-01-tb_filter-tt.txt` |
+| `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2027-01-01-tb_flag_logic-tt.txt` |
+| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3.txt` |
+| `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3.txt` |
+| `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2027-01-01-tb_min_width-tt.txt` |
+| `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt.txt` |
+| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
-| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-12-25-flag_logic-tt.txt` |
+| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2026-12-29-flag_logic-tt.txt` |
+
+The records dated 2027-01-01 were taken on the batch fleet at the
+compensated threshold reference (#90), `detector_top.spice` `92208727…`;
+`tb_ref_droop`'s is its 2.97 V run, which also reports the 3.3 V level. The
+[fleet receipt](sim/fleet-receipts/2027-01-01-supply-grid.md) lists the
+2.97 / 3.3 / 3.63 V runs and the pre-change baselines, and
+[`design/README.md`](design/README.md#compensated-threshold-reference-90)
+tabulates them. `tb_comparator`'s record names `comparator.spice`, which #90
+does not change; the `smoke` and rail-model records name no detector netlist.
 
 The single-corner records dated 2026-12-23 were taken at the 16 um
-comparator input pair (issue #167). The historical
+comparator input pair (issue #167) and predate #90. The historical
 `sim/tb_threshold_accuracy/records/2026-12-23-tb_threshold_accuracy-tt.txt`
 uses a 1.8 → 1.55 V sweep. The November 6 Monte Carlo run predates
-both resizes. The 2026-12-25 flag-logic record was taken on the same netlists
+both resizes. The 2026-12-29 flag-logic record was taken on the #90 netlists
 and includes the negative controls; the historical
 `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` predates both
 resizes. The code-00 mismatch
@@ -228,9 +241,9 @@ still `null`.
 | 1 · Design sources | `met` | [Source inventory](attest/item1.json) | [Item 1](evidence/item1.json) |
 | 2 · Layout | `met` | [Detector GDS](layout/detector_top.gds) | [Item 2](evidence/item2.json) |
 | 3 · DRC clean | `met` | [Detector GDS](layout/detector_top.gds) | [Top-level DRC report](layout/detector_top/drc.report.json) |
-| 4 · LVS clean | `met` | [LVS request](layout/detector_top/lvs.json) against the [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
+| 4 · LVS clean | `met`, on a superseded reference (below) | [LVS request](layout/detector_top/lvs.json) against the pre-#90 netlist `b3d8fd32…`, not the committed [item 1 netlist](design/detector_top.spice) | [Top-level LVS report](layout/detector_top/lvs.report.json) |
 | 10 · Repository hygiene | `met` | [Hygiene inventory](attest/item10.json) | [Item 10](evidence/item10.json) |
-| 11 · Power delivery (structural) | `met` | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
+| 11 · Power delivery (structural) | `met`, same caveat for its LVS half | [Supply ERC request](verification/erc_supply.json) and the [LVS request](layout/detector_top/lvs.json) | [Supply ERC report](verification/erc_supply.report.json) and the [top-level LVS report](layout/detector_top/lvs.report.json) |
 
 Item 3's `clean` was measured inside one deck, so the claim states what that
 deck did and did not check. The report's input is the committed GDS, the same
@@ -311,9 +324,24 @@ lists 15 warnings, each explained in the
 The standalone [comparator LVS report](layout/comparator/lvs.report.json) also
 records `match`. The comparator report was regenerated on 2026-12-24 and the
 top-level report on 2026-12-27, after #368 redrew `flag_logic` for the
-compensated flag output dividers and rerouted the assembly to it. Each report
-names the hash of the netlist committed beside it, which
-`tests/test_lvs_reference_fresh.py` checks without a carried allowance.
+compensated flag output dividers and rerouted the assembly to it.
+
+**Items 4 and 11 are not demonstrated for the committed netlist.** #90
+replaced the `threshold_ref` bias core (24 → 33 devices) and did not redraw
+the layout. The top-level report's `reference_sha256` is `b3d8fd32…`, the
+pre-#90 `detector_top.spice`; the committed one is `92208727…`. The
+[`threshold_ref` report](layout/threshold_ref/lvs.report.json) likewise names
+`3bbe5a2a…` against the committed `0fadd650…`. The pinned grader (klt 0.8.0)
+passes item 4 on `status: match` and the GDS hash and does not compare the
+reference, so the record still reads `met`; klt 0.10.19.dev160 run on the same
+manifest grades items 4 and 11 `unmet`, `stale_evidence` (`reference_drift`).
+`tests/test_lvs_reference_fresh.py` does compare the hashes and passes only
+under two allowances dated 2027-01-01, each bound to the recorded and the
+current hash. The `comparator`, `glitch_filter` and `flag_logic` reports name
+the netlists committed beside them.
+[#399](https://github.com/2AMLogic/sky130-droop-detector/issues/399) redraws
+`threshold_ref`, rebuilds the assembly and removes both allowances; the
+device and net counts above describe the pre-#90 netlist until then.
 
 The analog `subckt-call` reference includes `vdd33` and `gnd` in the ordinary
 LVS comparison, so the separate power-pin check reports
@@ -328,7 +356,14 @@ ngspice 46, and the [attestation](evidence/item9.json) omits the executing
 engine version. For the DR-007 bench changes, the file hashes come from the
 `.fresh` envelope in pinned klt 0.8.0's item 9 `--check --format json` report.
 The report lists `bash sim/run_all.sh` in `skipped_checks` and carries its
-historical exit status. [Issue #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
+historical exit status: **no cold start has completed on the #90 netlist.**
+One was attempted on 2027-01-01 with the pinned klt. `smoke` passed, then
+`tb_rail_model_check`'s batch-fleet grid was refused capacity
+(`batch_no_capacity`; one of its four netlist-form points finished) until klt
+0.8.0's fixed 1800 s command limit ended the run as `cold_start … (timeout)`,
+before any detector bench started. The detector benches were instead run one
+by one on the fleet (the receipt above), which is not a cold start.
+[Issue #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
 tracks a cold start with ngspice 47 and worker provenance.
 
 CI re-attests items 9 and 10 with `--check` and compares a fresh signoff
