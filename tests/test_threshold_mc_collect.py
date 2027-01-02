@@ -337,7 +337,9 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
                     "process": g["process"], "supply_v": {"Vdd": g["supply_v"]},
                     "temperature_c": g["temperature_c"], "status": "pass", "runtime_s": 0.1,
                     "measurements": [{"name": k, "value": v, "unit": "V", "status": "pass", "margin": None}
-                                     for k, v in (("vtrip", value), ("vref_min", 1.87), ("vref_max", 1.88))],
+                                     for k, v in (("vtrip", value), ("vref_min", 1.87), ("vref_max", 1.88),
+                                                  ("live_min", 0), ("live_max", 1.8),
+                                                  ("sticky_min", 0), ("sticky_max", 1.95))],
                     "diagnostics": [],
                     # klt's seed keying as its dry run states it: mismatch_seed follows the
                     # corner's position, process_seed its section, the combined seed both
@@ -517,6 +519,14 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
         must_fail("vref_min of %g V with a plausible trip" % low,
                   [vgroup, "sample_index 9", "invalid vref", "expected 1.674 V"])
         restore(victim)
+
+    for member, field, bad in ((victim, "live_min", -565.7), ("l2_ctl_3p63", "sticky_max", 565.7)):
+        def impossible_flag(rep):
+            measures = draw(rep, vproc, vtemp, 8)["measurements"]
+            next(m for m in measures if m["name"] == field)["value"] = bad
+        edit(member, impossible_flag)
+        must_fail(f"invalid {field} with a plausible trip", [vgroup, "sample_index 8", "invalid " + field.split("_")[0]])
+        restore(member)
 
     def drop_population(rep):
         rep["corners"] = [c for c in rep["corners"] if not (c["process"] == "ff_mm" and c["temperature_c"] == -40)]

@@ -1,5 +1,5 @@
 * Row 3: rail collapse with the comparator, filter and output loads connected.
-.lib "__PDK_LIB__" tt
+.lib "__PDK_LIB__" __PROC__
 .include "__NETLIST__"
 .temp __TEMP__
 Vdd vdd33 0 __VSUP__

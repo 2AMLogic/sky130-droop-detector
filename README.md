@@ -174,20 +174,31 @@ adds an npn stack, a longer comparator pull-down and a MIM capacitor on `vref`.
 The [corner results](design/README.md#compensated-threshold-reference-90) are
 **SIMULATED** with ngspice-47 and open_pdks `f6eeac7`. At tt, 27 °C across
 2.97 / 3.3 / 3.63 V, code 00 trips at 1.72451 / 1.73043 / 1.73596 V.
-All four codes were quiet in the graded false-flag tests. Worst envelope
-latency was 4.4464 ns. Cold start passed at all three supplies.
+All four codes were quiet in the graded false-flag tests. Worst latency from full
+100 mV overdrive to 50% of the live flag swing was 4.4464 ns. Cold start
+passed at all three supplies.
+
+**Row 6 misses its 5 ns target at ss, 125 °C.** The [worst envelope
+latencies](design/README.md#latency-loaded-collapse-and-start-up) are 5.7431,
+5.3310 and 5.0232 ns at 2.97, 3.30 and 3.63 V respectively. At 3.30 V,
+`main` took 4.7889 ns. The longer comparator pull-down saves idle current
+at the cost of speed. #90 keeps the sizing trade open and #34 owns the
+full corner sweep.
 
 With the monitored rail held at 1.764 V, a 0.33 V supply dip latched
 `sticky` on the previous sizing (`-r5`) at tt / 27 °C / 3.3 and 3.63 V
 and ff / 125 °C / 3.3 V. With the capacitor, both flags stayed below
 0.36 V in all three [recovery tests](spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery).
-The waveform remains an assumption under #402.
+At 125 °C in the PDK's `fs_hh` section, a 0.66 V sag from 3.63 V
+**still latches a false flag**. This section lies outside the five named
+process corners. #402 owns the supply waveform and its qualification.
 
 The [old ss / 125 °C / 3.3 V W1 record](sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt)
 is **invalid**. The solver started code 00 at `vref` = 4.212 V on a 3.3 V supply.
 The [rerun](sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt)
 starts each copy at 1.87 V and reports zero graded flags. The runners now
-seed the npn nodes for biased starts and reject out-of-range references.
+seed the npn nodes and both output pins for biased starts and reject
+out-of-range initial references and flag voltages.
 The simulated supply ramp starts at zero without a seed.
 
 The [earlier fleet runs](sim/fleet-receipts/2027-01-01-temperature-grid.md)

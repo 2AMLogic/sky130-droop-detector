@@ -59,14 +59,14 @@
         "role": "testbench",
         "path": "sim/tb_latency/run.sh",
         "passed": true,
-        "content_hash": "sha256:4b190a777ab2d8b123e1d910617cd596ac681bac5babd5fc5eaff93bef737c88"
+        "content_hash": "sha256:293ebbb96663372d8e12c950af6d003c6e45b5385c5fa5e0aef92e2aa45c918e"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_min_width/run.sh",
         "passed": true,
-        "content_hash": "sha256:09dc0dcca99d5389c96443ff6b3ae03c3bd12f0e31778f08938ff9772f0e11dc"
+        "content_hash": "sha256:c01da574e0e47f7a96cd196143da768d456812945a603ecc01d239d48a88a66d"
       },
       {
         "check": "present",
@@ -87,14 +87,14 @@
         "role": "testbench",
         "path": "sim/tb_ref_droop/run_loaded.sh",
         "passed": true,
-        "content_hash": "sha256:c6a16fd8fbb64b1463340e14c4646dd63e46d07b530798b8014664d75580112c"
+        "content_hash": "sha256:29a1cf22b9ee72aa304dbf9b630dd3ec334a1fe6b84a258bc961fcb65e1abd7a"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_supply_headroom/run.sh",
         "passed": true,
-        "content_hash": "sha256:5086cd5c8ab6a2f08e6bdd04ca7e48da04ddbf93440d54c283254003f3ccaef9"
+        "content_hash": "sha256:24b65795c7c3723f7b4686261fdfaa6ae66bcc22506e9ad125154f58fe71b2f2"
       },
       {
         "check": "present",

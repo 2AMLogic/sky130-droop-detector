@@ -2,7 +2,7 @@
 * design/detector_top.spice -- tb_latency (spec row 6), tb_min_width (row 7) and
 * tb_supply_headroom (row 2). It is a template, not a runnable deck: each bench driver
 * (sim/tb_<bench>/run.sh) reads it from here the way it reads sim/lib/pdk_pin.sh, fills in the
-* pinned model lib (section tt) and the netlist at the .lib / .include placeholders below, and
+* pinned model lib, process, temperature and netlist at the placeholders below, and
 * generates its own cases into the .control block at __CASES__. The stimulus, the t = 0
 * reference and the pass rule of each bench are that driver's (its header and record say them);
 * a change to the fixture is made here, once, for all three.
@@ -11,9 +11,9 @@
 * threshold selects and CLR at 0 V (every case alters Vs0 / Vs1), output flag `live` (comparator +
 * glitch filter + flag logic) with a 100 fF load (assumption). sim/lib/ngspice_run.sh forces the
 * repo thread cap into the .control block of the assembled deck.
-.lib "__PDK_LIB__" tt
+.lib "__PDK_LIB__" __PROC__
 .include "__NETLIST__"
-.temp 27
+.temp __TEMP__
 
 Vdd vdd33 0 3.3
 Vrail rail 0 1.8

@@ -17,8 +17,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 # Stubs stand in for real benches: run_points.sh names what each bench reads.
-LISTED = "sim/tb_latency/run.sh"  # reads VSUP only
-THERMAL = "sim/tb_iq/run.sh"  # reads VSUP, TEMP_C and PROC
+LISTED = "sim/tb_ref_droop/run.sh"  # reads VSUP only
+THERMAL = "sim/tb_latency/run.sh"  # reads VSUP, TEMP_C and PROC
 FIXED = "sim/tb_threshold_select/run.sh"  # reads none of them
 UNLISTED = "sim/tb_other/run.sh"
 

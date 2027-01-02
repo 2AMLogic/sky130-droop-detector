@@ -103,7 +103,14 @@ result_of() {
 # get <key>: result_of on the log of the last ngspice_run.
 get() { result_of "$RESULT_LOG" "$1"; }
 
-# detector_cases_run <netlist> <cases> <meas> <key>...: render, run and validate the
+# Validate the two corner fields before substituting them into a deck. Keep
+# the section spelling identical to pdk_model_files and sim/run_points.sh.
+sim_validate_corner() {
+  [[ $1 =~ ^(tt|ss|ff|sf|fs)$ ]] || { echo "FAIL: PROC '$1' is not one of tt, ss, ff, sf, fs" >&2; exit 2; }
+  [[ $2 =~ ^[+-]?([0-9]+([.][0-9]+)?|[.][0-9]+)$ ]] || { echo "FAIL: TEMP_C '$2' is not a signed decimal" >&2; exit 2; }
+}
+
+# detector_cases_run <netlist> <cases> <process> <temp> <meas> <key>...: render, run and validate the
 # shared DUT fixture sim/lib/detector_top_cases.spice for tb_latency, tb_min_width and
 # tb_supply_headroom. <cases> is the driver's own .control snippet, inserted at
 # __CASES__; $lib (pdk_pin_resolve) and <netlist> fill the placeholders. The deck and
@@ -112,18 +119,19 @@ get() { result_of "$RESULT_LOG" "$1"; }
 # in the <meas> alternation fails with the whole log; require_results checks <key>....
 # Needs $sim, $lib and $work.
 detector_cases_run() {
-  local net="$1" cases="$2" meas="$3"; shift 3
-  sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $cases" -e "d}" \
+  local net="$1" cases="$2" proc="$3" temp="$4" meas="$5"; shift 5
+  sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__PROC__#$proc#;s#__TEMP__#$temp#" \
+    -e "/^__CASES__\$/{r $cases" -e "d}" \
     "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
-  reference_run "$work/tb.spice" "$work/ngspice.log"
+  reference_run "$work/tb.spice" "$work/ngspice.log" "$net"
   if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
   if grep -Eqi "(^| )($meas) +.*failed|measure.*failed" "$work/ngspice.log"; then
     echo "FAIL: a .meas failed (no crossing found); log:" >&2; cat "$work/ngspice.log" >&2; exit 3; fi
   require_results "$work/ngspice.log" "$@"
 }
 
-# Use for every pre-biased detector_top / threshold_ref fixture. The optional
-# --unseeded is for the pre-DR-008 baseline without the npn stack.
+# Use for every pre-biased detector_top / threshold_ref fixture. Pass the
+# netlist as argument 3 of reference_run for comparisons to the pre-npn DUT.
 reference_prepare() {
   python3 -I "$sim/lib/reference.py" prepare "$@" || exit 3
 }
@@ -131,10 +139,12 @@ reference_check() {
   python3 -I "$sim/lib/reference.py" check "$1" "$2" > "$2.vref" || exit 3
 }
 reference_run() {
-  reference_prepare "$1" "${@:3}"
+  local seed=()
+  if [[ -n ${3:-} ]] && ! grep -qi '^XQ1 vd vd vm ' "$3"; then seed=(--no-npn); fi
+  reference_prepare "$1" "${seed[@]}"
   ngspice_run "$1" "$2"
   local drop="${NEGCTL_DROP:-${NEGCTL_DROP_KEY:-}}"
-  if [[ $drop =~ ^(vref|vsup)_x[[:alnum:]]+_[0-9]+$ ]]; then
+  if [[ $drop =~ ^(vref|vsup|live|sticky)_x[[:alnum:]]+_[0-9]+$ ]]; then
     sed -i "/^RESULT $drop = /d" "$2"
   fi
   reference_check "$1" "$2"

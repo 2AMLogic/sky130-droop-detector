@@ -34,9 +34,9 @@ here="$(cd "$(dirname "$0")" && pwd)"
 usage() { echo "usage: sim/run_points.sh [-j <N>] <outdir> <runner> <VSUP>[@<TEMP_C>[@<PROC>]]|default [<runner> <point>]..." >&2; exit 2; }
 reads() {  # <runner>: the point variables its deck uses. An unlisted bench is a fixed one.
   case "$1" in
-    sim/tb_false_flag/run.sh|sim/tb_iq/run.sh|sim/tb_threshold_accuracy/run.sh) echo "VSUP TEMP_C PROC" ;;
-    sim/tb_ref_droop/run_loaded.sh) echo "VSUP TEMP_C" ;;
-    sim/tb_latency/run.sh|sim/tb_ref_droop/run.sh) echo "VSUP" ;;
+    sim/tb_false_flag/run.sh|sim/tb_iq/run.sh|sim/tb_threshold_accuracy/run.sh|\
+    sim/tb_latency/run.sh|sim/tb_ref_droop/run_loaded.sh) echo "VSUP TEMP_C PROC" ;;
+    sim/tb_ref_droop/run.sh) echo "VSUP" ;;
   esac
 }
 width=1

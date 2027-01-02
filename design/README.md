@@ -43,7 +43,9 @@
   `sim/tb_threshold_mc/records/2026-12-23-sizing/README.md` for this one.
 - **`M8` is L = 1.0 µm since #90** (it was 0.5). With the rail at 1.8 V and code 00 selected, `o1`
   idles well above ground (1.247 V at ff, 125 °C, 3.63 V in the PR #403 review), so `M8` conducts
-  against `M7` all the time. A longer `M8` cuts that current and slows the asserting edge a little. See
+  against `M7` all the time. The longer `M8` cuts that current. At ss, 125 °C, 3.30 V,
+  it increases the [worst detection latency](#latency-loaded-collapse-and-start-up)
+  from 4.6648 to 5.3310 ns with the rest of the circuit fixed. See
   [DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md).
 - `comparator.spice` — committed `klt netlist --block` output, same staleness
   command as above with `comparator` in place of `threshold_ref`.
@@ -215,24 +217,27 @@ At ff, 125 °C, 3.63 V with high factors, [the complete detector](../sim/tb_iq/r
 draws 48.194 µA at code 00, leaving 1.806 µA at this point.
 The 45-point sensitivity grid, the other resistor and npn sections (#34) and mismatch
 (#35, #166) are still open. Also open under #34: ss, ff, sf and fs at −40 and 27 °C, ff, sf and fs
-below 3.63 V, and latency and cold start outside tt.
+below 3.63 V, and the remaining latency and cold-start points.
 
 ### Latency, loaded collapse and start-up
 
-At tt, 27 °C, `tb_latency` grades the worst envelope latency across four codes
-and three starting levels. `tb_ref_droop/run_loaded.sh` measures the dips
+`tb_latency` grades the worst of four codes × three starting voltages
+on the behavioural envelope. Row 6 times from full 100 mV overdrive on
+the 1 ns falling edge to 50% of the `live` swing, including the filter.
+The four ideal steps are additional cases. `tb_ref_droop/run_loaded.sh` measures the dips
 during a 1.8 → 0.9 V collapse with the comparator attached. Its separate
 cold-start fixture ramps the detector supply from zero without solver hints.
 
-| Supply | Latency | Latency on `main` | `vref` / `vth` dip | Dip on `main` | Larger cold-start pin peak |
+| Supply at tt, 27 °C | Latency | Latency on `main` | `vref` / `vth` dip | Dip on `main` | Larger cold-start pin peak |
 |---|---|---|---|---|---|
 | 2.97 V | [4.4464 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup2p97-r6-local.txt) | [5.5077 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) | [0.521 / 26.451 mV](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-vsup2p97-r6-local.txt) | [1.552 / 24.462 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup2p97.txt) | 1.50671 V |
 | 3.30 V | [4.1312 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p3-r6-local.txt) | [3.6441 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p3.txt) | [0.555 / 24.353 mV](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-vsup3p3-r6-local.txt) | [1.511 / 24.681 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup3p3.txt) | 1.67428 V |
 | 3.63 V | [3.9028 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p63-r6-local.txt) | [pre-asserted](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p63.txt) | [0.585 / 24.235 mV](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-vsup3p63-r6-local.txt) | [1.288 / 22.146 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup3p63.txt) | 1.84185 V |
 
-Worst latency is 1.06 ns faster at 2.97 V and 0.49 ns slower at 3.30 V
-than on `main`. Each is under 5 ns. The reference dip is smaller at all
-three supplies. Row 3 remains open pending an excursion limit.
+At tt, 27 °C the worst latency improved by 1.06 ns at 2.97 V and rose by
+0.49 ns at 3.30 V compared with `main`. All three r6 points meet 5 ns.
+The reference dip is smaller at all three supplies. #34 needs a row 3
+excursion criterion before grading the collapse.
 All nine tt cold starts passed the bias, enable, clear and 1.95 V ceiling checks.
 The additional loaded records are linked by supply below.
 
@@ -241,9 +246,33 @@ The additional loaded records are linked by supply below.
 | −40 °C | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-m40c-vsup2p97-r6-local.txt) | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-m40c-vsup3p3-r6-local.txt) | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-m40c-vsup3p63-r6-local.txt) |
 | 125 °C | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-125c-vsup2p97-r6-local.txt) | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-125c-vsup3p3-r6-local.txt) | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-125c-vsup3p63-r6-local.txt) |
 
+**At ss, 125 °C, row 6 misses the < 5 ns target at every supply.**
+The worst r6 case each time is code 11 from 1.836 V. All 12 envelope
+cases at each supply have valid transitions and fall below 20 ns.
+
+| Supply | `main` | r6 | r6 cases ≥ 5 ns | r6 idle current, code 00 |
+|---|---|---|---|---|
+| 2.97 V | [14.0082 ns](../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup2p97-local.txt) | [5.7431 ns](../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup2p97-r6-local.txt) | 12/12 | 27.353 µA |
+| 3.30 V | [4.7889 ns](../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p3-local.txt) | [5.3310 ns](../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p3-r6-local.txt) | 8/12 | 30.172 µA |
+| 3.63 V | [pre-asserted](../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p63-local.txt) | [5.0232 ns](../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p63-r6-local.txt) | 2/12 | 33.670 µA |
+
+At 3.30 V, codes 01, 10 and 11 exceed 5 ns for at least one start.
+Changing only `XM8` back to 0.5 µm gives [4.6648 ns](../sim/tb_latency/records/2027-01-02-tb_latency-xm8-0p5-ss-125c-vsup3p3-local.txt)
+with `XR2` still at 33 µm. This isolates a 0.6662 ns cost for the longer
+pull-down. The difference against `main`, which also has a different
+reference, is 0.5421 ns. At 3.63 V, `main` starts high for code 00 from
+1.764 and 1.800 V, so it has no 12-case result. #90 keeps the sizing
+trade open. #34 owns the full grid.
+
+The [ss, 125 °C, 3.30 V loaded run](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-125c-vsup3p3-r6-local.txt)
+passed cold start. During collapse, `vref` dipped 0.636 mV and `vth`
+dipped 26.701 mV.
+
 The [recovery comparison](../spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery)
 shows that the uncapped r5 circuit (`5a7ecc64…`) latched after a 0.33 V
-in-range sag at all three reviewed points. With C1 both pins stay quiet.
+in-range sag at all three reviewed points. With C1 both pins stay quiet
+there. At `fs_hh`, 125 °C, a 0.66 V sag from 3.63 V still latches a false
+flag with the rail held at 1.764 V. #402 tracks this waveform.
 In the [headroom test](../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r6-local.txt),
 a 0.1 V sag from 2.97 V produces 4.338–4.639 ns latency with VOH 1.441 V.
 At 2.67 V all four codes miss the assertion threshold. Both low points are

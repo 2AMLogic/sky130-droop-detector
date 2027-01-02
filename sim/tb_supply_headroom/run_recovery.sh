@@ -21,7 +21,8 @@ for name in VSUP SAG RAIL_V; do
   [[ ${!name} =~ ^$decimal$ ]] || { echo "FAIL: $name '${!name}' is not a decimal voltage" >&2; exit 2; }
 done
 [[ $TEMP_C =~ ^[+-]?$decimal$ ]] || { echo "FAIL: TEMP_C '$TEMP_C' is not a signed decimal" >&2; exit 2; }
-[[ $PROC =~ ^(tt|ss|ff|sf|fs)$ ]] || { echo "FAIL: PROC '$PROC' is not one of tt, ss, ff, sf, fs" >&2; exit 2; }
+# Also allow the correlated low/high resistor and capacitor sections for #402.
+[[ $PROC =~ ^(tt|(ss|ff|sf|fs)(_(ll|hh))?)$ ]] || { echo "FAIL: invalid recovery PROC '$PROC'" >&2; exit 2; }
 vlow="$(awk -v v="$VSUP" -v s="$SAG" 'BEGIN {printf "%.4f", v - s}')"
 awk -v v="$VSUP" -v l="$vlow" 'BEGIN {exit !(l >= 2.97 && v <= 3.63)}' \
   || { echo "FAIL: supply $vlow to $VSUP V leaves 2.97-3.63 V; this bench is for in-range sags" >&2; exit 2; }
@@ -66,10 +67,7 @@ quit
 .end
 DECK
 [ -z "${NEGCTL_DROP:-}" ] || sed -i "/RESULT $NEGCTL_DROP =/d" "$work/tb.spice"
-seed=()
-# Matched baseline on main predates the diode-connected npn stack.
-if ! grep -qi '^XQ1 vd vd vm ' "$net"; then seed=(--unseeded); fi
-reference_run "$work/tb.spice" "$work/ngspice.log" "${seed[@]}"
+reference_run "$work/tb.spice" "$work/ngspice.log" "$net"
 if grep -Eiq 'measure.*failed|tran simulation\(s\) aborted' "$work/ngspice.log"; then
   ngspice_log_fail "incomplete recovery analysis" "$work/ngspice.log"
 fi

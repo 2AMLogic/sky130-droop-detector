@@ -18,7 +18,7 @@ sizings of that stack failed review of PR #403:
 
 | sizing | what failed (SIMULATED) |
 |---|---|
-| first (`threshold_ref.spice` `0fadd650…`) | the W = 1 µm stack barely conducted, so `vref` followed the core current: the code-00 tap moved from 1.368 V at −40 °C to 2.031 V at 125 °C (tt, 3.3 V) and flagged a healthy rail from 50 °C |
+| first (`threshold_ref.spice` `0fadd650…`, uncommitted temperature probes) | the W = 1 µm stack barely conducted, so `vref` followed the core current: the code-00 tap moved from 1.368 V at −40 °C to 2.031 V at 125 °C (tt, 3.3 V) and flagged a healthy rail from 50 °C |
 | second (`476bcad3…`: a wide MOS stack and a short `XR8`) | flat over temperature at tt, but at ss, 125 °C, 3.3 V the full detector tripped at [1.77867 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-local.txt), inside the healthy window, where `main` does not flag; code 00 drew [56.421 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r2.txt) at tt, 125 °C, 3.63 V |
 
 The second failure comes from the stack itself. Two MOS gate-source voltages carry two threshold
@@ -48,9 +48,16 @@ voltages, and nothing in the branch cancels their process spread.
 3. **Lengthen the comparator's second-stage pull-down `XM8` from L = 0.5 to 1.0 µm.** At a 1.8 V rail
    `o1` idles well above ground, so `XM8` conducts against `XM7` continuously. The PR #403 review
    measured 26.879 µA through `XM7` at ff, 125 °C, 3.63 V, of 59.589 µA in total (reviewer run, not a
-   committed record). A weaker `XM8` cuts that current. It also lowers the trip, which `XR2` restores,
-   and slows the asserting edge. An intermediate 0.8 µm was reviewed and rejected: it drew 53.959 µA at the
-   high npn factors and latched a false flag on a supply recovery (both below).
+   committed record). A weaker `XM8` cuts that current. It also lowers the trip, which `XR2` restores.
+   An intermediate 0.8 µm drew 53.959 µA at the high npn factors and latched a false flag on
+   supply recovery (both below).
+
+   **The row 11 current saving costs a row 6 regression.** At ss, 125 °C, 3.30 V, the
+   [worst latency](#cold-start-collapse-and-latency) rises from 4.7889 ns on `main` to
+   **5.3310 ns**, above the 5 ns target. Holding the r6 reference and ladder fixed and
+   changing only `XM8` back to 0.5 µm gives 4.6648 ns. Retain 1.0 µm for this sizing
+   given the hot current results below. #90 keeps the speed and current trade open for
+   the next sizing. #34 must grade both on the full grid. Neither target changes.
 4. **Bypass `vref` to ground with `XC1`, two parallel 22 × 22 µm SKY130
    `cap_mim_m3_1` devices.** A fast supply edge couples into the high-impedance
    reference. The extra capacitance reduces the resulting tap excursion without
@@ -128,11 +135,21 @@ before grading. It must lie between 1.674 V and that copy's supply. Every tap is
 below `vref`, so under 1.674 V even the code-00 tap is below row 5's fallback band
 (1.728 V − 54 mV), and a quiet flag or a low current says nothing. The bad replay exits 3.
 So does a [reference with its output branch open](../../sim/tb_supply_headroom/records/2027-01-02-negctl-open-reference-tt-vsup3p3-r6-local.txt),
-which starts at 21 µV. Cold starts
-still start at zero supply without hints. The [r6 rerun](../../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt)
+which starts at 21 µV. Cold starts still start at zero supply without hints. The [r6 rerun](../../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt)
 has 1.870 V on all four references in both fixtures and zero graded flags.
 The LDO-derived W1 minimum of 1.7515 V is below the healthy window.
 The separate in-window envelope cases are also quiet.
+
+A valid reference alone cannot establish a valid operating point. At fs, 125 °C,
+3.63 V, [omitting the flag hints](../../sim/tb_supply_headroom/records/2027-01-02-negctl-sticky-fs-125c-vsup3p63-r6-local.txt)
+gave 1.88902 V on `vref` and **565.747 V** on `sticky`. The check exited 3 and
+preserved the previous record. [Restoring the hints](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag660m-r6-local.txt)
+gave the same reference value and 49 nV on both pins. The new latency and
+recovery runs seed both pins at 0 V and record each initial voltage.
+The hints do not force a state. For example, `sticky` may
+start high with clear inactive, and row 6 times only `live`. Initial flag
+voltages outside −1 µV (ground tolerance) to 1.95 V (row 10) invalidate the
+run before grading. The earlier r6 records checked only the reference at start.
 
 ### Supply recovery
 
@@ -156,20 +173,57 @@ both regressions against `main` on the tested pulses. At 3.63 V the
 [`main` trip](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup3p63-r2.txt)
 was already 1.80791 V. The pulse shape is an assumption pending #402.
 
-The largest sag that stays in range, 0.66 V from 3.63 V, is
-[quiet at ff, 125 °C](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag660m-r6-local.txt)
-(+14.82 mV) and has not been run elsewhere. Every recovery record uses the nominal capacitor model. The PDK low
-section gives about 1.73 pF by the same formula as clause 4, and no record covers it. Both gaps are for #402.
+**The largest in-range sag still latches a false flag at `fs_hh`.** At 125 °C,
+with a healthy 1.764 V rail, the supply falls from 3.63 to 2.97 V and recovers.
+The tap rises from 1.74403 V to 1.75648 V. The static trip at the monitored
+rail is 1.75266 V, only 11.34 mV below the healthy lower edge.
+Both outputs rise and `sticky` remains at 1.84181 V at 4 µs. The same section
+is [quiet at a 0.33 V sag](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag330m-r6-local.txt)
+(+7.88 mV).
+
+| Section at 125 °C | 0.66 V sag from 3.63 V | Tap overshoot |
+|---|---|---|
+| ff | [quiet](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag660m-r6-local.txt) | +14.82 mV |
+| fs | [quiet](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag660m-r6-local.txt) | +15.86 mV |
+| `ff_ll` | [quiet](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff_ll-125c-vsup3p63-sag660m-r6-local.txt) | +19.06 mV |
+| `fs_hh` | [**false flag**](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag660m-r6-local.txt) | +12.45 mV |
+
+The two correlated sections are outside the five named process corners.
+`ff_ll` includes the low capacitor model (about 1.73 pF by clause 4)
+alongside low resistors and npn factors. This comparison does not isolate
+capacitance. #402 owns the waveform decision, the false flag and wider coverage.
 
 ### Cold start, collapse and latency
 
 The [loaded runs and latency comparisons](../../design/README.md#compensated-threshold-reference-90)
-include the capacitor. At tt, 27 °C across 2.97 / 3.30 / 3.63 V the
-worst envelope latency is 4.4464 ns. At 3.30 V it is 0.49 ns slower
-than `main`. The largest loaded `vref` dip is 0.585 mV, down from
+include the capacitor. Row 6 times from full 100 mV overdrive on a 1 ns
+falling edge to 50% of the `live` swing, including filter delay. The worst
+case covers four codes × three rail starts. The ideal steps are separate.
+At tt, 27 °C across 2.97 / 3.30 / 3.63 V, the worst envelope latency is
+4.4464 ns. At 3.30 V it is 0.49 ns slower than `main`.
+
+**At ss, 125 °C, all three supplies miss the row 6 target inside the
+[specified corner box](../target-spec.md#pvt-corner-box).**
+
+| Supply | `main` | r6 | r6 cases ≥ 5 ns |
+|---|---|---|---|
+| 2.97 V | [14.0082 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup2p97-local.txt) | [5.7431 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup2p97-r6-local.txt) | 12/12 |
+| 3.30 V | [4.7889 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p3-local.txt) | [5.3310 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p3-r6-local.txt) | 8/12 |
+| 3.63 V | [already high for two starts](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p63-local.txt) | [5.0232 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p63-r6-local.txt) | 2/12 |
+
+At 3.30 V codes 01, 10 and 11 miss for at least one start. The
+[`XM8` comparison](../../sim/tb_latency/records/2027-01-02-tb_latency-xm8-0p5-ss-125c-vsup3p3-local.txt)
+(`e6f30892…`, `XR2` unchanged at 33 µm) isolates a 0.6662 ns penalty.
+The difference from `main` is 0.5421 ns because the reference also changed.
+All 36 r6 cases meet the 20 ns fallback. This decision leaves row 6
+open at its < 5 ns target.
+
+At tt, 27 °C the largest loaded `vref` dip is 0.585 mV, down from
 [8.2 mV on r5](../../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup3p63-r5.txt).
-The tap can still dip by 26.451 mV. Row 3 needs an acceptance criterion
-(DR-007 clause 3). Cold-start pin peaks stay below 1.95 V.
+The tap dips by up to 26.451 mV. At [ss, 125 °C, 3.30 V](../../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-125c-vsup3p3-r6-local.txt)
+the corresponding dips are 0.636 and 26.701 mV. Cold-start pin peaks stay
+below 1.95 V. Before grading row 3, #34 must obtain an operator-approved
+excursion criterion using the loaded comparisons (DR-007 clause 3).
 
 The [sag latency bench](../../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r6-local.txt)
 also goes below the specified supply range. With a 0.1 V sag from
@@ -192,7 +246,9 @@ whether the core *cannot* hold the band, and one sizing at one point does not sh
 - Re-centring alone cannot clear it with margin. It would leave at most 0.57 mV at each of the two
   points above, with nothing for mismatch. The spread itself has to shrink. One untried lever is the output
   mirror's headroom (see "Resistor corners").
-- #34 must run the correlated sections. #90 stays open with this miss. If a resized core still cannot hold
+- The merge of this PR supplies the circuit for #34's correlated-section runs.
+  Use that merge as the #90 prerequisite for starting those runs. #90 stays open
+  with the miss while #34 collects the evidence. If a resized core still cannot hold
   them and < 50 µA together, clause 5 fires and #90 files the operator decision. No agent widens the band.
 
 The `XM8` L = 0.8 miss at the high npn factors was a miss of that sizing: at 1.0 the same point is under
@@ -245,7 +301,10 @@ cannot hold 50 µA, #90 files the trade with `loom-daemon operator-decision appl
   82 mV from ss to ff at 27 °C. That figure is about the tap of that sizing only.
 - **Widen the MOS stack without a series resistor** — rejected on probes: the falling V_GS term
   moves `vref` by about 80 mV from −40 to 125 °C.
-- **A substrate pnp stack** — in the earlier isolated-reference sweep (fleet group
+- **A substrate pnp stack.** The [sky130-bandgap survey](https://github.com/2AMLogic/sky130-bandgap/blob/f89f9d9019fda32ddfeb82f1a2be380a989e042f/spec/topology-survey.md)
+  evaluates grounded-collector substrate pnp devices for a bandgap. Here the
+  choice turns on the tap spread of the simpler series stack. In the earlier
+  isolated-reference sweep (fleet group
   `rs-20270101T201657Z-39b27386-2c198d1df8018d8369c862e4002bc2cc`, not committed records) its best
   tap span over the 45 corner, temperature and supply points was 86 mV, against 57 mV for the npn
   stack.

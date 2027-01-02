@@ -33,6 +33,8 @@ deck = deck.replace("foreach node vref vth\n", "")
 for node in ("vref", "vth"):
     deck += "".join(f'\necho "RESULT {node}_{k} = 0"' for k in ("base", "min_mv", "max_mv", "end_mv") if "{$node}_base" in deck)
 Path(os.environ["TEST_DECK"]).write_text(deck)
+if Path(sys.argv[4]).stem == "loaded":
+    Path(os.environ["TEST_DECK"]).with_suffix(".loaded").write_text(deck)
 for copy in re.findall(r"^\.include (\S*/res_\w+\.spice)$", deck, re.MULTILINE):
     Path(os.environ["TEST_MODELS"]).write_text(Path(copy).read_text())
 with Path(sys.argv[3]).open("w") as log:
@@ -75,7 +77,8 @@ class ReferenceBenchTest(unittest.TestCase):
         pdk = scratch / pin["variant"]
         lib = pdk / "libs.tech/combined/sky130.lib.spice"
         lib.parent.mkdir(parents=True)
-        lib.write_text(".lib tt\n.include test_model.spice\n.endl tt\n")
+        lib.write_text("".join(f".lib {s}\n.include test_model.spice\n.endl {s}\n"
+                               for s in ("tt", "ss", "fs_hh", "ff_ll")))
         (lib.parent / "test_model.spice").write_text("* test model\n")
         (pdk / "SOURCES").write_text(pin["sources_line"] + "\n")
         for name, script in (("ngspice", NGSPICE), ("klt", KLT)):
@@ -115,6 +118,9 @@ class ReferenceBenchTest(unittest.TestCase):
                     self.assertIn(f".nodeset v(x{i}.xref.vd)=1.2 v(x{i}.xref.vm)=0.6", deck)
                     self.assertIn(f"let vref_x{i}_1 = v(x{i}.vref)[0]", deck)
                     self.assertIn(f"let vsup_x{i}_1 = v(vd{i})[0]", deck)
+                    self.assertIn(f".nodeset v(l{i})=0 v(st{i})=0", deck)
+                    self.assertIn(f"let live_x{i}_1 = v(l{i})[0]", deck)
+                    self.assertIn(f"let sticky_x{i}_1 = v(st{i})[0]", deck)
                     legs = ("env", "net") if bench == "tb_false_flag" else ("ngspice",)
                     for leg in legs:
                         self.assertIn(f"{leg} x{i} analysis 1: vref 1.88 V, VSUP 3.3 V", self.record.read_text())
@@ -131,6 +137,23 @@ class ReferenceBenchTest(unittest.TestCase):
                 self.assert_rejected(result, f"{leg}.log {copy} analysis 1: invalid vref")
 
         self.assert_rejected(self.run_bench("tb_iq", NEGCTL_DROP="vref_x0_1"), "invalid vref")
+
+    def test_physical_reference_does_not_excuse_impossible_flag_starts(self):
+        for bench, script, leg, copy in (
+                ("tb_supply_headroom", "run_recovery.sh", "ngspice", "xdut"),
+                ("tb_false_flag", "run.sh", "net", "x2"),
+                ("tb_iq", "run.sh", "ngspice", "x3")):
+            for pin in ("live", "sticky"):
+                for value in ("565.7", "-565.7", "1.9501", "nan", None):
+                    with self.subTest(bench=bench, pin=pin, value=value):
+                        args = {} if value is None else {"BAD_VALUE": value}
+                        result = self.run_bench(bench, script, BAD_REF=f"{pin}_{copy}_1", BAD_LEG=leg, **args)
+                        self.assert_rejected(result, f"{leg}.log {copy} analysis 1: invalid {pin}")
+        # The DC sanity check permits an asserted latch. The bench separately
+        # grades the event window after clear.
+        result = self.run_bench("tb_iq", TEST_VALUES='{"live_x0_1": -1e-6, "sticky_x0_1": 1.95}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("live -1e-06 V, sticky 1.95 V", self.record.read_text())
 
     def test_dead_reference_cannot_earn_a_quiet_or_low_current_record(self):
         """PR #403: with the output branch open, vref sat at 21 uV and two benches still passed."""
@@ -320,6 +343,14 @@ class ReferenceBenchTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertEqual(self.record.read_text(), PREVIOUS_RECORD)
 
+    def test_recovery_accepts_correlated_process_sections(self):
+        for section in ("fs_hh", "ff_ll"):
+            result = self.run_bench("tb_supply_headroom", "run_recovery.sh", PROC=section,
+                                    VSUP="3.63", TEMP_C="125", SAG="0.66")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(f'sky130.lib.spice" {section}\n', self.deck.read_text())
+            self.assertIn(f"corner {section}, 125 C", self.record.read_text())
+
     def test_reference_rejects_malformed_supply_before_simulating(self):
         for supply in ("3,63", "3.63V", "0", "-3.63", ""):
             with self.subTest(supply=supply):
@@ -347,6 +378,19 @@ class ReferenceBenchTest(unittest.TestCase):
     def run_startup(self, moved=None, **overrides):
         return self.run_bench("tb_ref_droop", "run_loaded.sh",
                               TEST_VALUES=json.dumps({**self.STARTUP, **(moved or {})}), **overrides)
+
+    def test_loaded_and_cold_legs_use_the_same_requested_corner(self):
+        result = self.run_startup(PROC="ss", TEMP_C="125")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for path in (self.deck.with_suffix(".loaded"), self.deck):
+            self.assertIn('sky130.lib.spice" ss\n', path.read_text())
+            self.assertIn(".temp 125\n", path.read_text())
+        self.assertIn("ss, 125 C", self.record.read_text())
+        self.assertNotIn(".nodeset", self.deck.read_text())
+        self.assertIn(".nodeset v(live)=0 v(sticky)=0", self.deck.with_suffix(".loaded").read_text())
+        result = self.run_startup(PROC="SS")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(self.record.read_text(), PREVIOUS_RECORD)
 
     def test_startup_bounds_pin_peaks_and_both_sides_of_readiness(self):
         result = self.run_startup()
@@ -439,6 +483,28 @@ class CommittedNetlistTest(unittest.TestCase):
         current = hashlib.sha256((ROOT / "design/detector_top.spice").read_bytes()).hexdigest()
         records = [p.read_text() for p in (ROOT / "sim" / bench / "records").glob("*.txt")]
         return [r for r in records if f"netlist_sha256: {current}  design/detector_top.spice" in r]
+
+    def test_slow_hot_latency_covers_all_starts_and_checks_both_pins(self):
+        records = self.records("tb_latency")
+        for supply in ("2.97", "3.3", "3.63"):
+            with self.subTest(supply=supply):
+                corner = f"corner ss, 125 C, detector supply {supply} V"
+                found = [r for r in records if corner in r]
+                self.assertTrue(found, f"missing latency record at {corner}")
+                for record in found:
+                    self.assertIn("/parameters_fet_ss.spice", record)
+                    points = re.findall(r"xdut analysis (\d+): .*?, live (\S+) V, sticky (\S+) V", record)
+                    self.assertEqual([int(i) for i, _, _ in points], list(range(1, 17)))
+                    for _, live, sticky in points:
+                        self.assertTrue(all(-1e-6 <= float(pin) <= 1.95 for pin in (live, sticky)))
+                    rows = re.findall(r"^  r6 l(\d) .*? start (\w+) .*? latency = (\S+) ns", record, re.M)
+                    self.assertEqual([(code, start) for code, start, _ in rows],
+                                     [(code, start) for code in "0123" for start in ("lo", "nom", "hi")])
+                    self.assertEqual(record.count("  ideal step l"), 4)
+                    worst, = re.findall(r"^worst envelope-rail latency .* = (\S+) ns", record, re.M)
+                    self.assertAlmostEqual(float(worst), max(float(row[2]) for row in rows), delta=0.00051)
+                    verdict = "met" if float(worst) < 5 else "NOT met"
+                    self.assertIn(f"target (< 5 ns) {verdict}", record)
 
     def test_healthy_rail_stays_quiet_on_in_range_recovery(self):
         records = self.records("tb_supply_headroom")

@@ -1,6 +1,6 @@
 * Row 10, code 00. Both rails sit at 0 V in the initial operating point.
 * No nodeset, initial charge, UIC or external reference current.
-.lib "__PDK_LIB__" tt
+.lib "__PDK_LIB__" __PROC__
 .include "__NETLIST__"
 .temp __TEMP__
 Vdd vdd33 0 PWL(0 0 1u 0 6u __VSUP__)

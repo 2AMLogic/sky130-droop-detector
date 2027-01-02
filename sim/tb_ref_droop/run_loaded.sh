@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One tt / TEMP_C (default 27) / VSUP (default 3.3) corner. Run the pre-biased collapse and the cold
+# One PROC (default tt) / TEMP_C (default 27) / VSUP (default 3.3) corner. Run the pre-biased collapse and the cold
 # power-up separately so the collapse resolves a 5 ns edge and start-up
 # begins at the actual 0 V operating point. Both use the loaded code-00 DUT.
 # NEGCTL_DROP=<result key> removes one measurement before validation.
@@ -10,12 +10,9 @@ here="$(cd "$(dirname "$0")" && pwd)"
 sim="$here/.."
 VSUP="${VSUP-3.3}"
 TEMP_C="${TEMP_C-27}"
+PROC="${PROC-tt}"
 if [[ ! $VSUP =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ || $VSUP != *[1-9]* ]]; then
   echo "FAIL: VSUP must be a positive decimal voltage" >&2
-  exit 3
-fi
-if [[ ! $TEMP_C =~ ^-?[0-9]+([.][0-9]+)?$ ]]; then
-  echo "FAIL: TEMP_C must be a decimal temperature in degrees C" >&2
   exit 3
 fi
 if [[ -n ${NEGCTL_PIN_GAIN:-} && ! $NEGCTL_PIN_GAIN =~ ^[0-9]+([.][0-9]+)?$ ]]; then
@@ -24,11 +21,12 @@ if [[ -n ${NEGCTL_PIN_GAIN:-} && ! $NEGCTL_PIN_GAIN =~ ^[0-9]+([.][0-9]+)?$ ]]; 
 fi
 . "$sim/lib/pdk_pin.sh"
 . "$sim/lib/ngspice_run.sh"
+sim_validate_corner "$PROC" "$TEMP_C"
 pdk_pin_resolve
 net="$sim/../design/detector_top.spice"
 sim_workdir
 for leg in loaded startup; do
-  sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__VSUP__#$VSUP#g;s#__TEMP__#$TEMP_C#" \
+  sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__VSUP__#$VSUP#g;s#__TEMP__#$TEMP_C#;s#__PROC__#$PROC#" \
     "$here/tb_$leg.spice" > "$work/$leg.spice"
   if [[ $leg == startup && -n ${NEGCTL_PIN_GAIN:-} ]]; then
     sed -i "s/^\(Xdut .*\) live sticky detector_top$/\1 pin_live pin_sticky detector_top\nElive live 0 pin_live 0 $NEGCTL_PIN_GAIN\nEsticky sticky 0 pin_sticky 0 $NEGCTL_PIN_GAIN/;s/^Cl live /Cl pin_live /;s/^Cs sticky /Cs pin_sticky /" "$work/$leg.spice"
@@ -53,7 +51,7 @@ done
 require_results "$loaded" rail_before rail_after
 require_results "$RESULT_LOG" cold_ref ready_ref ready_ref_max ready_tap settled_ref settled_tap \
   ramp_live_min up_live_max latched_min cleared_max live_peak sticky_peak
-pdk_model_files tt "$work/files"
+pdk_model_files "$PROC" "$work/files"
 verdict=pass
 # Compare power-up to the independently pre-biased DUT at the same rail.
 # The reference must stay within +/-5 % of that value before the rail is enabled and within 1 mV (a
@@ -71,7 +69,7 @@ awk -v before="$(result_of "$loaded" rail_before)" -v after="$(result_of "$loade
       exit !(valid && started && ramp >= 1.44 && idle <= 0.36 && held >= 1.44 && cleared <= 0.36 && lpk <= 1.95 && spk <= 1.95)
     }' || verdict=fail
 {
-  echo "label: SIMULATED (not measured); sim/tb_ref_droop/tb_loaded.spice + tb_startup.spice; tt, $TEMP_C C, detector supply $VSUP V; code 00"
+  echo "label: SIMULATED (not measured); sim/tb_ref_droop/tb_loaded.spice + tb_startup.spice; $PROC, $TEMP_C C, detector supply $VSUP V; code 00"
   echo "stimulus: behavioural envelope, 1 kohm rail load, 100 fF on each flag, real detector_top"
   pdk_record_header netlist_sha256 "$net" design/detector_top.spice
   echo "collapse: rail $(result_of "$loaded" rail_before) -> $(result_of "$loaded" rail_after) V over 5 ns; excursion relative to 19 ns, from 20 ns through 2 us"

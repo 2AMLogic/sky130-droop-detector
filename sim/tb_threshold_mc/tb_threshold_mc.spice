@@ -19,4 +19,5 @@ Vs1 s1 0 __S1__
 Vclr clr 0 0
 Xdut rail s0 s1 clr vdd33 0 live sticky detector_top
 .nodeset v(xdut.xref.vd)=1.2 v(xdut.xref.vm)=0.6
+.nodeset v(live)=0 v(sticky)=0
 Cl live 0 5f

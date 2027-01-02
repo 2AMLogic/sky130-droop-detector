@@ -19,17 +19,21 @@ evidence.
   The `klt sim` benches are not covered: the batch fleet owns their concurrency.
 - `lib/reference.py` instruments the rendered, pre-biased detector and reference
   fixtures through `reference_run` in `lib/ngspice_run.sh`. It adds `.nodeset`
-  guesses of 1.2 V at `vd` and 0.6 V at `vm` for each npn stack. Each `op`,
-  `dc` and `tran` reports the first sample of each copy's `vref` and actual
-  supply, including after `alter`. A missing, duplicate, non-finite or out-of-range
-  result exits 3 before replacing the record. The range is 1.674 V to that supply: every
+  guesses of 1.2 V at `vd` and 0.6 V at `vm` for each npn stack, plus 0 V
+  at each detector's `live` and `sticky` pins. Each `op`, `dc` and `tran`
+  reports the first sample of each copy's `vref`, supply and both flags
+  where present, including after `alter`. A missing, duplicate, non-finite
+  or out-of-range result exits 3 before replacing the record. A flag must
+  lie between −1 µV (solver tolerance at ground) and 1.95 V (row 10).
+  A high latch can be valid at start. Each bench still grades its own
+  measurement window. The reference range is 1.674 V to that supply. Every
   tap is below `vref`, so under 1.674 V (the code-00 trip less row 5's 54 mV fallback band, from
   `levels.json`) no threshold can be right and a quiet flag or low current means nothing.
   `NEGCTL_DROP=vref_x0_1 sim/tb_iq/run.sh` exercises the missing-result path.
   The cold power-up in `tb_startup.spice` begins at 0 V without a nodeset.
-  The #35 batch requests seed the same two nodes and measure both reference
-  extrema through the DC sweep for every draw and control. The collector
-  applies the same range to both extrema before grading yield.
+  The #35 batch requests seed the same nodes and measure the reference
+  and both flag extrema through the DC sweep for every draw and control.
+  The collector applies the same bounds before grading yield.
 - `lib/levels.json` + `lib/levels.sh` — the ratified four-level threshold table
   (spec/target-spec.md row 4: 4/6/9/12 % below nominal) as the single committed
   source of truth; `levels.sh` (`levels_load`) hands the bench drivers the
@@ -82,8 +86,9 @@ evidence.
   moves from 3.3 V to `VSUP` (positive decimal volts, default 2.97, upper corner
   3.63). The 1.8 → 0.9 V rail collapse drives only the ideal comparator in
   this fixture. For row 3, `sim/tb_ref_droop/run_loaded.sh` applies the same collapse
-  to code 00 of the full detector at `VSUP` (default 3.3 V) and `TEMP_C` (default 27). It also starts
-  the supply from zero, ramps the monitored rail and clears the sticky flag.
+  to code 00 of the full detector at `VSUP` (default 3.3 V), `TEMP_C` (default 27)
+  and `PROC` (default tt). At the same corner a separate run starts the
+  supply from zero, ramps the monitored rail and clears the sticky flag.
   Use `NEGCTL_DROP=vref_min_mv` or `NEGCTL_DROP=ramp_live_min` to exercise
   missing measurements in either transient. The start-up leg also holds both pins under the 1.95 V
   ceiling for the whole run; `NEGCTL_PIN_GAIN=1.5` overdrives them and must fail it (exit 4). Select highs follow the detector supply, and the record names the
@@ -134,11 +139,23 @@ evidence.
 - `tb_latency/`, `tb_min_width/`, `tb_supply_headroom/` — the dynamic benches of
   `design/detector_top.spice` (spec rows 6, 7, 2) against the behavioural-envelope
   rail (1 ns edges, 1 kohm load; an assumption, not a measurement), tt / 27 C /
-  3.3 V single corner, one local ngspice process each (cases play inside it):
+  3.3 V by default, one local ngspice process per invocation.
   `sim/tb_latency/run.sh` (100 mV overdrive, 4 levels x 3 start points plus the
   ideal step alongside, t = 0 at full overdrive, `live` at 50% of swing).
-  `VSUP` selects both the detector supply and select-high voltage. An invalid
-  low-to-high swing leaves that latency unavailable and the runner exits 4.
+  `VSUP` selects both the detector supply and select-high voltage. The
+  latency and loaded collapse runners accept `PROC` (tt, ss, ff, sf, fs)
+  and `TEMP_C` (signed decimal °C). A missing low-to-high swing leaves
+  that latency unavailable and the runner exits 4. A valid latency above
+  the target is recorded as a miss with exit 0.
+
+  To reproduce the ss, 125 °C latency comparison, run
+  `PROC=ss TEMP_C=125 VSUP=3.3 sim/tb_latency/run.sh`. Use `VSUP=2.97`
+  or `VSUP=3.63` for the other supplies. For the baseline, write
+  `git show 6988a26a:design/detector_top.spice` to a scratch file and pass
+  its absolute path as `NETLIST`. For the 3.3 V sizing check use a scratch
+  copy of r6 with only `L=1.0` changed to `L=0.5` on the `XM8 n2 o1` line
+  (SHA-256 prefix `e6f30892`). The record hashes the selected netlist.
+
   `sim/tb_supply_headroom/run_recovery.sh` holds the monitored rail at 1.764 V (code 00) while the
   detector supply sags and recovers inside 2.97-3.63 V: neither flag may leave 0.36 V through 4 us. It
   exits 4, after writing the record, when one does (PR #403 review, DR-008). `VSUP`, `SAG`, `RAIL_V`,
@@ -147,7 +164,12 @@ evidence.
   `VSUP=3.3` and `3.63`, and `PROC=ff TEMP_C=125 VSUP=3.3`. The record names the
   actual high and low supplies. For the two 3.3 V baselines, pass `NETLIST`
   pointing to `design/detector_top.spice` from `6988a26a`. This version has no
-  npn stack. Its reference is checked without a nodeset.
+  npn stack. It gets only the flag nodesets. Recovery also accepts the
+  ss, ff, sf and fs sections with `_hh` or `_ll` suffixes. Reproduce the
+  #402 false flag (exit 4) with
+  `PROC=fs_hh TEMP_C=125 VSUP=3.63 SAG=0.66 sim/tb_supply_headroom/run_recovery.sh`.
+  At the same point `SAG=0.33` is quiet. Set `NEGCTL_DROP=sticky_xdut_1`
+  to check rejection of a missing initial pin sample (exit 3).
   The other two drivers are
   `sim/tb_min_width/run.sh` (2 / 10 / 50 ns droops, every level, `live` must
   reach VOH), `sim/tb_supply_headroom/run.sh` (detector supply 3.3 / 2.97 V and

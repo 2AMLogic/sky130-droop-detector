@@ -16,8 +16,9 @@
   supply-compensated threshold reference, and
   [`DR-008`](decision-records/DR-008-threshold-reference-output-branch.md) amends its output
   branch to an npn stack with a series resistor, resizes the ladder and comparator
-  and bypasses the reference with a MIM capacitor (#90). Full PVT and mismatch
-  coverage remains open.
+  and bypasses the reference with a MIM capacitor (#90). The longer comparator
+  pull-down reduces idle current but misses the row 6 latency target at ss,
+  125 °C. Full PVT and mismatch coverage remains open.
 
 Spec changes go through a new decision record; a ratified row is never
 edited to match a result.

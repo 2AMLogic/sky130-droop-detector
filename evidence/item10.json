@@ -52,7 +52,7 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:45c07d8d30a6cb8654669448150defda1d135a65bd993543cdd5a9755c2353a2"
+        "content_hash": "sha256:fafaffed5f1e5df2f74c29b92e81362bc3aa30bfac200bad3032b30c11cd46d2"
       },
       {
         "check": "present",
@@ -66,14 +66,14 @@
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:5daf1979580a9834ddad5218f3c65054d330d516e94514c9e3ee1f291e473687"
+        "content_hash": "sha256:fd085737d7d3d3fb45d945790c929ddba5b1f429c2106f6701ed7e2e1c985329"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/lib/detector_top_cases.spice",
         "passed": true,
-        "content_hash": "sha256:d892886985079eb47b6a5a40cbb4696f291181351c041e9546bb72ac05877e2c"
+        "content_hash": "sha256:67fbe48491ce94438576b8b7f57509a87d18f078ad9905603815c7935c4cc397"
       },
       {
         "check": "present",

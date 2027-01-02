@@ -1,4 +1,4 @@
-"""Seed and validate the biased SKY130 reference in the local ngspice fixtures.
+"""Seed and validate the biased SKY130 reference and detector flag pins.
 
 Only the top-level instance cards in our rendered decks are considered. Each
 op, tran or dc command solves a fresh operating point, including after alter.
@@ -17,35 +17,54 @@ import sys
 FALLBACK_BAND_V = 0.054
 VREF_MIN = round(max(level["v"] for level in json.loads(
     Path(__file__).with_name("levels.json").read_text())["levels"]) - FALLBACK_BAND_V, 6)
+# A grounded pin can have a small negative solver residual. Allow one ngspice
+# voltage tolerance at ground. The upper bound is the row 10 output ceiling.
+FLAG_MIN = -1e-6
+FLAG_MAX = 1.95
 
 
-def biased(low, high, supply):
-    """True when vref stays from VREF_MIN to a finite supply (False for any NaN)."""
-    return math.isfinite(supply) and VREF_MIN <= low <= high <= supply
+def bias_ranges(supply):
+    """Bounds for both local operating points and batch DC sweeps."""
+    return {"vref": (VREF_MIN, supply), "live": (FLAG_MIN, FLAG_MAX),
+            "sticky": (FLAG_MIN, FLAG_MAX)}
 
 
-def prepare(deck, seed):
+def instances(lines):
+    """Map each instance to its reference path and actual fixture nodes."""
     probes = {}
+    for line in lines:
+        fields = line.lower().split()
+        if not fields or not fields[0].startswith("x"):
+            continue
+        name = fields[0]
+        if fields[-1] == "detector_top":
+            # vmon s0 s1 clr vdd33 gnd live sticky
+            probes[name] = (name + ".xref", dict(vref=name + ".vref", vsup=fields[5],
+                                                live=fields[7], sticky=fields[8]))
+        elif re.fullmatch(r"threshold_ref(_xr2_\d+)?", fields[-1]):
+            # s0 s1 vdd33 gnd vref vth
+            probes[name] = (name, dict(vref=fields[5], vsup=fields[3]))
+    return probes
+
+
+def prepare(deck, seed, *, seed_npn=True):
+    source = deck.read_text().splitlines()
+    probes = instances(source)
     lines = []
     analysis = 0
-    for line in deck.read_text().splitlines():
+    for line in source:
         fields = line.lower().split()
-        if fields and fields[0].startswith("x"):
-            name = fields[0]
-            if fields[-1] == "detector_top":
-                # vmon s0 s1 clr vdd33 gnd live sticky
-                probes[name] = (name + ".xref", name + ".vref", fields[5])
-            elif re.fullmatch(r"threshold_ref(_xr2_\d+)?", fields[-1]):
-                # s0 s1 vdd33 gnd vref vth
-                probes[name] = (name, fields[5], fields[3])
-        if fields == [".control"] and seed:
-            for path, _, _ in probes.values():
-                lines.append(f".nodeset v({path}.vd)=1.2 v({path}.vm)=0.6")
+        if seed and fields == [".control"]:
+            for path, nodes in probes.values():
+                if seed_npn:
+                    lines.append(f".nodeset v({path}.vd)=1.2 v({path}.vm)=0.6")
+                if "live" in nodes:
+                    lines.append(f".nodeset v({nodes['live']})=0 v({nodes['sticky']})=0")
         lines.append(line)
         if fields and fields[0] in ("op", "dc", "tran"):
             analysis += 1
-            for name, (_, ref, supply) in probes.items():
-                for key, node in (("vref", ref), ("vsup", supply)):
+            for name, (_, nodes) in probes.items():
+                for key, node in nodes.items():
                     label = f"{key}_{name}_{analysis}"
                     lines += [f"let {label} = v({node})[0]",
                               f'echo "RESULT {label} = $&{label}"']
@@ -55,10 +74,12 @@ def prepare(deck, seed):
 
 
 def check(deck, log):
-    expected = re.findall(r"^let vref_(\w+)_([0-9]+) =", deck.read_text(), re.M)
+    source = deck.read_text()
+    probes = instances(source.splitlines())
+    expected = re.findall(r"^let vref_(\w+)_([0-9]+) =", source, re.M)
     values = {}
     for line in log.read_text(errors="replace").splitlines():
-        match = re.fullmatch(r"RESULT ((?:vref|vsup)_\w+_\d+) = (.*)", line)
+        match = re.fullmatch(r"RESULT ((?:vref|vsup|live|sticky)_x\w+_\d+) = (.*)", line)
         if match:
             key, value = match.groups()
             if key in values:
@@ -71,16 +92,23 @@ def check(deck, log):
         sys.exit("FAIL: no vref probes in biased detector fixture")
     for name, index in expected:
         suffix = f"_{name}_{index}"
-        ref = values.get("vref" + suffix, math.nan)
         supply = values.get("vsup" + suffix, math.nan)
-        if not biased(ref, ref, supply):
-            sys.exit(f"FAIL: {log.name} {name} analysis {index}: invalid vref {ref} V "
-                     f"(expected {VREF_MIN} V to VSUP {supply} V)")
-        print(f"  {log.stem} {name} analysis {index}: vref {ref:g} V, VSUP {supply:g} V")
+        _, nodes = probes[name]
+        for key, (low, high) in bias_ranges(supply).items():
+            if key not in nodes:
+                continue
+            value = values.get(key + suffix, math.nan)
+            if not math.isfinite(high) or not low <= value <= high:
+                rail = "VSUP " if key == "vref" else ""
+                sys.exit(f"FAIL: {log.name} {name} analysis {index}: invalid {key} {value} V "
+                         f"(expected {low:g} V to {rail}{high:g} V)")
+        point = ", ".join(f"{'VSUP' if key == 'vsup' else key} {values[key + suffix]:g} V"
+                          for key in nodes)
+        print(f"  {log.stem} {name} analysis {index}: {point}")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "prepare":
-        prepare(Path(sys.argv[2]), "--unseeded" not in sys.argv)
+        prepare(Path(sys.argv[2]), "--unseeded" not in sys.argv, seed_npn="--no-npn" not in sys.argv)
     else:
         check(Path(sys.argv[2]), Path(sys.argv[3]))

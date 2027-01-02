@@ -222,11 +222,14 @@ with tempfile.TemporaryDirectory(prefix="tmc-req-") as d:
                           % (m_.group(1) if m_ else "<no card>", v))
 
                 meas = req.get("measurements") or [{}]
-                check(len(meas) == 3 and meas[0].get("name") == "vtrip" and meas[0].get("unit") == "V",
-                      where + "expected trip and both reference extrema in V, got %r" % meas)
-                check(meas[1:] == [{"name": "vref_" + fn, "unit": "V",
-                                    "spice": f".meas dc vref_{fn} {fn.upper()} v(xdut.vref)"}
-                                   for fn in ("min", "max")], where + "missing reference check")
+                check(len(meas) == 7 and meas[0].get("name") == "vtrip" and meas[0].get("unit") == "V",
+                      where + "expected trip, reference and flag extrema in V, got %r" % meas)
+                check(meas[1:] == [{"name": f"{pin}_{fn}", "unit": "V",
+                                    "spice": f".meas dc {pin}_{fn} {fn.upper()} v({node})"}
+                                   for pin, node in (("vref", "xdut.vref"), ("live", "live"), ("sticky", "sticky"))
+                                   for fn in ("min", "max")], where + "missing operating-point check")
+                check(".nodeset v(live)=0 v(sticky)=0" in deck.read_text().splitlines(),
+                      where + "missing flag operating-point seed")
                 check(".nodeset v(xdut.xref.vd)=1.2 v(xdut.xref.vm)=0.6" in deck.read_text().splitlines(),
                       where + "missing reference operating-point seed")
                 want_meas = ".meas dc vtrip WHEN v(xdut.flag)=%s RISE=1" % (v / 2)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tb_latency: spec row 6, detection latency at 100 mV overdrive of design/detector_top.spice.
-# Single corner (tt, 27 C, VSUP), one local ngspice process playing 4 levels x 3 start points
+# Single corner (default tt, 27 C, 3.3 V), one local ngspice process playing 4 levels x 3 start points
 # (behavioural-envelope rail, 1 ns edges) plus the ideal step alongside. Fails closed on a
 # missing/mismatched PDK pin, an ngspice failure, a failed .meas, or a missing result key.
 # Writes a SIMULATED record. Latency verdicts are reported, never used to relax the row.
@@ -13,12 +13,15 @@
 # Deck: the DUT fixture is the shared template sim/lib/detector_top_cases.spice (tb_latency,
 # tb_min_width and tb_supply_headroom use the same one); this driver generates the cases into
 # its .control block at __CASES__.
-# Env: VSUP (detector supply in volts, default 3.3), PDK_ROOT (optional, passed to klt), KLT (default: klt), RECORD (output path),
+# Env: PROC (tt/ss/ff/sf/fs), TEMP_C (signed decimal), VSUP (detector supply in volts),
+#      NETLIST (optional matched comparison), PDK_ROOT (optional, passed to klt), KLT (default: klt), RECORD (output path),
 #      PDK_PIN (pin file, default sim/pdk.json; overridden for negative controls),
 #      NEGCTL_DROP_KEY (negative control: delete this result key from the log before the check).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 sim="$here/.."
+PROC="${PROC-tt}"
+TEMP_C="${TEMP_C-27}"
 VSUP="${VSUP-3.3}"
 if [[ ! $VSUP =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ || $VSUP != *[1-9]* ]]; then
   echo "FAIL: VSUP must be a positive decimal voltage (for example, 3.63)" >&2
@@ -26,8 +29,11 @@ if [[ ! $VSUP =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ || $VSUP != *[1-9]* ]]; then
 fi
 . "$sim/lib/pdk_pin.sh"
 . "$sim/lib/ngspice_run.sh"
+sim_validate_corner "$PROC" "$TEMP_C"
 pdk_pin_resolve
-net="$sim/../design/detector_top.spice"
+net="${NETLIST:-$sim/../design/detector_top.spice}"
+display=design/detector_top.spice
+if [[ -n ${NETLIST:-} ]]; then display="NETLIST override (matched comparison)"; fi
 [ -r "$net" ] || { echo "FAIL: netlist unreadable: $net" >&2; exit 2; }
 sim_workdir
 
@@ -69,7 +75,7 @@ for lv in "${LEVELS[@]}"; do read -r ln lnom s0 s1 <<<"$lv"
   case_text "ideal_${ln}" 1.8 "$lnom" "$s0" "$s1" 1p 1.00001e-7
 done
 
-detector_cases_run "$net" "$work/cases.ctl" 'tl|voh|vol' "${keys[@]}"
+detector_cases_run "$net" "$work/cases.ctl" "$PROC" "$TEMP_C" 'tl|voh|vol' "${keys[@]}"
 
 # A pre-asserted flag (old high-supply baseline) has no latency. Preserve the
 # other cases, and require a finite crossing whenever a real swing exists.
@@ -87,13 +93,13 @@ latency_available() {
 
 graded=()
 incomplete=0
-pdk_model_files tt "$work/files"
+pdk_model_files "$PROC" "$work/files"
 rec="${RECORD:-/dev/stdout}"
 {
-  echo "label: SIMULATED (not measured); testbench sim/tb_latency/run.sh + sim/lib/detector_top_cases.spice; corner tt, 27 C, detector supply $VSUP V (single corner; no PVT sweep)"
+  echo "label: SIMULATED (not measured); testbench sim/tb_latency/run.sh + sim/lib/detector_top_cases.spice; corner $PROC, $TEMP_C C, detector supply $VSUP V (single corner; no PVT sweep)"
   echo "stimulus: monitored rail = BEHAVIOURAL ENVELOPE (assumption, spec 'Rail model' form 2), 1 ns linear fall to threshold - 100 mV, 60 ns hold, 1 kohm load; ideal step (1 ps edge) from 1.8 V shown as the additional case only"
   echo "measure: t=0 is the instant the stimulus reaches threshold - 100 mV (full overdrive), not the threshold crossing; latency = t=0 to detector_top.live at 50% of its swing (swing = live at 90 ns to live at 160 ns, end of hold); comparator + glitch filter + flag logic included; 100 fF load (assumption); a negative latency means live asserted before full overdrive (rail crossed the threshold earlier on the edge)"
-  pdk_record_header netlist_sha256 "$net" design/detector_top.spice
+  pdk_record_header netlist_sha256 "$net" "$display"
   echo "results (latency in ns; voh/vol = live high/low level in V):"
   for lv in "${LEVELS[@]}"; do read -r ln lnom _ <<<"$lv"
     for st in "${STARTS[@]}"; do read -r sn sv <<<"$st"
