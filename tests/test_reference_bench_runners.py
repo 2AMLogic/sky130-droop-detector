@@ -1,4 +1,4 @@
-"""Exercise the reference, accuracy and idle-current runners and DR-007 evidence without a PDK.
+"""Exercise the reference, accuracy and idle-current runners and DR-007/008 evidence without a PDK.
 
 Check rendered timing and voltages, and rejection of invalid inputs, incomplete
 results and non-idle flags. The simulator double only emits keys present in the deck.
@@ -474,6 +474,36 @@ class DecisionBaselineTest(unittest.TestCase):
                     else:
                         self.assertIn(f"IDEAL DC SOURCE at {rail} V;", record)
                         self.assertIn(f"  iq_code0 = {label.replace('µA', 'uA')};", record)
+
+
+class OutputBranchDecisionTest(unittest.TestCase):
+    def test_dr008_trial_compares_matched_detector_records(self):
+        dr = ROOT / "spec/decision-records/DR-008-threshold-reference-output-branch.md"
+        clause = dr.read_text().split("## Decision\n", 1)[1].split("\n2. ", 1)[0]
+        header, _, trip, current = [line for line in clause.splitlines() if line.lstrip().startswith("|")]
+        # These are the two historical detector sizings, even after another resize.
+        pins = re.findall(r"([0-9a-f]{8})…", header)
+        self.assertEqual(pins, ["5fb1374d", "711d3396"])
+        for row, bench, key, process, supply in (
+            (trip, "tb_threshold_accuracy", "vtrip_l0", "ss", 3.30),
+            (current, "tb_iq", "iq_code0", "tt", 3.63),
+        ):
+            with self.subTest(bench=bench):
+                self.assertIn(f"{process}, {supply:.2f} V", row)
+                corner = f"{process}, 125 C, detector supply {supply:g} V"
+                links = re.findall(rf"\[([^\]]+)\]\((\.\./\.\./sim/{bench}/records/[^)]+)\)", row)
+                self.assertEqual(len(links), 2)
+                conditions = []
+                for pin, (value, path) in zip(pins, links):
+                    record = (dr.parent / path).read_text()
+                    self.assertRegex(record, rf"(?m)^netlist_sha256: {pin}[0-9a-f]{{56}}  "
+                                             r"design/detector_top\.spice$")
+                    self.assertIn(f"sim/{bench}/{bench}.spice; corner {corner};", record)
+                    self.assertIn(f"  {key} = {value.replace('µA', 'uA')};", record)
+                    stimulus, = re.findall(r"^stimulus: (.+)$", record, re.M)
+                    models, = re.findall(r"model_files_sha256:\n(.+?)\nresults:", record, re.S)
+                    conditions.append((stimulus, models))
+                self.assertEqual(conditions[0], conditions[1])
 
 
 class CommittedNetlistTest(unittest.TestCase):

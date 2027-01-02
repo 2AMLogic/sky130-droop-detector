@@ -13,23 +13,38 @@
 
 ## Context
 
-DR-007 clause 2 takes `vref` = 2·V_GS(I) and states that it holds no temperature evidence. Two
-sizings of that stack failed review of PR #403:
-
-| sizing | what failed (SIMULATED) |
-|---|---|
-| first (`threshold_ref.spice` `0fadd650…`, uncommitted temperature probes) | the W = 1 µm stack barely conducted, so `vref` followed the core current: the code-00 tap moved from 1.368 V at −40 °C to 2.031 V at 125 °C (tt, 3.3 V) and flagged a healthy rail from 50 °C |
-| second (`476bcad3…`: a wide MOS stack and a short `XR8`) | flat over temperature at tt, but at ss, 125 °C, 3.3 V the full detector tripped at [1.77867 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-local.txt), inside the healthy window, where `main` does not flag; code 00 drew [56.421 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r2.txt) at tt, 125 °C, 3.63 V |
-
-The second failure comes from the stack itself. Two MOS gate-source voltages carry two threshold
-voltages, and nothing in the branch cancels their process spread.
+DR-007 clause 2 takes `vref` = 2·V_GS(I) and leaves temperature behaviour open.
+In the first sizing (`threshold_ref.spice` `0fadd650…`), the W = 1 µm stack barely
+conducted and `vref` followed the core current in exploratory simulations.
+The [second sizing](../../design/README.md#earlier-90-sizings) (`476bcad3…`)
+used wider nfets and a short `XR8`. That reduced temperature drift at tt, but
+both MOS threshold voltages still contribute to the process spread.
 
 ## Decision
 
 1. **Replace the two diode-connected nfets with two diode-connected `npn_05v5_W1p00L1p00`**
-   (`XQ1`, `XQ2`), and put `XR8` in series above them. The stack then carries no MOS threshold
-   voltage. Its fall with temperature is offset by the
-   drop of the core current in `XR8`, which rises.
+   (`XQ1`, `XQ2`), and put `XR8` in series above them. This removes the two MOS threshold
+   terms. The rising voltage drop across `XR8` offsets the fall of the two
+   base-emitter voltages with temperature.
+
+   The loaded detector with the npn branch (r6) clears two failures of the
+   [second MOS sizing](https://github.com/2AMLogic/sky130-droop-detector/blob/4ac5f1006541cf2d947247bce98523fb2ad1a13c/design/detector_top.spice).
+   That makes it a candidate for the full corner and mismatch campaigns.
+   These code-00 results are **SIMULATED** at 125 °C with nominal resistor and
+   npn factors, before mismatch. The hashes identify `detector_top.spice`.
+
+   | Full detector check | Second MOS sizing (`5fb1374d…`) | npn trial, r6 (`711d3396…`) |
+   |---|---|---|
+   | Trip at ss, 3.30 V | [1.77867 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-local.txt) | [1.71985 V](../../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-ss-125c-vsup3p3-r6-local.txt) |
+   | Idle current at tt, 3.63 V, rail at 1.8 V | [56.421 µA](../../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r2.txt) | [37.809 µA](../../sim/tb_iq/records/2027-01-02-tb_iq-tt-125c-vsup3p63-r6-local.txt) |
+
+   At ss the trip moves out of the healthy window (1.764–1.836 V) and into the
+   1.701–1.755 V target band. At the same point, the [loaded detector](../../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-125c-vsup3p3-r6-local.txt)
+   starts from zero supply and reaches the same 1.870 V reference as the
+   pre-biased fixture. At tt the idle current falls below 50 µA.
+   The comparison includes the core, ladder, comparator and bypass changes
+   below. It cannot isolate the effect of the npn devices.
+
 2. **Resize the core and ladder around that stack.** The topology of the core does not change.
 
    | Device | `476bcad3…` | now | Why |
@@ -116,10 +131,12 @@ with the checks before using any fleet results.
   codes 10 and 11 are at −26.83 and −25.99 mV. At the opposite end, `fs_hh` at 125 °C, 3.63 V,
   [code 00 trips at 1.75266 V](../../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-fs_hh-125c-vsup3p63-r6-local.txt) (+24.66 mV), in band.
   Code 00 therefore spans 52.87 mV of the 54 mV band between these two points alone.
-- **Row 5 is a projected miss once mismatch is added.** The last measured code-00 mismatch, on an
-  older netlist, was 24.711 mV at 3σ (tt_mm). Added to the nominal-npn errors inside the five named
-  sections (−14.50 mV at ss, +13.35 mV at fs) it gives about 39 mV against 27 mV.
-  #35 and #166 own the verdict; row 8 is at risk with it.
+- **Row 5 is a projected miss with the older mismatch spread.** The [2026-12-23 sizing record](../../sim/tb_threshold_mc/records/2026-12-23-sizing/README.md)
+  gives a centred code-00 spread of 24.711 mV at 3σ for `e033d5e3…` (tt_mm, 27 °C,
+  3.3 V). If that spread carried over to r6, adding it to the largest absolute
+  error in the 15-point screen (14.50 mV at ss, 125 °C, 2.97 V) would give
+  about 39 mV against 27 mV. The new reference changes the mismatch sources.
+  #35 and #166 own the r6 verdict. Row 8 is also at risk.
 
 ### Operating point at ss, 125 °C, 3.3 V
 
@@ -258,10 +275,12 @@ cannot hold 50 µA, #90 files the trade with `loom-daemon operator-decision appl
 
 ## What this does not settle
 
-- **Mismatch and the full PVT campaigns** (#34, #35, #166). The stack is two unit npn devices, and
-  their mismatch has not been simulated here. The stack is adopted before that data because the MOS
-  stack it replaces already fails at ss without mismatch. Adoption claims no row 5 result: if #35 finds
-  the npn mismatch too large, this clause is what it reopens.
+- **Mismatch and the full PVT campaigns** (#34, #35, #166). Include the entire output
+  branch in the r6 mismatch analysis. At a 1.8 V rail, compare the drop across
+  `XR8` (`vref − vd`) and the sum of the two base-emitter voltages (`vd`) with
+  their nominal values on each draw. This separates their contributions to
+  the reference shift. Revisit clause 1 if the branch leaves too little margin
+  for row 5. A single draw cannot establish 3σ.
 - **npn process spread.** All five FET sections include `parameters_res_nom.spice`, which holds the
   npn saturation-current and gain factors (`sw_func_rdn`, `sw_func_pw_rs`) at nominal. **So no
   tt / ss / ff / sf / fs run exercises the npn stack.** With those two factors at the PDK's low and high
@@ -296,17 +315,17 @@ cannot hold 50 µA, #90 files the trade with `loom-daemon operator-decision appl
 
 ## Alternatives considered
 
-- **Keep the MOS stack and re-centre it** — rejected on the matched records above. In isolated-tap
-  probes of `476bcad3…` (the reference alone, not committed bench records) the code-00 tap spread
-  82 mV from ss to ff at 27 °C. That figure is about the tap of that sizing only.
-- **Widen the MOS stack without a series resistor** — rejected on probes: the falling V_GS term
-  moves `vref` by about 80 mV from −40 to 125 °C.
-- **A substrate pnp stack.** The [sky130-bandgap survey](https://github.com/2AMLogic/sky130-bandgap/blob/f89f9d9019fda32ddfeb82f1a2be380a989e042f/spec/topology-survey.md)
-  evaluates grounded-collector substrate pnp devices for a bandgap. Here the
-  choice turns on the tap spread of the simpler series stack. In the earlier
-  isolated-reference sweep (fleet group
-  `rs-20270101T201657Z-39b27386-2c198d1df8018d8369c862e4002bc2cc`, not committed records) its best
-  tap span over the 45 corner, temperature and supply points was 86 mV, against 57 mV for the npn
-  stack.
+- **Keep the MOS stack and re-centre it.** On `5fb1374d…`, the simulated code-00 trip
+  is [1.70864 V at tt, −40 °C, 2.97 V](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup2p97-r2.txt)
+  and 1.77867 V at the ss point in clause 1. A constant offset cannot fit
+  these two points, 70.03 mV apart, into the 54 mV target band.
+- **Widen the MOS stack without a series resistor.** The branch would lose
+  the rising drop across `XR8` that offsets the fall of V_GS with temperature.
+- **A substrate pnp stack remains open.** The [sky130-bandgap survey](https://github.com/2AMLogic/sky130-bandgap/blob/f89f9d9019fda32ddfeb82f1a2be380a989e042f/spec/topology-survey.md)
+  describes grounded-collector pnp devices for a bandgap. The earlier sweep
+  excerpt covers only MOS and npn variants. No matched detector records
+  establish which bipolar stack has less spread. A comparison would need
+  both decks, the same load and corners, and records identifying the netlists
+  and models.
 - **A full bandgap with an amplifier** — not tried; it would cost current that row 11 does not have
   to spare.

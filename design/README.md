@@ -615,17 +615,20 @@ the sets actually run). Record:
 ### Input-pair sizing for row 5 mismatch (#167, 2026-12-23)
 
 Every figure here is **SIMULATED**. The fleet record is tt_mm / 27 C / 3.3 V,
-code 00, 300 mismatch draws from seed 20261105 on the batch fleet; the local
-records are single corner tt / 27 C with ngspice-47. The full comparison,
-including the per-device variance split that selected the pair over the
-ladder, is `sim/tb_threshold_mc/records/2026-12-23-sizing/README.md`.
+code 00, 300 mismatch draws from seed 20261105 on the batch fleet. The local
+records are single corner tt / 27 C with ngspice-47. The
+[sizing record](../sim/tb_threshold_mc/records/2026-12-23-sizing/README.md)
+includes the per-device variance split that motivated the wider pair.
 
 The row 5 error budget (`row5-error-budget.md` §8) requires device mismatch to
 shrink by at least 27 % before any untrimmed route to ±27 mV at 3σ can close.
 The input pair carried 48 % of the code-00 trip variance and the ladder 4 %,
 so the pair was widened: `M3`/`M4` W 4 -> 16 at L=0.5, 12 um² of gate area,
-every other device unchanged. The committed `detector_top.spice` is the
-netlist the fleet measured.
+every other device unchanged. The fleet simulated the same `detector_top.spice`
+committed on 2026-12-23 (SHA-256 `e033d5e3…`). The centred 3σ of 24.711 mV
+belongs to that detector. The r6 detector (`711d3396…`) has a different
+reference and comparator. Its mismatch campaign remains open under #35 and
+#166, including the [`XR8` and npn contributions](../spec/decision-records/DR-008-threshold-reference-output-branch.md#what-this-does-not-settle).
 
 | code 00, tt_mm, 27 C, 3.3 V | pair 4/0.5 um | pair 16/0.5 um |
 |---|---|---|
@@ -651,8 +654,8 @@ consequence of the same slower first stage and is reported, not graded.
 The resize did not touch the layout: `layout/comparator` and `layout/detector_top`
 kept the 4 um pair, and their LVS reports, re-run against this netlist on
 2026-12-24 (#342), recorded `mismatch` with 8 errors each. The pair was redrawn
-at W=16 the same day (#344); both LVS reports now record `match` with 0 errors
-against this netlist, and T1 items 4 and 11 grade `met`.
+at W=16 the same day (#344). Both LVS reports then recorded `match` with
+0 errors against that netlist. The r6 layout redraw remains open under #399.
 
 ### Records superseded by this sizing
 
