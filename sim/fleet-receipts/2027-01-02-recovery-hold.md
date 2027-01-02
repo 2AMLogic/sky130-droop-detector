@@ -81,7 +81,8 @@ side of one square plate from `vth` to `gnd`. Entries are tap overshoot in mV at
 | 6, 8, 5 µm, 2 × 22 µm | +10.43 | +11.36 | +12.45 | +3.27 | +11.48 | +2.14 | -0.05 | -0.12 |
 
 On r7 the first column is **+43.84**. These runs are exploratory: the variant records and netlists are not committed.
-Shards `s01` and `s02` of the same group hold 28 more sizings and were not collected when this was written.
+Shard `s01` holds 14 more sizings. 11 of them are quiet at all eight points. Its lowest worst overshoot is +7.85 mV (`c1_6-c2_8-c3_6-c4_22x2`).
+Shard `s02`, with the last 14, had not run when this was written.
 
 **r8 candidate, not adopted yet.** Four `XC1` plates, eight `XC2` plates, a 7 µm `XC3` and a 22 µm `XC4` give the lowest
 worst overshoot of these 14 sizings. Recovery is the only thing tested. More capacitance on `vref` and `pbias` can slow
@@ -89,8 +90,10 @@ start-up, so it needs the full campaign first. To build it, set `MF=4` on `C1`, 
 `W=22 L=22` on `C4` in `design/threshold_ref.sch`, then regenerate both netlists. They must hash to `9b3862ed…`
 (`detector_top.spice`) and `592fc662…` (`threshold_ref.spice`), or the records below do not apply.
 
-Three groups were submitted on that netlist at 04:19 UTC. No figure here comes from them. The records are in `campout/`,
-named `-r8` for `sim/*/records/`, and `campout/summary.txt` gives each exit status.
+Three groups were staged on that netlist at 04:19 UTC. **At 04:29 UTC none had launched**: the fleet's vCPU budget was full.
+Try `--collect` first. If a group never ran, submit it again with the [driver](2027-01-02-r8-campaign-driver.txt), copied to
+`sim/campaign.sh` in a tarball of the r8 tree (`--script sim/campaign.sh --output campout`, one of `recovery`, `static` or
+`timing` as the `--shard`). It writes records named `-r8` and a `campout/summary.txt` with each exit status.
 
 | group | points |
 |---|---|
