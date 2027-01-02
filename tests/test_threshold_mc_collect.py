@@ -336,8 +336,8 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
                     "corner_id": "%s/%.3fV/%sC/mc%d" % (g["process"], g["supply_v"], g["temperature_c"], i),
                     "process": g["process"], "supply_v": {"Vdd": g["supply_v"]},
                     "temperature_c": g["temperature_c"], "status": "pass", "runtime_s": 0.1,
-                    "measurements": [{"name": "vtrip", "value": value,
-                                      "unit": "V", "status": "pass", "margin": None}],
+                    "measurements": [{"name": k, "value": v, "unit": "V", "status": "pass", "margin": None}
+                                     for k, v in (("vtrip", value), ("vref_min", 1.87), ("vref_max", 1.88))],
                     "diagnostics": [],
                     # klt's seed keying as its dry run states it: mismatch_seed follows the
                     # corner's position, process_seed its section, the combined seed both
@@ -502,6 +502,12 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
         draw(rep, vproc, vtemp, 3)["measurements"][0]["value"] = float("nan")
     edit(victim, non_finite)
     must_fail("non-finite value", [vgroup, "sample_index 3", "finite"])
+    restore(victim)
+
+    def impossible_reference(rep):
+        draw(rep, vproc, vtemp, 8)["measurements"][2]["value"] = 4.212
+    edit(victim, impossible_reference)
+    must_fail("false operating point with a plausible trip", [vgroup, "sample_index 8", "invalid vref"])
     restore(victim)
 
     def drop_population(rep):

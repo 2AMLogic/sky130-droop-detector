@@ -67,7 +67,7 @@ quit
 .end
 DECK
   [ -z "${NEGCTL_DROP:-}" ] || sed -i "/RESULT $NEGCTL_DROP =/d" "$work/$1.spice"
-  ngspice_run "$work/$1.spice" "$work/$1.log"
+  reference_run "$work/$1.spice" "$work/$1.log"
   require_results "$work/$1.log" trip tap idle flag
 }
 # <label> <sw_func_rdn> <sw_func_pw_rs>; pw_rs is 3816 ohm/sq nominal, 2800 low, 4850 high, and

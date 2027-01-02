@@ -7,6 +7,11 @@ of four ladder taps to `vth`. Only the block ports `s0 s1 vdd33 gnd vref vth`
 carry pin labels, on met1. The NMOS substrate rings connect to `gnd` and
 the PMOS n-well ring connects to `vdd33`.
 
+The #399 redraw must include the new bias and npn branches and both 22 × 22 µm
+`cap_mim_m3_1` plates from `vref` to `gnd`. Their combined plate area is
+968 µm² before spacing, routing and enclosure. The existing GDS and area
+record exclude these devices.
+
 ## Regenerate and verify
 
 To reproduce the recorded layout, run the following from the repository root

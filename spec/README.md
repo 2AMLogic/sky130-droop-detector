@@ -15,8 +15,9 @@
   [`DR-007`](decision-records/DR-007-threshold-reference-supply-sensitivity.md) adopts a
   supply-compensated threshold reference, and
   [`DR-008`](decision-records/DR-008-threshold-reference-output-branch.md) amends its output
-  branch to an npn stack with a series resistor, and resizes the ladder, with the aim of
-  holding temperature and process as well (#90). Its evidence over them is incomplete.
+  branch to an npn stack with a series resistor, resizes the ladder and comparator
+  and bypasses the reference with a MIM capacitor (#90). Full PVT and mismatch
+  coverage remains open.
 
 Spec changes go through a new decision record; a ratified row is never
 edited to match a result.

@@ -72,6 +72,10 @@ pdk_record_header() {
     echo "$1: $(sha256sum "$2" | cut -d' ' -f1)  $3"
     shift 3
   done
+  if compgen -G "$work/*.log.vref" > /dev/null; then
+    echo "initial operating points:"
+    cat "$work"/*.log.vref
+  fi
   echo "model_files_sha256:"
   local f
   while read -r f; do [ -r "$f" ] || { echo "FAIL: unreadable model file $f" >&2; exit 2; }

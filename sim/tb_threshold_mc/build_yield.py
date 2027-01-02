@@ -170,7 +170,21 @@ def main():
                     fail("%s: sample_index %d has corner_id %r, expected %s"
                          % (label, i, c.get("corner_id"), expected_id))
                     continue
-                meas = [x for x in c.get("measurements") or [] if isinstance(x, dict) and x.get("name") == MEAS]
+                # Reject an impossible reference on either the DUT or its paired control,
+                # even when the solver reported a finite trip and successful convergence.
+                results = [x for x in c.get("measurements") or [] if isinstance(x, dict)]
+                bounds = []
+                for field in ("vref_min", "vref_max"):
+                    refs = [x for x in results if x.get("name") == field]
+                    if len(refs) != 1 or refs[0].get("status") != "pass" or not is_num(refs[0].get("value")):
+                        sys.exit(f"FAIL: {label}: sample_index {i} missing or invalid {field}")
+                    bounds.append(refs[0]["value"])
+                supply = m["supply_v"]
+                if not 0 <= bounds[0] <= bounds[1] <= supply:
+                    print(f"FAIL: {label}: sample_index {i} invalid vref {bounds} V for VSUP {supply} V",
+                          file=sys.stderr)
+                    sys.exit(3)
+                meas = [x for x in results if x.get("name") == MEAS]
                 value = meas[0].get("value") if len(meas) == 1 else None
                 if c.get("status") != "pass" or len(meas) != 1 or meas[0].get("status") != "pass":
                     fail("%s: sample_index %d did not converge (corner status %s, %s status %s, value %r)"

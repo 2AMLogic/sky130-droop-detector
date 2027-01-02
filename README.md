@@ -135,7 +135,7 @@ tracks the qualifying Monte Carlo campaign for the current design.
 
 ## Reproduce
 
-Needs `ngspice`, `jq` and [`klt`](https://github.com/2AMLogic/klayout-tools)
+Needs Python 3, `ngspice`, `jq` and [`klt`](https://github.com/2AMLogic/klayout-tools)
 (pinned in `sim/toolchain.json` and `.github/klt-version`), plus the sky130A
 PDK at the revision pinned in `sim/pdk.json`:
 
@@ -153,47 +153,52 @@ reproduce into a scratch path, never over a committed record.
 | Bench | Command | Committed record |
 |---|---|---|
 | `sim/smoke` | `RECORD=/tmp/smoke.txt sim/smoke/run.sh` | `sim/smoke/records/2026-12-07-smoke-tt.txt` |
-| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2027-01-01-tb_threshold_select-tt-r2.txt` |
-| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2027-01-01-tb_ref_droop-tt-vsup2p97-r2.txt` |
+| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2027-01-02-tb_threshold_select-tt-r6-local.txt` |
+| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2027-01-02-tb_ref_droop-tt-vsup2p97-r6-local.txt` |
 | `sim/tb_rail_model_check` (batch fleet) | `RECORD=/tmp/rm.txt sim/tb_rail_model_check/run.sh` | `sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt` |
 | `sim/tb_comparator` | `RECORD=/tmp/tb_comparator.txt sim/tb_comparator/run.sh` | `sim/tb_comparator/records/2026-12-23-tb_comparator-tt.txt` |
-| `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3-r2.txt` |
-| `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2027-01-01-tb_filter-tt-r2.txt` |
-| `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2027-01-01-tb_flag_logic-tt-r2.txt` |
-| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3-r2.txt` |
-| `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3-r2.txt` |
-| `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2027-01-01-tb_min_width-tt-r2.txt` |
-| `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r2.txt` |
-| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3-r2.txt` |
+| `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup3p3-r6-local.txt` |
+| `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2027-01-02-tb_filter-tt-r6-local.txt` |
+| `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2027-01-02-tb_flag_logic-tt-r6-local.txt` |
+| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup3p3-r6-local.txt` |
+| `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p3-r6-local.txt` |
+| `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2027-01-02-tb_min_width-tt-r6-local.txt` |
+| `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r6-local.txt` |
+| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup3p3-r6-local.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
-| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-01-flag_logic-tt-r5.txt` |
+| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-02-flag_logic-tt-r6.txt` |
 
-**The committed `detector_top.spice` is `5a7ecc64…` (#90, npn reference stack and a
-comparator `XM8` of 1.0 µm, DR-008), and the `-r2` records above predate it.** Its
-records are named `-r5`; [`design/README.md`](design/README.md#compensated-threshold-reference-90)
-lists them and the points that still have none. The `-r4` records name `ea4bafaa…`, with `XM8` at 0.8 µm.
-**Two misses are recorded on it.** At ss / 125 °C / 3.3 V a graded `tb_false_flag` case asserts at code 00, which is not
-explained ([record](sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt)). And with the monitored rail healthy at 1.764 V, a 0.3 V dip of the
-detector supply that stays inside 2.97–3.63 V latches a false flag on recovery at tt / 27 °C / 3.63 V and
-at ff / 125 °C / 3.3 V, where `main` stays quiet
-([record](sim/tb_supply_headroom/records/2027-01-01-recovery-ff-125c-vsup3p3-r5-local.txt), #402).
-The `2027-01-01-…-r2` bench records were taken on the batch fleet at the previous
-#90 sizing, `detector_top.spice` `5fb1374d…`;
-`tb_ref_droop`'s is its 2.97 V run, which also reports the 3.3 V level. The
-[fleet receipt](sim/fleet-receipts/2027-01-01-temperature-grid.md) lists the
-−40 / 27 / 125 °C and 2.97 / 3.3 / 3.63 V runs and the pre-change baselines. The
-2027-01-01 records without `-r2` name `92208727…`, the first #90 sizing, which
-DR-008 replaced because it failed over temperature. **Two misses were found on `5fb1374d…`**: code 00 flags a healthy
-rail at ss / 125 °C / 3.3 V, and draws more than 50 µA at tt / 125 °C / 3.63 V.
-[`design/README.md`](design/README.md#compensated-threshold-reference-90)
-tabulates that set. `tb_comparator`'s record above names the `comparator.spice` from before #90
-lengthened `XM8`; the `smoke` and rail-model records name no detector netlist.
+**The `-r6` records cover the compensated detector** (`detector_top.spice` SHA-256
+`711d3396…`). [DR-008](spec/decision-records/DR-008-threshold-reference-output-branch.md)
+adds an npn stack, a longer comparator pull-down and a MIM capacitor on `vref`.
+The [corner results](design/README.md#compensated-threshold-reference-90) are
+**SIMULATED** with ngspice-47 and open_pdks `f6eeac7`. At tt, 27 °C across
+2.97 / 3.3 / 3.63 V, code 00 trips at 1.72451 / 1.73043 / 1.73596 V.
+All four codes were quiet in the graded false-flag tests. Worst envelope
+latency was 4.4464 ns. Cold start passed at all three supplies.
+
+With the monitored rail held at 1.764 V, a 0.33 V supply dip latched
+`sticky` on the previous sizing (`-r5`) at tt / 27 °C / 3.3 and 3.63 V
+and ff / 125 °C / 3.3 V. With the capacitor, both flags stayed below
+0.36 V in all three [recovery tests](spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery).
+The waveform remains an assumption under #402.
+
+The [old ss / 125 °C / 3.3 V W1 record](sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt)
+is **invalid**. The solver started code 00 at `vref` = 4.212 V on a 3.3 V supply.
+The [rerun](sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt)
+starts each copy at 1.87 V and reports zero graded flags. The runners now
+seed the npn nodes for biased starts and reject out-of-range references.
+The simulated supply ramp starts at zero without a seed.
+
+The [earlier fleet runs](sim/fleet-receipts/2027-01-01-temperature-grid.md)
+cover superseded sizings. The comparator-only record above predates the
+change to `XM8`. The smoke and rail-model records use no detector netlist.
 
 The single-corner records dated 2026-12-23 were taken at the 16 um
 comparator input pair (issue #167) and predate #90. The historical
 `sim/tb_threshold_accuracy/records/2026-12-23-tb_threshold_accuracy-tt.txt`
 uses a 1.8 → 1.55 V sweep. The November 6 Monte Carlo run predates
-both resizes. The `2027-01-01-flag_logic-tt-r5` record was taken on the current netlists
+both resizes. The `2027-01-02-flag_logic-tt-r6` record was taken on the current netlists
 and includes the negative controls; the historical
 `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` predates both
 resizes. The code-00 mismatch
@@ -339,15 +344,15 @@ top-level report on 2026-12-27, after #368 redrew `flag_logic` for the
 compensated flag output dividers and rerouted the assembly to it.
 
 **Items 4 and 11 are not demonstrated for the committed netlist.** #90
-replaced the `threshold_ref` bias core (24 → 34 devices) and did not redraw
+replaced the `threshold_ref` bias core (24 → 35 instances) and did not redraw
 the layout. The top-level report's `reference_sha256` is `b3d8fd32…`, the
-pre-#90 `detector_top.spice`; the committed one is `5a7ecc64…`. The
+pre-#90 `detector_top.spice`; the committed one is `711d3396…`. The
 [`threshold_ref` report](layout/threshold_ref/lvs.report.json) likewise names
-`3bbe5a2a…` against the committed `4d47a030…`, and the
+`3bbe5a2a…` against the committed `6092ab23…`, and the
 `comparator` report `50c84800…` against `29bb92aa…` (`XM8` lengthened). The pinned grader (klt 0.8.0)
 passes item 4 on `status: match` and the GDS hash and does not compare the
-reference, so the record still reads `met`; klt 0.10.19.dev160 run on the same
-manifest grades items 4 and 11 `unmet`, `stale_evidence` (`reference_drift`).
+reference, so the record still reads `met`. On the pre-capacitor
+manifest, klt 0.10.19.dev160 graded items 4 and 11 `unmet`, `stale_evidence` (`reference_drift`).
 `tests/test_lvs_reference_fresh.py` does compare the hashes and passes only
 under three allowances dated 2027-01-01, each bound to the recorded and the
 current hash. The `glitch_filter` and `flag_logic` reports name
@@ -374,8 +379,9 @@ One was attempted on 2027-01-01 with the pinned klt. `smoke` passed, then
 `tb_rail_model_check`'s batch-fleet grid was refused capacity
 (`batch_no_capacity`; one of its four netlist-form points finished) until klt
 0.8.0's fixed 1800 s command limit ended the run as `cold_start … (timeout)`,
-before any detector bench started. The detector benches were instead run one
-by one on the fleet (the receipt above), which is not a cold start.
+before any detector bench started. The individual detector benches, including the zero-supply transient,
+do not exercise the complete inventory. The `-r6` update also carries the
+historical local-only result and refreshes the runner hashes.
 [Issue #272](https://github.com/2AMLogic/sky130-droop-detector/issues/272)
 tracks a cold start with ngspice 47 and worker provenance.
 

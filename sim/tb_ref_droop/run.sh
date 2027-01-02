@@ -28,7 +28,7 @@ sim_workdir
 sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__VNOM__#$VNOM#;s#__VSUP__#$VSUP#" \
   "$here/tb_ref_droop.spice" > "$work/tb.spice"
 if [ -n "${NEGCTL_DROP:-}" ]; then sed -i "/RESULT $NEGCTL_DROP =/d" "$work/tb.spice"; fi
-ngspice_run "$work/tb.spice" "$work/ngspice.log"
+reference_run "$work/tb.spice" "$work/ngspice.log"
 
 require_results "$work/ngspice.log" \
   vref_nom_v vref_shift_rail_mv vref_tran_dev_max_mv vref_tran_dev_min_mv vref_shift_supply_mv \

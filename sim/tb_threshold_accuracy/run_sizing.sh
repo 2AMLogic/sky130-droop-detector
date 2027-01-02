@@ -16,7 +16,7 @@ net="$sim/../design/detector_top.spice"
 sim_workdir
 python3 -I "$here/gen_sizing.py" "$net" "$lib" "$PROC" "$TEMP_C" "$VSUP" > "$work/tb.spice"
 [ -z "${NEGCTL_DROP:-}" ] || sed -i "/RESULT $NEGCTL_DROP =/d" "$work/tb.spice"
-ngspice_run "$work/tb.spice" "$work/ngspice.log"
+reference_run "$work/tb.spice" "$work/ngspice.log"
 # The expected pairs are listed here, not read back from the deck, so a result the deck
 # never asks for is missing rather than unnoticed.
 pairs=()

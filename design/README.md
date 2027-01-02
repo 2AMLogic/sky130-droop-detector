@@ -9,6 +9,7 @@
   and the 10× M23/M24 branch drives R8 in series with two diode-connected npn
   devices Q1/Q2, in parallel with the tap ladder. R8's drop rises with temperature
   and offsets the fall of the two base-emitter voltages ([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)).
+  C1 bypasses `vref` to ground with two parallel 22 × 22 µm MIM plates.
   At cold start, low `vref` turns on M25, feeding the NMOS bias node from
   `pbias`. The rising reference turns M25 off. XR2–XR6 set the tap ratios
   and the transmission gates select the output. All devices use the
@@ -135,73 +136,110 @@ for the current netlist it is superseded pending #35's Monte Carlo campaign
 
 ## Compensated threshold reference (#90)
 
-**The tables further down describe an earlier sizing, not the committed netlist.** The committed
-`detector_top.spice` is `5a7ecc64…` (`threshold_ref.spice` `4d47a030…`, `comparator.spice` `29bb92aa…`):
-the npn output stack, a comparator `M8` of 1.0 µm and re-centred taps
-([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)). Its records are named `-r5`
-(`-local` = one local run, the others from the fleet,
-[receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)). Everything is **SIMULATED**; idle
-current is at a 1.8 V rail with both flags idle.
+The current detector uses the npn stack, comparator `XM8` L = 1.0 µm,
+re-centred taps and a nominal 1.96 pF MIM bypass on `vref`
+([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)).
+SHA-256 prefixes are `711d3396…` for `detector_top.spice`, `6092ab23…` for
+`threshold_ref.spice` and `29bb92aa…` for `comparator.spice`.
+The r6 results below are **SIMULATED** locally on 2027-01-02 with ngspice-47
+(one thread per run) and open_pdks `f6eeac7`. The `before` records use
+`main` (`b3d8fd32…`). The [earlier fleet receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)
+describes older circuits. Neither uncollected shard is used here.
 
-| process, temperature | supply | code-00 trip (vs 1.728 V) | worst code | graded false flags | idle current, codes 00 / 01 / 10 / 11 |
+### Trips, false flags and idle current
+
+All four codes, nominal npn factors, no mismatch. Worst error is signed
+and selected by magnitude across all four trips. Current is at a 1.8 V rail
+with both flags idle. Each link gives the bench, stimulus and per-copy reference voltages.
+
+| Process, temperature | Supply | Code 00 trip | Worst error | Graded flags | Idle current in µA, codes 00 / 01 / 10 / 11 |
 |---|---|---|---|---|---|
-| tt, −40 °C | 2.97 V | [1.71737 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup2p97-r5.txt) (-10.63 mV) | -10.63 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup2p97-r5.txt) | [20.911 / 20.864 / 20.793 / 20.718 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-m40c-vsup2p97-r5.txt) |
-| tt, −40 °C | 3.30 V | [1.72306 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup3p3-r5.txt) (-4.94 mV) | -4.94 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup3p3-r5.txt) | [23.433 / 23.376 / 23.295 / 23.208 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-m40c-vsup3p3-r5.txt) |
-| tt, −40 °C | 3.63 V | [1.72825 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-m40c-vsup3p63-r5.txt) (+0.25 mV) | +0.25 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-m40c-vsup3p63-r5.txt) | [25.977 / 25.897 / 25.804 / 25.706 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-m40c-vsup3p63-r5.txt) |
-| tt, 27 °C | 2.97 V | [1.72451 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup2p97-r5.txt) (-3.49 mV) | -3.51 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup2p97-r5.txt) | [23.663 / 23.481 / 23.361 / 23.275 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup2p97-r5.txt) |
-| tt, 27 °C | 3.30 V | [1.73043 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p3-r5.txt) (+2.43 mV) | +2.43 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p3-r5.txt) | [26.463 / 26.036 / 25.880 / 25.778 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p3-r5.txt) |
-| tt, 27 °C | 3.63 V | [1.73596 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-vsup3p63-r5.txt) (+7.96 mV) | +7.96 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-vsup3p63-r5.txt) | [30.495 / 28.633 / 28.410 / 28.291 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-vsup3p63-r5.txt) |
-| tt, 125 °C | 2.97 V | [1.71995 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup2p97-r5.txt) (-8.05 mV) | -8.05 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup2p97-r5.txt) | [28.909 / 28.244 / 27.730 / 27.395 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup2p97-r5.txt) |
-| tt, 125 °C | 3.30 V | [1.72631 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup3p3-r5.txt) (-1.69 mV) | -1.69 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup3p3-r5.txt) | [32.387 / 31.003 / 30.349 / 29.963 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p3-r5.txt) |
-| tt, 125 °C | 3.63 V | [1.73246 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-tt-125c-vsup3p63-r5.txt) (+4.46 mV) | +4.46 mV | [zero flags](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-tt-125c-vsup3p63-r5.txt) | [37.809 / 33.938 / 33.008 / 32.554 µA](../sim/tb_iq/records/2027-01-01-tb_iq-tt-125c-vsup3p63-r5.txt) |
-| ss, 125 °C | 2.97 V | **pending** | **pending** | **pending** | **pending** |
-| ss, 125 °C | 3.30 V | [1.71985 V](../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-ss-125c-vsup3p3-r5-local.txt) (-8.15 mV) | -8.15 mV | [**FLAGS ASSERTED**](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt) | **pending** |
-| ss, 125 °C | 3.63 V | **pending** | **pending** | **pending** | **pending** |
-| ff, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [44.019 / 36.452 / 34.716 / 33.948 µA](../sim/tb_iq/records/2027-01-01-tb_iq-ff-125c-vsup3p63-r5-local.txt) |
-| sf, 125 °C | 3.63 V | **pending** | **pending** | **pending** | [39.357 / 37.045 / 35.856 / 35.065 µA](../sim/tb_iq/records/2027-01-01-tb_iq-sf-125c-vsup3p63-r5-local.txt) |
-| fs, 125 °C | 3.63 V | **pending** | **pending** | **pending** | **pending** |
+| tt, −40 °C | 2.97 V | [1.71737 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-m40c-vsup2p97-r6-local.txt) | -10.63 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-m40c-vsup2p97-r6-local.txt) | [20.911 / 20.864 / 20.793 / 20.718](../sim/tb_iq/records/2027-01-02-tb_iq-tt-m40c-vsup2p97-r6-local.txt) |
+| tt, −40 °C | 3.30 V | [1.72306 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-m40c-vsup3p3-r6-local.txt) | -4.94 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-m40c-vsup3p3-r6-local.txt) | [23.433 / 23.376 / 23.295 / 23.208](../sim/tb_iq/records/2027-01-02-tb_iq-tt-m40c-vsup3p3-r6-local.txt) |
+| tt, −40 °C | 3.63 V | [1.72825 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-m40c-vsup3p63-r6-local.txt) | +0.25 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-m40c-vsup3p63-r6-local.txt) | [25.977 / 25.897 / 25.804 / 25.706](../sim/tb_iq/records/2027-01-02-tb_iq-tt-m40c-vsup3p63-r6-local.txt) |
+| tt, 27 °C | 2.97 V | [1.72451 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup2p97-r6-local.txt) | -3.51 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup2p97-r6-local.txt) | [23.663 / 23.481 / 23.361 / 23.275](../sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup2p97-r6-local.txt) |
+| tt, 27 °C | 3.30 V | [1.73043 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup3p3-r6-local.txt) | +2.43 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup3p3-r6-local.txt) | [26.463 / 26.036 / 25.880 / 25.778](../sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup3p3-r6-local.txt) |
+| tt, 27 °C | 3.63 V | [1.73596 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup3p63-r6-local.txt) | +7.96 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup3p63-r6-local.txt) | [30.495 / 28.633 / 28.410 / 28.291](../sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup3p63-r6-local.txt) |
+| tt, 125 °C | 2.97 V | [1.71995 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-125c-vsup2p97-r6-local.txt) | -8.05 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-125c-vsup2p97-r6-local.txt) | [28.909 / 28.244 / 27.730 / 27.395](../sim/tb_iq/records/2027-01-02-tb_iq-tt-125c-vsup2p97-r6-local.txt) |
+| tt, 125 °C | 3.30 V | [1.72631 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-125c-vsup3p3-r6-local.txt) | -1.69 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-125c-vsup3p3-r6-local.txt) | [32.387 / 31.003 / 30.349 / 29.963](../sim/tb_iq/records/2027-01-02-tb_iq-tt-125c-vsup3p3-r6-local.txt) |
+| tt, 125 °C | 3.63 V | [1.73246 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-125c-vsup3p63-r6-local.txt) | +4.46 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-125c-vsup3p63-r6-local.txt) | [37.809 / 33.938 / 33.008 / 32.554](../sim/tb_iq/records/2027-01-02-tb_iq-tt-125c-vsup3p63-r6-local.txt) |
+| ss, 125 °C | 2.97 V | [1.71350 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-ss-125c-vsup2p97-r6-local.txt) | -14.50 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup2p97-r6-local.txt) | [27.353 / 27.031 / 26.771 / 26.606](../sim/tb_iq/records/2027-01-02-tb_iq-ss-125c-vsup2p97-r6-local.txt) |
+| ss, 125 °C | 3.30 V | [1.71985 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-ss-125c-vsup3p3-r6-local.txt) | -8.15 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt) | [30.172 / 29.632 / 29.308 / 29.115](../sim/tb_iq/records/2027-01-02-tb_iq-ss-125c-vsup3p3-r6-local.txt) |
+| ss, 125 °C | 3.63 V | [1.72588 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-ss-125c-vsup3p63-r6-local.txt) | -2.12 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p63-r6-local.txt) | [33.670 / 32.292 / 31.864 / 31.637](../sim/tb_iq/records/2027-01-02-tb_iq-ss-125c-vsup3p63-r6-local.txt) |
+| ff, 125 °C | 3.63 V | [1.73951 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-ff-125c-vsup3p63-r6-local.txt) | +11.51 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ff-125c-vsup3p63-r6-local.txt) | [44.019 / 36.452 / 34.716 / 33.948](../sim/tb_iq/records/2027-01-02-tb_iq-ff-125c-vsup3p63-r6-local.txt) |
+| sf, 125 °C | 3.63 V | [1.72517 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-sf-125c-vsup3p63-r6-local.txt) | -2.83 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-sf-125c-vsup3p63-r6-local.txt) | [39.357 / 37.045 / 35.856 / 35.065](../sim/tb_iq/records/2027-01-02-tb_iq-sf-125c-vsup3p63-r6-local.txt) |
+| fs, 125 °C | 3.63 V | [1.74135 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-fs-125c-vsup3p63-r6-local.txt) | +13.35 mV | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-fs-125c-vsup3p63-r6-local.txt) | [37.929 / 32.092 / 31.421 / 31.259](../sim/tb_iq/records/2027-01-02-tb_iq-fs-125c-vsup3p63-r6-local.txt) |
 
-The largest trip error of any code in this table is 10.63 mV, against ±27 mV, and its highest current is
-44.019 µA, against < 50 µA. **Pending, no complete set on this netlist** (their shard launched but was not collected, see the receipt): ss, 125 °C at 2.97 V; ss, 125 °C at 3.30 V; ss, 125 °C at 3.63 V; ff, 125 °C at 3.63 V; sf, 125 °C at 3.63 V; fs, 125 °C at 3.63 V. No row includes mismatch, and all have the npn factors at nominal.
-
-With the npn factors moved (`run_npn.sh`, code 00; current without the flag logic):
-
-| corner | npn factors | trip | idle current |
-|---|---|---|---|
-| ff, 125 °C, 3.63 V | low | [1.72775 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r5-local.txt) | 40.348 µA |
-| ff, 125 °C, 3.63 V | high | [1.74975 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-ff-125c-vsup3p63-r5-local.txt), 5.25 mV inside the ±27 mV edge | 48.187 µA (53.959 µA with `M8` at 0.8 µm) |
-| sf, −40 °C, 2.97 V | low | [1.70475 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-sf-m40c-vsup2p97-r5-local.txt), 3.75 mV inside the ±27 mV edge | 21.906 µA |
-| sf, −40 °C, 2.97 V | high | [1.71875 V](../sim/tb_threshold_accuracy/records/2027-01-01-npn-sf-m40c-vsup2p97-r5-local.txt) | 22.009 µA |
-
-The 45-corner grid of this screen (`run_npn.sh grid`) is **pending**.
-
-Latency, loaded collapse and cold start at tt, 27 °C, beside the matched `main` (`b3d8fd32…`) records:
-
-| supply | worst latency (limit < 5 ns) | latency, `main` | `vref` / `vth` dip | dip, `main` | cold start: pin peaks (limit 1.95 V) |
-|---|---|---|---|---|---|
-| 2.97 V | [4.4481 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup2p97-r5.txt) | [5.5077 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) | [7.124 / 26.67 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup2p97-r5.txt) | 1.552 / 24.462 mV | pass: 1.50671 V |
-| 3.30 V | [4.1332 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p3-r5.txt) | [3.6441 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p3.txt) | [7.71 / 24.698 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup3p3-r5.txt) | 1.511 / 24.681 mV | pass: 1.67427 V |
-| 3.63 V | [3.9049 ns](../sim/tb_latency/records/2027-01-01-tb_latency-tt-vsup3p63-r5.txt) | [no worst case](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p63.txt) | [8.2 / 24.67 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup3p63-r5.txt) | 1.288 / 22.146 mV | pass: 1.84184 V |
+The largest absolute error was 14.50 mV against ±27 mV. The highest idle
+current was 44.019 µA against < 50 µA. At tt, 27 °C the code-00 trip
+moves 11.45 mV over supply, down from 143.02 mV on `main`.
 
 At tt, 27 °C the idle current is below `main` at every code where `main` is idle: 23.663 / 23.481 / 23.361 / 23.275 µA against
 [33.500 / 33.260 / 33.037 / 32.892 µA](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup2p97.txt) at 2.97 V, and 26.463 / 26.036 / 25.880 /
 25.778 µA against [45.097 / 42.450 / 41.667 / 41.330 µA](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p3.txt) at 3.3 V. At 3.63 V
-`main` [is not idle](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p63-flag-not-idle.txt). Worst latency is 1.06 ns
-better than `main` at 2.97 V and **0.49 ns worse at 3.3 V**. `vref` dips more than on `main` at every supply; that row has no limit.
+`main` [is not idle](../sim/tb_iq/records/2026-12-28-tb_iq-tt-vsup3p63-flag-not-idle.txt).
 
-- **Open miss, not explained: a graded flag at ss, 125 °C, 3.3 V.** In the netlist-derived W1 case code 00
-  [asserts](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt); with `M8` at 0.8 µm it [did not](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r4.txt). The LDO model takes
-  the rail to 1.7515 V there, below the healthy window but 31.65 mV above the static trip of 1.71985 V, so the static
-  trip does not account for it. Every envelope case stays quiet.
-- **Open miss: a false flag on supply recovery** (`sim/tb_supply_headroom/run_recovery.sh`, rail 1.764 V, code 00, a
-  0.3 V supply dip). Quiet at tt, 3.3 V, [27 °C](../sim/tb_supply_headroom/records/2027-01-01-recovery-tt-vsup3p3-r5-local.txt) and
-  [125 °C](../sim/tb_supply_headroom/records/2027-01-01-recovery-tt-125c-vsup3p3-r5-local.txt). **Latches** at
-  [tt, 27 °C, 3.63 V](../sim/tb_supply_headroom/records/2027-01-01-recovery-tt-vsup3p63-r5-local.txt) and at
-  [ff, 125 °C, 3.3 V](../sim/tb_supply_headroom/records/2027-01-01-recovery-ff-125c-vsup3p3-r5-local.txt), where
-  [`main` is quiet](../sim/tb_supply_headroom/records/2027-01-01-recovery-before-ff-125c-vsup3p3-local.txt). DR-008 has the table; #402 owns the fix.
-- **Pending on this netlist**: the fixed benches (`tb_supply_headroom`, `tb_min_width`, `tb_filter`, `tb_threshold_select`, `tb_ref_droop`), whose `-r4` records have `M8` at 0.8 µm.
+The [ss, 125 °C, 3.30 V r5 W1 record](../sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt)
+is **invalid**. The [replay](../sim/tb_false_flag/records/2027-01-02-w1-op-ss-125c-vsup3p3-r5-local.txt)
+found `vref` at 4.21217 V and `live` high from time zero. With the npn
+nodes seeded, the same circuit stayed quiet. The [r6 rerun](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt)
+reports 1.870 V for every reference in both fixtures and no graded flags.
+The LDO-derived W1 minimum (1.7515 V) is below the window. The separate
+in-window envelope tests also stayed quiet.
 
-The `-r4` records name `ea4bafaa…`, the same circuit with `M8` at 0.8 µm. With a 0.1 V supply sag from 2.97 V it
+### Sensitivity to npn factors
+
+`run_npn.sh` sweeps code 00 in 0.5 mV steps. The current screen includes the
+reference, comparator and filter. The full-detector current check below adds flag logic.
+
+| Point | Trip, low / high factors | Idle current in µA, low / high factors |
+|---|---|---|
+| ss, 125 °C, 2.97 V | [1.70175 / 1.72375 V](../sim/tb_threshold_accuracy/records/2027-01-02-npn-ss-125c-vsup2p97-r6-local.txt) | 27.220 / 27.516 |
+| sf, −40 °C, 2.97 V | [1.70475 / 1.71875 V](../sim/tb_threshold_accuracy/records/2027-01-02-npn-sf-m40c-vsup2p97-r6-local.txt) | 21.906 / 22.009 |
+| ff, 125 °C, 3.63 V | [1.72775 / 1.74975 V](../sim/tb_threshold_accuracy/records/2027-01-02-npn-ff-125c-vsup3p63-r6-local.txt) | 40.348 / 48.187 |
+| fs, 125 °C, 3.63 V | [1.72975 / 1.75126 V](../sim/tb_threshold_accuracy/records/2027-01-02-npn-fs-125c-vsup3p63-r6-local.txt) | 35.018 / 41.462 |
+
+Only 0.75 mV remains above 1.701 V at ss, 125 °C, 2.97 V with low factors.
+At ff, 125 °C, 3.63 V with high factors, [the complete detector](../sim/tb_iq/records/2027-01-02-tb_iq-ff-125c-vsup3p63-npn-high-r6-local.txt)
+draws 48.194 µA at code 00, leaving 1.806 µA at this point.
+The 45-point sensitivity grid, resistor and npn sections (#34) and mismatch
+(#35, #166) are still open.
+
+### Latency, loaded collapse and start-up
+
+At tt, 27 °C, `tb_latency` grades the worst envelope latency across four codes
+and three starting levels. `tb_ref_droop/run_loaded.sh` measures the dips
+during a 1.8 → 0.9 V collapse with the comparator attached. Its separate
+cold-start fixture ramps the detector supply from zero without solver hints.
+
+| Supply | Latency | Latency on `main` | `vref` / `vth` dip | Dip on `main` | Larger cold-start pin peak |
+|---|---|---|---|---|---|
+| 2.97 V | [4.4464 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup2p97-r6-local.txt) | [5.5077 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) | [0.521 / 26.451 mV](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-vsup2p97-r6-local.txt) | [1.552 / 24.462 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup2p97.txt) | 1.50671 V |
+| 3.30 V | [4.1312 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p3-r6-local.txt) | [3.6441 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p3.txt) | [0.555 / 24.353 mV](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-vsup3p3-r6-local.txt) | [1.511 / 24.681 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup3p3.txt) | 1.67428 V |
+| 3.63 V | [3.9028 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p63-r6-local.txt) | [pre-asserted](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup3p63.txt) | [0.585 / 24.235 mV](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-vsup3p63-r6-local.txt) | [1.288 / 22.146 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup3p63.txt) | 1.84185 V |
+
+Worst latency is 1.06 ns faster at 2.97 V and 0.49 ns slower at 3.30 V
+than on `main`. Each is under 5 ns. The reference dip is smaller at all
+three supplies. Row 3 remains open pending an excursion limit.
+All nine tt cold starts passed the bias, enable, clear and 1.95 V ceiling checks.
+The additional loaded records are linked by supply below.
+
+| Temperature | 2.97 V | 3.30 V | 3.63 V |
+|---|---|---|---|
+| −40 °C | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-m40c-vsup2p97-r6-local.txt) | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-m40c-vsup3p3-r6-local.txt) | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-m40c-vsup3p63-r6-local.txt) |
+| 125 °C | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-125c-vsup2p97-r6-local.txt) | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-125c-vsup3p3-r6-local.txt) | [pass](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-125c-vsup3p63-r6-local.txt) |
+
+The [recovery comparison](../spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery)
+shows that the uncapped r5 circuit (`5a7ecc64…`) latched after a 0.33 V
+in-range sag at all three reviewed points. With C1 both pins stay quiet.
+In the [headroom test](../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r6-local.txt),
+a 0.1 V sag from 2.97 V produces 4.338–4.639 ns latency with VOH 1.441 V.
+At 2.67 V all four codes miss the assertion threshold. Both low points are
+outside row 2. #402 owns the waveform and broader coverage.
+
+### Earlier #90 sizings
+
+The `-r4` records name `ea4bafaa…`, the uncapped circuit with `M8` at 0.8 µm. With a 0.1 V supply sag from 2.97 V it
 took [5.113–5.212 ns](../sim/tb_supply_headroom/records/2027-01-01-tb_supply_headroom-tt-r4.txt), over 5 ns (`main`
 7.622–9.713 ns), with a 1.441 V high level against the 1.44 V floor.
 
@@ -269,8 +307,8 @@ itself takes the rail to 1.5901 / 1.6061 / 1.6185 V at 2.97 / 3.3 / 3.63 V
 
 ### Open misses on this sizing
 
-Both are on `5fb1374d…`. The npn stack is meant to remove them, which is not yet shown on the full
-detector. No limit is changed to fit them.
+Both occurred on `5fb1374d…`. The r6 results above cover both points on the full
+detector with the original limits.
 
 - **Row 8 at ss, 125 °C, 3.3 V: code 00 flags a healthy rail.** The slow corner raises the two
   gate-source voltages that set `vref`, and here the tap reaches the 1.764 V window edge.

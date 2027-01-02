@@ -71,6 +71,9 @@ C {devices/lab_pin.sym} 920 -640 0 0 {name=p134 sig_type=std_logic lab=vref}
 C {devices/lab_pin.sym} 960 -640 0 1 {name=p135 sig_type=std_logic lab=vdd33}
 C {devices/lab_pin.sym} 960 -670 0 0 {name=p136 sig_type=std_logic lab=pbias}
 C {devices/lab_pin.sym} 960 -610 0 0 {name=p137 sig_type=std_logic lab=nbias}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 960 -400 0 0 {name=C1 model=cap_mim_m3_1 W=22 L=22 MF=2 spiceprefix=X}
+C {devices/lab_pin.sym} 960 -430 0 0 {name=p140 sig_type=std_logic lab=vref}
+C {devices/lab_pin.sym} 960 -370 0 0 {name=p141 sig_type=std_logic lab=gnd}
 C {sky130_fd_pr/res_xhigh_po_1p41.sym} 400 0 0 0 {name=R2 L=33 model=res_xhigh_po_1p41 spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 400 -30 0 0 {name=p12 sig_type=std_logic lab=vref}
 C {devices/lab_pin.sym} 400 30 0 0 {name=p13 sig_type=std_logic lab=t0}

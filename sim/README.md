@@ -17,6 +17,17 @@ evidence.
   runs as part of the T1 item 10 attestation. The header of the file records which
   ngspice knob is actually honoured (the in-deck one; `OMP_NUM_THREADS` has no effect).
   The `klt sim` benches are not covered: the batch fleet owns their concurrency.
+- `lib/reference.py` instruments the rendered, pre-biased detector and reference
+  fixtures through `reference_run` in `lib/ngspice_run.sh`. It adds `.nodeset`
+  guesses of 1.2 V at `vd` and 0.6 V at `vm` for each npn stack. Each `op`,
+  `dc` and `tran` reports the first sample of each copy's `vref` and actual
+  supply, including after `alter`. A missing, duplicate, non-finite or out-of-range
+  result (outside 0 to that supply) exits 3 before replacing the record.
+  `NEGCTL_DROP=vref_x0_1 sim/tb_iq/run.sh` exercises the missing-result path.
+  The cold power-up in `tb_startup.spice` begins at 0 V without a nodeset.
+  The #35 batch requests seed the same two nodes and measure both reference
+  extrema through the DC sweep for every draw and control. The collector
+  rejects a sweep outside 0 to its requested supply before grading yield.
 - `lib/levels.json` + `lib/levels.sh` — the ratified four-level threshold table
   (spec/target-spec.md row 4: 4/6/9/12 % below nominal) as the single committed
   source of truth; `levels.sh` (`levels_load`) hands the bench drivers the
@@ -128,6 +139,11 @@ evidence.
   detector supply sags and recovers inside 2.97-3.63 V: neither flag may leave 0.36 V through 4 us. It
   exits 4, after writing the record, when one does (PR #403 review, DR-008). `VSUP`, `SAG`, `RAIL_V`,
   `TEMP_C` and `PROC` move the point, and `NETLIST` selects a matched baseline netlist.
+  Reproduce the 330 mV recovery regression at `SAG=0.33` for tt / 27 C at
+  `VSUP=3.3` and `3.63`, and `PROC=ff TEMP_C=125 VSUP=3.3`. The record names the
+  actual high and low supplies. For the two 3.3 V baselines, pass `NETLIST`
+  pointing to `design/detector_top.spice` from `6988a26a`. This version has no
+  npn stack. Its reference is checked without a nodeset.
   The other two drivers are
   `sim/tb_min_width/run.sh` (2 / 10 / 50 ns droops, every level, `live` must
   reach VOH), `sim/tb_supply_headroom/run.sh` (detector supply 3.3 / 2.97 V and

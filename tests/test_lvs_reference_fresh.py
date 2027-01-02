@@ -33,13 +33,13 @@ root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 # inlines both blocks. All three layouts are redrawn under #399; until then each report above still describes the netlist it was compared with
 # (the #368 redraw re-ran detector_top on b3d8fd32...), which is what these entries bind.
 ALLOWANCES = (
-    {"block": "threshold_ref", "date": "2027-01-01",
+    {"block": "threshold_ref", "date": "2027-01-02",
      "recorded": "3bbe5a2a57c66dbb302962cb5b3333e9763e82909de62def545ed515ac6217ab",
-     "current": "4d47a03066db45a95309f72ae0453817c93b4bf40cfe80b73a929cbf283fbd0e",
-     "reason": "#90 replaces the resistor-fed core with a cascoded beta multiplier; the redraw is #399"},
-    {"block": "detector_top", "date": "2027-01-01",
+     "current": "6092ab230bf299b8d7fd5e54cb87c09ee971cceea745dd0048221275780a975c",
+     "reason": "#90 adds a cascoded beta multiplier and MIM bypass capacitor, redraw in #399"},
+    {"block": "detector_top", "date": "2027-01-02",
      "recorded": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
-     "current": "5a7ecc64d928c30a9474eca5061f529d9145e931f1d6b0027be54bdd08d25734",
+     "current": "711d33968fb91f481644c34d832e751b6ce478b65148d780ba9973275b86ff6f",
      "reason": "inlines the #90 threshold_ref and comparator; rebuilt after both redraws (#399)"},
     {"block": "comparator", "date": "2027-01-01",
      "recorded": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",

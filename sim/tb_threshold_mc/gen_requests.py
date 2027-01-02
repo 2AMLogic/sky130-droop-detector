@@ -223,8 +223,12 @@ def main():
                     "corners": {"process": procs, "temperature_c": TEMPS, "supply_v": {SUPPLY_SRC: [v]}},
                     "monte_carlo": {"n": N, "seed": SEED, "vary": vary},
                     "analysis": {"kind": "dc", "args": "Vrail %.4f %.4f %s" % (row["v"] + SPAN, row["v"] - SPAN, num(-Decimal(str(STEP))))},
-                    "measurements": [{"name": MEAS, "unit": "V",
-                                      "spice": ".meas dc %s WHEN v(xdut.flag)=%s RISE=1" % (MEAS, half)}],
+                    "measurements": [
+                        {"name": MEAS, "unit": "V",
+                         "spice": ".meas dc %s WHEN v(xdut.flag)=%s RISE=1" % (MEAS, half)},
+                        {"name": "vref_min", "unit": "V", "spice": ".meas dc vref_min MIN v(xdut.vref)"},
+                        {"name": "vref_max", "unit": "V", "spice": ".meas dc vref_max MAX v(xdut.vref)"},
+                    ],
                     "options": {"timeout_s": 90},
                     "batch": {"job_ceiling_check": "split"},
                 }

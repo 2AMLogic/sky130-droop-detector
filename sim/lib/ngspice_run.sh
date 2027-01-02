@@ -115,9 +115,27 @@ detector_cases_run() {
   local net="$1" cases="$2" meas="$3"; shift 3
   sed -e "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" -e "/^__CASES__\$/{r $cases" -e "d}" \
     "$sim/lib/detector_top_cases.spice" > "$work/tb.spice"
-  ngspice_run "$work/tb.spice" "$work/ngspice.log"
+  reference_run "$work/tb.spice" "$work/ngspice.log"
   if [ -n "${NEGCTL_DROP_KEY:-}" ]; then sed -i "/^RESULT ${NEGCTL_DROP_KEY} = /d" "$work/ngspice.log"; fi
   if grep -Eqi "(^| )($meas) +.*failed|measure.*failed" "$work/ngspice.log"; then
     echo "FAIL: a .meas failed (no crossing found); log:" >&2; cat "$work/ngspice.log" >&2; exit 3; fi
   require_results "$work/ngspice.log" "$@"
+}
+
+# Use for every pre-biased detector_top / threshold_ref fixture. The optional
+# --unseeded is for the pre-DR-008 baseline without the npn stack.
+reference_prepare() {
+  python3 -I "$sim/lib/reference.py" prepare "$@" || exit 3
+}
+reference_check() {
+  python3 -I "$sim/lib/reference.py" check "$1" "$2" > "$2.vref" || exit 3
+}
+reference_run() {
+  reference_prepare "$1" "${@:3}"
+  ngspice_run "$1" "$2"
+  local drop="${NEGCTL_DROP:-${NEGCTL_DROP_KEY:-}}"
+  if [[ $drop =~ ^(vref|vsup)_x[[:alnum:]]+_[0-9]+$ ]]; then
+    sed -i "/^RESULT $drop = /d" "$2"
+  fi
+  reference_check "$1" "$2"
 }

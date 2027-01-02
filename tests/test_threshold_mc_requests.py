@@ -222,8 +222,13 @@ with tempfile.TemporaryDirectory(prefix="tmc-req-") as d:
                           % (m_.group(1) if m_ else "<no card>", v))
 
                 meas = req.get("measurements") or [{}]
-                check(len(meas) == 1 and meas[0].get("name") == "vtrip" and meas[0].get("unit") == "V",
-                      where + "measurements are %r, expected one: vtrip in V" % (req.get("measurements"),))
+                check(len(meas) == 3 and meas[0].get("name") == "vtrip" and meas[0].get("unit") == "V",
+                      where + "expected trip and both reference extrema in V, got %r" % meas)
+                check(meas[1:] == [{"name": "vref_" + fn, "unit": "V",
+                                    "spice": f".meas dc vref_{fn} {fn.upper()} v(xdut.vref)"}
+                                   for fn in ("min", "max")], where + "missing reference check")
+                check(".nodeset v(xdut.xref.vd)=1.2 v(xdut.xref.vm)=0.6" in deck.read_text().splitlines(),
+                      where + "missing reference operating-point seed")
                 want_meas = ".meas dc vtrip WHEN v(xdut.flag)=%s RISE=1" % (v / 2)
                 check(meas[0].get("spice") == want_meas,
                       where + "trip card is %r, expected %r (first rising crossing of the internal "

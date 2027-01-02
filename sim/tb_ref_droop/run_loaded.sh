@@ -34,7 +34,11 @@ for leg in loaded startup; do
     sed -i "s/^\(Xdut .*\) live sticky detector_top$/\1 pin_live pin_sticky detector_top\nElive live 0 pin_live 0 $NEGCTL_PIN_GAIN\nEsticky sticky 0 pin_sticky 0 $NEGCTL_PIN_GAIN/;s/^Cl live /Cl pin_live /;s/^Cs sticky /Cs pin_sticky /" "$work/$leg.spice"
     grep -q '^Elive ' "$work/$leg.spice" || { echo "FAIL: NEGCTL_PIN_GAIN did not apply" >&2; exit 3; }
   fi
-  ngspice_run "$work/$leg.spice" "$work/$leg.log"
+  if [[ $leg == startup ]]; then
+    ngspice_run "$work/$leg.spice" "$work/$leg.log"
+  else
+    reference_run "$work/$leg.spice" "$work/$leg.log"
+  fi
   if grep -Eiq 'measure.*failed|simulation\s+interrupted|tran simulation\(s\) aborted' "$work/$leg.log"; then
     ngspice_log_fail "incomplete $leg analysis" "$work/$leg.log"
   fi

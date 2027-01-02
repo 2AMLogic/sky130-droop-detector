@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # In-range supply recovery (PR #403 review, DR-008): with the monitored rail held at 1.764 V, the
-# top of the +/-2 % window for a healthy rail, a detector-supply sag that stays inside
+# lower edge of the +/-2 % window for a healthy rail, a detector-supply sag that stays inside
 # 2.97-3.63 V must not flag. When the supply recovers, the reference tap overshoots its settled
 # value; if the overshoot reaches the trip, `live` pulses and `sticky` latches a false flag.
 # Code 00 (the highest tap) in design/detector_top.spice, one corner, one local ngspice process.
@@ -32,7 +32,7 @@ net="${NETLIST:-$sim/../design/detector_top.spice}"
 [ -r "$net" ] || { echo "FAIL: netlist unreadable: $net" >&2; exit 2; }
 sim_workdir
 cat > "$work/tb.spice" <<DECK
-* supply recovery with the monitored rail at the top of its window
+* supply recovery with the monitored rail at the lower edge of its window
 .lib "$lib" $PROC
 .include "$net"
 .temp $TEMP_C
@@ -66,7 +66,10 @@ quit
 .end
 DECK
 [ -z "${NEGCTL_DROP:-}" ] || sed -i "/RESULT $NEGCTL_DROP =/d" "$work/tb.spice"
-ngspice_run "$work/tb.spice" "$work/ngspice.log"
+seed=()
+# Matched baseline on main predates the diode-connected npn stack.
+if ! grep -qi '^XQ1 vd vd vm ' "$net"; then seed=(--unseeded); fi
+reference_run "$work/tb.spice" "$work/ngspice.log" "${seed[@]}"
 if grep -Eiq 'measure.*failed|tran simulation\(s\) aborted' "$work/ngspice.log"; then
   ngspice_log_fail "incomplete recovery analysis" "$work/ngspice.log"
 fi

@@ -47,6 +47,7 @@ sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__LDO__#$ldo#;s#__PROC__#$PROC#;s
     }
     { print }
   ' > "$work/deck.spice"
+reference_prepare "$work/deck.spice"
 sim_thread_cap "$work/deck.spice"
 log="$work/ngspice.log"
 # Mismatch parameters are evaluated at deck load, before its .control runs.
@@ -63,6 +64,7 @@ for window in "${windows[@]}"; do
     for level in 0 1 2 3; do keys+=("${window}_${output}_l${level}"); done
   done
 done
+reference_check "$work/deck.spice" "$log"
 require_results "$log" "${keys[@]}"
 pdk_model_files "$PROC" "$work/files"
 {

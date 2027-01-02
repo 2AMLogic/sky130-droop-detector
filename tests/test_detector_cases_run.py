@@ -78,6 +78,9 @@ with open(log, "w") as out:
         if width:
             out.write(f"RESULT {key} = {width.group(1)}\n")
             continue
+        if key.startswith(("vref_", "vsup_")):
+            out.write(f"RESULT {key} = {1.88 if key.startswith('vref_') else 3.3}\n")
+            continue
         for suffix, value in (("_vol", "0.0001"), ("_lmax", "1.65"), ("_lat_ns", "2.5"), ("_voh", "1.6")):
             if key.endswith(suffix):
                 out.write(f"RESULT {key} = {value}\n")
@@ -170,6 +173,8 @@ class DetectorCasesRunTest(unittest.TestCase):
                 unfilled = [line for line in lines
                             if not line.startswith("*") and PLACEHOLDER.search(line)]
                 self.assertEqual(unfilled, [], "a fixture placeholder survived rendering")
+                self.assertIn(".nodeset v(xdut.xref.vd)=1.2 v(xdut.xref.vm)=0.6", lines)
+                self.assertEqual(text.count("let vref_xdut_"), text.count("\ntran "))
                 written = record.read_bytes()
                 self.assertTrue(written.startswith(
                     f"label: SIMULATED (not measured); testbench sim/{bench}/run.sh "

@@ -14,7 +14,7 @@ net="$sim/../design/threshold_ref.spice"
 [ -r "$net" ] || { echo "FAIL: netlist unreadable: $net" >&2; exit 2; }
 sim_workdir
 sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#" "$here/tb_threshold_select.spice" > "$work/tb.spice"
-ngspice_run "$work/tb.spice" "$work/ngspice.log"
+reference_run "$work/tb.spice" "$work/ngspice.log"
 
 require_results "$work/ngspice.log" vref_v iq_ua vtrip_l0 vtrip_l1 vtrip_l2 vtrip_l3
 awk -v a="$(get vtrip_l0)" -v b="$(get vtrip_l1)" -v c="$(get vtrip_l2)" -v d="$(get vtrip_l3)" \

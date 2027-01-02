@@ -38,7 +38,16 @@ with Path(sys.argv[3]).open("w") as log:
         if not re.fullmatch(r"[+-]?[\d.]+", temp):  # as ngspice-47 does, before exiting 0
             print(f"Warning: Could not set temperature to {temp}", file=log)
     for key in re.findall(r'^echo "RESULT (\w+) = ', deck, re.MULTILINE):
-        value = values.get(key, 0)
+        if key.startswith("vsup_"):
+            value = 3.3
+        elif key.startswith("vref_x"):
+            value = 1.88
+        else:
+            value = values.get(key, 0)
+        if key == os.environ.get("BAD_REF") and Path(sys.argv[3]).stem == os.environ.get("BAD_LEG"):
+            if "BAD_VALUE" not in os.environ:
+                continue
+            value = os.environ["BAD_VALUE"]
         if key.startswith("vtrip_l"):
             value = (1.81, 1.77, 1.71, 1.66)[int(key.split("_")[1][1:])]
         if key == os.environ.get("FLAG_KEY"):
@@ -91,6 +100,39 @@ class ReferenceBenchTest(unittest.TestCase):
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertIn(message, result.stderr)
         self.assertEqual(self.record.read_text(), PREVIOUS_RECORD)
+
+    def test_biased_fixtures_seed_and_record_each_reference(self):
+        for bench in ("tb_false_flag", "tb_iq", "tb_threshold_accuracy"):
+            with self.subTest(bench=bench):
+                result = self.run_bench(bench)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                deck = self.deck.read_text()
+                for i in range(4):
+                    self.assertIn(f".nodeset v(x{i}.xref.vd)=1.2 v(x{i}.xref.vm)=0.6", deck)
+                    self.assertIn(f"let vref_x{i}_1 = v(x{i}.vref)[0]", deck)
+                    self.assertIn(f"let vsup_x{i}_1 = v(vd{i})[0]", deck)
+                    legs = ("env", "net") if bench == "tb_false_flag" else ("ngspice",)
+                    for leg in legs:
+                        self.assertIn(f"{leg} x{i} analysis 1: vref 1.88 V, VSUP 3.3 V", self.record.read_text())
+
+    def test_quiet_flags_do_not_excuse_invalid_reference(self):
+        for bench, leg, copy, value in (
+                ("tb_false_flag", "net", "x0", "4.212"),
+                ("tb_false_flag", "env", "x1", "-0.01"),
+                ("tb_threshold_accuracy", "ngspice", "x2", "nan"),
+                ("tb_iq", "ngspice", "x3", None)):
+            with self.subTest(bench=bench, leg=leg, copy=copy):
+                args = {} if value is None else {"BAD_VALUE": value}
+                result = self.run_bench(bench, BAD_REF=f"vref_{copy}_1", BAD_LEG=leg, **args)
+                self.assert_rejected(result, f"{leg}.log {copy} analysis 1: invalid vref")
+
+        self.assert_rejected(self.run_bench("tb_iq", NEGCTL_DROP="vref_x0_1"), "invalid vref")
+
+    def test_screen_rejects_bad_operating_point_on_second_copy_or_analysis(self):
+        for script, leg, key in (("run_npn.sh", "1", "vref_xref_1"), ("run_sizing.sh", "ngspice", "vref_xref33_2")):
+            with self.subTest(script=script):
+                result = self.run_bench("tb_threshold_accuracy", script, BAD_REF=key, BAD_LEG=leg, BAD_VALUE="4")
+                self.assert_rejected(result, "invalid vref")
 
     def test_accuracy_holds_above_trip_before_narrow_sweep(self):
         result = self.run_bench("tb_threshold_accuracy",
@@ -255,6 +297,7 @@ class ReferenceBenchTest(unittest.TestCase):
         result = self.run_startup()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("row 10 checks: pass", self.record.read_text())
+        self.assertNotIn("\n.nodeset", self.deck.read_text())  # start from zero without help
         for key, value in (("live_peak", 1.951), ("sticky_peak", 1.951),
                            ("ready_ref_max", 1.88 * 1.051), ("ready_ref", 1.88 * 0.949)):
             with self.subTest(key=key):
@@ -334,18 +377,47 @@ class DecisionBaselineTest(unittest.TestCase):
                         self.assertIn(f"  iq_code0 = {label.replace('µA', 'uA')};", record)
 
 
-class CommittedNetlistCurrentTest(unittest.TestCase):
-    """PR #403: code 00 drew 59.6 uA at ff and 52.8 uA at sf, 125 C, 3.63 V, against row 11's 50 uA."""
+class CommittedNetlistTest(unittest.TestCase):
+    """The regression records must describe the circuit being reviewed."""
+
+    def records(self, bench):
+        current = hashlib.sha256((ROOT / "design/detector_top.spice").read_bytes()).hexdigest()
+        records = [p.read_text() for p in (ROOT / "sim" / bench / "records").glob("*.txt")]
+        return [r for r in records if f"netlist_sha256: {current}  design/detector_top.spice" in r]
+
+    def test_healthy_rail_stays_quiet_on_in_range_recovery(self):
+        records = self.records("tb_supply_headroom")
+        for proc, temp, supply, low in (("tt", 27, "3.3", "2.9700"), ("ff", 125, "3.3", "2.9700"),
+                                        ("tt", 27, "3.63", "3.3000")):
+            with self.subTest(process=proc, temp=temp, supply=supply):
+                found = [r for r in records if f"corner {proc}, {temp} C; code 00" in r
+                         and "IDEAL DC SOURCE at 1.764 V" in r and f"supply {supply} V sagging to {low} V" in r]
+                self.assertTrue(found, "missing 330 mV recovery record")
+                for record in found:
+                    self.assertIn("verdict: QUIET", record.splitlines())
+                    self.assertIn("xdut analysis 1: vref", record)
+
+    def test_slow_hot_w1_has_valid_references_and_no_graded_flag(self):
+        found = [r for r in self.records("tb_false_flag")
+                 if "corner ss, 125 C, detector supply 3.3 V;" in r
+                 and "negative-control push (mV below the window on W4): 0" in r.splitlines()]
+        self.assertTrue(found, "missing ss/125 C/3.3 V false-flag record")
+        for record in found:
+            self.assertIn("verdict (this corner, graded cases only): zero flags", record.splitlines())
+            for leg in ("env", "net"):
+                for code in range(4):
+                    prefix = f"  {leg} x{code} analysis 1: vref "
+                    ref, = [line.removeprefix(prefix).split()[0] for line in record.splitlines()
+                            if line.startswith(prefix)]
+                    self.assertTrue(0 <= float(ref) <= 3.3)
 
     def test_row_11_regression_corners_are_recorded_on_the_committed_netlist(self):
-        current = hashlib.sha256((ROOT / "design/detector_top.spice").read_bytes()).hexdigest()
-        records = [p.read_text() for p in (ROOT / "sim/tb_iq/records").glob("*.txt")]
-        records = [r for r in records if f"netlist_sha256: {current}  design/detector_top.spice" in r]
+        records = self.records("tb_iq")
         for process in ("ff", "sf"):
             with self.subTest(process=process):
                 corner = f"corner {process}, 125 C, detector supply 3.63 V;"
                 found = [r for r in records if corner in r and "IDEAL DC SOURCE at 1.8 V;" in r]
-                self.assertTrue(found, f"no tb_iq record of {current[:8]} at {corner}")
+                self.assertTrue(found, f"no current tb_iq record at {corner}")
                 for record in found:
                     currents = [float(v) for v in re.findall(r"iq_code\d = ([\d.]+) uA", record)]
                     self.assertEqual(len(currents), 4)
