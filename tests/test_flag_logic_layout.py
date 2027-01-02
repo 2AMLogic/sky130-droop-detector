@@ -54,30 +54,73 @@ def nodes(card):
     return re.match(r"X\w+ +(\S+) +(\S+) +(\S+)", card).groups()
 
 
-def generator_tables(path):
-    """Read only the top-level device literals without importing KLayout."""
+def generator_tables(source):
+    """Read the top-level device literals without running the generator.
+
+    The literals are what the generator draws only if nothing changes them later, so
+    each name may appear once as a plain assignment and otherwise only be read: tables
+    through .items() or .values(), CAP_UNITS by name.
+    """
     required = PREFIXES.keys() | {"CAP_UNITS"}
-    tables = {}
-    for stmt in ast.parse(path.read_text(), filename=str(path)).body:
-        if not isinstance(stmt, ast.Assign):
+    tree = ast.parse(source)
+    tables, allowed = {}, set()
+    for stmt in tree.body:
+        if not isinstance(stmt, ast.Assign) or len(stmt.targets) != 1:
             continue
-        for target in stmt.targets:
-            if not isinstance(target, ast.Name) or target.id not in required:
-                continue
-            key = target.id
-            if key in tables:
-                sys.exit(f"generate.py: duplicate assignment to {key}")
-            try:
-                tables[key] = ast.literal_eval(stmt.value)
-            except (ValueError, TypeError):
-                sys.exit(f"generate.py: {key} must be a literal")
+        target = stmt.targets[0]
+        if not isinstance(target, ast.Name) or target.id not in required - tables.keys():
+            continue
+        try:
+            tables[target.id] = ast.literal_eval(stmt.value)
+        except (ValueError, TypeError):
+            raise ValueError(f"{target.id} must be a literal") from None
+        allowed.add(target)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr in ("items", "values"):
+            allowed.add(node.value)
+        elif isinstance(node, ast.Name) and node.id == "CAP_UNITS" and isinstance(node.ctx, ast.Load):
+            allowed.add(node)
+    # Any other mention may write, alias or shadow a table, whatever its syntax: names,
+    # arguments, imports, definitions, global statements, or a globals() key.
+    for node in ast.walk(tree):
+        if node in allowed:
+            continue
+        for _, value in ast.iter_fields(node):
+            for item in value if isinstance(value, list) else [value]:
+                if isinstance(item, str) and item in required:
+                    line = getattr(node, "lineno", "?")
+                    raise ValueError(f"line {line}: {item} may only be assigned once, then read")
     missing = required - tables.keys()
     if missing:
-        sys.exit(f"generate.py: missing {', '.join(sorted(missing))}")
+        raise ValueError(f"missing {', '.join(sorted(missing))}")
     return tables
 
 
-tables = generator_tables(lay / "generate.py")
+generator = (lay / "generate.py").read_text()
+try:
+    tables = generator_tables(generator)
+except ValueError as exc:
+    sys.exit(f"generate.py: {exc}")
+
+# Edits that change what is drawn but leave the literals alone must be refused (PR #406).
+for edit in (
+    'CAP.update({"XC5": (18.0, "live", "gnd")})',
+    'CAP |= {"XC1": (18.0, "drv_l", "live")}',
+    'CAP["XC1"] = (18.0, "drv_l", "live")',
+    'del CAP["XC1"]',
+    'CAP = {}',
+    'if True:\n    CAP = {}',
+    'alias = CAP',
+    'globals()["CAP"] = {}',
+    'def shrink():\n    global CAP',
+    'CAP_UNITS += 1',
+):
+    try:
+        generator_tables(f"{generator}\n{edit}\n")
+    except ValueError:
+        continue
+    fails.append(f"generator table check accepts {edit!r}")
+
 units = tables["CAP_UNITS"]
 if type(units) is not int:
     sys.exit("generate.py: CAP_UNITS must be an integer")
