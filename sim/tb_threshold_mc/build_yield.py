@@ -18,6 +18,9 @@ import math
 import pathlib
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "lib"))
+from reference import bias_ranges  # noqa: E402  the bound every biased bench uses
+
 BAND = 0.027   # +/-1.5 % of 1.8 V (target), spec row 5, around each level's nominal
 TARGET_SIGMA = 3
 CONFIDENCE = 0.95
@@ -170,7 +173,21 @@ def main():
                     fail("%s: sample_index %d has corner_id %r, expected %s"
                          % (label, i, c.get("corner_id"), expected_id))
                     continue
-                meas = [x for x in c.get("measurements") or [] if isinstance(x, dict) and x.get("name") == MEAS]
+                # A plausible trip can coexist with an impossible reference or output
+                # voltage. Check the entire sweep on the DUT and its paired control.
+                results = [x for x in c.get("measurements") or [] if isinstance(x, dict)]
+                for pin, (low, high) in bias_ranges(m["supply_v"]).items():
+                    bounds = []
+                    for field in (pin + "_min", pin + "_max"):
+                        found = [x for x in results if x.get("name") == field]
+                        if len(found) != 1 or found[0].get("status") != "pass" or not is_num(found[0].get("value")):
+                            sys.exit(f"FAIL: {label}: sample_index {i} missing or invalid {field}")
+                        bounds.append(found[0]["value"])
+                    if not math.isfinite(high) or not low <= bounds[0] <= bounds[1] <= high:
+                        print(f"FAIL: {label}: sample_index {i} invalid {pin} {bounds} V "
+                              f"(expected {low:g} V to {high:g} V)", file=sys.stderr)
+                        sys.exit(3)
+                meas = [x for x in results if x.get("name") == MEAS]
                 value = meas[0].get("value") if len(meas) == 1 else None
                 if c.get("status") != "pass" or len(meas) != 1 or meas[0].get("status") != "pass":
                     fail("%s: sample_index %d did not converge (corner status %s, %s status %s, value %r)"

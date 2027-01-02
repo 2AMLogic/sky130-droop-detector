@@ -1,0 +1,46 @@
+label: SIMULATED (not measured); testbench sim/tb_threshold_accuracy/tb_threshold_accuracy.spice; corner ss_ll, 125 C, detector supply 2.97 V; one corner, no Monte Carlo
+stimulus: monitored rail = IDEAL SOURCE, hold at 1.9 V for 20 us (live idle checked from 2 to 20 us), then ramp to 1.45 V over 450 us (1 mV/us, static trip point); real design/detector_top.spice; trip = vmon where live crosses 0.9 V
+ngspice: ngspice-47
+ngspice_version_banner:
+  ******
+  ** ngspice-47 : Circuit level simulation program
+  ** Compiled with KLU Direct Linear Solver
+  ** The U. C. Berkeley CAD Group
+  ** Copyright 1985-1994, Regents of the University of California.
+  ** Copyright 2001-2026, The ngspice team.
+  ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+  ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+  ** Creation Date: Sat Dec 26 16:39:28 UTC 2026
+  ******
+ngspice_threads: 1
+klt: klt 0.10.19.dev244+g557ca43addf5
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: 711d33968fb91f481644c34d832e751b6ce478b65148d780ba9973275b86ff6f  design/detector_top.spice
+initial operating points:
+  ngspice x0 analysis 1: vref 1.85171 V, VSUP 2.97 V
+  ngspice x1 analysis 1: vref 1.85171 V, VSUP 2.97 V
+  ngspice x2 analysis 1: vref 1.85171 V, VSUP 2.97 V
+  ngspice x3 analysis 1: vref 1.85171 V, VSUP 2.97 V
+model_files_sha256:
+  48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  sky130A/libs.tech/combined/sky130.lib.spice
+  1ddb06ebec4e73ea630b9e6ae759db3410ee04da3678ace417cb3aa28e4f7880  sky130A/libs.tech/combined/continuous/parameters_fet_ss.spice
+  b75c5714f065f65be8b052338f9aa7418d69f005d64803e77e7735064715c238  sky130A/libs.tech/combined/continuous/parameters_res_low.spice
+  96ebe0bbb20519295bc7a23e29a388586bd249edd03e73c495dc032652f7fa76  sky130A/libs.tech/combined/continuous/parameters_cap_low.spice
+  ac9df6f40a23e46d0aa65268e3006915e6da4e398017b562afbd17ce1d9e171f  sky130A/libs.tech/combined/continuous/models_global.spice
+  1adf908f0c00903a8056215e59fec1e548ccfeef02ac539e08dcde0e73a54361  sky130A/libs.tech/combined/continuous/models_fet.spice
+  dddf98199f127049c8f4386ee3e2e173a9098d0a4916be93055eb394d2a4555d  sky130A/libs.tech/combined/continuous/models_bjt.spice
+  afdcf7595bee58671b42d06647dc525da132e03d0891589d86af296f93bdaebf  sky130A/libs.tech/combined/continuous/models_diodes.spice
+  d406fec360a7a35e473b7ce260c5b5f0ad75c95faa26d1d24fb2aa32d2f1ae6f  sky130A/libs.tech/combined/continuous/models_resistors.spice
+  c31dc25abbb8948f2cbc0173e2dcd6eeaabb621d8d3aa7f017c15a89486293df  sky130A/libs.tech/combined/continuous/models_capacitors.spice
+  a15173064d4cae6d629e799a4e6242225a7887f4c7de4ad8fc0a096d0de00f3d  sky130A/libs.tech/combined/corners/ss.spice
+  3274a8b79dfe72c853ebcde7b7e855a2a5c81d01b01d742bb425c0cbc8939e22  sky130A/libs.tech/combined/corners/ss/specialized_cells.spice
+  10674200a5e3ac2d79c1ed268af711221bd872fc4cf93c412fc9f5ed9293abc1  sky130A/libs.tech/combined/rescap/res_low__cap_low.spice
+  7d9683cbd9caf85f54cf2491a720de7b8b159be467aab5e6d0b87833e3edf391  sky130A/libs.tech/combined/rescap/res_low__cap_low__lin.spice
+results:
+  target band: +/-27 mV (+/-1.5% of 1.8 V); fallback band: +/-54 mV (+/-3%); immunity floor: highest level must sit below the 1.764 V window edge (3.5% below nominal at target)
+  no verdict for spec row 5 is made here: one corner, untrimmed, no mismatch Monte Carlo (tb_threshold_mc, #35)
+  vtrip_l0 = 1.69979 V; nominal 1.728 V; delta -28.21 mV = -1.567 % of 1.8 V; inside fallback band only
+  vtrip_l1 = 1.66432 V; nominal 1.692 V; delta -27.68 mV = -1.538 % of 1.8 V; inside fallback band only
+  vtrip_l2 = 1.61117 V; nominal 1.638 V; delta -26.83 mV = -1.491 % of 1.8 V; inside target band
+  vtrip_l3 = 1.55801 V; nominal 1.584 V; delta -25.99 mV = -1.444 % of 1.8 V; inside target band
+  immunity: highest level (code 00) trips at 1.69979 V, +64.21 mV below the 1.764 V window edge; margin positive at this corner

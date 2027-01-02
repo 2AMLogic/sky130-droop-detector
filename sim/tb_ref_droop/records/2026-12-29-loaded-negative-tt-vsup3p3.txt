@@ -1,0 +1,40 @@
+label: SIMULATED (not measured); tt, 27 C, 3.3 V, ngspice-47; negative controls for #90
+ngspice: ngspice-47
+ngspice_version_banner:
+  ******
+  ** ngspice-47 : Circuit level simulation program
+  ** Compiled with KLU Direct Linear Solver
+  ** The U. C. Berkeley CAD Group
+  ** Copyright 1985-1994, Regents of the University of California.
+  ** Copyright 2001-2026, The ngspice team.
+  ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+  ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+  ** Creation Date: Sat Dec 26 16:39:28 UTC 2026
+  ******
+ngspice_threads: 1
+klt: klt 0.9.2.dev111+g978f7464fae1
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: 922087270aa04c788084d489d8217e0bae78abf19c75fc06a417282db9b04a57  design/detector_top.spice
+Both runners used the same pinned PDK, ngspice thread cap and full detector as the positive records.
+
+sim/tb_ref_droop/run_loaded.sh with NEGCTL_DROP=vref_min_mv
+FAIL: missing or invalid 'vref_min_mv' result in ngspice log
+exit: 3; pre-existing RECORD preserved
+
+sim/tb_ref_droop/run_loaded.sh with NEGCTL_DROP=ramp_live_min
+FAIL: missing or invalid 'ramp_live_min' result in ngspice log
+exit: 3; pre-existing RECORD preserved
+
+sim/tb_latency/run.sh with NEGCTL_DROP_KEY=r6_l0_nom_lat_ns
+FAIL: missing or invalid 'r6_l0_nom_lat_ns' result in ngspice log
+exit: 3; pre-existing RECORD preserved
+
+sim/tb_ref_droop/run_loaded.sh with the output mirror disconnected in a scratch detector_top.spice
+perturbation: replace the gate pbias of XM23 with vdd33 (PMOS branch off)
+perturbed netlist sha256: 0201ef4b91a0a611dcc83e2b01a3978d0697c1bc21a563f50da09e529e73d61b
+  vref cold max 1.37744E-15 V; biased before enable: vref min 0.000186875 V, vth min 0.000140557 V
+  after enable: vref 0.000124351 V, vth 9.60361E-05 V (within 1 mV of the independently pre-biased fixture required)
+  live min while rail rises to 1.62 V: -0.0762377 V; max once rail is up: 3.21761E-05 V
+  sticky min before clear: 1.67427 V; max after clear: 2.58332E-06 V
+stimulus, cold-start and row 10 checks: fail
+exit: 4

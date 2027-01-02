@@ -1,0 +1,39 @@
+label: SIMULATED (not measured); testbench sim/tb_supply_headroom/run_recovery.sh; corner sf, 125 C; code 00; one corner
+stimulus: monitored rail = IDEAL DC SOURCE at 1.764 V, 1 kohm to ground; detector supply 3.3 V sagging to 2.9700 V at 90-100 ns and recovering at 5100-5110 ns (ASSUMED shape); 100 fF on each flag
+ngspice: ngspice-47
+ngspice_version_banner:
+  ******
+  ** ngspice-47 : Circuit level simulation program
+  ** Compiled with KLU Direct Linear Solver
+  ** The U. C. Berkeley CAD Group
+  ** Copyright 1985-1994, Regents of the University of California.
+  ** Copyright 2001-2026, The ngspice team.
+  ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+  ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+  ** Creation Date: Sat Dec 26 16:39:28 UTC 2026
+  ******
+ngspice_threads: 1
+klt: klt 0.10.15
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: b201f5491bb3fc0da4839deee1c77b34f62159d8961cef81b3d8235c9f020745  design/detector_top.spice
+initial operating points:
+  ngspice xdut analysis 1: vref 1.86695 V, VSUP 3.3 V, live 2.80019e-09 V, sticky 2.80019e-09 V
+model_files_sha256:
+  48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  sky130A/libs.tech/combined/sky130.lib.spice
+  20be6d9570a0a3cde62f94e3c5771e907cff5862d2167dd3bbe404e17bc35a7b  sky130A/libs.tech/combined/continuous/parameters_fet_sf.spice
+  bc2401ac75547b56a48cf11c1ab5dedb37c72d518a8ef3d5abf5d2cdea083be6  sky130A/libs.tech/combined/continuous/parameters_res_nom.spice
+  74a1f0933e3220061816ba11b15a2192760a1c95e250e67ffd1bde6b8a5e5ae9  sky130A/libs.tech/combined/continuous/parameters_cap_nom.spice
+  ac9df6f40a23e46d0aa65268e3006915e6da4e398017b562afbd17ce1d9e171f  sky130A/libs.tech/combined/continuous/models_global.spice
+  1adf908f0c00903a8056215e59fec1e548ccfeef02ac539e08dcde0e73a54361  sky130A/libs.tech/combined/continuous/models_fet.spice
+  dddf98199f127049c8f4386ee3e2e173a9098d0a4916be93055eb394d2a4555d  sky130A/libs.tech/combined/continuous/models_bjt.spice
+  afdcf7595bee58671b42d06647dc525da132e03d0891589d86af296f93bdaebf  sky130A/libs.tech/combined/continuous/models_diodes.spice
+  d406fec360a7a35e473b7ce260c5b5f0ad75c95faa26d1d24fb2aa32d2f1ae6f  sky130A/libs.tech/combined/continuous/models_resistors.spice
+  c31dc25abbb8948f2cbc0173e2dcd6eeaabb621d8d3aa7f017c15a89486293df  sky130A/libs.tech/combined/continuous/models_capacitors.spice
+  8c1d7c09f1a7590cc6b740a80fd6d903762ce556158cc5d2eb58255bcafc60fd  sky130A/libs.tech/combined/corners/sf.spice
+  cc38ff465cab0d308a68eecc37e69811df5808475a8d1af3c4df1781da1d384e  sky130A/libs.tech/combined/corners/sf/specialized_cells.spice
+  27fc61d71d8b34bfc54421c9a7b251dedb7e9eb18d2949c998363b7582be7f4a  sky130A/libs.tech/combined/rescap/res_typical__cap_typical.spice
+  8857d79fd6ff76382e41703fa80608c3ec580ed93bf5dc21a82b4438cb0891f7  sky130A/libs.tech/combined/rescap/res_typical__cap_typical__lin.spice
+results (each flag must stay at or below 0.36 V from 85 ns to 8.1 us):
+  tap: 1.71362 V before the sag; peak 1.73722 V from 5100 ns (+23.60 mV); 1.71406 V at 8.1 us
+  live: 0.000000 V before, 0.000106 V peak; sticky: 0.000000 V before, 0.000106 V peak, 0.000000 V at 8.1 us
+verdict: QUIET

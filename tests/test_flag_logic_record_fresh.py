@@ -1,7 +1,8 @@
 """PDK-free: the newest committed verification/flag_logic record still describes the
 committed circuit and checker, and shows that the sequence check can fail.
 
-The newest records/<YYYY-MM-DD>-flag_logic-tt.txt in the git index must carry the sha256
+The newest records/<YYYY-MM-DD>-flag_logic-tt[-rN].txt in the git index (by date, then by
+revision N; no suffix is revision 1) must carry the sha256
 of the committed design/flag_logic.spice (part A), design/detector_top.spice (part B,
 which has its own inline flag_logic) and verification/flag_logic/check.py, and one
 "caught" line with a check.py FAIL for each broken sequence on each part. It does not
@@ -26,11 +27,12 @@ INPUTS = (
 MODES = ("clr-ignored", "sticky-follows-live", "clr-dominant")
 
 index = subprocess.check_output(["git", "ls-files", "-z", "--", RECORDS], cwd=repo)
-name = re.compile(re.escape(RECORDS) + r"/\d{4}-\d{2}-\d{2}-flag_logic-tt\.txt")
-records = sorted(p for p in map(os.fsdecode, index.split(b"\0")) if name.fullmatch(p))
+name = re.compile(re.escape(RECORDS) + r"/(\d{4}-\d{2}-\d{2})-flag_logic-tt(?:-r([1-9]\d*))?\.txt")
+records = sorted((m for m in map(name.fullmatch, map(os.fsdecode, index.split(b"\0"))) if m),
+                 key=lambda m: (m[1], int(m[2] or 1)))
 if not records:
-    sys.exit(f"no tracked {RECORDS}/<date>-flag_logic-tt.txt found")
-newest = records[-1]
+    sys.exit(f"no tracked {RECORDS}/<date>-flag_logic-tt[-rN].txt found")
+newest = records[-1][0]
 lines = (root / newest).read_text().splitlines()
 
 errors = []

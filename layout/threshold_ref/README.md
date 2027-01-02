@@ -1,17 +1,26 @@
 # Threshold reference layout
 
-`threshold_ref.gds` implements the six-port `threshold_ref` subcircuit in
-`design/threshold_ref.spice`. The bias resistor and diode-connected NMOS pair
+`threshold_ref.gds` implements the six-port `threshold_ref` subcircuit from before schematic issue #90
+(netlist SHA-256 `3bbe5a2a…`, recorded in `lvs.report.json`). The bias resistor and diode-connected NMOS pair
 produce `vref`. Two select inverters and six transmission gates connect one
 of four ladder taps to `vth`. Only the block ports `s0 s1 vdd33 gnd vref vth`
 carry pin labels, on met1. The NMOS substrate rings connect to `gnd` and
 the PMOS n-well ring connects to `vdd33`.
 
+The #399 redraw must include the new bias and npn branches and all 12
+`cap_mim_m3_1` plates of the [r9 reference](../../spec/decision-records/DR-008-threshold-reference-output-branch.md#decision).
+`XC1` has four 22 × 22 µm plates from `vref` to `gnd`, and `XC2` has six
+22 × 22 µm plates from `pbias` to `vdd33`. `XC3` is 7 × 7 µm from `ns` to
+`vdd33` and `XC4` is 22 × 22 µm from `vth` to `gnd`. Keep the bottom plates
+of `XC2` and `XC3` on `vdd33` so plate-to-substrate capacitance does not load
+the bias nodes. The combined drawn plate area is 5373 µm² before spacing,
+routing and enclosure. The existing GDS and area record exclude these devices.
+
 ## Regenerate and verify
 
-From the repository root, run the following with `klt` on PATH and sky130A
-installed. This rebuilds the GDS, records the curated DRC and LVS reports,
-and replays both. The recorded toolchain is klayout-tools
+To reproduce the recorded layout, run the following from the repository root
+at `34d2a9e` with `klt` on PATH and sky130A installed. This rebuilds the GDS,
+records the curated DRC and LVS reports, and replays both. The recorded toolchain is klayout-tools
 `0.9.3.dev6657+g1383e8136faf`, KLayout Python `0.30.13`, and open_pdks
 `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`.
 

@@ -45,7 +45,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BENCH = "sim/tb_threshold_mc"
-COPIED = ("design/detector_top.spice", "sim/lib/levels.json", "sim/lib/pdk_pin.sh", "sim/pdk.json",
+COPIED = ("design/detector_top.spice", "sim/lib/levels.json", "sim/lib/pdk_pin.sh", "sim/lib/reference.py", "sim/pdk.json",
           BENCH + "/gen_requests.py", BENCH + "/build_yield.py", BENCH + "/run.sh",
           BENCH + "/tb_threshold_mc.spice")
 SEED, N = 20261105, 300
@@ -336,8 +336,10 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
                     "corner_id": "%s/%.3fV/%sC/mc%d" % (g["process"], g["supply_v"], g["temperature_c"], i),
                     "process": g["process"], "supply_v": {"Vdd": g["supply_v"]},
                     "temperature_c": g["temperature_c"], "status": "pass", "runtime_s": 0.1,
-                    "measurements": [{"name": "vtrip", "value": value,
-                                      "unit": "V", "status": "pass", "margin": None}],
+                    "measurements": [{"name": k, "value": v, "unit": "V", "status": "pass", "margin": None}
+                                     for k, v in (("vtrip", value), ("vref_min", 1.87), ("vref_max", 1.88),
+                                                  ("live_min", 0), ("live_max", 1.8),
+                                                  ("sticky_min", 0), ("sticky_max", 1.95))],
                     "diagnostics": [],
                     # klt's seed keying as its dry run states it: mismatch_seed follows the
                     # corner's position, process_seed its section, the combined seed both
@@ -503,6 +505,28 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
     edit(victim, non_finite)
     must_fail("non-finite value", [vgroup, "sample_index 3", "finite"])
     restore(victim)
+
+    def impossible_reference(rep):
+        draw(rep, vproc, vtemp, 8)["measurements"][2]["value"] = 4.212
+    edit(victim, impossible_reference)
+    must_fail("false operating point with a plausible trip", [vgroup, "sample_index 8", "invalid vref"])
+    restore(victim)
+
+    for low in (0.0, 2.102e-05, 1.6739):   # dead for part of the sweep, with a plausible trip
+        def dead_reference(rep):
+            draw(rep, vproc, vtemp, 9)["measurements"][1]["value"] = low
+        edit(victim, dead_reference)
+        must_fail("vref_min of %g V with a plausible trip" % low,
+                  [vgroup, "sample_index 9", "invalid vref", "expected 1.674 V"])
+        restore(victim)
+
+    for member, field, bad in ((victim, "live_min", -565.7), ("l2_ctl_3p63", "sticky_max", 565.7)):
+        def impossible_flag(rep):
+            measures = draw(rep, vproc, vtemp, 8)["measurements"]
+            next(m for m in measures if m["name"] == field)["value"] = bad
+        edit(member, impossible_flag)
+        must_fail(f"invalid {field} with a plausible trip", [vgroup, "sample_index 8", "invalid " + field.split("_")[0]])
+        restore(member)
 
     def drop_population(rep):
         rep["corners"] = [c for c in rep["corners"] if not (c["process"] == "ff_mm" and c["temperature_c"] == -40)]

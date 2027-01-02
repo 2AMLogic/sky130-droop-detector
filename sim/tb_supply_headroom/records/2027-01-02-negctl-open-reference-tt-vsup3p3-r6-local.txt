@@ -1,0 +1,27 @@
+label: SIMULATED (not measured); negative control for the vref lower bound (PR #403 review); tt, 27 C, detector supply 3.3 V
+ngspice: ngspice-47
+ngspice_version_banner:
+  ******
+  ** ngspice-47 : Circuit level simulation program
+  ** Compiled with KLU Direct Linear Solver
+  ** The U. C. Berkeley CAD Group
+  ** Copyright 1985-1994, Regents of the University of California.
+  ** Copyright 2001-2026, The ngspice team.
+  ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+  ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+  ** Creation Date: Sat Dec 26 16:39:28 UTC 2026
+  ******
+ngspice_threads: 1
+klt: klt 0.10.19.dev244+g557ca43addf5
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: 711d33968fb91f481644c34d832e751b6ce478b65148d780ba9973275b86ff6f  design/detector_top.spice
+perturbation: XM24 and its continuation line removed from a scratch copy, so the reference output branch is open
+perturbed netlist sha256: 13a42f4450781bc6129d237892270dbf83543c6562b969242fca95a7e71788a7
+
+sim/tb_supply_headroom/run_recovery.sh with NETLIST=<perturbed copy> SAG=0.33
+FAIL: ngspice.log xdut analysis 1: invalid vref 2.10213e-05 V (expected 1.674 V to VSUP 3.3 V)
+exit: 3; pre-existing RECORD preserved (the previous 0 V bound gave QUIET, exit 0: reviewer run)
+
+sim/tb_iq/run.sh from a scratch tree holding the perturbed netlist
+FAIL: ngspice.log x0 analysis 1: invalid vref 2.10213e-05 V (expected 1.674 V to VSUP 3.3 V)
+exit: 3; pre-existing RECORD preserved (the previous 0 V bound gave 6.462 uA, exit 0: reviewer run)

@@ -18,7 +18,8 @@
 # and the report's status must be pass before it can be reused.
 # Anything else is moved aside as .attempt-* evidence and re-submitted with the same
 # request, hence the same seeds, so no report of an earlier design or request is reused.
-# Exit: 0 pass; 1 unexpected; 2 pin / netlist / request generation; 4 evidence incomplete;
+# Exit: 0 pass; 1 unexpected; 2 pin / netlist / request generation;
+#       3 out-of-range reference or flag pin; 4 evidence incomplete;
 #       5 no usable klt yield report; 6 negative control not detected; 7 grade misses row 5.
 # Env: PDK_ROOT (optional), KLT (sim client, default klt), KLT_YIELD (default pinned uvx klayout-tools[yield]==0.8.0 klt), RECORD_DIR (output dir; default stdout only),
 #      PDK_PIN (pin file), KEEP (dir to keep requests and reports in, reused across runs).
@@ -99,6 +100,8 @@ if [ "${#todo[@]}" -gt 0 ]; then
   done
 fi
 python3 -I "$here/build_yield.py" "$matrix" "$work/out" "$work/samples.json" "$work/limits.json" || {
+  collect_rc=$?
+  if [ "$collect_rc" = 3 ]; then exit 3; fi
   if [ -r "$work/stderr.log" ]; then tail -n 20 "$work/stderr.log" >&2; fi
   jq -r '.requests[]?|select(.error!=null)|.error.message' "$work/set.json" 2>/dev/null >&2 || true
   fail "batch submit/collect incomplete (exit $rc); not falling back to a local grid" 4; }

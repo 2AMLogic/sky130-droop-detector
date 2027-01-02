@@ -46,7 +46,7 @@ quit
 .endc
 .end
 DECK
-  ngspice_run "$work/$1.sp" "$work/$1.log"
+  reference_run "$work/$1.sp" "$work/$1.log"
 }
 top capture "pwl(0 1.8 100n 1.8 101n 1.628 109.837209n 1.628 110.837209n 1.8)" 150n \
   'meas tran pk max v(live)

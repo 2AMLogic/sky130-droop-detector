@@ -28,10 +28,24 @@ from pathlib import Path
 repo = Path(__file__).resolve().parent.parent
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 
-# Every committed report names the netlist it was compared with (the #368 redraw
-# re-ran LVS for flag_logic and detector_top on the compensated-divider netlists),
-# so no divergence is carried.
-ALLOWANCES = ()
+# 2027-01-01: #90 replaces the threshold reference's resistor-fed bias core with a
+# cascoded beta multiplier (DR-007, DR-008) and lengthens XM8 of the comparator; detector_top
+# inlines both blocks. All three layouts are redrawn under #399; until then each report above still describes the netlist it was compared with
+# (the #368 redraw re-ran detector_top on b3d8fd32...), which is what these entries bind.
+ALLOWANCES = (
+    {"block": "threshold_ref", "date": "2027-01-02",
+     "recorded": "3bbe5a2a57c66dbb302962cb5b3333e9763e82909de62def545ed515ac6217ab",
+     "current": "e4dec6164bbe10d4dc2a3a08edf500be91bb14250b991a96a36f2845ee7fba83",
+     "reason": "#90 adds a cascoded beta multiplier and four MIM capacitors, redraw in #399"},
+    {"block": "detector_top", "date": "2027-01-02",
+     "recorded": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
+     "current": "2152e70a8ac73c863fe20d09dd51f680a04d99f27f3b511f74e6455790966482",
+     "reason": "inlines the #90 threshold_ref and comparator; rebuilt after both redraws (#399)"},
+    {"block": "comparator", "date": "2027-01-01",
+     "recorded": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",
+     "current": "29bb92aa487bc479e7ae7fd67a851e7f8961a1980282bf7c996539d803550ebe",
+     "reason": "#90 lengthens XM8 from 0.5 to 1.0 um to cut idle current (DR-008); the redraw is #399"},
+)
 FIELDS = ("block", "recorded", "current", "date", "reason")
 
 

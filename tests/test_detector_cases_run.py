@@ -68,9 +68,21 @@ if os.environ.get("DCR_CAPTURE"):
     open(os.environ["DCR_CAPTURE"], "w").write(text)
 with open(log, "w") as out:
     for key in re.findall(r'^echo "RESULT (\S+) = \$&\S+"', text, re.M):
+        if os.environ.get("DCR_PREASSERT") and key.startswith("r6_l0_lo_"):
+            if key.endswith("_lat_ns"):
+                continue  # ngspice skips the crossing when live is already high
+            if key.endswith("_vol"):
+                out.write(f"RESULT {key} = 1.6\n")
+                continue
         width = re.search(r"_w(\d+)_wid_ns$", key)
         if width:
             out.write(f"RESULT {key} = {width.group(1)}\n")
+            continue
+        if key.startswith(("live_x", "sticky_x")):
+            out.write(f"RESULT {key} = 1e-9\n")
+            continue
+        if key.startswith(("vref_", "vsup_")):
+            out.write(f"RESULT {key} = {1.88 if key.startswith('vref_') else 3.3}\n")
             continue
         for suffix, value in (("_vol", "0.0001"), ("_lmax", "1.65"), ("_lat_ns", "2.5"), ("_voh", "1.6")):
             if key.endswith(suffix):
@@ -106,7 +118,7 @@ def executable_tmpdir():
     raise RuntimeError("Fixture needs an executable tempdir or checkout")
 
 
-def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS):
+def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS, supply=None, preassert=False, **corner):
     """Run the real sim/<bench>/run.sh over the stub ngspice. Returns (proc, record
     path, captured deck, fake model lib)."""
     pin = json.loads(PIN.read_text(encoding="utf-8"))
@@ -114,7 +126,9 @@ def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS):
     bin_dir.mkdir()
     env = {k: v for k, v in os.environ.items()
            if k not in ("PDK_ROOT", "KLT", "PDK_PIN", "RECORD", "NEGCTL_DROP_KEY",
-                        "SUPPLIES_OVERRIDE", "LEVELS_OVERRIDE")}
+                        "SUPPLIES_OVERRIDE", "LEVELS_OVERRIDE", "VSUP", "PROC", "TEMP_C",
+                        "NETLIST", "DCR_PREASSERT")}
+    env.update(corner)
     env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
     for name, body in (("ngspice", NGSPICE_STUB), ("klt", KLT_STUB)):
         stub = bin_dir / name
@@ -128,11 +142,18 @@ def run_bench(tmp, bench, drop=None, fail=None, record=PREVIOUS):
     lib_dir.mkdir(parents=True)
     (pdk_root / pin["variant"] / "SOURCES").write_text(pin["sources_line"] + "\n", encoding="utf-8")
     lib = lib_dir / "sky130.lib.spice"
-    lib.write_text("* fake model lib\n", encoding="utf-8")
+    sections = ("tt", "ss", "ff", "sf", "fs")
+    lib.write_text("".join(f".lib {s}\n.include model_{s}.spice\n.endl {s}\n" for s in sections))
+    for section in sections:
+        (lib_dir / f"model_{section}.spice").write_text(f"* {section} model\n")
     capture, record_path = tmp / "deck.spice", tmp / "record.txt"
     if record is not None:
         record_path.write_bytes(record)
     env.update(RECORD=str(record_path), DCR_FAKE_PDK_ROOT=str(pdk_root), DCR_CAPTURE=str(capture))
+    if preassert:
+        env["DCR_PREASSERT"] = "1"
+    if supply is not None:
+        env["VSUP"] = supply
     if drop:
         env["NEGCTL_DROP_KEY"] = drop
     if fail:
@@ -159,11 +180,79 @@ class DetectorCasesRunTest(unittest.TestCase):
                 unfilled = [line for line in lines
                             if not line.startswith("*") and PLACEHOLDER.search(line)]
                 self.assertEqual(unfilled, [], "a fixture placeholder survived rendering")
+                self.assertIn(".nodeset v(xdut.xref.vd)=1.2 v(xdut.xref.vm)=0.6", lines)
+                self.assertIn(".temp 27", lines)
+                self.assertIn(".nodeset v(live)=0 v(sticky)=0", lines)
+                for key in ("vref", "vsup", "live", "sticky"):
+                    self.assertEqual(text.count(f"let {key}_xdut_"), text.count("\ntran "))
                 written = record.read_bytes()
                 self.assertTrue(written.startswith(
                     f"label: SIMULATED (not measured); testbench sim/{bench}/run.sh "
                     "+ sim/lib/detector_top_cases.spice;".encode()), written)
                 self.assertIn(("\n" + result_line).encode(), written)
+
+    def test_latency_selects_follow_detector_supply(self):
+        with executable_tmpdir() as tmp:
+            proc, record, deck, _ = run_bench(pathlib.Path(tmp), "tb_latency", supply="2.97")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            lines = deck.read_text().splitlines()
+            self.assertIn("alter Vdd dc = 2.97", lines)
+            for source in ("Vs0", "Vs1"):
+                values = [line.split()[-1] for line in lines if line.startswith(f"alter {source} dc = ")]
+                self.assertEqual(values.count("2.97"), 8)
+                self.assertEqual(values.count("0"), 8)
+            self.assertIn("detector supply 2.97 V", record.read_text())
+
+    def test_latency_corner_matches_deck_and_model_hashes(self):
+        with executable_tmpdir() as tmp:
+            proc, record, deck, lib = run_bench(pathlib.Path(tmp), "tb_latency", supply="2.97",
+                                                 PROC="ss", TEMP_C="125")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn(f'.lib "{lib}" ss', deck.read_text().splitlines())
+            self.assertIn(".temp 125", deck.read_text().splitlines())
+            text = record.read_text()
+            self.assertIn("corner ss, 125 C, detector supply 2.97 V", text)
+            self.assertIn("/model_ss.spice", text)
+            self.assertNotIn("/model_tt.spice", text)
+            self.assertEqual(text.count("live 1e-09 V, sticky 1e-09 V"), 16)
+
+    def test_latency_rejects_bad_corner_before_simulation(self):
+        for key, bad in (("PROC", "SS"), ("PROC", "ss\n"), ("PROC", ""), ("PROC", "slow"),
+                         ("TEMP_C", "m40"), ("TEMP_C", "125C"), ("TEMP_C", ""), ("TEMP_C", "27 125")):
+            with self.subTest(key=key, value=bad), executable_tmpdir() as tmp:
+                proc, record, deck, _ = run_bench(pathlib.Path(tmp), "tb_latency", **{key: bad})
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn(key, proc.stderr)
+                self.assertFalse(deck.exists())
+                self.assertEqual(record.read_bytes(), PREVIOUS)
+
+    def test_latency_baseline_seeds_only_the_flags(self):
+        with executable_tmpdir() as tmp:
+            net = pathlib.Path(tmp) / "old.spice"
+            net.write_text("* before the npn stack\n")
+            proc, record, deck, _ = run_bench(pathlib.Path(tmp), "tb_latency", NETLIST=str(net))
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn(f'.include "{net}"', deck.read_text().splitlines())
+            self.assertIn(".nodeset v(live)=0 v(sticky)=0", deck.read_text().splitlines())
+            self.assertNotIn(".xref.vd", deck.read_text())
+            self.assertIn("NETLIST override", record.read_text())
+
+    def test_latency_checks_both_pins_after_alter(self):
+        for key in ("live_xdut_15", "sticky_xdut_16"):
+            with self.subTest(key=key), executable_tmpdir() as tmp:
+                proc, record, _, _ = run_bench(pathlib.Path(tmp), "tb_latency", drop=key)
+                self.assertEqual(proc.returncode, 3, proc.stderr)
+                self.assertIn("invalid " + key.split("_")[0], proc.stderr)
+                self.assertEqual(record.read_bytes(), PREVIOUS)
+
+    def test_latency_preasserted_case_preserves_other_measurements(self):
+        with executable_tmpdir() as tmp:
+            proc, record, _, _ = run_bench(pathlib.Path(tmp), "tb_latency", preassert=True)
+            self.assertEqual(proc.returncode, 4, proc.stderr)
+            text = record.read_text()
+            self.assertIn("r6_l0_lo: latency unavailable", text)
+            self.assertEqual(text.count("  r6 l"), 11)
+            self.assertNotIn("tier at this single corner", text)
 
     def test_negctl_drop_key_fails_closed_and_keeps_the_record(self):
         for bench, (key, _, _, _) in BENCHES.items():

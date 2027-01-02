@@ -1,0 +1,44 @@
+* Row 10, code 00. Both rails sit at 0 V in the initial operating point.
+* No nodeset, initial charge, UIC or external reference current.
+.lib "__PDK_LIB__" __PROC__
+.include "__NETLIST__"
+.temp __TEMP__
+Vdd vdd33 0 PWL(0 0 1u 0 6u __VSUP__)
+Vrail rail 0 PWL(0 0 20u 0 22u 1.8)
+Rrail rail 0 1k
+Vclr clr 0 PWL(0 0 24u 0 24.1u __VSUP__ 25u __VSUP__ 25.1u 0)
+Xdut rail 0 0 clr vdd33 0 live sticky detector_top
+Cl live 0 100f
+Cs sticky 0 100f
+
+.control
+tran 2n 28u
+meas tran cold_ref max v(xdut.vref) from=0 to=1u
+meas tran ready_ref min v(xdut.vref) from=16u to=19u
+meas tran ready_ref_max max v(xdut.vref) from=16u to=19u
+meas tran ready_tap min v(xdut.vth) from=16u to=19u
+* Rail ramps through 0..1.62 V in this window, below the shallowest trip.
+meas tran ramp_live_min min v(live) from=20u to=21.8u
+meas tran up_live_max max v(live) from=23u to=28u
+meas tran latched_min min v(sticky) from=23u to=24u
+meas tran cleared_max max v(sticky) from=26u to=28u
+* Row 10 ceiling: both pins, over the whole run (supply ramp, rail ramp and clear included).
+meas tran live_peak max v(live) from=0 to=28u
+meas tran sticky_peak max v(sticky) from=0 to=28u
+meas tran settled_ref find v(xdut.vref) at=28u
+meas tran settled_tap find v(xdut.vth) at=28u
+echo "RESULT cold_ref = $&cold_ref"
+echo "RESULT ready_ref = $&ready_ref"
+echo "RESULT ready_ref_max = $&ready_ref_max"
+echo "RESULT ready_tap = $&ready_tap"
+echo "RESULT ramp_live_min = $&ramp_live_min"
+echo "RESULT up_live_max = $&up_live_max"
+echo "RESULT latched_min = $&latched_min"
+echo "RESULT cleared_max = $&cleared_max"
+echo "RESULT live_peak = $&live_peak"
+echo "RESULT sticky_peak = $&sticky_peak"
+echo "RESULT settled_ref = $&settled_ref"
+echo "RESULT settled_tap = $&settled_tap"
+quit
+.endc
+.end

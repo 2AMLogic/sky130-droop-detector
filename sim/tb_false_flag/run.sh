@@ -34,7 +34,7 @@ subst "$work/env.raw" > "$work/env.spice"
 subst "$here/tb_false_flag_netlist.spice" > "$work/net.spice"
 if [ -n "${NEGCTL_DROP:-}" ]; then sed -i "/RESULT $NEGCTL_DROP =/d" "$work/env.spice" "$work/net.spice"; fi
 for leg in env net; do
-  NGSPICE_CTX="($leg leg)" ngspice_run "$work/$leg.spice" "$work/$leg.log"
+  NGSPICE_CTX="($leg leg)" reference_run "$work/$leg.spice" "$work/$leg.log"
 done
 
 need() { NGSPICE_CTX="($1 leg)" require_results "$work/$1.log" "$2"; }   # need <leg> <key>

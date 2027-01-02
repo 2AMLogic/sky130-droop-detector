@@ -98,7 +98,7 @@ echo \"RESULT l${lvl}_$nm = \$&$nm\""
   done
   sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$tnet#;s#__S0__#$s0#;s#__S1__#$s1#;s#__PWL__#$pwl#;s#__TSTOP__#${t0}n#" "$here/tb_filter_droop.spice" |
     awk -v m="$meas" '{ if ($0=="__MEAS__") print m; else print }' > "$work/b$lvl.sp"
-  runsim "$work/b$lvl.sp" "$work/b$lvl.log"
+  reference_run "$work/b$lvl.sp" "$work/b$lvl.log"
   for j in 0 1 2; do for q in pre pk end; do require_results "$work/b$lvl.log" "l${lvl}_$q$j"; done; done
 done
 

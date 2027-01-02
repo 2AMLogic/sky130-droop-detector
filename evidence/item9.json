@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 17/17 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 18/18 attestation checks passed (klt signoff --attest)",
   "source": "sim/inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 17,
-    "passed_count": 17,
+    "check_count": 18,
+    "passed_count": 18,
     "checks": [
       {
         "check": "present",
@@ -31,77 +31,84 @@
         "role": "testbench",
         "path": "sim/tb_false_flag/run.sh",
         "passed": true,
-        "content_hash": "sha256:1a832b244f2c7eef4a8488e9267beb59413cae7a3ebb0bd3ceb1fda27e44c553"
+        "content_hash": "sha256:b16d678c19dfa768d29a24d2da5cc60b7e3ad61f19270df2c6869e2ece990770"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_filter/run.sh",
         "passed": true,
-        "content_hash": "sha256:902c35331eddeb821e4b17f04213e9c25a1f6243fd4c6f9516fe3f390928d409"
+        "content_hash": "sha256:95b51a8b7ec0572a282dc532162634aae6ac6ba68fcbbd155afbc631826f9943"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_flag_logic/run.sh",
         "passed": true,
-        "content_hash": "sha256:222bafb5b4c02a3cb971b460c28ef627b206fb3ce19f44c54b69715a892c883f"
+        "content_hash": "sha256:85a257e1135ddb6541b5c73a09d4d7a5907530942cc591d02844e175f4a51a12"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_iq/run.sh",
         "passed": true,
-        "content_hash": "sha256:7f030316606f239ea3dfa9adb51f085569e137539d54998182367e13e7b7cffc"
+        "content_hash": "sha256:9ecfa8ed1217ecd30fcf1e4259b2c03954faa7d4088082c3a4fb82b94bf83822"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_latency/run.sh",
         "passed": true,
-        "content_hash": "sha256:917289466b4b4a4cf1174fd0b2074bf47a89cf9ee1db4ec95a16cd29f42af146"
+        "content_hash": "sha256:293ebbb96663372d8e12c950af6d003c6e45b5385c5fa5e0aef92e2aa45c918e"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_min_width/run.sh",
         "passed": true,
-        "content_hash": "sha256:09dc0dcca99d5389c96443ff6b3ae03c3bd12f0e31778f08938ff9772f0e11dc"
+        "content_hash": "sha256:c01da574e0e47f7a96cd196143da768d456812945a603ecc01d239d48a88a66d"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_rail_model_check/run.sh",
         "passed": true,
-        "content_hash": "sha256:75693cb0bcd6d4766a22b1d4d87de5215cee9f075053f0631fecbf5438b52de1"
+        "content_hash": "sha256:aa989c089108cd30c0679039739dbdc63dde3c5fa512ba013f784d327fc83560"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_ref_droop/run.sh",
         "passed": true,
-        "content_hash": "sha256:e53785c6e7f7755c1f19eefcaca34f38a7357edb3d55020ad88deafe37c0f1c4"
+        "content_hash": "sha256:6719f7a88b3c8efb4e9abd9f6eec126489488fbce981d6ebe078f73765cdd5d2"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/tb_ref_droop/run_loaded.sh",
+        "passed": true,
+        "content_hash": "sha256:29a1cf22b9ee72aa304dbf9b630dd3ec334a1fe6b84a258bc961fcb65e1abd7a"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_supply_headroom/run.sh",
         "passed": true,
-        "content_hash": "sha256:5086cd5c8ab6a2f08e6bdd04ca7e48da04ddbf93440d54c283254003f3ccaef9"
+        "content_hash": "sha256:24b65795c7c3723f7b4686261fdfaa6ae66bcc22506e9ad125154f58fe71b2f2"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_threshold_accuracy/run.sh",
         "passed": true,
-        "content_hash": "sha256:2a2ba24162ca2e4f2dd8fdf5a668870519eb1fa82478e4cdf58e414c1d446d8a"
+        "content_hash": "sha256:196635f66fb76d7e28e4988034ccfd95b23881964acb6a5a6bc9e8a26046771b"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/tb_threshold_select/run.sh",
         "passed": true,
-        "content_hash": "sha256:3bb478a951383e93aa412a9e801e3cabcdd82d05feb37c41633091595027e6a8"
+        "content_hash": "sha256:8b0779f90a38f5224e8afc3b995255b39b1b6cfc43e3a47e738afbe058e5a438"
       },
       {
         "check": "present",
@@ -153,7 +160,7 @@
         "path": "sim/inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:2c824e5713b473b1b44a4b9b8db3040689727ffcdc5190feae5c4dd57436282a"
+      "content_hash": "sha256:5a7acb2d11491da5959351e6bebcd4aca79e1e3e7a3cacc8b66de041e191f36f"
     }
   }
 }

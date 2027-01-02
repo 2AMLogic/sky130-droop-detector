@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 41/41 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 42/42 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 41,
-    "passed_count": 41,
+    "check_count": 42,
+    "passed_count": 42,
     "checks": [
       {
         "check": "present",
@@ -52,28 +52,28 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:feea132e32addabff3623c2e6b24efdc3fcc87fbaa957129fcb3513ee50e16db"
+        "content_hash": "sha256:cc6d6d1f65fa785fa26e458a2670d597c32c1655dc7de51c0d3008a44463ac18"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/sky130-droop-detector.json",
         "passed": true,
-        "content_hash": "sha256:e2df172f2b317d43d504697f91a37f3a37a85140fd6c29e751a0f0acb8991c83"
+        "content_hash": "sha256:92184a5ccf33da4276e006377b57dcc2f029e006ecc258763129f043d7ea06c3"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:0fabbc2e71414fc90fd086ab254aed2225393da2396d91a18d3f4889e5aa17ce"
+        "content_hash": "sha256:1961bd52d669fe530fbaff1095e21d766ec3239ce9495110bd9af4009a827466"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "sim/lib/detector_top_cases.spice",
         "passed": true,
-        "content_hash": "sha256:d892886985079eb47b6a5a40cbb4696f291181351c041e9546bb72ac05877e2c"
+        "content_hash": "sha256:67fbe48491ce94438576b8b7f57509a87d18f078ad9905603815c7935c4cc397"
       },
       {
         "check": "present",
@@ -272,6 +272,19 @@
           "python3",
           "-I",
           "tests/test_run_all_dispatch.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "supply-point-dispatch",
+        "argv": [
+          "python3",
+          "-I",
+          "tests/test_run_points.py"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -484,7 +497,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:1d533e93899a627c776314e84fbef1dcfd0b01871c7d1183cddce5ca0e767820"
+      "content_hash": "sha256:d66c9188998ab38a8cff741e9f5eebb46cca72e9548a5f040fc6b8a21d3800f3"
     }
   }
 }

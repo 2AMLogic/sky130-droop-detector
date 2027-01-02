@@ -1,0 +1,92 @@
+label: SIMULATED (not measured); ss, 125 C, detector supply 3.3 V; operating point diagnostic, netlist leg only
+source: git 3df53709ea236866a413457bb275b61cb976eb41 for DUT and W1 fixture, DR-008 r5
+method: render tb_false_flag_netlist.spice with the pinned LDO, DUT and corner as in run.sh.
+Run reference.py prepare with --unseeded, then separately without it (vd=1.2 V and vm=0.6 V nodesets on x0..x3).
+Run each deck via ngspice_run, then reference_check. Below are initial solution and W1 log excerpts.
+ngspice: ngspice-47
+ngspice_version_banner:
+  ******
+  ** ngspice-47 : Circuit level simulation program
+  ** Compiled with KLU Direct Linear Solver
+  ** The U. C. Berkeley CAD Group
+  ** Copyright 1985-1994, Regents of the University of California.
+  ** Copyright 2001-2026, The ngspice team.
+  ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+  ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+  ** Creation Date: Sat Dec 26 16:39:28 UTC 2026
+  ******
+ngspice_threads: 1
+klt: klt 0.8.0
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: 5a7ecc64d928c30a9474eca5061f529d9145e931f1d6b0027be54bdd08d25734  design/detector_top.spice (r5)
+ldo_netlist_sha256: d9dded40ddf8013b23433d119835bc0b2cae587c0aecb1bb2b8c1199b16144a6  sim/tb_rail_model_check/ldo_3v3in_1v8out.spice
+fixture_sha256: 8fdb2213d8b5953880fc9c632ff69dea19655149e50f27c1975513995dde9a59  sim/tb_false_flag/tb_false_flag_netlist.spice (r5)
+initial operating points:
+  seeded x0 analysis 1: vref 1.87 V, VSUP 3.3 V
+  seeded x1 analysis 1: vref 1.87 V, VSUP 3.3 V
+  seeded x2 analysis 1: vref 1.87 V, VSUP 3.3 V
+  seeded x3 analysis 1: vref 1.87 V, VSUP 3.3 V
+model_files_sha256:
+  48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  sky130A/libs.tech/combined/sky130.lib.spice
+  1ddb06ebec4e73ea630b9e6ae759db3410ee04da3678ace417cb3aa28e4f7880  sky130A/libs.tech/combined/continuous/parameters_fet_ss.spice
+  bc2401ac75547b56a48cf11c1ab5dedb37c72d518a8ef3d5abf5d2cdea083be6  sky130A/libs.tech/combined/continuous/parameters_res_nom.spice
+  74a1f0933e3220061816ba11b15a2192760a1c95e250e67ffd1bde6b8a5e5ae9  sky130A/libs.tech/combined/continuous/parameters_cap_nom.spice
+  ac9df6f40a23e46d0aa65268e3006915e6da4e398017b562afbd17ce1d9e171f  sky130A/libs.tech/combined/continuous/models_global.spice
+  1adf908f0c00903a8056215e59fec1e548ccfeef02ac539e08dcde0e73a54361  sky130A/libs.tech/combined/continuous/models_fet.spice
+  dddf98199f127049c8f4386ee3e2e173a9098d0a4916be93055eb394d2a4555d  sky130A/libs.tech/combined/continuous/models_bjt.spice
+  afdcf7595bee58671b42d06647dc525da132e03d0891589d86af296f93bdaebf  sky130A/libs.tech/combined/continuous/models_diodes.spice
+  d406fec360a7a35e473b7ce260c5b5f0ad75c95faa26d1d24fb2aa32d2f1ae6f  sky130A/libs.tech/combined/continuous/models_resistors.spice
+  c31dc25abbb8948f2cbc0173e2dcd6eeaabb621d8d3aa7f017c15a89486293df  sky130A/libs.tech/combined/continuous/models_capacitors.spice
+  a15173064d4cae6d629e799a4e6242225a7887f4c7de4ad8fc0a096d0de00f3d  sky130A/libs.tech/combined/corners/ss.spice
+  3274a8b79dfe72c853ebcde7b7e855a2a5c81d01b01d742bb425c0cbc8939e22  sky130A/libs.tech/combined/corners/ss/specialized_cells.spice
+  27fc61d71d8b34bfc54421c9a7b251dedb7e9eb18d2949c998363b7582be7f4a  sky130A/libs.tech/combined/rescap/res_typical__cap_typical.spice
+  8857d79fd6ff76382e41703fa80608c3ec580ed93bf5dc21a82b4438cb0891f7  sky130A/libs.tech/combined/rescap/res_typical__cap_typical__lin.spice
+unseeded, initial nodes (V) and W1 results:
+x0.vref                                4.21217
+x0.xref.vd                        -2.06852e+09
+x0.xref.vm                        -6.89507e+08
+x0.vth                                 3.84484
+l0                                     1.67403
+st0                                    1.67403
+x1.vref                                   1.87
+x1.xref.vd                             1.19635
+x1.xref.vm                            0.598177
+x1.vth                                  1.6806
+RESULT vref_x0_1 = 4.21217
+RESULT vsup_x0_1 = 3.3
+RESULT vref_x1_1 = 1.87
+RESULT vsup_x1_1 = 3.3
+RESULT vref_x2_1 = 1.87
+RESULT vsup_x2_1 = 3.3
+RESULT vref_x3_1 = 1.87
+RESULT vsup_x3_1 = 3.3
+RESULT net_w1_vmin = 1.75152
+RESULT net_w1_vmax = 1.79258
+RESULT net_w1_live_l0 = 1.67403
+RESULT net_w1_sticky_l0 = 1.67403
+FAIL: unseeded.log x0 analysis 1: invalid vref 4.21217 V (expected 0 to VSUP 3.3 V)
+reference_check exit: 3
+seeded, initial nodes (V) and W1 results:
+x0.vref                                   1.87
+x0.xref.vd                             1.19635
+x0.xref.vm                            0.598177
+x0.vth                                 1.71642
+l0                                 4.74732e-09
+st0                                    1.67403
+x1.vref                                   1.87
+x1.xref.vd                             1.19635
+x1.xref.vm                            0.598177
+x1.vth                                  1.6806
+RESULT vref_x0_1 = 1.87
+RESULT vsup_x0_1 = 3.3
+RESULT vref_x1_1 = 1.87
+RESULT vsup_x1_1 = 3.3
+RESULT vref_x2_1 = 1.87
+RESULT vsup_x2_1 = 3.3
+RESULT vref_x3_1 = 1.87
+RESULT vsup_x3_1 = 3.3
+RESULT net_w1_vmin = 1.75152
+RESULT net_w1_vmax = 1.79258
+RESULT net_w1_live_l0 = 4.74732E-09
+RESULT net_w1_sticky_l0 = 4.74732E-09
+reference_check exit: 0

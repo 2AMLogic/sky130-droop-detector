@@ -1,0 +1,33 @@
+* Row 3: rail collapse with the comparator, filter and output loads connected.
+.lib "__PDK_LIB__" __PROC__
+.include "__NETLIST__"
+.temp __TEMP__
+Vdd vdd33 0 __VSUP__
+Vrail rail 0 PWL(0 1.8 20n 1.8 25n 0.9)
+Rrail rail 0 1k
+Xdut rail 0 0 0 vdd33 0 live sticky detector_top
+Cl live 0 100f
+Cs sticky 0 100f
+
+.control
+tran 0.05n 2u
+foreach node vref vth
+  meas tran base find v(xdut.$node) at=19n
+  meas tran low min v(xdut.$node) from=20n to=2u
+  meas tran high max v(xdut.$node) from=20n to=2u
+  meas tran final find v(xdut.$node) at=2u
+  let dmin = (low-base)*1e3
+  let dmax = (high-base)*1e3
+  let dend = (final-base)*1e3
+  echo "RESULT {$node}_base = $&base"
+  echo "RESULT {$node}_min_mv = $&dmin"
+  echo "RESULT {$node}_max_mv = $&dmax"
+  echo "RESULT {$node}_end_mv = $&dend"
+end
+meas tran rail_before find v(rail) at=19n
+meas tran rail_after find v(rail) at=25n
+echo "RESULT rail_before = $&rail_before"
+echo "RESULT rail_after = $&rail_after"
+quit
+.endc
+.end

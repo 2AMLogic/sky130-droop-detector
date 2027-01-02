@@ -33,13 +33,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:d450db656378bc852efdc197173bc49b656b636880f7fed1e2e6f201ffb65fc4",
+        "content_hash": "sha256:45baf1846d3b7ba12c9f3920a7e7d57c94d3adc49c32e3750dfbdcf78978bd0c",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:d450db656378bc852efdc197173bc49b656b636880f7fed1e2e6f201ffb65fc4",
+          "content_hash": "sha256:45baf1846d3b7ba12c9f3920a7e7d57c94d3adc49c32e3750dfbdcf78978bd0c",
           "input_verified": true,
           "members": [
             {
@@ -55,7 +55,7 @@
                 "path": "design/comparator.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:51462a934f7be1e4bd84e07d330b11065e3ac77f143cf61a0dbf5c19dbf46a97",
+              "content_hash": "sha256:4c6643509cc4f96ad24d295c5f5d2dd0bac2c8a4466b8705893259232284fb65",
               "status": "verified"
             },
             {
@@ -63,7 +63,7 @@
                 "path": "design/comparator.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",
+              "content_hash": "sha256:29bb92aa487bc479e7ae7fd67a851e7f8961a1980282bf7c996539d803550ebe",
               "status": "verified"
             },
             {
@@ -87,7 +87,7 @@
                 "path": "design/detector_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
+              "content_hash": "sha256:2152e70a8ac73c863fe20d09dd51f680a04d99f27f3b511f74e6455790966482",
               "status": "verified"
             },
             {
@@ -143,7 +143,7 @@
                 "path": "design/threshold_ref.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:858d634a0b49cef08e63440041c32c6a8ccc0e35fd16d3e09cfb7f4a3afb97a1",
+              "content_hash": "sha256:124dd391372edd379eca23f5e7a0f7e0dcd4fc6bb42f586afb600425c39c6c71",
               "status": "verified"
             },
             {
@@ -151,7 +151,7 @@
                 "path": "design/threshold_ref.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:3bbe5a2a57c66dbb302962cb5b3333e9763e82909de62def545ed515ac6217ab",
+              "content_hash": "sha256:e4dec6164bbe10d4dc2a3a08edf500be91bb14250b991a96a36f2845ee7fba83",
               "status": "verified"
             },
             {
@@ -433,7 +433,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:1d533e93899a627c776314e84fbef1dcfd0b01871c7d1183cddce5ca0e767820",
+        "content_hash": "sha256:d66c9188998ab38a8cff741e9f5eebb46cca72e9548a5f040fc6b8a21d3800f3",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -442,15 +442,15 @@
             "path": "attest/item10.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:1d533e93899a627c776314e84fbef1dcfd0b01871c7d1183cddce5ca0e767820",
+          "content_hash": "sha256:d66c9188998ab38a8cff741e9f5eebb46cca72e9548a5f040fc6b8a21d3800f3",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 41/41 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 10 (Repo hygiene): 42/42 attestation checks passed (klt signoff --attest)",
           "source": "attest/item10.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 41,
-            "passed_count": 41
+            "check_count": 42,
+            "passed_count": 42
           }
         }
       }

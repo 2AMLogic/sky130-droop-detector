@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# scratch driver: campaign.sh <recovery|static|timing>; writes campout/<record name> and campout/summary.txt
+set -uo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"; cd "$here/.."; out="$PWD/campout"; mkdir -p "$out"; day=2027-01-02; rev=r8
+t() { [ "$1" = 27 ] && echo "" || echo "-${1/-/m}c"; }
+v() { echo "${1/./p}"; }
+go() { # <record> <runner> [VAR=val...]
+  local rec="$1" run="$2" rc=0; shift 2
+  while [ "$(jobs -rp | wc -l)" -ge "$(nproc)" ]; do wait -n; done
+  { env "$@" RECORD="$out/$rec" "$run" > /dev/null 2> "$out/$rec.err" || rc=$?; echo "$rc $run $rec" >> "$out/summary.txt"; } &
+}
+rec() { # proc temp vsup sag rail hold
+  local mv rail=""; mv="$(awk -v s="$4" 'BEGIN{printf "%d", s*1000+0.5}')"; [ "$5" = 1.764 ] || rail="-rail$(v "${5%0}")"
+  go "$day-recovery-$1$(t "$2")-vsup$(v "$3")-sag${mv}m-hold$6n$rail-$rev.txt" sim/tb_supply_headroom/run_recovery.sh PROC="$1" TEMP_C="$2" VSUP="$3" SAG="$4" RAIL_V="$5" HOLD_NS="$6"
+}
+grid=(); for T in -40 27 125; do for V in 2.97 3.3 3.63; do grid+=("tt $T $V"); done; done
+for V in 2.97 3.3 3.63; do grid+=("ss 125 $V"); done; grid+=("ff 125 3.63" "sf 125 3.63" "fs 125 3.63")
+case "$1" in
+recovery)
+  for h in 100 1000 5000; do
+    rec tt 27 3.3 0.33 1.764 $h; rec ff 125 3.3 0.33 1.764 $h; rec tt 27 3.63 0.33 1.764 $h
+    rec tt 27 3.60 0.60 1.770 $h; rec tt 27 3.63 0.66 1.764 $h
+    for p in ff fs ss sf ff_ll fs_hh; do rec $p 125 3.63 0.66 1.764 $h; done; rec fs_hh 125 3.63 0.33 1.764 $h
+  done
+  rec tt 27 3.3 0.30 1.780 100; rec tt 27 3.3 0.30 1.780 1000
+  rec ss -40 3.3 0.33 1.764 5000; rec ss 125 3.3 0.33 1.764 5000; rec sf 125 3.3 0.33 1.764 5000
+  go "$day-flag_logic-tt-$rev.txt" verification/flag_logic/run.sh ;;
+static)
+  for g in "${grid[@]}"; do read -r p T V <<< "$g"
+    for b in tb_threshold_accuracy tb_iq; do go "$day-$b-$p$(t "$T")-vsup$(v "$V")-$rev.txt" sim/$b/run.sh PROC="$p" TEMP_C="$T" VSUP="$V"; done
+  done
+  for p in "tt 27" "ss 125"; do read -r q T <<< "$p"; for V in 2.97 3.3 3.63; do go "$day-tb_latency-$q$(t "$T")-vsup$(v "$V")-$rev.txt" sim/tb_latency/run.sh PROC="$q" TEMP_C="$T" VSUP="$V"; done; done ;;
+timing)
+  for g in "${grid[@]}"; do read -r p T V <<< "$g"; go "$day-tb_false_flag-$p$(t "$T")-vsup$(v "$V")-$rev.txt" sim/tb_false_flag/run.sh PROC="$p" TEMP_C="$T" VSUP="$V"; done
+  for g in "${grid[@]:0:9}" "ss 125 3.3"; do read -r p T V <<< "$g"; go "$day-tb_loaded-$p$(t "$T")-vsup$(v "$V")-$rev.txt" sim/tb_ref_droop/run_loaded.sh PROC="$p" TEMP_C="$T" VSUP="$V"; done
+  for b in tb_supply_headroom tb_min_width tb_filter tb_flag_logic tb_threshold_select; do go "$day-$b-tt-$rev.txt" sim/$b/run.sh; done
+  for V in 2.97 3.63; do go "$day-tb_ref_droop-tt-vsup$(v "$V")-$rev.txt" sim/tb_ref_droop/run.sh VSUP="$V"; done ;;
+esac
+wait; sort -o "$out/summary.txt" "$out/summary.txt"; exit 0

@@ -28,9 +28,13 @@ pdk_pin_resolve() {
 
 # pdk_model_files <process-section> <outfile>: the model files the netlist pulls in:
 # the lib itself plus the includes of the given section (tt, ss, ...). Needs $lib.
+# Fail-closed: ngspice matches section names case-insensitively and this collector does not,
+# so a name that is not spelled as the lib spells it exits 2 instead of hashing the lib alone.
 pdk_model_files() {
-  local cdir; cdir="$(dirname "$lib")"
-  { echo "$lib"; sed -n "/^\\.lib $1\$/,/^\\.endl $1\$/p" "$lib" | sed -n 's/^\.include *//p' | sed "s#^#$cdir/#"; } > "$2"
+  local cdir includes; cdir="$(dirname "$lib")"
+  includes="$(awk -v s="$1" '$1 == ".lib" && $2 == s {on = 1} $1 == ".endl" {on = 0} on && $1 == ".include" {print $2}' "$lib")"
+  [ -n "$includes" ] || { echo "FAIL: no model includes for process section '$1' in $lib (section names are case-sensitive here)" >&2; exit 2; }
+  { echo "$lib"; sed "s#^#$cdir/#" <<<"$includes"; } > "$2"
 }
 
 # pdk_record_header [<key> <path> <display>]...: print the provenance block of a record:
@@ -68,6 +72,10 @@ pdk_record_header() {
     echo "$1: $(sha256sum "$2" | cut -d' ' -f1)  $3"
     shift 3
   done
+  if compgen -G "$work/*.log.vref" > /dev/null; then
+    echo "initial operating points:"
+    cat "$work"/*.log.vref
+  fi
   echo "model_files_sha256:"
   local f
   while read -r f; do [ -r "$f" ] || { echo "FAIL: unreadable model file $f" >&2; exit 2; }

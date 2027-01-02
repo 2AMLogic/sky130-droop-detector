@@ -184,7 +184,7 @@ DECK
     keys+=("${load}_capture" "${load}_held" "${load}_cleared" "${load}_live_max" "${load}_sticky_max")
   done
   printf 'quit\n.endc\n.end\n' >> "$work/top.sp"
-  NGSPICE_CTX="detector tt / 27 C / $supply V" ngspice_run "$work/top.sp" "$log"
+  NGSPICE_CTX="detector tt / 27 C / $supply V" reference_run "$work/top.sp" "$log"
   require_results "$log" "${keys[@]}"
   for load in "${loads[@]}"; do
     for lv in "${cases[@]}"; do

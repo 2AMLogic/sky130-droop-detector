@@ -44,7 +44,7 @@ sim_workdir
 sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$net#;s#__PROC__#$PROC#;s#__TEMP__#$TEMP_C#;s#__VSUP__#$VSUP#;s#__RAIL_V__#$RAIL_V#" \
   "$here/$bench.spice" > "$work/tb.spice"
 if [ -n "${NEGCTL_DROP:-}" ]; then sed -i "/RESULT $NEGCTL_DROP =/d" "$work/tb.spice"; fi
-ngspice_run "$work/tb.spice" "$work/ngspice.log"
+reference_run "$work/tb.spice" "$work/ngspice.log"
 
 require_results "$work/ngspice.log" iq_l0_ua iq_l1_ua iq_l2_ua iq_l3_ua \
   idle_max_l0 idle_max_l1 idle_max_l2 idle_max_l3 \

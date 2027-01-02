@@ -75,7 +75,7 @@ EOF
   done
 done
 
-detector_cases_run "$net" "$work/cases.ctl" 'tl|voh|vol|lmax' "${keys[@]}"
+detector_cases_run "$net" "$work/cases.ctl" tt 27 'tl|voh|vol|lmax' "${keys[@]}"
 
 pdk_model_files tt "$work/files"
 rec="${RECORD:-/dev/stdout}"

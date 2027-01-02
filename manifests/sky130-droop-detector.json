@@ -4,7 +4,7 @@
   "evidence": {
     "1": {
       "file": "evidence/item1.json",
-      "content_hash": "sha256:d450db656378bc852efdc197173bc49b656b636880f7fed1e2e6f201ffb65fc4"
+      "content_hash": "sha256:45baf1846d3b7ba12c9f3920a7e7d57c94d3adc49c32e3750dfbdcf78978bd0c"
     },
     "2": {
       "file": "evidence/item2.json",
@@ -20,7 +20,7 @@
     },
     "10": {
       "file": "evidence/item10.json",
-      "content_hash": "sha256:1d533e93899a627c776314e84fbef1dcfd0b01871c7d1183cddce5ca0e767820"
+      "content_hash": "sha256:d66c9188998ab38a8cff741e9f5eebb46cca72e9548a5f040fc6b8a21d3800f3"
     },
     "11": [
       {

@@ -38,7 +38,7 @@ echo "RESULT ${key}_voh = \$&vh"
 EOF
   keys+=("${key}_stage" "${key}_total" "${key}_voh")
 done
-detector_cases_run "$net" "$work/cases" 'fl|fh|vl|vh|tf|tv' "${keys[@]}"
+detector_cases_run "$net" "$work/cases" tt 27 'fl|fh|vl|vh|tf|tv' "${keys[@]}"
 pdk_model_files tt "$work/files"
 {
   echo "label: SIMULATED, tt / 27 C, code 00, no supply sag, 100 fF on live."

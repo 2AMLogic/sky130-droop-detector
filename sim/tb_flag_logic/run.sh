@@ -50,7 +50,7 @@ rail="$(awk -v thr="${lv_v[0]}" 'BEGIN{D=thr-0.1; f=(1.8-thr)/(1.8-D); s="0 1.8"
 clr_b="0:30 160:180 300:320 450:470"
 sed "s#__PDK_LIB__#$lib#;s#__NETLIST__#$tnet#;s#__RAIL_PWL__#$rail#;s#__CLR_PWL__#$(pwl3 "$clr_b")#;s#__TSTOP__#500n#g;s#__TRACE__#$work/trace_b.txt#" \
   "$here/tb_flag_logic_top.spice" > "$work/b.sp"
-NGSPICE_CTX="(B)" ngspice_run "$work/b.sp" "$work/b.log"
+NGSPICE_CTX="(B)" reference_run "$work/b.sp" "$work/b.log"
 [ -s "$work/trace_b.txt" ] || fail3 "no trace written (B)" "$work/b.log"
 python3 -I "$chk" "$work/trace_b.txt" --settle 15 --live-in-high 1.65 > "$work/chk_b.txt" || { cat "$work/chk_b.txt" >&2; fail3 "sequence check B failed"; }
 NGSPICE_CTX="(A)" require_results "$work/a.log" vmin_live vmax_live vmin_sticky vmax_sticky

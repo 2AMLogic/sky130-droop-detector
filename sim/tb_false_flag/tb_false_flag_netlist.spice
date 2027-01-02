@@ -2,8 +2,9 @@
 * LDO netlisted at its pinned commit (sim/tb_rail_model_check/ldo_3v3in_1v8out.spice),
 * C_out = 0.33 uF with no ESR (the ratified window's corner with the largest droop), loaded
 * by a 1 mA <-> 50 mA load step with 1 us edges, drives the monitored rail `vout` that the
-* four detector copies (one per select code) watch. Grades W1 (the settled regulated level)
-* and W4 (the load-transient excursion): no `live` and no `sticky` assertion at any level.
+* four detector copies (one per select code) watch. Grade the settled W1 level and report
+* the W4 excursion separately. reference_run adds the per-copy npn nodesets
+* and validates the initial reference voltages before the driver grades W1.
 * The .ic card is the LDO repo's regulating-branch seed, as in sim/tb_rail_model_check/
 * netlist_form.spice. Corner, temperature and supply are substituted by run.sh.
 .lib "__PDK_LIB__" __PROC__
