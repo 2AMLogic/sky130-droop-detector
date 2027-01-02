@@ -59,7 +59,7 @@ def generator_tables(source):
 
     The literals are what the generator draws only if nothing changes them later, so
     each name may appear once as a plain assignment and otherwise only be read: tables
-    through .items() or .values(), CAP_UNITS by name.
+    through .items() or .values() calls, CAP_UNITS by name.
     """
     required = PREFIXES.keys() | {"CAP_UNITS"}
     tree = ast.parse(source)
@@ -76,8 +76,10 @@ def generator_tables(source):
             raise ValueError(f"{target.id} must be a literal") from None
         allowed.add(target)
     for node in ast.walk(tree):
-        if isinstance(node, ast.Attribute) and node.attr in ("items", "values"):
-            allowed.add(node.value)
+        # The call itself is required: a bare CAP.items still reaches CAP as __self__.
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("items", "values") and isinstance(node.func.value, ast.Name)):
+            allowed.add(node.func.value)
         elif isinstance(node, ast.Name) and node.id == "CAP_UNITS" and isinstance(node.ctx, ast.Load):
             allowed.add(node)
     # Any other mention may write, alias or shadow a table, whatever its syntax: names,
@@ -111,6 +113,9 @@ for edit in (
     'CAP = {}',
     'if True:\n    CAP = {}',
     'alias = CAP',
+    'CAP.items.__self__.update({"XC5": (18.0, "live", "gnd")})',
+    'CAP.values.__self__.update({"XC1": (18.0, "drv_l", "live")})',
+    'read = CAP.items',
     'globals()["CAP"] = {}',
     'def shrink():\n    global CAP',
     'CAP_UNITS += 1',
