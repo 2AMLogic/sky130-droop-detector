@@ -17,6 +17,7 @@ import json
 import math
 import pathlib
 import sys
+from collections import Counter
 
 BAND = 0.027   # +/-1.5 % of 1.8 V (target), spec row 5, around each level's nominal
 TARGET_SIGMA = 3
@@ -181,7 +182,10 @@ def main():
                     values.append(value)
                 seeds.append(c["monte_carlo"].get("seed"))
                 mismatch.append(c["monte_carlo"].get("mismatch_seed"))
-            twins = {s for s in seeds if seeds.count(s) > 1}
+            try:
+                twins = {s for s, count in Counter(seeds).items() if count > 1}
+            except TypeError:   # a malformed seed (JSON array or object) cannot be counted by hash
+                twins = {s for s in seeds if seeds.count(s) > 1}
             if twins:
                 fail("%s: %d draws share a seed (%s): the same draw was collected twice" % (label, len(twins), listed(twins)))
             populations[(name,) + key] = (values, origin, seeds, mismatch)

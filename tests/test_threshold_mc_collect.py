@@ -15,10 +15,12 @@ limits documents `klt yield` is fed, then one damaged report at a time:
     missing one (count preserved), a whole population relabeled to another temperature,
     control IDs with the wrong process, supply or index, a non-finite value, a draw
     filed under another supply, an unconverged draw, a missing control report, a stale
-    or absent input hash, a report that does not echo the recorded seed.
+    or absent input hash, a report that does not echo the recorded seed, a seed repeated
+    within a nominal or shared control population.
 
 Each must fail collection and name the affected group. Two draws that happen to share
-a trip value are not a duplicate and must stay accepted.
+a trip value are not a duplicate and must stay accepted, and a single missing or
+malformed seed only makes that group's control pairing unknown.
 
 Part B runs the real `run.sh` on a scratch tree with `klt` and `klt yield` replaced by
 stubs (a fake PDK root satisfies the pin gate), so nothing is simulated or submitted,
@@ -562,6 +564,49 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
     edit("l2_mm_2p97", wrong_seed)
     must_fail("report that does not echo the recorded seed", ["l2_mm_2p97", "seed"])
     restore("l2_mm_2p97")
+
+    # A seed repeated within one population, under distinct sample indices, is one draw collected
+    # twice. Each case writes to fresh paths, so the absence of both documents is checked too.
+    def refused_seeds(label, member, proc_, temp, pairs, needles):
+        def repeat_seeds(rep):
+            for first, second in pairs:
+                draw(rep, proc_, temp, second)["monte_carlo"]["seed"] = \
+                    draw(rep, proc_, temp, first)["monte_carlo"]["seed"]
+        edit(member, repeat_seeds)
+        s, lim = tmp / "samples-seeds.json", tmp / "limits-seeds.json"
+        proc = collect(s=s, lim=lim)
+        check(proc.returncode == 1 and all(n in proc.stderr for n in needles),
+              "%s: collection exited %d, expected 1 with %r:\n%s"
+              % (label, proc.returncode, needles, proc.stderr.strip()[-700:]))
+        check(not s.exists() and not lim.exists(), "%s: a refused collection wrote its documents" % label)
+        restore(member)
+
+    def seed_of(member, proc_, temp, i):
+        return draw(load(pool / (member + ".json")), proc_, temp, i)["monte_carlo"]["seed"]
+
+    refused_seeds("a seed repeated in a nominal population", victim, vproc, vtemp, [(4, 17)],
+                  [vgroup + ": 1 draws share a seed (%d): " % seed_of(victim, vproc, vtemp, 4)])
+    refused_seeds("a seed repeated in a shared control population", "l0_ctl_2p97", "tt_mm", 27, [(4, 17)],
+                  ["control of vtrip_l0_tt_mm_27C_2p97V", "control of vtrip_l0_mc_27C_2p97V",
+                   ": 1 draws share a seed (%d): " % seed_of("l0_ctl_2p97", "tt_mm", 27, 4)])
+    shown = sorted(seed_of(victim, vproc, vtemp, i) for i in range(24))[:20]
+    refused_seeds("24 repeated seeds", victim, vproc, vtemp, [(i, 100 + i) for i in range(24)],
+                  [vgroup + ": 24 draws share a seed (%s, ...): " % ", ".join(map(str, shown))])
+
+    # One unusable seed is not a repeat: the group is collected and its pairing is unknown.
+    for bad in (None, [1]):
+        def damage_seed(rep, bad=bad):
+            draw(rep, vproc, vtemp, 17)["monte_carlo"]["seed"] = bad
+        edit(victim, damage_seed)
+        s = tmp / "samples-bad-seed.json"
+        proc = collect(s=s, lim=tmp / "limits-bad-seed.json")
+        if check(proc.returncode == 0, "one draw with seed %r: collection failed (exit %d):\n%s"
+                 % (bad, proc.returncode, proc.stderr.strip()[-600:])):
+            got = load(s)["provenance"]["control_groups_paired"]
+            check(got == {"all_seeds": 179, "mismatch_seed_only": 36, "none": 0, "unknown": 1},
+                  "one draw with seed %r: control pairing is %r, expected exactly one unknown" % (bad, got))
+            s.unlink()
+        restore(victim)
 
     proc = collect()
     check(proc.returncode == 0, "collection did not recover after the damaged reports were restored "
