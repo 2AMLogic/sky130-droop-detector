@@ -175,12 +175,10 @@ def measurements(corners, cards, cell, tap, expected, coverage):
                   f"no valid rising flag at {key}")
             results[key] = {f"delay_{tap}_ns": vals["cross"] * 1e9 - 101}
         else:
-            v = key[2]
-            low = [w for i, w in enumerate(pvt.WIDTHS) if vals[f"pk{i}"] < v / 2]
-            high = [w for i, w in enumerate(pvt.WIDTHS) if vals[f"pk{i}"] >= v / 2]
-            check(low and high and math.isclose(min(high) - max(low), 0.01, abs_tol=1e-10),
+            lo, hi = pvt.filter_bracket(vals, key[2])
+            check(lo is not None and hi is not None and math.isclose(hi - lo, 0.01, abs_tol=1e-10),
                   f"no monotonic 0.01 ns reject/pass bracket at {key}")
-            results[key] = {"rejected_ns": max(low), "passed_ns": min(high)}
+            results[key] = {"rejected_ns": lo, "passed_ns": hi}
     check(results.keys() == set(expected), "incomplete PVT point set")
     return results
 
