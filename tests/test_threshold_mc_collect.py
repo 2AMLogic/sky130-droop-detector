@@ -45,7 +45,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BENCH = "sim/tb_threshold_mc"
-COPIED = ("design/detector_top.spice", "sim/lib/levels.json", "sim/lib/pdk_pin.sh", "sim/pdk.json",
+COPIED = ("design/detector_top.spice", "sim/lib/levels.json", "sim/lib/pdk_pin.sh", "sim/lib/reference.py", "sim/pdk.json",
           BENCH + "/gen_requests.py", BENCH + "/build_yield.py", BENCH + "/run.sh",
           BENCH + "/tb_threshold_mc.spice")
 SEED, N = 20261105, 300
@@ -509,6 +509,14 @@ with tempfile.TemporaryDirectory(prefix="tmc-col-") as d:
     edit(victim, impossible_reference)
     must_fail("false operating point with a plausible trip", [vgroup, "sample_index 8", "invalid vref"])
     restore(victim)
+
+    for low in (0.0, 2.102e-05, 1.6739):   # dead for part of the sweep, with a plausible trip
+        def dead_reference(rep):
+            draw(rep, vproc, vtemp, 9)["measurements"][1]["value"] = low
+        edit(victim, dead_reference)
+        must_fail("vref_min of %g V with a plausible trip" % low,
+                  [vgroup, "sample_index 9", "invalid vref", "expected 1.674 V"])
+        restore(victim)
 
     def drop_population(rep):
         rep["corners"] = [c for c in rep["corners"] if not (c["process"] == "ff_mm" and c["temperature_c"] == -40)]

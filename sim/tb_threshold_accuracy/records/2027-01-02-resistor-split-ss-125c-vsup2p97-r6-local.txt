@@ -1,0 +1,47 @@
+label: SIMULATED (not measured); testbench sim/tb_threshold_accuracy/run_resistor_split.sh; FET corner ss, 125 C, detector supply 2.97 V; code 00; resistor lines substituted one group at a time
+stimulus: monitored rail = IDEAL DC SOURCE at 1.8 V; one operating point per case; capacitors and all other resistor lines nominal; no trip is measured
+ngspice: ngspice-47
+ngspice_version_banner:
+  ******
+  ** ngspice-47 : Circuit level simulation program
+  ** Compiled with KLU Direct Linear Solver
+  ** The U. C. Berkeley CAD Group
+  ** Copyright 1985-1994, Regents of the University of California.
+  ** Copyright 2001-2026, The ngspice team.
+  ** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+  ** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+  ** Creation Date: Sat Dec 26 16:39:28 UTC 2026
+  ******
+ngspice_threads: 1
+klt: klt 0.10.19.dev244+g557ca43addf5
+pdk_sources: open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7
+netlist_sha256: 711d33968fb91f481644c34d832e751b6ce478b65148d780ba9973275b86ff6f  design/detector_top.spice
+initial operating points:
+  nominal xdut analysis 1: vref 1.86513 V, VSUP 2.97 V
+  npn_high xdut analysis 1: vref 1.87635 V, VSUP 2.97 V
+  npn_low xdut analysis 1: vref 1.85234 V, VSUP 2.97 V
+  sheet_high xdut analysis 1: vref 1.8657 V, VSUP 2.97 V
+  sheet_low xdut analysis 1: vref 1.86443 V, VSUP 2.97 V
+model_files_sha256:
+  48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84  sky130A/libs.tech/combined/sky130.lib.spice
+  1ddb06ebec4e73ea630b9e6ae759db3410ee04da3678ace417cb3aa28e4f7880  sky130A/libs.tech/combined/continuous/parameters_fet_ss.spice
+  bc2401ac75547b56a48cf11c1ab5dedb37c72d518a8ef3d5abf5d2cdea083be6  sky130A/libs.tech/combined/continuous/parameters_res_nom.spice
+  74a1f0933e3220061816ba11b15a2192760a1c95e250e67ffd1bde6b8a5e5ae9  sky130A/libs.tech/combined/continuous/parameters_cap_nom.spice
+  ac9df6f40a23e46d0aa65268e3006915e6da4e398017b562afbd17ce1d9e171f  sky130A/libs.tech/combined/continuous/models_global.spice
+  1adf908f0c00903a8056215e59fec1e548ccfeef02ac539e08dcde0e73a54361  sky130A/libs.tech/combined/continuous/models_fet.spice
+  dddf98199f127049c8f4386ee3e2e173a9098d0a4916be93055eb394d2a4555d  sky130A/libs.tech/combined/continuous/models_bjt.spice
+  afdcf7595bee58671b42d06647dc525da132e03d0891589d86af296f93bdaebf  sky130A/libs.tech/combined/continuous/models_diodes.spice
+  d406fec360a7a35e473b7ce260c5b5f0ad75c95faa26d1d24fb2aa32d2f1ae6f  sky130A/libs.tech/combined/continuous/models_resistors.spice
+  c31dc25abbb8948f2cbc0173e2dcd6eeaabb621d8d3aa7f017c15a89486293df  sky130A/libs.tech/combined/continuous/models_capacitors.spice
+  a15173064d4cae6d629e799a4e6242225a7887f4c7de4ad8fc0a096d0de00f3d  sky130A/libs.tech/combined/corners/ss.spice
+  3274a8b79dfe72c853ebcde7b7e855a2a5c81d01b01d742bb425c0cbc8939e22  sky130A/libs.tech/combined/corners/ss/specialized_cells.spice
+  27fc61d71d8b34bfc54421c9a7b251dedb7e9eb18d2949c998363b7582be7f4a  sky130A/libs.tech/combined/rescap/res_typical__cap_typical.spice
+  8857d79fd6ff76382e41703fa80608c3ec580ed93bf5dc21a82b4438cb0891f7  sky130A/libs.tech/combined/rescap/res_typical__cap_typical__lin.spice
+  b75c5714f065f65be8b052338f9aa7418d69f005d64803e77e7735064715c238  sky130A/libs.tech/combined/continuous/parameters_res_low.spice
+  a776f09e5a7177c9450b7d05daa324261e2f133e78ece987f85be430787dc8be  sky130A/libs.tech/combined/continuous/parameters_res_high.spice
+results (XR8 drop = vref - v(vd); mV changes are from the nominal case; no row verdict):
+  nominal   : vref 1.86513 V (+0.00 mV); two junctions 1.19588 V (+0.00 mV); XR8 drop 0.66925 V (+0.00 mV); tap 1.71195 V (+0.00 mV); XM23 8.3560 uA = 0.8698 x 10 x XM21, |VDS| 0.1391 V, vdsat 0.1621 V
+  sheet_low : vref 1.86443 V (-0.70 mV); two junctions 1.20643 V (+10.55 mV); XR8 drop 0.65800 V (-11.25 mV); tap 1.71127 V (-0.68 mV); XM23 9.7245 uA = 0.8576 x 10 x XM21, |VDS| 0.1410 V, vdsat 0.1736 V
+  sheet_high: vref 1.86570 V (+0.57 mV); two junctions 1.18681 V (-9.07 mV); XR8 drop 0.67889 V (+9.64 mV); tap 1.71250 V (+0.55 mV); XM23 7.3330 uA = 0.8793 x 10 x XM21, |VDS| 0.1377 V, vdsat 0.1531 V
+  npn_low   : vref 1.85234 V (-12.79 mV); two junctions 1.18023 V (-15.65 mV); XR8 drop 0.67211 V (+2.86 mV); tap 1.70021 V (-11.74 mV); XM23 8.3566 uA = 0.8699 x 10 x XM21, |VDS| 0.1391 V, vdsat 0.1621 V
+  npn_high  : vref 1.87635 V (+11.22 mV); two junctions 1.20960 V (+13.72 mV); XR8 drop 0.66675 V (-2.50 mV); tap 1.72225 V (+10.30 mV); XM23 8.3554 uA = 0.8698 x 10 x XM21, |VDS| 0.1390 V, vdsat 0.1621 V

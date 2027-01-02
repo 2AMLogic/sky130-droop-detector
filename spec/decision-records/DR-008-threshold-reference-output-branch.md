@@ -100,11 +100,19 @@ with the checks before using any fleet results.
   the 15 points tabulated in the design notes. With `XR2` at 33 the code-00
   npn sensitivity runs extend from [1.70175 V](../../sim/tb_threshold_accuracy/records/2027-01-02-npn-ss-125c-vsup2p97-r6-local.txt)
   (ss, 125 °C, 2.97 V, low factors) to [1.75126 V](../../sim/tb_threshold_accuracy/records/2027-01-02-npn-fs-125c-vsup3p63-r6-local.txt)
-  (fs, 125 °C, 3.63 V, high factors). Only **0.75 mV** remains at the low end
-  and 3.74 mV at the high end. The 45-point sensitivity grid is still open under #34.
-  The last measured code-00 mismatch on an older netlist was 24.711 mV at 3σ
-  (tt_mm). If repeated it would leave about 2 mV for systematic error,
-  less than the observed shifts. Rows 5 and 8 remain at risk (#35, #166).
+  (fs, 125 °C, 3.63 V, high factors). In this screen, which moves **only the npn factors**,
+  0.75 mV remains at the low end and 3.74 mV at the high end. The 45-point sensitivity grid is
+  still open under #34.
+- **Correlated resistor and npn sections miss the band.** With the full detector in the PDK's
+  `ss_ll` section (125 °C, 2.97 V), [code 00 trips at 1.69979 V](../../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-ss_ll-125c-vsup2p97-r6-local.txt)
+  (−28.21 mV) and code 01 at 1.66432 V (−27.68 mV). **Both are outside ±27 mV before mismatch**;
+  codes 10 and 11 are at −26.83 and −25.99 mV. At the opposite end, `fs_hh` at 125 °C, 3.63 V,
+  [code 00 trips at 1.75266 V](../../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-fs_hh-125c-vsup3p63-r6-local.txt) (+24.66 mV), in band.
+  Code 00 therefore spans 52.87 mV of the 54 mV band between these two points alone.
+- **Row 5 is a projected miss once mismatch is added.** The last measured code-00 mismatch, on an
+  older netlist, was 24.711 mV at 3σ (tt_mm). Added to the nominal-npn errors inside the five named
+  sections (−14.50 mV at ss, +13.35 mV at fs) it gives about 39 mV against 27 mV.
+  #35 and #166 own the verdict; row 8 is at risk with it.
 
 ### Operating point at ss, 125 °C, 3.3 V
 
@@ -116,7 +124,11 @@ Seeding the two npn nodes at 1.2 and 0.6 V gave `vref` 1.870 V, tap
 1.71642 V and a W1 `live` peak of 4.75 nV on the same circuit.
 
 Biased benches use those solver hints and check each copy's initial `vref`
-against its supply before grading. The bad replay exits 3. Cold starts
+before grading. It must lie between 1.674 V and that copy's supply. Every tap is
+below `vref`, so under 1.674 V even the code-00 tap is below row 5's fallback band
+(1.728 V − 54 mV), and a quiet flag or a low current says nothing. The bad replay exits 3.
+So does a [reference with its output branch open](../../sim/tb_supply_headroom/records/2027-01-02-negctl-open-reference-tt-vsup3p3-r6-local.txt),
+which starts at 21 µV. Cold starts
 still start at zero supply without hints. The [r6 rerun](../../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt)
 has 1.870 V on all four references in both fixtures and zero graded flags.
 The LDO-derived W1 minimum of 1.7515 V is below the healthy window.
@@ -144,6 +156,11 @@ both regressions against `main` on the tested pulses. At 3.63 V the
 [`main` trip](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup3p63-r2.txt)
 was already 1.80791 V. The pulse shape is an assumption pending #402.
 
+The largest sag that stays in range, 0.66 V from 3.63 V, is
+[quiet at ff, 125 °C](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag660m-r6-local.txt)
+(+14.82 mV) and has not been run elsewhere. Every recovery record uses the nominal capacitor model. The PDK low
+section gives about 1.73 pF by the same formula as clause 4, and no record covers it. Both gaps are for #402.
+
 ### Cold start, collapse and latency
 
 The [loaded runs and latency comparisons](../../design/README.md#compensated-threshold-reference-90)
@@ -165,7 +182,20 @@ assertion threshold (VOH 1.340 V). Sag alone stays quiet.
 Clause 5 sends the trade between rows 5, 2 and 11 to the operator if a **cascoded**, untrimmed,
 in-tree compensated core cannot bring the code-00 trip inside ±27 mV across 2.97–3.63 V without
 exceeding 50 µA. This core is such a core. It is **not pulled and not
-cleared**. The `XM8` L = 0.8 miss at the high npn factors was a miss of that sizing: at 1.0 the same point is under
+cleared**, and **this sizing has a recorded miss**: `ss_ll` at 125 °C, 2.97 V (above). The trigger asks
+whether the core *cannot* hold the band, and one sizing at one point does not show that:
+
+- #90's own criterion, tt / 27 °C at the three supplies, is met before mismatch: code 00 is −3.51 to +7.96 mV.
+- `ss_ll` is outside the five sections in the [spec's corner box](../target-spec.md#pvt-corner-box). It is
+  not a graded row 5 failure and changes no row, but it is a credible process state that the five sections
+  cannot represent, so it is not waived.
+- Re-centring alone cannot clear it with margin. It would leave at most 0.57 mV at each of the two
+  points above, with nothing for mismatch. The spread itself has to shrink. One untried lever is the output
+  mirror's headroom (see "Resistor corners").
+- #34 must run the correlated sections. #90 stays open with this miss. If a resized core still cannot hold
+  them and < 50 µA together, clause 5 fires and #90 files the operator decision. No agent widens the band.
+
+The `XM8` L = 0.8 miss at the high npn factors was a miss of that sizing: at 1.0 the same point is under
 50 µA with the trip in band, before mismatch. What remains under #90 is listed in
 [`design/README.md`](../../design/README.md#compensated-threshold-reference-90). If a sizing that holds the trip
 cannot hold 50 µA, #90 files the trade with `loom-daemon operator-decision apply`, as clause 5 says.
@@ -186,12 +216,24 @@ cannot hold 50 µA, #90 files the trade with `loom-daemon operator-decision appl
   The review's `ff_hh` trip, with `XM8` at 0.8, was 1.75440 V. #34 owns the
   corner campaign and must include sections that move them (`ll`, `hh` and their FET
   combinations); `mc` moves `sw_rdn` by a sigma of only 0.025 on 120 and does not replace them.
-- **Resistor corners.** The `ss`, `ff`, `sf` and `fs` sections use nominal resistors. `vref` now
-  includes a resistor drop set by a ratio of like resistors (`XR8` to `XR1`), which should cancel
-  sheet-resistance spread to first order; that is an argument, not a result.
-  The stack current itself still scales as 1/R, so each V_BE moves by V_T·ln(R ratio): for the PDK's −15 % sheet
-  corner, about +11 mV over two junctions at 125 °C (hand estimate from the PR #403 EE review), before any
-  correlated npn shift. #34 owns the resistor sections.
+- **Resistor corners.** The `ss`, `ff`, `sf` and `fs` sections use nominal resistors, so none of them
+  tests this. An earlier draft argued that the `XR8` drop cancels sheet-resistance spread to first
+  order, which would leave about +11 mV from the two V_BE. **Simulation refutes that.**
+  [`run_resistor_split.sh`](../../sim/tb_threshold_accuracy/records/2027-01-02-resistor-split-ss-125c-vsup2p97-r6-local.txt) moves the PDK resistor
+  lines one group at a time (ss, 125 °C, 2.97 V, code 00, rail 1.8 V):
+
+  | Lines moved | two junctions | `XR8` drop | `vref` | tap |
+  |---|---|---|---|---|
+  | high-resistance poly sheet, low (−15 %) | +10.55 mV | **−11.25 mV** | **−0.70 mV** | −0.68 mV |
+  | the same sheet, high (+15 %) | −9.07 mV | +9.64 mV | +0.57 mV | +0.55 mV |
+  | npn factors, low | −15.65 mV | +2.86 mV | −12.79 mV | −11.74 mV |
+  | npn factors, high | +13.72 mV | −2.50 mV | +11.22 mV | +10.30 mV |
+
+  The drop does not hold, mainly because the output mirror `XM23` is not saturated here: its |V_DS| is 0.139 V
+  against a V_dsat of 0.162 V. Less sheet resistance raises the current and V_dsat (0.174 V) but leaves |V_DS|
+  at 0.141 V, so `XM23` carries a smaller multiple of the `XM21` current (0.858 of the drawn ×10, from 0.870).
+  Low resistors therefore do **not** offset the low-npn shift, and the two add at `ss_ll`. Whether more mirror
+  headroom (for example a longer `XR7`) narrows the spread is untested. #34 owns the resistor sections.
 - **Fast supply edges** (#402, waveform and wider matrix) and the **layout** (#399, which must draw this netlist, including
   two npn devices that no block in `layout/` uses yet, the longer comparator `XM8` and the two MIM plates).
 - **Area** (row 12). Include capacitor enclosures and routing as well as the larger ladder, core pair and `XM8`.

@@ -5,10 +5,23 @@ op, tran or dc command solves a fresh operating point, including after alter.
 Check the first sample of *that* analysis, not an independent op run. Keep
 cold-start fixtures on the ordinary, unseeded ngspice path.
 """
+import json
 import math
 from pathlib import Path
 import re
 import sys
+
+# vref feeds the top of the tap ladder, so every tap lies below it. Under this value even
+# the code-00 tap is below row 5's +/-54 mV fallback band: such a reference, dead or
+# mis-started, cannot place a threshold, and its quiet flags and low current mean nothing.
+FALLBACK_BAND_V = 0.054
+VREF_MIN = round(max(level["v"] for level in json.loads(
+    Path(__file__).with_name("levels.json").read_text())["levels"]) - FALLBACK_BAND_V, 6)
+
+
+def biased(low, high, supply):
+    """True when vref stays from VREF_MIN to a finite supply (False for any NaN)."""
+    return math.isfinite(supply) and VREF_MIN <= low <= high <= supply
 
 
 def prepare(deck, seed):
@@ -60,9 +73,9 @@ def check(deck, log):
         suffix = f"_{name}_{index}"
         ref = values.get("vref" + suffix, math.nan)
         supply = values.get("vsup" + suffix, math.nan)
-        if not (math.isfinite(supply) and supply > 0 and 0 <= ref <= supply):
+        if not biased(ref, ref, supply):
             sys.exit(f"FAIL: {log.name} {name} analysis {index}: invalid vref {ref} V "
-                     f"(expected 0 to VSUP {supply} V)")
+                     f"(expected {VREF_MIN} V to VSUP {supply} V)")
         print(f"  {log.stem} {name} analysis {index}: vref {ref:g} V, VSUP {supply:g} V")
 
 

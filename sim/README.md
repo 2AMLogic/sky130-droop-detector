@@ -22,12 +22,14 @@ evidence.
   guesses of 1.2 V at `vd` and 0.6 V at `vm` for each npn stack. Each `op`,
   `dc` and `tran` reports the first sample of each copy's `vref` and actual
   supply, including after `alter`. A missing, duplicate, non-finite or out-of-range
-  result (outside 0 to that supply) exits 3 before replacing the record.
+  result exits 3 before replacing the record. The range is 1.674 V to that supply: every
+  tap is below `vref`, so under 1.674 V (the code-00 trip less row 5's 54 mV fallback band, from
+  `levels.json`) no threshold can be right and a quiet flag or low current means nothing.
   `NEGCTL_DROP=vref_x0_1 sim/tb_iq/run.sh` exercises the missing-result path.
   The cold power-up in `tb_startup.spice` begins at 0 V without a nodeset.
   The #35 batch requests seed the same two nodes and measure both reference
   extrema through the DC sweep for every draw and control. The collector
-  rejects a sweep outside 0 to its requested supply before grading yield.
+  applies the same range to both extrema before grading yield.
 - `lib/levels.json` + `lib/levels.sh` — the ratified four-level threshold table
   (spec/target-spec.md row 4: 4/6/9/12 % below nominal) as the single committed
   source of truth; `levels.sh` (`levels_load`) hands the bench drivers the
@@ -97,7 +99,9 @@ evidence.
   supplies in one record (135 runs, a fleet shard). `NEGCTL_DROP=idle` must exit 3. `PROC`, `TEMP_C`
   and `VSUP` must each be one valid value, or it exits 2 and leaves the record alone.
   `run_sizing.sh` (deck from `gen_sizing.py`) screens comparator `XM8` against `XR2` at one corner
-  and fails unless all 16 pairs return a current and a trip. PDK-free guard:
+  and fails unless all 16 pairs return a current and a trip. `run_resistor_split.sh` takes one
+  operating point per case to split the `vref` shift of a resistor corner into its sheet and npn
+  parts (DR-008). The bench itself accepts the PDK's correlated sections, such as `PROC=ss_ll`. PDK-free guard:
   `tests/test_reference_bench_runners.py`.
 - `tb_comparator/` — nominal-corner (tt / 27 C / 3.3 V) latency at 100 mV
   overdrive, input-referred offset and idle supply current of

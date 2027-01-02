@@ -199,11 +199,23 @@ reference, comparator and filter. The full-detector current check below adds fla
 | ff, 125 °C, 3.63 V | [1.72775 / 1.74975 V](../sim/tb_threshold_accuracy/records/2027-01-02-npn-ff-125c-vsup3p63-r6-local.txt) | 40.348 / 48.187 |
 | fs, 125 °C, 3.63 V | [1.72975 / 1.75126 V](../sim/tb_threshold_accuracy/records/2027-01-02-npn-fs-125c-vsup3p63-r6-local.txt) | 35.018 / 41.462 |
 
-Only 0.75 mV remains above 1.701 V at ss, 125 °C, 2.97 V with low factors.
+In this npn-only screen, 0.75 mV remains above 1.701 V at ss, 125 °C, 2.97 V with low factors.
+**With the resistors moved as well, the full detector leaves the ±27 mV band**, before mismatch:
+
+| Section, 125 °C | Trip, codes 00 / 01 / 10 / 11 | Error |
+|---|---|---|
+| `ss_ll`, 2.97 V | [1.69979 / 1.66432 / 1.61117 / 1.55801 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-ss_ll-125c-vsup2p97-r6-local.txt) | **−28.21 / −27.68** / −26.83 / −25.99 mV |
+| `fs_hh`, 3.63 V | [1.75266 / 1.71622 / 1.66162 / 1.60702 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-fs_hh-125c-vsup3p63-r6-local.txt) | +24.66 / +24.22 / +23.62 / +23.02 mV |
+
+These sections are outside the spec's five-section box.
+[DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md#the-operator-trigger-is-dr-007-clause-5-unchanged)
+says how the miss is carried. The [resistor split](../sim/tb_threshold_accuracy/records/2027-01-02-resistor-split-ss-125c-vsup2p97-r6-local.txt)
+shows why low resistors do not offset low npn factors.
 At ff, 125 °C, 3.63 V with high factors, [the complete detector](../sim/tb_iq/records/2027-01-02-tb_iq-ff-125c-vsup3p63-npn-high-r6-local.txt)
 draws 48.194 µA at code 00, leaving 1.806 µA at this point.
-The 45-point sensitivity grid, resistor and npn sections (#34) and mismatch
-(#35, #166) are still open.
+The 45-point sensitivity grid, the other resistor and npn sections (#34) and mismatch
+(#35, #166) are still open. Also open under #34: ss, ff, sf and fs at −40 and 27 °C, ff, sf and fs
+below 3.63 V, and latency and cold start outside tt.
 
 ### Latency, loaded collapse and start-up
 

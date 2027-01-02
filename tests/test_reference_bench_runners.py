@@ -33,6 +33,8 @@ deck = deck.replace("foreach node vref vth\n", "")
 for node in ("vref", "vth"):
     deck += "".join(f'\necho "RESULT {node}_{k} = 0"' for k in ("base", "min_mv", "max_mv", "end_mv") if "{$node}_base" in deck)
 Path(os.environ["TEST_DECK"]).write_text(deck)
+for copy in re.findall(r"^\.include (\S*/res_\w+\.spice)$", deck, re.MULTILINE):
+    Path(os.environ["TEST_MODELS"]).write_text(Path(copy).read_text())
 with Path(sys.argv[3]).open("w") as log:
     for temp in re.findall(r"^\.temp (\S+)", deck, re.MULTILINE):
         if not re.fullmatch(r"[+-]?[\d.]+", temp):  # as ngspice-47 does, before exiting 0
@@ -82,11 +84,13 @@ class ReferenceBenchTest(unittest.TestCase):
             tool.chmod(0o755)
         self.deck = scratch / "deck.spice"
         self.record = scratch / "record.txt"
+        self.models = scratch / "models.spice"
         self.env = {
             "PATH": f"{scratch}:{os.environ['PATH']}",
             "PDK_ROOT": str(scratch),
             "RECORD": str(self.record),
             "TEST_DECK": str(self.deck),
+            "TEST_MODELS": str(self.models),
         }
 
     def run_bench(self, bench, script="run.sh", **overrides):
@@ -127,6 +131,57 @@ class ReferenceBenchTest(unittest.TestCase):
                 self.assert_rejected(result, f"{leg}.log {copy} analysis 1: invalid vref")
 
         self.assert_rejected(self.run_bench("tb_iq", NEGCTL_DROP="vref_x0_1"), "invalid vref")
+
+    def test_dead_reference_cannot_earn_a_quiet_or_low_current_record(self):
+        """PR #403: with the output branch open, vref sat at 21 uV and two benches still passed."""
+        quiet = json.dumps({"tap_before": 1.725, "tap_peak": 1.759, "tap_end": 1.725})
+        for bench, script, leg, copies in (
+                ("tb_iq", "run.sh", "ngspice", ("x0", "x1", "x2", "x3")),
+                ("tb_threshold_accuracy", "run.sh", "ngspice", ("x0", "x3")),
+                ("tb_false_flag", "run.sh", "env", ("x2",)), ("tb_false_flag", "run.sh", "net", ("x1",)),
+                ("tb_supply_headroom", "run_recovery.sh", "ngspice", ("xdut",))):
+            for copy in copies:
+                args = {"BAD_REF": f"vref_{copy}_1", "BAD_LEG": leg, "TEST_VALUES": quiet}
+                for value in ("0", "2.102e-05", "1.6739"):
+                    with self.subTest(bench=bench, script=script, copy=copy, value=value):
+                        result = self.run_bench(bench, script, BAD_VALUE=value, **args)
+                        self.assert_rejected(result, f"{leg}.log {copy} analysis 1: invalid vref")
+                        self.assertIn("expected 1.674 V to VSUP 3.3 V", result.stderr)
+                with self.subTest(bench=bench, script=script, copy=copy, value="limit"):
+                    result = self.run_bench(bench, script, BAD_VALUE="1.674", **args)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_resistor_split_moves_only_the_named_lines(self):
+        lib = Path(self.env["PDK_ROOT"]) / json.loads((ROOT / "sim/pdk.json").read_text())["variant"] \
+            / "libs.tech/combined/sky130.lib.spice"
+        lib.write_text(".lib ss\n.include continuous/parameters_res_nom.spice\n"
+                       ".include test_model.spice\n.endl ss\n")
+        files = {side: lib.parent / f"continuous/parameters_res_{side}.spice" for side in ("nom", "low", "high")}
+        files["nom"].parent.mkdir()
+        for side, path in files.items():
+            path.write_text("".join(f".param {name} = {side}_{name}\n" for name in
+                                    ("sw_sky130_fd_pr__res_xhigh_po_rs", "sw_rdn", "sw_pw_rs", "sw_other")))
+        bench, script = "tb_threshold_accuracy", "run_resistor_split.sh"
+        values = {"vref": 1.865, "tap": 1.712, "vd": 1.196, "id21": 1, "id23": 9, "vds23": 0.14, "vdsat23": 0.16}
+        values = json.dumps(values)
+        result = self.run_bench(bench, script, TEST_VALUES=values)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        record = self.record.read_text()
+        for case in ("nominal", "sheet_low", "sheet_high", "npn_low", "npn_high"):
+            self.assertRegex(record, rf"(?m)^  {case} *: vref 1\.86500 V \(\+0\.00 mV\)")
+        for side, path in files.items():  # the substituted files are hashed beside the nominal one
+            self.assertIn(hashlib.sha256(path.read_bytes()).hexdigest(), record)
+        # The last deck is npn_high: both npn lines move, the sheet and everything else stay nominal.
+        self.assertIn(f".include {lib.parent}/test_model.spice\n", self.deck.read_text())
+        self.assertEqual(self.models.read_text().split("\n")[:4],
+                         [".param sw_sky130_fd_pr__res_xhigh_po_rs = nom_sw_sky130_fd_pr__res_xhigh_po_rs",
+                          ".param sw_rdn = high_sw_rdn", ".param sw_pw_rs = high_sw_pw_rs",
+                          ".param sw_other = nom_sw_other"])
+        for key in json.loads(values):
+            self.assert_rejected(self.run_bench(bench, script, TEST_VALUES=values, NEGCTL_DROP=key),
+                                 f"missing or invalid '{key}'")
+        files["low"].write_text(files["nom"].read_text())  # a case that moves nothing is not a case
+        self.assert_rejected(self.run_bench(bench, script, TEST_VALUES=values), "is not one line that differs")
 
     def test_screen_rejects_bad_operating_point_on_second_copy_or_analysis(self):
         for script, leg, key in (("run_npn.sh", "1", "vref_xref_1"), ("run_sizing.sh", "ngspice", "vref_xref33_2")):
