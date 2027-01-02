@@ -43,12 +43,12 @@ Code 00, monitored rail at 1.764 V. Each entry is the peak of the tap above its 
 The `main` and r6 records at 3.30 V are committed in `sim/tb_supply_headroom/records/` with `hold1000n` or
 `hold5000n` in the name. The variant records are not committed. Their netlists were scratch copies.
 
-## r7 campaign: submitted, not launched when this was written
+## r7 campaign: launched, not collected when this was written
 
 `detector_top.spice` `b201f549…` (r7) is two `XC1` plates, two `XC2` plates, a 5 µm `XC3` and a 10 µm `XC4`. Three
-single-shard groups were submitted at 02:58 UTC with `--wait-for-capacity 600`. No figure comes from them. Check
-each with `repo-script-submit.py --collect <group> --image-profile sim --wait 0 --allow-partial`. A shard with
-state `unknown` never launched and has to be submitted again.
+single-shard groups were submitted at 02:58 UTC and launched at about 03:10 UTC. No figure comes from them. Collect
+each with `repo-script-submit.py --collect <group> --image-profile sim --wait 0 --allow-partial`. The records are
+in `campout/`, already named for `sim/*/records/`, and `campout/summary.txt` gives each exit status.
 
 | group | points |
 |---|---|
