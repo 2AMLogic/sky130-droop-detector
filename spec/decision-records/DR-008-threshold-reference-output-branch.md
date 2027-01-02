@@ -96,10 +96,16 @@ both MOS threshold voltages still contribute to the process spread.
    The added plates total 1093 µm². `XC3` must stay small: the [sizing sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md)
    shows that 9 µm or more over-compensates and brings the false flag back.
 
-   **r7 is not fully verified.** Its committed records cover only the recovery points filled in
-   [below](#supply-recovery). Latency, loaded collapse, cold start, the false-flag grid, the flag logic and the
-   remaining recovery points have not been run on `b201f549…`. The timing figures elsewhere in this record are
-   r6. Do not ratify clause 5 until those runs are committed.
+   **r7 still latches on a 0.66 V sag from 3.63 V after a 1 µs hold**, at ff, fs, `ff_ll` and `fs_hh`, 125 °C, and at
+   `fs_hh` on a 0.33 V sag ([below](#supply-recovery)). ff and fs are inside the corner box. Every tested sag from
+   3.30 V is quiet at every hold.
+
+   Worst envelope latency on r7 is 5.5102 / 5.1182 / 4.8173 ns at ss, 125 °C and 4.2786 / 3.9792 / 3.7544 ns at tt, 27 °C (2.97 / 3.30 / 3.63 V). Row 6 still misses its < 5 ns target wherever that exceeds 5 ns.
+   The 15 trips and idle currents equal the r6 ones.
+
+   **r7 is not fully verified.** Loaded collapse, cold start, the false-flag grid and the fixed benches have no committed
+   record on `b201f549…`. The timing figures elsewhere in this record are r6. Do not ratify clause 5 until those runs
+   are committed.
 
 ## Evidence
 
@@ -240,11 +246,30 @@ Code 00, flags graded from 85 ns to the end of the run. Overshoot is relative to
 
 | Point, monitored rail | Sag | Hold | `main` | r6 | r7 |
 |---|---|---|---|---|---|
+| tt, 27 °C, 3.30 V, 1.764 V | 0.33 V | 0.1 µs | not run | not run | [quiet, +1.23 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold100n-r7.txt) |
 | tt, 27 °C, 3.30 V, 1.764 V | 0.33 V | 1 µs | [quiet, +16.65 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-tt-vsup3p3-sag330m-hold1000n-r7.txt) | [**latches**, +60.91 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold1000n-r6.txt) | [quiet, +16.93 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold1000n-r7.txt) |
-| tt, 27 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [quiet, +16.65 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-tt-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +70.47 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold5000n-r6.txt) | not run |
-| tt, 27 °C, 3.30 V, 1.780 V | 0.30 V | 1 µs | not run | not run | [quiet, +15.49 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag300m-hold1000n-rail1p78-r7.txt) |
-| ff, 125 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [quiet, +15.73 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ff-125c-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +71.35 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold5000n-r6.txt) | not run |
-| ss, −40 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [flagged before the sag, +17.63 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ss-m40c-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +69.98 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ss-m40c-vsup3p3-sag330m-hold5000n-r6.txt) | not run |
+| tt, 27 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [quiet, +16.65 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-tt-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +70.47 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold5000n-r6.txt) | [quiet, +24.94 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold5000n-r7.txt) |
+| tt, 27 °C, 3.30 V, 1.780 V | 0.30 V | 0.1 µs | not run | not run | [quiet, +1.21 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag300m-hold100n-rail1p78-r7.txt) |
+| tt, 27 °C, 3.30 V, 1.780 V | 0.30 V | 1 µs | [quiet, +15.67 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-tt-vsup3p3-sag300m-hold1000n-rail1p78-r7.txt) | [**latches**, +55.56 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag300m-hold1000n-rail1p78-r6.txt) | [quiet, +15.49 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag300m-hold1000n-rail1p78-r7.txt) |
+| tt, 27 °C, 3.63 V, 1.764 V | 0.33 V | 0.1 µs | not run | not run | [quiet, +1.22 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p63-sag330m-hold100n-r7.txt) |
+| tt, 27 °C, 3.63 V, 1.764 V | 0.33 V | 1 µs | not run | not run | [quiet, +16.56 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p63-sag330m-hold1000n-r7.txt) |
+| tt, 27 °C, 3.63 V, 1.764 V | 0.33 V | 5 µs | not run | not run | [quiet, +24.30 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p63-sag330m-hold5000n-r7.txt) |
+| ff, 125 °C, 3.30 V, 1.764 V | 0.33 V | 0.1 µs | not run | not run | [quiet, +1.69 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold100n-r7.txt) |
+| ff, 125 °C, 3.30 V, 1.764 V | 0.33 V | 1 µs | [quiet, +15.73 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ff-125c-vsup3p3-sag330m-hold1000n-r7.txt) | [**latches**, +62.51 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold1000n-r6.txt) | [quiet, +17.61 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold1000n-r7.txt) |
+| ff, 125 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [quiet, +15.73 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ff-125c-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +71.35 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold5000n-r6.txt) | [quiet, +25.11 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold5000n-r7.txt) |
+| ss, −40 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [flagged before the sag, +17.63 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ss-m40c-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +69.98 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ss-m40c-vsup3p3-sag330m-hold5000n-r6.txt) | [quiet, +24.84 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ss-m40c-vsup3p3-sag330m-hold5000n-r7.txt) |
+| ss, 125 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | not run | not run | [quiet, +26.18 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ss-125c-vsup3p3-sag330m-hold5000n-r7.txt) |
+| sf, 125 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | not run | not run | [quiet, +23.60 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-sf-125c-vsup3p3-sag330m-hold5000n-r7.txt) |
+| ff, 125 °C, 3.63 V, 1.764 V | 0.66 V | 0.1 µs | not run | not run | [quiet, +2.28 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag660m-hold100n-r7.txt) |
+| ff, 125 °C, 3.63 V, 1.764 V | 0.66 V | 1 µs | not run | not run | [**latches**, +33.33 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag660m-hold1000n-r7.txt) |
+| fs, 125 °C, 3.63 V, 1.764 V | 0.66 V | 0.1 µs | not run | not run | [quiet, +2.72 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag660m-hold100n-r7.txt) |
+| fs, 125 °C, 3.63 V, 1.764 V | 0.66 V | 1 µs | not run | not run | [**latches**, +36.31 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag660m-hold1000n-r7.txt) |
+| `ff_ll`, 125 °C, 3.63 V, 1.764 V | 0.66 V | 0.1 µs | not run | not run | [quiet, +3.43 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff_ll-125c-vsup3p63-sag660m-hold100n-r7.txt) |
+| `ff_ll`, 125 °C, 3.63 V, 1.764 V | 0.66 V | 1 µs | not run | not run | [**latches**, +42.29 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff_ll-125c-vsup3p63-sag660m-hold1000n-r7.txt) |
+| `fs_hh`, 125 °C, 3.63 V, 1.764 V | 0.33 V | 0.1 µs | not run | not run | [quiet, +1.39 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag330m-hold100n-r7.txt) |
+| `fs_hh`, 125 °C, 3.63 V, 1.764 V | 0.33 V | 1 µs | not run | not run | [**latches**, +14.22 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag330m-hold1000n-r7.txt) |
+| `fs_hh`, 125 °C, 3.63 V, 1.764 V | 0.66 V | 0.1 µs | not run | not run | [quiet, +2.13 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag660m-hold100n-r7.txt) |
+| `fs_hh`, 125 °C, 3.63 V, 1.764 V | 0.66 V | 1 µs | not run | not run | [**latches**, +28.09 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag660m-hold1000n-r7.txt) |
 
 The [sizing sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md) covers the `XC1`, `XC2` and `XC3`
 combinations. The waveform is still an assumption under #402.

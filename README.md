@@ -192,8 +192,9 @@ With the monitored rail held at 1.764 V, a 0.33 V supply dip latched
 and ff / 125 °C / 3.3 V. With the capacitor, both flags stayed below
 0.36 V in all three [recovery tests](spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery),
 which held the low supply for only 100 ns. **After a 1 µs hold r6 latched a false flag at tt, 27 °C**, and `main`
-did not. r7 stays quiet at that point (+16.93 mV of tap overshoot, **SIMULATED**). Its latency, cold start,
-false-flag grid and remaining recovery points have not been run yet, so the figures above are r6.
+did not. r7 stays quiet at that point (+16.93 mV of tap overshoot, **SIMULATED**). **r7 still latches
+on a 0.66 V sag from 3.63 V held for 1 µs** at ff and fs, 125 °C. Its cold start, loaded collapse and false-flag
+grid are not recorded yet, and the latency figures above are r6.
 At 125 °C in the PDK's `fs_hh` section, a 0.66 V sag from 3.63 V
 **still latches a false flag**. This section lies outside the five named
 process corners. #402 owns the supply waveform and its qualification.
