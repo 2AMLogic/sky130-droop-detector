@@ -93,26 +93,31 @@ both MOS threshold voltages still contribute to the process spread.
    | `XC4` | `vth` to `gnd` | 10 × 10 µm | absorbs the fast coupling of the same edge through the comparator and the tap switches |
 
    No capacitor carries direct current, so the DC operating point, trips and idle current are those of r6.
-   The added plates total 1093 µm². `XC3` must stay small: the [sizing sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md)
-   shows that 9 µm or more over-compensates and brings the false flag back.
+   The added plates total 1093 µm². `XC3` must stay small: in an exploratory [sizing sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md)
+   without `XC4`, 9 µm or more over-compensated and brought the false flag back.
 
-   **r7 still latches on a 0.66 V sag from 3.63 V after a 1 µs hold**, at ff, fs, `ff_ll` and `fs_hh`, 125 °C, and at
-   `fs_hh` on a 0.33 V sag ([below](#supply-recovery)). ff and fs are inside the corner box. Every tested sag from
-   3.30 V is quiet at every hold.
+   **r7 does not clear supply recovery in general.** It latches a false flag at the typical corner: tt, 27 °C, rail
+   1.770 V, supply 3.60 → 3.00 → 3.60 V, [5 µs hold](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p6-sag600m-hold5000n-rail1p77-r7-local.txt).
+   The same sag is [quiet after a 100 ns hold](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p6-sag600m-hold100n-rail1p77-r7-local.txt).
+   It also latches on a 0.66 V sag from 3.63 V after a 1 µs hold at ff, fs, `ff_ll` and `fs_hh`, 125 °C, and at
+   `fs_hh` on a 0.33 V sag ([below](#supply-recovery)). tt, ff and fs are inside the corner box. Sags of up to 0.33 V
+   were quiet at every point tested in the five named corners. This clause claims that and no more.
+   **Do not ratify this sizing.** In an exploratory [second sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md#second-sweep-larger-plates-clear-the-long-hold-false-flag),
+   larger plates stay quiet at these points. That r8 candidate replaces the sizes above once its full campaign passes.
 
    Worst envelope latency on r7 is 5.5102 / 5.1182 / 4.8173 ns at ss, 125 °C and 4.2786 / 3.9792 / 3.7544 ns at tt, 27 °C (2.97 / 3.30 / 3.63 V). Row 6 still misses its < 5 ns target wherever that exceeds 5 ns.
    The 15 trips and idle currents equal the r6 ones.
 
-   **r7 is not fully verified.** Loaded collapse, cold start, the false-flag grid and the fixed benches have no committed
-   record on `b201f549…`. The timing figures elsewhere in this record are r6. Do not ratify clause 5 until those runs
-   are committed.
+   The false-flag grid, loaded collapse, cold start and the fixed benches are committed on `b201f549…`
+   ([design notes](../../design/README.md#compensated-threshold-reference-90)). Graded flags are zero at all 15 points
+   and all ten cold starts pass. `XC4` cuts the loaded tap dip at tt, 27 °C from at most 26.451 mV to at most 5.612 mV.
 
 ## Evidence
 
 All results are **SIMULATED**. The [corner table](../../design/README.md#compensated-threshold-reference-90)
-links the full-detector records for `detector_top.spice` `711d3396…` (r6),
-`threshold_ref.spice` `6092ab23…`, `comparator.spice` `29bb92aa…`.
-These are local ngspice-47 runs, one thread per simulation, open_pdks `f6eeac7`.
+links the full-detector records for `detector_top.spice` `b201f549…` (r7), `threshold_ref.spice` `fbc442c4…`,
+`comparator.spice` `29bb92aa…`. Those ran on the batch fleet. The r6 records linked below (`711d3396…`,
+`threshold_ref.spice` `6092ab23…`) ran locally. Both used ngspice-47, one thread per simulation, open_pdks `f6eeac7`.
 The r5 circuit (`5a7ecc64…`) lacks `XC1`. The r4 circuit (`ea4bafaa…`) also
 has a shorter `XM8` (0.8 µm). The two uncollected shards in the
 [earlier receipt](../../sim/fleet-receipts/2027-01-01-temperature-grid.md)
@@ -178,7 +183,7 @@ before grading. It must lie between 1.674 V and that copy's supply. Every tap is
 below `vref`, so under 1.674 V even the code-00 tap is below row 5's fallback band
 (1.728 V − 54 mV), and a quiet flag or a low current says nothing. The bad replay exits 3.
 So does a [reference with its output branch open](../../sim/tb_supply_headroom/records/2027-01-02-negctl-open-reference-tt-vsup3p3-r6-local.txt),
-which starts at 21 µV. Cold starts still start at zero supply without hints. The [r6 rerun](../../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt)
+which starts at 21 µV. Cold starts still start at zero supply without hints. The [r7 run](../../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r7.txt)
 has 1.870 V on all four references in both fixtures and zero graded flags.
 The LDO-derived W1 minimum of 1.7515 V is below the healthy window.
 The separate in-window envelope cases are also quiet.
@@ -254,6 +259,8 @@ Code 00, flags graded from 85 ns to the end of the run. Overshoot is relative to
 | tt, 27 °C, 3.63 V, 1.764 V | 0.33 V | 0.1 µs | not run | not run | [quiet, +1.22 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p63-sag330m-hold100n-r7.txt) |
 | tt, 27 °C, 3.63 V, 1.764 V | 0.33 V | 1 µs | not run | not run | [quiet, +16.56 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p63-sag330m-hold1000n-r7.txt) |
 | tt, 27 °C, 3.63 V, 1.764 V | 0.33 V | 5 µs | not run | not run | [quiet, +24.30 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p63-sag330m-hold5000n-r7.txt) |
+| tt, 27 °C, 3.60 V, 1.770 V | 0.60 V | 0.1 µs | flagged before the sag (reviewer run) | not run | [quiet, +0.98 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p6-sag600m-hold100n-rail1p77-r7-local.txt) |
+| tt, 27 °C, 3.60 V, 1.770 V | 0.60 V | 5 µs | flagged before the sag (reviewer run) | not run | [**latches**, +43.84 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p6-sag600m-hold5000n-rail1p77-r7-local.txt) |
 | ff, 125 °C, 3.30 V, 1.764 V | 0.33 V | 0.1 µs | not run | not run | [quiet, +1.69 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold100n-r7.txt) |
 | ff, 125 °C, 3.30 V, 1.764 V | 0.33 V | 1 µs | [quiet, +15.73 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ff-125c-vsup3p3-sag330m-hold1000n-r7.txt) | [**latches**, +62.51 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold1000n-r6.txt) | [quiet, +17.61 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold1000n-r7.txt) |
 | ff, 125 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [quiet, +15.73 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ff-125c-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +71.35 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold5000n-r6.txt) | [quiet, +25.11 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold5000n-r7.txt) |
@@ -283,34 +290,34 @@ include the capacitor. Row 6 times from full 100 mV overdrive on a 1 ns
 falling edge to 50% of the `live` swing, including filter delay. The worst
 case covers four codes × three rail starts. The ideal steps are separate.
 At tt, 27 °C across 2.97 / 3.30 / 3.63 V, the worst envelope latency is
-4.4464 ns. At 3.30 V it is 0.49 ns slower than `main`.
+4.2786 ns. At 3.30 V it is 0.34 ns slower than `main`.
 
-**At ss, 125 °C, all three supplies miss the row 6 target inside the
+**At ss, 125 °C, 2.97 and 3.30 V miss the row 6 target inside the
 [specified corner box](../target-spec.md#pvt-corner-box).**
 
-| Supply | `main` | r6 | r6 cases ≥ 5 ns |
-|---|---|---|---|
-| 2.97 V | [14.0082 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup2p97-local.txt) | [5.7431 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup2p97-r6-local.txt) | 12/12 |
-| 3.30 V | [4.7889 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p3-local.txt) | [5.3310 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p3-r6-local.txt) | 8/12 |
-| 3.63 V | [already high for two starts](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p63-local.txt) | [5.0232 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p63-r6-local.txt) | 2/12 |
+| Supply | `main` | r6 | r7 | r7 cases ≥ 5 ns |
+|---|---|---|---|---|
+| 2.97 V | [14.0082 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup2p97-local.txt) | [5.7431 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup2p97-r6-local.txt) | [5.5102 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup2p97-r7.txt) | 11/12 |
+| 3.30 V | [4.7889 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p3-local.txt) | [5.3310 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p3-r6-local.txt) | [5.1182 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p3-r7.txt) | 4/12 |
+| 3.63 V | [already high for two starts](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p63-local.txt) | [5.0232 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p63-r6-local.txt) | [4.8173 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p63-r7.txt) | 0/12 |
 
-At 3.30 V codes 01, 10 and 11 miss for at least one start. The
+At 3.30 V code 11 misses from all three starts and code 10 from one. On r6, the
 [`XM8` comparison](../../sim/tb_latency/records/2027-01-02-tb_latency-xm8-0p5-ss-125c-vsup3p3-local.txt)
 (`e6f30892…`, `XR2` unchanged at 33 µm) isolates a 0.6662 ns penalty.
 The difference from `main` is 0.5421 ns because the reference also changed.
-All 36 r6 cases meet the 20 ns fallback. This decision leaves row 6
+All 36 r7 cases meet the 20 ns fallback. This decision leaves row 6
 open at its < 5 ns target.
 
-At tt, 27 °C the largest loaded `vref` dip is 0.585 mV, down from
+At tt, 27 °C the largest loaded `vref` dip is [0.490 mV](../../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-vsup3p63-r7.txt), down from
 [8.2 mV on r5](../../sim/tb_ref_droop/records/2027-01-01-tb_loaded-tt-vsup3p63-r5.txt).
-The tap dips by up to 26.451 mV. At [ss, 125 °C, 3.30 V](../../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-125c-vsup3p3-r6-local.txt)
-the corresponding dips are 0.636 and 26.701 mV. Cold-start pin peaks stay
+The tap dips by up to 5.612 mV. At [ss, 125 °C, 3.30 V](../../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-125c-vsup3p3-r7.txt)
+the corresponding dips are 0.527 and 6.142 mV. Cold-start pin peaks stay
 below 1.95 V. Before grading row 3, #34 must obtain an operator-approved
 excursion criterion using the loaded comparisons (DR-007 clause 3).
 
-The [sag latency bench](../../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r6-local.txt)
+The [sag latency bench](../../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r7.txt)
 also goes below the specified supply range. With a 0.1 V sag from
-2.97 V all four levels assert in 4.338–4.639 ns. VOH is 1.441 V,
+2.97 V all four levels assert in 4.073–4.408 ns. VOH is 1.441 V,
 only 1 mV above the floor. At 2.67 V all four miss the 1.44 V
 assertion threshold (VOH 1.340 V). Sag alone stays quiet.
 

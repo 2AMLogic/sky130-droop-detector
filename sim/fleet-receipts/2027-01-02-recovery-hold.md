@@ -43,15 +43,57 @@ Code 00, monitored rail at 1.764 V. Each entry is the peak of the tap above its 
 The `main` and r6 records at 3.30 V are committed in `sim/tb_supply_headroom/records/` with `hold1000n` or
 `hold5000n` in the name. The variant records are not committed. Their netlists were scratch copies.
 
-## r7 campaign: launched, not collected when this was written
+## r7 campaign
 
 `detector_top.spice` `b201f549…` (r7) is two `XC1` plates, two `XC2` plates, a 5 µm `XC3` and a 10 µm `XC4`. Three
-single-shard groups were submitted at 02:58 UTC and launched at about 03:10 UTC. No figure comes from them. Collect
-each with `repo-script-submit.py --collect <group> --image-profile sim --wait 0 --allow-partial`. The records are
-in `campout/`, already named for `sim/*/records/`, and `campout/summary.txt` gives each exit status.
+single-shard groups were submitted at 02:58 UTC and launched at about 03:10 UTC. All three are collected, and the
+`-r7` records in `sim/*/records/` are their output, unedited. In the third group (c7i.4xlarge, 323 s) all 32 benches
+exited 0. To collect a group again, use `repo-script-submit.py --collect <group> --image-profile sim --wait 0`.
 
 | group | points |
 |---|---|
 | `rs-20270102T025841Z-c08de7eb240b04cd48a87e76b535cbfc` | recovery: 0.33 V sag at tt 27 °C 3.30 and 3.63 V and ff 125 °C 3.30 V, each at 100 ns, 1 µs and 5 µs; rail 1.780 V with 0.30 V at 100 ns and 1 µs; 0.66 V from 3.63 V at ff, fs, `ff_ll` and `fs_hh`, 125 °C, and 0.33 V at `fs_hh`, at 100 ns and 1 µs; 0.33 V from 3.30 V after 5 µs at ss −40 °C, ss 125 °C and sf 125 °C; matched `main` and r6 points. `tb_latency` at tt 27 °C and ss 125 °C, three supplies. `verification/flag_logic` |
 | `rs-20270102T025843Z-9069add061d18097aa2d8a5def6aa530` | `tb_threshold_accuracy` and `tb_iq` at the 15 points of the design-notes table |
 | `rs-20270102T025846Z-79f8377cd8aea87abea617c6b20b52fc` | `tb_false_flag` at the same 15 points; `run_loaded.sh` at nine tt points and ss 125 °C 3.30 V; the fixed benches; `tb_ref_droop` at 2.97 and 3.63 V |
+
+## Second sweep: larger plates clear the long-hold false flag
+
+Job `rs-20270102T040743Z-4dcbc24fb305b86a7a93e15650dddaef-s00` (m6i.4xlarge, 239 s, exit 0) ran
+`run_recovery.sh` on tree `819aae55` with the four capacitor lines of `design/detector_top.spice` replaced. C4 is the
+side of one square plate from `vth` to `gnd`. Entries are tap overshoot in mV at code 00, and **bold** marks a latched flag
+(exit 4). The rail is 1.770 V in the first column and 1.764 V elsewhere.
+
+| C1, C2, C3, C4 | tt, 3.60 V, 0.60 V sag, 5 µs | tt, 3.63 V, 0.66 V, 5 µs | fs, 125 °C, 3.63 V, 0.66 V, 5 µs | same, 1 µs | ff, 125 °C, 3.63 V, 0.66 V, 5 µs | `fs_hh`, 125 °C, 3.63 V, 0.66 V, 1 µs | tt, 3.30 V, 0.33 V, 100 ns | fs, 125 °C, 3.63 V, 0.66 V, 100 ns |
+|---|---|---|---|---|---|---|---|---|
+| 2, 2, 5 µm, 22 µm | **+37.97** | **+41.62** | **+45.78** | **+29.01** | **+42.12** | **+21.86** | +0.86 | +1.87 |
+| 2, 4, 6 µm, 22 µm | +18.88 | +20.69 | **+23.33** | +12.69 | +20.70 | +9.15 | +0.29 | +1.40 |
+| 4, 2, 5 µm, 22 µm | +29.02 | **+31.78** | **+34.96** | +18.52 | **+32.10** | **+13.30** | +0.38 | +0.81 |
+| 4, 4, 4 µm, 22 µm | +28.20 | **+30.83** | **+33.49** | +13.96 | **+31.41** | +9.86 | +0.15 | +0.11 |
+| 4, 4, 5 µm, 10 µm | +24.98 | +27.39 | **+28.83** | +13.25 | **+26.50** | +9.40 | +4.50 | +4.85 |
+| 4, 4, 5 µm, 2 × 22 µm | +19.54 | +21.36 | **+23.42** | +9.27 | +21.56 | +6.40 | +0.07 | +0.14 |
+| 4, 4, 6 µm, 22 µm | +14.39 | +15.78 | +17.85 | +8.39 | +15.70 | +5.91 | +0.14 | +0.83 |
+| 4, 8, 5 µm, 15 µm | +14.63 | +15.95 | +17.56 | +5.77 | +16.22 | +3.95 | +0.00 | -0.01 |
+| 4, 8, 6 µm, 2 × 22 µm | +7.78 | +8.52 | +9.58 | +3.34 | +8.40 | +2.40 | +0.02 | +0.31 |
+| 4, 8, 7 µm, 22 µm (**r8 candidate**) | +4.58 | +4.99 | +4.11 | +2.69 | +3.84 | +3.29 | +0.45 | +1.72 |
+| 6, 2, 5 µm, 22 µm | +23.25 | +25.45 | **+27.94** | +12.53 | **+25.64** | +8.69 | +0.17 | +0.32 |
+| 6, 4, 6 µm, 15 µm | +12.12 | +13.29 | +15.04 | +6.40 | +13.16 | +4.46 | +2.85 | +4.00 |
+| 6, 4, 6 µm, 22 µm | +11.48 | +12.59 | +14.23 | +5.87 | +12.44 | +4.08 | +0.07 | +0.52 |
+| 6, 8, 5 µm, 2 × 22 µm | +10.43 | +11.36 | +12.45 | +3.27 | +11.48 | +2.14 | -0.05 | -0.12 |
+
+On r7 the first column is **+43.84**. These runs are exploratory: the variant records and netlists are not committed.
+Shards `s01` and `s02` of the same group hold 28 more sizings and were not collected when this was written.
+
+**r8 candidate, not adopted yet.** Four `XC1` plates, eight `XC2` plates, a 7 µm `XC3` and a 22 µm `XC4` give the lowest
+worst overshoot of these 14 sizings. Recovery is the only thing tested. More capacitance on `vref` and `pbias` can slow
+start-up, so it needs the full campaign first. To build it, set `MF=4` on `C1`, `MF=8` on `C2`, `W=7 L=7` on `C3` and
+`W=22 L=22` on `C4` in `design/threshold_ref.sch`, then regenerate both netlists. They must hash to `9b3862ed…`
+(`detector_top.spice`) and `592fc662…` (`threshold_ref.spice`), or the records below do not apply.
+
+Three groups were submitted on that netlist at 04:19 UTC. No figure here comes from them. The records are in `campout/`,
+named `-r8` for `sim/*/records/`, and `campout/summary.txt` gives each exit status.
+
+| group | points |
+|---|---|
+| `rs-20270102T041920Z-a6db0964a0a8fd5d7807b2c243dfa1b3` | recovery: the r7 matrix, plus tt 3.60 V / 0.60 V and 3.63 V / 0.66 V, and 0.66 V at ff, fs, ss, sf, `ff_ll` and `fs_hh`, each at 100 ns, 1 µs and 5 µs; `verification/flag_logic` |
+| `rs-20270102T041920Z-d975cb56cb8596a465145937669acdea` | `tb_threshold_accuracy` and `tb_iq` at 15 points; `tb_latency` at tt 27 °C and ss 125 °C, three supplies |
+| `rs-20270102T041920Z-547a9dd712a77c4b651ce94ffbffb516` | `tb_false_flag` at 15 points; `run_loaded.sh` at nine tt points and ss 125 °C 3.30 V; the fixed benches |

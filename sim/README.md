@@ -163,6 +163,8 @@ evidence.
   Run every point at `HOLD_NS=100` and `HOLD_NS=1000`. After 100 ns the bias nodes have not settled,
   and the falling edge cancels part of the recovery overshoot. After 1 us that cancellation is gone,
   and r6 latched a false flag at tt / 27 C. `HOLD_NS=5000` lets the reference settle fully.
+  Reproduce the r7 false flag at the typical corner (exit 4) with
+  `VSUP=3.60 SAG=0.60 RAIL_V=1.770 HOLD_NS=5000`. `HOLD_NS=100` is quiet there.
   Reproduce the 330 mV recovery regression at `SAG=0.33` for tt / 27 C at
   `VSUP=3.3` and `3.63`, and `PROC=ff TEMP_C=125 VSUP=3.3`. The record names the
   actual high and low supplies. For the two 3.3 V baselines, pass `NETLIST`

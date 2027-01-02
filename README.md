@@ -153,20 +153,20 @@ reproduce into a scratch path, never over a committed record.
 | Bench | Command | Committed record |
 |---|---|---|
 | `sim/smoke` | `RECORD=/tmp/smoke.txt sim/smoke/run.sh` | `sim/smoke/records/2026-12-07-smoke-tt.txt` |
-| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2027-01-02-tb_threshold_select-tt-r6-local.txt` |
-| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2027-01-02-tb_ref_droop-tt-vsup2p97-r6-local.txt` |
+| `sim/tb_threshold_select` | `RECORD=/tmp/ts.txt sim/tb_threshold_select/run.sh` | `sim/tb_threshold_select/records/2027-01-02-tb_threshold_select-tt-r7.txt` |
+| `sim/tb_ref_droop` | `RECORD=/tmp/rd.txt sim/tb_ref_droop/run.sh` | `sim/tb_ref_droop/records/2027-01-02-tb_ref_droop-tt-vsup2p97-r7.txt` |
 | `sim/tb_rail_model_check` (batch fleet) | `RECORD=/tmp/rm.txt sim/tb_rail_model_check/run.sh` | `sim/tb_rail_model_check/records/2026-11-15-rail-model-tt.txt` |
 | `sim/tb_comparator` | `RECORD=/tmp/tb_comparator.txt sim/tb_comparator/run.sh` | `sim/tb_comparator/records/2026-12-23-tb_comparator-tt.txt` |
-| `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup3p3-r6-local.txt` |
-| `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2027-01-02-tb_filter-tt-r6-local.txt` |
-| `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2027-01-02-tb_flag_logic-tt-r6-local.txt` |
-| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup3p3-r6-local.txt` |
-| `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p3-r6-local.txt` |
-| `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2027-01-02-tb_min_width-tt-r6-local.txt` |
-| `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r6-local.txt` |
-| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup3p3-r6-local.txt` |
+| `sim/tb_false_flag` | `RECORD=/tmp/tb_false_flag.txt sim/tb_false_flag/run.sh` | `sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup3p3-r7.txt` |
+| `sim/tb_filter` | `RECORD=/tmp/tb_filter.txt sim/tb_filter/run.sh` | `sim/tb_filter/records/2027-01-02-tb_filter-tt-r7.txt` |
+| `sim/tb_flag_logic` | `RECORD=/tmp/tb_flag_logic.txt sim/tb_flag_logic/run.sh` | `sim/tb_flag_logic/records/2027-01-02-tb_flag_logic-tt-r7.txt` |
+| `sim/tb_iq` | `RECORD=/tmp/tb_iq.txt sim/tb_iq/run.sh` | `sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup3p3-r7.txt` |
+| `sim/tb_latency` | `RECORD=/tmp/tb_latency.txt sim/tb_latency/run.sh` | `sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p3-r7.txt` |
+| `sim/tb_min_width` | `RECORD=/tmp/tb_min_width.txt sim/tb_min_width/run.sh` | `sim/tb_min_width/records/2027-01-02-tb_min_width-tt-r7.txt` |
+| `sim/tb_supply_headroom` | `RECORD=/tmp/tb_supply_headroom.txt sim/tb_supply_headroom/run.sh` | `sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r7.txt` |
+| `sim/tb_threshold_accuracy` | `RECORD=/tmp/tb_threshold_accuracy.txt sim/tb_threshold_accuracy/run.sh` | `sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup3p3-r7.txt` |
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
-| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-02-flag_logic-tt-r6.txt` |
+| `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-02-flag_logic-tt-r7.txt` |
 
 **The committed detector is r7** (`detector_top.spice` SHA-256 `b201f549…`). It is the r6 detector
 (`711d3396…`) plus three MIM capacitors that keep a slow supply sag from latching a false flag.
@@ -177,12 +177,12 @@ The [corner results](design/README.md#compensated-threshold-reference-90) are
 **SIMULATED** with ngspice-47 and open_pdks `f6eeac7`. At tt, 27 °C across
 2.97 / 3.3 / 3.63 V, code 00 trips at 1.72451 / 1.73043 / 1.73596 V.
 All four codes were quiet in the graded false-flag tests. Worst latency from full
-100 mV overdrive to 50% of the live flag swing was 4.4464 ns. Cold start
+100 mV overdrive to 50% of the live flag swing was 4.2786 ns. Cold start
 passed at all three supplies.
 
-**Row 6 misses its 5 ns target at ss, 125 °C.** The [worst envelope
-latencies](design/README.md#latency-loaded-collapse-and-start-up) are 5.7431,
-5.3310 and 5.0232 ns at 2.97, 3.30 and 3.63 V respectively. At 3.30 V,
+**Row 6 misses its 5 ns target at ss, 125 °C, at 2.97 and 3.30 V.** The [worst envelope
+latencies](design/README.md#latency-loaded-collapse-and-start-up) are 5.5102,
+5.1182 and 4.8173 ns at 2.97, 3.30 and 3.63 V respectively. At 3.30 V,
 `main` took 4.7889 ns. The longer comparator pull-down saves idle current
 at the cost of speed. #90 keeps the sizing trade open and #34 owns the
 full corner sweep.
@@ -193,15 +193,15 @@ and ff / 125 °C / 3.3 V. With the capacitor, both flags stayed below
 0.36 V in all three [recovery tests](spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery),
 which held the low supply for only 100 ns. **After a 1 µs hold r6 latched a false flag at tt, 27 °C**, and `main`
 did not. r7 stays quiet at that point (+16.93 mV of tap overshoot, **SIMULATED**). **r7 still latches
-on a 0.66 V sag from 3.63 V held for 1 µs** at ff and fs, 125 °C. Its cold start, loaded collapse and false-flag
-grid are not recorded yet, and the latency figures above are r6.
+a false flag on deeper, longer sags**: at tt, 27 °C on a 0.60 V sag from 3.60 V held for 5 µs (1.770 V rail), and at
+ff and fs, 125 °C on a 0.66 V sag from 3.63 V held for 1 µs.
 At 125 °C in the PDK's `fs_hh` section, a 0.66 V sag from 3.63 V
 **still latches a false flag**. This section lies outside the five named
 process corners. #402 owns the supply waveform and its qualification.
 
 The [old ss / 125 °C / 3.3 V W1 record](sim/tb_false_flag/records/2027-01-01-tb_false_flag-ss-125c-vsup3p3-r5-local.txt)
 is **invalid**. The solver started code 00 at `vref` = 4.212 V on a 3.3 V supply.
-The [rerun](sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r6-local.txt)
+The [rerun](sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r7.txt)
 starts each copy at 1.87 V and reports zero graded flags. The runners now
 seed the npn nodes and both output pins for biased starts and reject
 out-of-range initial references and flag voltages.
@@ -215,7 +215,7 @@ The single-corner records dated 2026-12-23 were taken at the 16 um
 comparator input pair (issue #167) and predate #90. The historical
 `sim/tb_threshold_accuracy/records/2026-12-23-tb_threshold_accuracy-tt.txt`
 uses a 1.8 → 1.55 V sweep. The November 6 Monte Carlo run predates
-both resizes. The `2027-01-02-flag_logic-tt-r6` record was taken on the current netlists
+both resizes. The `2027-01-02-flag_logic-tt-r7` record was taken on the current netlists
 and includes the negative controls; the historical
 `verification/flag_logic/records/2026-11-05-flag_logic-tt.txt` predates both
 resizes. The code-00 mismatch
