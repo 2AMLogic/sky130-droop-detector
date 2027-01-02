@@ -9,7 +9,9 @@
   and the 10× M23/M24 branch drives R8 in series with two diode-connected npn
   devices Q1/Q2, in parallel with the tap ladder. R8's drop rises with temperature
   and offsets the fall of the two base-emitter voltages ([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)).
-  C1 bypasses `vref` to ground with two parallel 22 × 22 µm MIM plates.
+  C1 bypasses `vref` to ground with four parallel 22 × 22 µm MIM plates.
+  C2 couples `pbias` to the supply through six more plates of the same size.
+  C3 couples `ns` to the supply (7 × 7 µm). C4 holds `vth` to ground (22 × 22 µm).
   At cold start, low `vref` turns on M25, feeding the NMOS bias node from
   `pbias`. The rising reference turns M25 off. XR2–XR6 set the tap ratios
   and the transmission gates select the output. All devices use the
@@ -138,21 +140,56 @@ for the current netlist it is superseded pending #35's Monte Carlo campaign
 
 ## Compensated threshold reference (#90)
 
-The current detector uses the npn stack, comparator `XM8` L = 1.0 µm,
-re-centred taps and a nominal 1.96 pF MIM bypass on `vref`
-([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)).
-The committed netlists are r7: `b201f549…` for `detector_top.spice`, `fbc442c4…` for
-`threshold_ref.spice` and `29bb92aa…` for `comparator.spice` (SHA-256 prefixes).
-r7 is r6 (`711d3396…`) plus `XC2`, `XC3` and `XC4`, which hold `pbias`, `ns` and `vth` through a
-supply edge (clause 5). They carry no direct current. At all 15 points below, the r7 trips and idle
-currents equal the r6 ones. Timing results do not carry over.
-Every result below is r7 unless the text or the link says otherwise.
-The r7 results are **SIMULATED** on the batch fleet on 2027-01-02 with ngspice-47
-(one thread per run) and open_pdks `f6eeac7` ([receipt](../sim/fleet-receipts/2027-01-02-recovery-hold.md)). The `before` records use
-`main` (`b3d8fd32…`). The [earlier fleet receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)
-describes older circuits. Neither uncollected shard is used here.
+The **committed detector is r9**. SHA-256 prefixes are `2152e70a…` for
+`detector_top.spice`, `e4dec616…` for `threshold_ref.spice` and `29bb92aa…` for
+`comparator.spice`. Only the sizes of `XC1`–`XC4` changed from r7. The npn stack,
+ladder and comparator `XM8` L = 1.0 µm are unchanged. See
+[DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md#decision)
+for the recovery and start-up trade.
+
+All results here are **SIMULATED** with ngspice-47, one thread per run, open_pdks
+`f6eeac7`. The `-r9-local` records are individual runs on 2027-01-02. The
+[batch driver](../sim/run_campaign.py) includes the new recovery and cold-start
+points. The full r9 campaign has not run. The `before` records use `main`
+(`b3d8fd32…`).
+
+### Recovery and start-up on r9
+
+At ff and fs, 125 °C, a 5 µs hold at 3.30 V after a fall from 3.63 V caused
+r7 to latch a false flag on the healthy 1.764 V rail. At ff, `main` passed.
+With the r9 capacitors the two tap peaks above the pre-sag voltage fell to
+1.93 and 2.11 mV. Both pins stayed below 0.36 V. The
+[matched comparisons and deeper sags](../spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery)
+use code 00 and 10 ns supply edges. #402 still owns the waveform and wider coverage.
+
+The r8 candidate held `pbias` with eight plates. At ss, −40 °C, 2.97 V
+its [minimum reference voltage](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-m40c-vsup2p97-r8-local.txt)
+at 16–19 µs was 1.76493 V, below 95% of 1.86482 V. With six plates
+[r9 reached 1.84979 V](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-m40c-vsup2p97-r9-local.txt)
+and passed the bias, enable, clear and pin checks. At
+[ss, 125 °C, 3.30 V](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-125c-vsup3p3-r9-local.txt)
+r9 also passed. The loaded collapse there produced 0.225 mV of reference
+dip and 1.601 mV of tap dip.
 
 ### Trips, false flags and idle current
+
+On **r9** at tt, 27 °C, the highest trip moves 11.45 mV across the three
+supply points, compared with 143.02 mV on `main`. The false-flag column
+counts graded cases only.
+
+| Supply | Code 00 trip | False flags | Code 00 idle current |
+|---|---|---|---|
+| 2.97 V | [1.72451 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup2p97-r9-local.txt) | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup2p97-r9-local.txt) | [23.663 µA](../sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup2p97-r9-local.txt) |
+| 3.30 V | [1.73043 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup3p3-r9-local.txt) | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup3p3-r9-local.txt) | [26.463 µA](../sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup3p3-r9-local.txt) |
+| 3.63 V | [1.73596 V](../sim/tb_threshold_accuracy/records/2027-01-02-tb_threshold_accuracy-tt-vsup3p63-r9-local.txt) | [zero](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-tt-vsup3p63-r9-local.txt) | [30.495 µA](../sim/tb_iq/records/2027-01-02-tb_iq-tt-vsup3p63-r9-local.txt) |
+
+At ss, 125 °C, 3.30 V [all eight references started at 1.87 V and the graded cases stayed quiet](../sim/tb_false_flag/records/2027-01-02-tb_false_flag-ss-125c-vsup3p3-r9-local.txt).
+At ff, 125 °C, 3.63 V, [code 00 draws 44.019 µA](../sim/tb_iq/records/2027-01-02-tb_iq-ff-125c-vsup3p63-r9-local.txt).
+
+The following **r7** table is the [fleet baseline](../sim/fleet-receipts/2027-01-02-recovery-hold.md#r7-campaign)
+(`detector_top.spice` `b201f549…`, `threshold_ref.spice` `fbc442c4…`).
+The capacitors carry no DC current. Transient results, including the slow
+trip ramp, must be checked separately on r9.
 
 All four codes, nominal npn factors, no mismatch. Worst error is signed
 and selected by magnitude across all four trips. Current is at a 1.8 V rail
@@ -232,6 +269,18 @@ The four ideal steps are additional cases. `tb_ref_droop/run_loaded.sh` measures
 during a 1.8 → 0.9 V collapse with the comparator attached. Its separate
 cold-start fixture ramps the detector supply from zero without solver hints.
 
+The **r9** results below use all 12 envelope cases per corner. Both
+slow-hot misses remain open under #90. At 3.30 V r9 is 0.2692 ns slower
+than `main`. See also the [loaded start-up results](#recovery-and-start-up-on-r9).
+
+| Supply | r9, tt, 27 °C | r9, ss, 125 °C | ss cases ≥ 5 ns |
+|---|---|---|---|
+| 2.97 V | [4.2368 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup2p97-r9-local.txt) | [5.4454 ns](../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup2p97-r9-local.txt) | 11/12 |
+| 3.30 V | [3.94 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p3-r9-local.txt) | [5.0581 ns](../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p3-r9-local.txt) | 3/12 |
+| 3.63 V | [3.717 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup3p63-r9-local.txt) | [4.7594 ns](../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p63-r9-local.txt) | 0/12 |
+
+The following tables compare r7 with the earlier designs.
+
 | Supply at tt, 27 °C | Latency | Latency on `main` | `vref` / `vth` dip | Dip on `main` | Larger cold-start pin peak |
 |---|---|---|---|---|---|
 | 2.97 V | [4.2786 ns](../sim/tb_latency/records/2027-01-02-tb_latency-tt-vsup2p97-r7.txt) | [5.5077 ns](../sim/tb_latency/records/2027-01-01-tb_latency-before-tt-vsup2p97.txt) | [0.429 / 5.425 mV](../sim/tb_ref_droop/records/2027-01-02-tb_loaded-tt-vsup2p97-r7.txt) | [1.552 / 24.462 mV](../sim/tb_ref_droop/records/2027-01-01-tb_loaded-before-tt-vsup2p97.txt) | 1.50671 V |
@@ -276,10 +325,10 @@ dipped 6.142 mV.
 The [recovery comparison](../spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery)
 shows that the uncapped r5 circuit (`5a7ecc64…`) latched after a 0.33 V
 in-range sag at all three reviewed points. With C1 both pins stay quiet
-there after a 100 ns hold. **r7 still latches a false flag after a longer hold**: at
+there after a 100 ns hold. **r7 latched after a longer hold**, including at
 [tt, 27 °C, rail 1.770 V](../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p6-sag600m-hold5000n-rail1p77-r7-local.txt), on a 0.60 V sag
-from 3.60 V held for 5 µs, and at ff and fs, 125 °C, on a 0.66 V sag from 3.63 V held for 1 µs. #402 tracks this waveform.
-In the [headroom test](../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r7.txt),
+from 3.60 V held for 5 µs, and at ff and fs, 125 °C, on a 0.66 V sag from 3.63 V held for 1 µs. The 0.33 V regression on r7 is described above.
+In the [r7 headroom test](../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r7.txt),
 a 0.1 V sag from 2.97 V produces 4.073–4.408 ns latency with VOH 1.441 V.
 At 2.67 V all four codes miss the assertion threshold. Both low points are
 outside row 2. #402 owns the waveform and broader coverage.

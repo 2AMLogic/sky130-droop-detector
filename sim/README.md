@@ -60,6 +60,20 @@ evidence.
   does not stop the rest; the script exits 1 if any bench failed. The benches are
   single-threaded, so a grid packs into one shard per netlist; the header gives the
   submit command. PDK-free guard: `tests/test_run_points.py`.
+- [`run_campaign.py`](run_campaign.py) — DR-008 regression groups for the batch fleet.
+  The `recovery` group includes 0.33 V sags from 3.63 V at ff and fs, 125 °C,
+  with 100 ns, 1 µs and 5 µs holds, plus the deeper sags and flag-logic checks.
+  The `timing` group includes the loaded cold start at ss, −40 °C, 2.97 V.
+  The `static` group covers trips, current and latency. Each shard writes
+  `campout/NN/{point,record.txt,stderr.txt,exit}` in the source tree and fails
+  if any bench exits nonzero or leaves no record. Submit from a clean commit with
+  the same `repo-script-submit.py` as for `run_points.sh`.
+
+  ```sh
+  repo-script-submit.py --source-dir . --script sim/run_campaign.py --output campout \
+    --image-profile sim --needs pdk:sky130A --needs tool:ngspice --needs tool:klt \
+    --wait-for-capacity 600 --shard "recovery -j 12" --shard "static -j 12" --shard "timing -j 12"
+  ```
 - `fleet-receipts/` — one dated note per batch-fleet run that produced committed
   records: job ids, the trees and netlist hashes simulated, each point's exit
   status and the record it became.
@@ -160,20 +174,25 @@ evidence.
   detector supply sags and recovers inside 2.97-3.63 V: neither flag may leave 0.36 V to the end of the run. It
   exits 4, after writing the record, when one does (PR #403 review, DR-008). `VSUP`, `SAG`, `HOLD_NS`, `RAIL_V`,
   `TEMP_C` and `PROC` move the point, and `NETLIST` selects a matched baseline netlist.
-  Run every point at `HOLD_NS=100` and `HOLD_NS=1000`. After 100 ns the bias nodes have not settled,
-  and the falling edge cancels part of the recovery overshoot. After 1 us that cancellation is gone,
-  and r6 latched a false flag at tt / 27 C. `HOLD_NS=5000` lets the reference settle fully.
-  Reproduce the r7 false flag at the typical corner (exit 4) with
-  `VSUP=3.60 SAG=0.60 RAIL_V=1.770 HOLD_NS=5000`. `HOLD_NS=100` is quiet there.
-  Reproduce the 330 mV recovery regression at `SAG=0.33` for tt / 27 C at
-  `VSUP=3.3` and `3.63`, and `PROC=ff TEMP_C=125 VSUP=3.3`. The record names the
-  actual high and low supplies. For the two 3.3 V baselines, pass `NETLIST`
-  pointing to `design/detector_top.spice` from `6988a26a`. This version has no
-  npn stack. It gets only the flag nodesets. Recovery also accepts the
-  ss, ff, sf and fs sections with `_hh` or `_ll` suffixes. Reproduce the
-  #402 false flag (exit 4) with
-  `PROC=fs_hh TEMP_C=125 VSUP=3.63 SAG=0.66 sim/tb_supply_headroom/run_recovery.sh`.
-  At the same point `SAG=0.33` is quiet. Set `NEGCTL_DROP=sticky_xdut_1`
+  Compare `HOLD_NS=100`, `1000` and `5000`. A short hold can mask a false flag
+  because the falling edge cancels part of the recovery overshoot. For example,
+  the following runs distinguish r7 from r9 at ff and fs, 125 °C, and check the
+  slow-cold start that rejected the r8 candidate.
+
+  ```sh
+  PROC=ff TEMP_C=125 VSUP=3.63 SAG=0.33 HOLD_NS=5000 sim/tb_supply_headroom/run_recovery.sh
+  PROC=fs TEMP_C=125 VSUP=3.63 SAG=0.33 HOLD_NS=5000 sim/tb_supply_headroom/run_recovery.sh
+  PROC=ss TEMP_C=-40 VSUP=2.97 sim/tb_ref_droop/run_loaded.sh
+  ```
+
+  For a recovery comparison, write `git show 91962e9c:design/detector_top.spice`
+  to a scratch file and pass its absolute path as `NETLIST` (r7, exit 4 in
+  both examples). Use `6988a26a` for the pre-change baseline. It has no npn
+  stack and gets only the flag nodesets. At tt, 27 °C, r7 also latches with
+  `VSUP=3.60 SAG=0.60 RAIL_V=1.770 HOLD_NS=5000`. Recovery accepts the ss,
+  ff, sf and fs sections with `_hh` or `_ll` suffixes. For instance, r7 latches
+  with `PROC=fs_hh TEMP_C=125 VSUP=3.63 SAG=0.66 HOLD_NS=1000`.
+  Set `NEGCTL_DROP=sticky_xdut_1`
   to check rejection of a missing initial pin sample (exit 3).
   The other two drivers are
   `sim/tb_min_width/run.sh` (2 / 10 / 50 ns droops, every level, `live` must

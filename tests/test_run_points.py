@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -218,6 +219,60 @@ class RunPointsTest(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertIn("exists or cannot be created", run.stderr)
         self.assertEqual(self.ran(), [])
+
+
+class CampaignTest(unittest.TestCase):
+    """Exercise the DR-008 fleet entry point against stand-in bench executables."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.tree = Path(temporary.name)
+        runners = json.loads((ROOT / "sim/inventory.json").read_text())["testbenches"]
+        for runner in runners + ["sim/tb_supply_headroom/run_recovery.sh"]:
+            path = self.tree / runner
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("""#!/bin/sh
+[ -z "$NETLIST" ] || exit 2
+[ "$SKIP" != "${0##*/}" ] || exit 0
+echo "${0##*/} $PROC $TEMP_C $VSUP $SAG $RAIL_V $HOLD_NS" > "$RECORD"
+if [ "$FAIL_AT" = "$PROC/$HOLD_NS" ]; then exit 4; fi
+""")
+            path.chmod(0o755)
+        shutil.copy(ROOT / "sim/run_campaign.py", self.tree / "sim")
+        self.out = self.tree / "campout"
+
+    def campaign(self, group, **env):
+        return subprocess.run([sys.executable, "-I", "sim/run_campaign.py", group, "-j", "3"],
+                              cwd=self.tree, capture_output=True, text=True,
+                              env={"PATH": "/usr/bin:/bin", "NETLIST": "wrong.spice", **env})
+
+    def test_recovery_covers_both_hot_corners_even_after_a_miss(self):
+        run = self.campaign("recovery", FAIL_AT="ff/5000")
+        self.assertEqual(run.returncode, 1, run.stderr)
+        records = {p.read_text().strip(): (p.parent / "exit").read_text().strip()
+                   for p in self.out.glob("*/record.txt")}
+        for proc in ("ff", "fs"):
+            for hold in (100, 1000, 5000):
+                for sag in ("0.33", "0.66"):
+                    key = f"run_recovery.sh {proc} 125 3.63 {sag} 1.764 {hold}"
+                    self.assertEqual(records[key], "4" if (proc, hold) == ("ff", 5000) else "0")
+        self.assertEqual(records["run_recovery.sh tt 27 3.60 0.60 1.770 5000"], "0")
+        self.assertEqual(len(records), 48)
+
+    def test_timing_includes_slow_cold_start_at_minimum_supply(self):
+        run = self.campaign("timing")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        loaded = [p.read_text().strip() for p in self.out.glob("*/record.txt")
+                  if p.read_text().startswith("run_loaded.sh ")]
+        self.assertEqual(len(loaded), 11)
+        self.assertIn("run_loaded.sh ss -40 2.97", loaded)
+        self.assertIn("run_loaded.sh ss 125 3.3", loaded)
+
+    def test_zero_exit_without_record_fails_the_shard(self):
+        run = self.campaign("static", SKIP="run.sh")
+        self.assertEqual(run.returncode, 1, run.stderr)
+        self.assertEqual(len(list(self.out.glob("*/exit"))), 36)
 
 
 if __name__ == "__main__":

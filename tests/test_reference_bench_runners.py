@@ -553,13 +553,18 @@ class CommittedNetlistTest(unittest.TestCase):
     def test_healthy_rail_stays_quiet_on_in_range_recovery(self):
         """Short, 1 us and settled holds: the 100 ns hold alone hid a false flag at tt (PR #403)."""
         records = self.records("tb_supply_headroom")
-        points = [(proc, temp, supply, low, "1.764", hold)
-                  for proc, temp, supply, low in (("tt", 27, "3.3", "2.9700"), ("ff", 125, "3.3", "2.9700"),
-                                                  ("tt", 27, "3.63", "3.3000"))
-                  for hold in (100, 1000, 5000)]
+        cases = [
+            ("tt", 27, "3.3", "2.9700", "1.764"),
+            ("ff", 125, "3.3", "2.9700", "1.764"),
+            ("tt", 27, "3.63", "3.3000", "1.764"),
+            ("tt", 27, "3.60", "3.0000", "1.770"),
+        ]
+        cases += [(p, 125, "3.63", "3.3000", "1.764") for p in ("ff", "fs", "fs_hh")]
+        cases += [(p, 125, "3.63", "2.9700", "1.764") for p in ("ff", "fs", "ff_ll", "fs_hh")]
+        points = [(*case, hold) for case in cases for hold in (100, 1000, 5000)]
         points += [("tt", 27, "3.3", "3.0000", "1.780", hold) for hold in (100, 1000)]
         for proc, temp, supply, low, rail, hold in points:
-            with self.subTest(process=proc, temp=temp, supply=supply, rail=rail, hold=hold):
+            with self.subTest(process=proc, temp=temp, supply=supply, low=low, rail=rail, hold=hold):
                 found = [r for r in records if f"corner {proc}, {temp} C; code 00" in r
                          and f"IDEAL DC SOURCE at {rail} V" in r and f"supply {supply} V sagging to {low} V" in r
                          and f"recovering at {100 + hold}-{110 + hold} ns" in r]
@@ -567,6 +572,18 @@ class CommittedNetlistTest(unittest.TestCase):
                 for record in found:
                     self.assertIn("verdict: QUIET", record.splitlines())
                     self.assertIn("xdut analysis 1: vref", record)
+
+    def test_slow_cold_reference_is_ready_before_rail_enable(self):
+        """The larger r8 bias bypass missed the 16–19 us readiness window."""
+        records = [r for r in self.records("tb_ref_droop")
+                   if "tb_startup.spice; ss, -40 C, detector supply 2.97 V; code 00" in r]
+        self.assertTrue(records, "missing ss/-40 C/2.97 V loaded cold start")
+        for record in records:
+            self.assertIn("stimulus, cold-start and row 10 checks: pass", record.splitlines())
+            biased, = re.findall(r"  vref: initial (\S+) V", record)
+            (low, high), = re.findall(r"biased before enable: vref min (\S+) V, max (\S+) V", record)
+            self.assertGreater(float(low), 0.95 * float(biased))
+            self.assertLess(float(high), 1.05 * float(biased))
 
     def test_slow_hot_w1_has_valid_references_and_no_graded_flag(self):
         found = [r for r in self.records("tb_false_flag")

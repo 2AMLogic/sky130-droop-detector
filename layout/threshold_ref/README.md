@@ -7,13 +7,14 @@ of four ladder taps to `vth`. Only the block ports `s0 s1 vdd33 gnd vref vth`
 carry pin labels, on met1. The NMOS substrate rings connect to `gnd` and
 the PMOS n-well ring connects to `vdd33`.
 
-The #399 redraw must include the new bias and npn branches and both 22 × 22 µm
-`cap_mim_m3_1` plates from `vref` to `gnd`. It must also include `XC2` (two
-22 × 22 µm plates, `pbias` to `vdd33`), `XC3` (5 × 5 µm, `ns` to `vdd33`) and
-`XC4` (10 × 10 µm, `vth` to `gnd`). Keep the bottom plates of `XC2` and `XC3` on
-`vdd33`, so that plate-to-substrate capacitance does not load the bias nodes. The
-combined plate area is 2061 µm² before spacing, routing and enclosure. The
-existing GDS and area record exclude these devices.
+The #399 redraw must include the new bias and npn branches and all 12
+`cap_mim_m3_1` plates of the [r9 reference](../../spec/decision-records/DR-008-threshold-reference-output-branch.md#decision).
+`XC1` has four 22 × 22 µm plates from `vref` to `gnd`, and `XC2` has six
+22 × 22 µm plates from `pbias` to `vdd33`. `XC3` is 7 × 7 µm from `ns` to
+`vdd33` and `XC4` is 22 × 22 µm from `vth` to `gnd`. Keep the bottom plates
+of `XC2` and `XC3` on `vdd33` so plate-to-substrate capacitance does not load
+the bias nodes. The combined drawn plate area is 5373 µm² before spacing,
+routing and enclosure. The existing GDS and area record exclude these devices.
 
 ## Regenerate and verify
 

@@ -100,3 +100,12 @@ Try `--collect` first. If a group never ran, submit it again with the [driver](2
 | `rs-20270102T041920Z-a6db0964a0a8fd5d7807b2c243dfa1b3` | recovery: the r7 matrix, plus tt 3.60 V / 0.60 V and 3.63 V / 0.66 V, and 0.66 V at ff, fs, ss, sf, `ff_ll` and `fs_hh`, each at 100 ns, 1 µs and 5 µs; `verification/flag_logic` |
 | `rs-20270102T041920Z-d975cb56cb8596a465145937669acdea` | `tb_threshold_accuracy` and `tb_iq` at 15 points; `tb_latency` at tt 27 °C and ss 125 °C, three supplies |
 | `rs-20270102T041920Z-547a9dd712a77c4b651ce94ffbffb516` | `tb_false_flag` at 15 points; `run_loaded.sh` at nine tt points and ss 125 °C 3.30 V; the fixed benches |
+
+## Follow-up on the r8 candidate
+
+The [local cold-start check](../tb_ref_droop/records/2027-01-02-tb_loaded-ss-m40c-vsup2p97-r8-local.txt)
+rejected r8 at ss, −40 °C, 2.97 V. The r8 groups and scratch driver above
+describe that earlier trial. Use the [r9 campaign driver](../run_campaign.py)
+for the revised netlist. It adds this cold corner and the 0.33 V recovery
+pulses from 3.63 V at ff and fs, 125 °C. The [r9 results](../../design/README.md#recovery-and-start-up-on-r9)
+come from local single-corner checks. None is attributed to the staged r8 groups.

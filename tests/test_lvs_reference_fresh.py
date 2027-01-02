@@ -35,11 +35,11 @@ root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo
 ALLOWANCES = (
     {"block": "threshold_ref", "date": "2027-01-02",
      "recorded": "3bbe5a2a57c66dbb302962cb5b3333e9763e82909de62def545ed515ac6217ab",
-     "current": "fbc442c4d7d2d5ffd609d8d80c46521b13c4da2b85bb7070fbe4ed7ec6226567",
+     "current": "e4dec6164bbe10d4dc2a3a08edf500be91bb14250b991a96a36f2845ee7fba83",
      "reason": "#90 adds a cascoded beta multiplier and four MIM capacitors, redraw in #399"},
     {"block": "detector_top", "date": "2027-01-02",
      "recorded": "b3d8fd32ac82057fb3ba2b307d1f9461a1604fa72862c2c8191f04cc2fe0b61e",
-     "current": "b201f5491bb3fc0da4839deee1c77b34f62159d8961cef81b3d8235c9f020745",
+     "current": "2152e70a8ac73c863fe20d09dd51f680a04d99f27f3b511f74e6455790966482",
      "reason": "inlines the #90 threshold_ref and comparator; rebuilt after both redraws (#399)"},
     {"block": "comparator", "date": "2027-01-01",
      "recorded": "50c84800b32948af7b5cee0f0fd3c4b693478053a4d0b92063d437bdbd5a1bfd",

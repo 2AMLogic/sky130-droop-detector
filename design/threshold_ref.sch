@@ -71,16 +71,16 @@ C {devices/lab_pin.sym} 920 -640 0 0 {name=p134 sig_type=std_logic lab=vref}
 C {devices/lab_pin.sym} 960 -640 0 1 {name=p135 sig_type=std_logic lab=vdd33}
 C {devices/lab_pin.sym} 960 -670 0 0 {name=p136 sig_type=std_logic lab=pbias}
 C {devices/lab_pin.sym} 960 -610 0 0 {name=p137 sig_type=std_logic lab=nbias}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 960 -400 0 0 {name=C1 model=cap_mim_m3_1 W=22 L=22 MF=2 spiceprefix=X}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 960 -400 0 0 {name=C1 model=cap_mim_m3_1 W=22 L=22 MF=4 spiceprefix=X}
 C {devices/lab_pin.sym} 960 -430 0 0 {name=p140 sig_type=std_logic lab=vref}
 C {devices/lab_pin.sym} 960 -370 0 0 {name=p141 sig_type=std_logic lab=gnd}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1120 -400 0 0 {name=C2 model=cap_mim_m3_1 W=22 L=22 MF=2 spiceprefix=X}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1120 -400 0 0 {name=C2 model=cap_mim_m3_1 W=22 L=22 MF=6 spiceprefix=X}
 C {devices/lab_pin.sym} 1120 -430 0 0 {name=p142 sig_type=std_logic lab=pbias}
 C {devices/lab_pin.sym} 1120 -370 0 0 {name=p143 sig_type=std_logic lab=vdd33}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1280 -400 0 0 {name=C3 model=cap_mim_m3_1 W=5 L=5 MF=1 spiceprefix=X}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1280 -400 0 0 {name=C3 model=cap_mim_m3_1 W=7 L=7 MF=1 spiceprefix=X}
 C {devices/lab_pin.sym} 1280 -430 0 0 {name=p144 sig_type=std_logic lab=ns}
 C {devices/lab_pin.sym} 1280 -370 0 0 {name=p145 sig_type=std_logic lab=vdd33}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 1440 -400 0 0 {name=C4 model=cap_mim_m3_1 W=10 L=10 MF=1 spiceprefix=X}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 1440 -400 0 0 {name=C4 model=cap_mim_m3_1 W=22 L=22 MF=1 spiceprefix=X}
 C {devices/lab_pin.sym} 1440 -430 0 0 {name=p146 sig_type=std_logic lab=vth}
 C {devices/lab_pin.sym} 1440 -370 0 0 {name=p147 sig_type=std_logic lab=gnd}
 C {sky130_fd_pr/res_xhigh_po_1p41.sym} 400 0 0 0 {name=R2 L=33 model=res_xhigh_po_1p41 spiceprefix=X mult=1}

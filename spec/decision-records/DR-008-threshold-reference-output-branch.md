@@ -69,55 +69,54 @@ both MOS threshold voltages still contribute to the process spread.
 
    **The row 11 current saving costs a row 6 regression.** At ss, 125 °C, 3.30 V, the
    [worst latency](#cold-start-collapse-and-latency) rises from 4.7889 ns on `main` to
-   **5.3310 ns**, above the 5 ns target. Holding the r6 reference and ladder fixed and
+   **5.3310 ns on r6**, 5.1182 ns on r7 and **5.0581 ns on r9**. All miss the 5 ns target.
+   Holding the r6 reference and ladder fixed and
    changing only `XM8` back to 0.5 µm gives 4.6648 ns. Retain 1.0 µm for this sizing
    given the hot current results below. #90 keeps the speed and current trade open for
    the next sizing. #34 must grade both on the full grid. Neither target changes.
-4. **Bypass `vref` to ground with `XC1`, two parallel 22 × 22 µm SKY130
-   `cap_mim_m3_1` devices.** A fast supply edge couples into the high-impedance
+4. **Bypass `vref` to ground with `XC1`, four parallel 22 × 22 µm SKY130
+   `cap_mim_m3_1` devices (r9).** A fast supply edge couples into the high-impedance
    reference. The extra capacitance reduces the resulting tap excursion without
    changing the DC tap ratios. In the pinned nominal model
    (`parameters_cap_nom.spice`, `models_capacitors.spice`), the area term is
-   2 × 2 fF/µm² × (22.15 µm)², about 1.96 pF. The drawn plates alone
-   total 968 µm². Check start-up and loaded collapse with the device in circuit.
-5. **Hold the bias core and the tap through a supply edge with three more MIM capacitors (r7).**
-   The r6 sizing latched a false flag at tt, 27 °C when the supply stayed low for 1 µs before it
-   recovered ([below](#supply-recovery)). On the recovery edge, parasitic capacitance to ground holds
-   `pcas` and `pbias` back while `vdd33` rises. Every pfet in the core is then over-driven, `XM23`
-   multiplies the error by ten, and `vref` keeps rising for about 250 ns after the edge.
+   4 × 2 fF/µm² × (22.15 µm)², about 3.93 pF. The drawn plates total 1936 µm².
+   Earlier versions r6 and r7 used two plates, about 1.96 pF.
 
-   | Device | Nets | Size | Purpose |
-   |---|---|---|---|
-   | `XC2` | `pbias` to `vdd33` | two 22 × 22 µm | the gate line follows the supply, and the remaining error spreads over a longer time |
-   | `XC3` | `ns` to `vdd33` | 5 × 5 µm | an edge feeds charge into the source of `XM20` and cancels part of the charge that `pcas` loses |
-   | `XC4` | `vth` to `gnd` | 10 × 10 µm | absorbs the fast coupling of the same edge through the comparator and the tap switches |
+5. **Hold the bias core and tap through supply recovery with `XC2`–`XC4`.**
+   On the recovery edge, parasitic capacitance to ground holds `pcas` and `pbias`
+   back while `vdd33` rises. That overdrives the core pfets. `XM23` mirrors the excess
+   current into `vref`. Longer holds expose the overshoot because less charge from the
+   falling edge remains to cancel it.
 
-   No capacitor carries direct current, so the DC operating point, trips and idle current are those of r6.
-   The added plates total 1093 µm². `XC3` must stay small: in an exploratory [sizing sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md)
-   without `XC4`, 9 µm or more over-compensated and brought the false flag back.
+   | Device | Nets | r7 | Adopted r9 | Purpose |
+   |---|---|---|---|---|
+   | `XC2` | `pbias` to `vdd33` | two 22 × 22 µm | six 22 × 22 µm | make the mirror gates follow the supply |
+   | `XC3` | `ns` to `vdd33` | 5 × 5 µm | 7 × 7 µm | feed charge into the source of `XM20` as `pcas` loses charge |
+   | `XC4` | `vth` to `gnd` | 10 × 10 µm | 22 × 22 µm | absorb the fast coupling through the comparator and tap switches |
 
-   **r7 does not clear supply recovery in general.** It latches a false flag at the typical corner: tt, 27 °C, rail
-   1.770 V, supply 3.60 → 3.00 → 3.60 V, [5 µs hold](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p6-sag600m-hold5000n-rail1p77-r7-local.txt).
-   The same sag is [quiet after a 100 ns hold](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p6-sag600m-hold100n-rail1p77-r7-local.txt).
-   It also latches on a 0.66 V sag from 3.63 V after a 1 µs hold at ff, fs, `ff_ll` and `fs_hh`, 125 °C, and at
-   `fs_hh` on a 0.33 V sag ([below](#supply-recovery)). tt, ff and fs are inside the corner box. Sags of up to 0.33 V
-   were quiet at every point tested in the five named corners. This clause claims that and no more.
-   **Do not ratify this sizing.** In an exploratory [second sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md#second-sweep-larger-plates-clear-the-long-hold-false-flag),
-   larger plates stay quiet at these points. That r8 candidate replaces the sizes above once its full campaign passes.
+   **Recovery sets a lower bound on the bypass, and cold start limits it.**
+   With six plates in total, r7 latched a false flag even after a 0.33 V sag from
+   3.63 V held for 5 µs at ff and fs, 125 °C. At ff, `main` stayed quiet.
+   Longer or deeper sags also exposed failures at tt and in the correlated
+   sections ([recovery records](#supply-recovery)). Increasing `XC3` alone risks
+   overcompensation on the falling edge, as the [sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md) showed.
 
-   Worst envelope latency on r7 is 5.5102 / 5.1182 / 4.8173 ns at ss, 125 °C and 4.2786 / 3.9792 / 3.7544 ns at tt, 27 °C (2.97 / 3.30 / 3.63 V). Row 6 still misses its < 5 ns target wherever that exceeds 5 ns.
-   The 15 trips and idle currents equal the r6 ones.
-
-   The false-flag grid, loaded collapse, cold start and the fixed benches are committed on `b201f549…`
-   ([design notes](../../design/README.md#compensated-threshold-reference-90)). Graded flags are zero at all 15 points
-   and all ten cold starts pass. `XC4` cuts the loaded tap dip at tt, 27 °C from at most 26.451 mV to at most 5.612 mV.
+   The [r8 trial](../../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-m40c-vsup2p97-r8-local.txt)
+   used the r9 sizes except for eight plates on `pbias`. It charged too slowly
+   at ss, −40 °C, 2.97 V. Reducing just `XC2` to six raises the minimum `vref`
+   over 16–19 µs from 1.76493 V to [1.84979 V](../../sim/tb_ref_droop/records/2027-01-02-tb_loaded-ss-m40c-vsup2p97-r9-local.txt).
+   The independently biased value is 1.86482 V in both runs. The original ±5% band,
+   enable timing, clear test and pin limits all hold on r9. Its 12 reference plates
+   occupy 5373 µm² before enclosure and routing, up from 2061 µm² on r7.
 
 ## Evidence
 
-All results are **SIMULATED**. The [corner table](../../design/README.md#compensated-threshold-reference-90)
-links the full-detector records for `detector_top.spice` `b201f549…` (r7), `threshold_ref.spice` `fbc442c4…`,
-`comparator.spice` `29bb92aa…`. Those ran on the batch fleet. The r6 records linked below (`711d3396…`,
-`threshold_ref.spice` `6092ab23…`) ran locally. Both used ngspice-47, one thread per simulation, open_pdks `f6eeac7`.
+All results are **SIMULATED** with ngspice-47, one thread per simulation,
+open_pdks `f6eeac7`. The [design notes](../../design/README.md#compensated-threshold-reference-90)
+distinguish the local r9 records (`detector_top.spice` `2152e70a…`, `threshold_ref.spice`
+`e4dec616…`) from the earlier fleet results on r7 (`b201f549…`, `fbc442c4…`).
+The r8 cold-start trial used `9b3862ed…`. The r6 records below (`711d3396…`,
+`6092ab23…`) ran locally. All four use `comparator.spice` `29bb92aa…`.
 The r5 circuit (`5a7ecc64…`) lacks `XC1`. The r4 circuit (`ea4bafaa…`) also
 has a shorter `XM8` (0.8 µm). The two uncollected shards in the
 [earlier receipt](../../sim/fleet-receipts/2027-01-01-temperature-grid.md)
@@ -167,7 +166,7 @@ with the checks before using any fleet results.
   3.3 V). If that spread carried over to r6, adding it to the largest absolute
   error in the 15-point screen (14.50 mV at ss, 125 °C, 2.97 V) would give
   about 39 mV against 27 mV. The new reference changes the mismatch sources.
-  #35 and #166 own the r6 verdict. Row 8 is also at risk.
+  #35 and #166 own the mismatch verdict on the new reference. Row 8 is also at risk.
 
 ### Operating point at ss, 125 °C, 3.3 V
 
@@ -201,6 +200,31 @@ run before grading. The earlier r6 records checked only the reference at start.
 
 ### Supply recovery
 
+With the rail at 1.764 V, code 00, the detector supply drops from 3.63 V
+to 3.30 V for 5 µs and recovers in 10 ns. Both pins must stay at or below
+0.36 V from 85 ns through 8.1 µs. The table shows the peak tap excursion
+above the pre-sag level at 125 °C. On r7 the sticky pin stayed high at
+1.842 V after the tap settled at both corners.
+
+| Corner | `main` | r7 | r9 |
+|---|---|---|---|
+| ff | [quiet, +15.89 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag330m-hold5000n-main-local.txt) | [latches, +24.54 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag330m-hold5000n-r7-local.txt) | [quiet, +1.93 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag330m-hold5000n-r9-local.txt) |
+| fs | [already high, +8.01 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag330m-hold5000n-main-local.txt) | [latches, +26.39 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag330m-hold5000n-r7-local.txt) | [quiet, +2.11 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag330m-hold5000n-r9-local.txt) |
+
+The deeper sags also stayed quiet on r9. At tt, 27 °C and a 1.770 V rail,
+a 3.60 → 3.00 → 3.60 V pulse held for 5 µs gave [quiet, +4.96 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p6-sag600m-hold5000n-rail1p77-r9-local.txt).
+The following 3.63 → 2.97 → 3.63 V pulses used a 1.764 V rail at 125 °C.
+
+| Corner | r9, 1 µs | r9, 5 µs |
+|---|---|---|
+| ff | [quiet, +2.89 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag660m-hold1000n-r9-local.txt) | [quiet, +4.19 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p63-sag660m-hold5000n-r9-local.txt) |
+| fs | [quiet, +3.61 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag660m-hold1000n-r9-local.txt) | [quiet, +5.70 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs-125c-vsup3p63-sag660m-hold5000n-r9-local.txt) |
+| ff_ll | [quiet, +4.36 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff_ll-125c-vsup3p63-sag660m-hold1000n-r9-local.txt) | [quiet, +7.75 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff_ll-125c-vsup3p63-sag660m-hold5000n-r9-local.txt) |
+| fs_hh | [quiet, +3.02 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag660m-hold1000n-r9-local.txt) | [quiet, +2.33 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag660m-hold5000n-r9-local.txt) |
+
+These measurements cover the listed waveforms. #402 tracks broader recovery
+qualification. The following historical comparison uses a shorter hold.
+
 `sim/tb_supply_headroom/run_recovery.sh` holds the rail at the healthy lower
 edge (1.764 V), code 00. The detector supply falls over 90–100 ns and
 recovers over 200–210 ns. Both flag pins must stay at or below 0.36 V
@@ -216,12 +240,12 @@ pre-sag value. All three 0.33 V pulses keep both rails in range.
 At tt, 27 °C, 3.3 V the [0.30 V pulse on r5](../../sim/tb_supply_headroom/records/2027-01-01-recovery-tt-vsup3p3-r5-local.txt)
 was only narrowly quiet (+33.62 mV). Increasing the sag to 0.33 V latched
 a false flag there and at the two other points. The [0.30 V pulse on r4](../../sim/tb_supply_headroom/records/2027-01-01-recovery-tt-vsup3p3-r4-local.txt)
-latched even at tt, 27 °C, 3.3 V (+33.63 mV). The MIM capacitor removes
+latched even at tt, 27 °C, 3.3 V (+33.63 mV). The r6 MIM capacitor removes
 both regressions against `main` on the tested pulses. At 3.63 V the
 [`main` trip](../../sim/tb_threshold_accuracy/records/2027-01-01-tb_threshold_accuracy-before-tt-vsup3p63-r2.txt)
 was already 1.80791 V. The pulse shape is an assumption pending #402.
 
-**The largest in-range sag still latches a false flag at `fs_hh`.** At 125 °C,
+**On r6 the largest in-range sag latches a false flag at `fs_hh`.** At 125 °C,
 with a healthy 1.764 V rail, the supply falls from 3.63 to 2.97 V and recovers.
 The tap rises from 1.74403 V to 1.75648 V. The static trip at the monitored
 rail is 1.75266 V, only 11.34 mV below the healthy lower edge.
@@ -237,12 +261,12 @@ is [quiet at a 0.33 V sag](../../sim/tb_supply_headroom/records/2027-01-02-recov
 | `fs_hh` | [**false flag**](../../sim/tb_supply_headroom/records/2027-01-02-recovery-fs_hh-125c-vsup3p63-sag660m-r6-local.txt) | +12.45 mV |
 
 The two correlated sections are outside the five named process corners.
-`ff_ll` includes the low capacitor model (about 1.73 pF by clause 4)
+`ff_ll` includes the low capacitor model (about 1.73 pF for the two r6 plates)
 alongside low resistors and npn factors. This comparison does not isolate
 capacitance. #402 owns the waveform decision, the false flag and wider coverage.
 
 <!-- hold-time:begin -->
-**The 100 ns hold hid a false flag on r6.** All the pulses above start to recover after 100 ns at the low
+**The 100 ns hold hid a false flag on r6.** The original short pulses started to recover after 100 ns at the low
 supply. The bias nodes have not settled by then, so the charge from the falling edge still cancels part of the
 rising one. After 1 µs that cancellation is gone. The bench now takes the hold time as `HOLD_NS`. Run a short
 and a long hold at every point.
@@ -285,8 +309,9 @@ combinations. The waveform is still an assumption under #402.
 
 ### Cold start, collapse and latency
 
-The [loaded runs and latency comparisons](../../design/README.md#compensated-threshold-reference-90)
-include the capacitor. Row 6 times from full 100 mV overdrive on a 1 ns
+See the [r9 loaded measurements](../../design/README.md#recovery-and-start-up-on-r9)
+and [latency comparison](../../design/README.md#latency-loaded-collapse-and-start-up). The following r7 data document
+the earlier sizing. Row 6 times from full 100 mV overdrive on a 1 ns
 falling edge to 50% of the `live` swing, including filter delay. The worst
 case covers four codes × three rail starts. The ideal steps are separate.
 At tt, 27 °C across 2.97 / 3.30 / 3.63 V, the worst envelope latency is
@@ -301,7 +326,7 @@ At tt, 27 °C across 2.97 / 3.30 / 3.63 V, the worst envelope latency is
 | 3.30 V | [4.7889 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p3-local.txt) | [5.3310 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p3-r6-local.txt) | [5.1182 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p3-r7.txt) | 4/12 |
 | 3.63 V | [already high for two starts](../../sim/tb_latency/records/2027-01-02-tb_latency-before-ss-125c-vsup3p63-local.txt) | [5.0232 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p63-r6-local.txt) | [4.8173 ns](../../sim/tb_latency/records/2027-01-02-tb_latency-ss-125c-vsup3p63-r7.txt) | 0/12 |
 
-At 3.30 V code 11 misses from all three starts and code 10 from one. On r6, the
+On r7 at 3.30 V code 11 misses from all three starts and code 10 from one. On r6, the
 [`XM8` comparison](../../sim/tb_latency/records/2027-01-02-tb_latency-xm8-0p5-ss-125c-vsup3p3-local.txt)
 (`e6f30892…`, `XR2` unchanged at 33 µm) isolates a 0.6662 ns penalty.
 The difference from `main` is 0.5421 ns because the reference also changed.
@@ -315,7 +340,7 @@ the corresponding dips are 0.527 and 6.142 mV. Cold-start pin peaks stay
 below 1.95 V. Before grading row 3, #34 must obtain an operator-approved
 excursion criterion using the loaded comparisons (DR-007 clause 3).
 
-The [sag latency bench](../../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r7.txt)
+The [r7 sag latency bench](../../sim/tb_supply_headroom/records/2027-01-02-tb_supply_headroom-tt-r7.txt)
 also goes below the specified supply range. With a 0.1 V sag from
 2.97 V all four levels assert in 4.073–4.408 ns. VOH is 1.441 V,
 only 1 mV above the floor. At 2.67 V all four miss the 1.44 V
@@ -326,7 +351,7 @@ assertion threshold (VOH 1.340 V). Sag alone stays quiet.
 Clause 5 sends the trade between rows 5, 2 and 11 to the operator if a **cascoded**, untrimmed,
 in-tree compensated core cannot bring the code-00 trip inside ±27 mV across 2.97–3.63 V without
 exceeding 50 µA. This core is such a core. It is **not pulled and not
-cleared**, and **this sizing has a recorded miss**: `ss_ll` at 125 °C, 2.97 V (above). The trigger asks
+cleared**, and **the same core on r6 has a recorded miss** at `ss_ll`, 125 °C, 2.97 V (above). The trigger asks
 whether the core *cannot* hold the band, and one sizing at one point does not show that:
 
 - #90's own criterion, tt / 27 °C at the three supplies, is met before mismatch: code 00 is −3.49 to +7.96 mV.
@@ -349,7 +374,7 @@ cannot hold 50 µA, #90 files the trade with `loom-daemon operator-decision appl
 ## What this does not settle
 
 - **Mismatch and the full PVT campaigns** (#34, #35, #166). Include the entire output
-  branch in the r6 mismatch analysis. At a 1.8 V rail, compare the drop across
+  branch in the r9 mismatch analysis. At a 1.8 V rail, compare the drop across
   `XR8` (`vref − vd`) and the sum of the two base-emitter voltages (`vd`) with
   their nominal values on each draw. This separates their contributions to
   the reference shift. Revisit clause 1 if the branch leaves too little margin
@@ -383,7 +408,7 @@ cannot hold 50 µA, #90 files the trade with `loom-daemon operator-decision appl
   Low resistors therefore do **not** offset the low-npn shift, and the two add at `ss_ll`. Whether more mirror
   headroom (for example a longer `XR7`) narrows the spread is untested. #34 owns the resistor sections.
 - **Fast supply edges** (#402, waveform and wider matrix) and the **layout** (#399, which must draw this netlist, including
-  two npn devices that no block in `layout/` uses yet, the longer comparator `XM8` and the two MIM plates).
+  two npn devices that no block in `layout/` uses yet, the longer comparator `XM8` and all 12 MIM plates of the r9 reference).
 - **Area** (row 12). Include capacitor enclosures and routing as well as the larger ladder, core pair and `XM8`.
 
 ## Alternatives considered
