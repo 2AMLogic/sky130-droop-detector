@@ -8,9 +8,12 @@ carry pin labels, on met1. The NMOS substrate rings connect to `gnd` and
 the PMOS n-well ring connects to `vdd33`.
 
 The #399 redraw must include the new bias and npn branches and both 22 × 22 µm
-`cap_mim_m3_1` plates from `vref` to `gnd`. Their combined plate area is
-968 µm² before spacing, routing and enclosure. The existing GDS and area
-record exclude these devices.
+`cap_mim_m3_1` plates from `vref` to `gnd`. It must also include `XC2` (two
+22 × 22 µm plates, `pbias` to `vdd33`), `XC3` (5 × 5 µm, `ns` to `vdd33`) and
+`XC4` (10 × 10 µm, `vth` to `gnd`). Keep the bottom plates of `XC2` and `XC3` on
+`vdd33`, so that plate-to-substrate capacitance does not load the bias nodes. The
+combined plate area is 2061 µm² before spacing, routing and enclosure. The
+existing GDS and area record exclude these devices.
 
 ## Regenerate and verify
 

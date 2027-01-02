@@ -157,9 +157,12 @@ evidence.
   (SHA-256 prefix `e6f30892`). The record hashes the selected netlist.
 
   `sim/tb_supply_headroom/run_recovery.sh` holds the monitored rail at 1.764 V (code 00) while the
-  detector supply sags and recovers inside 2.97-3.63 V: neither flag may leave 0.36 V through 4 us. It
-  exits 4, after writing the record, when one does (PR #403 review, DR-008). `VSUP`, `SAG`, `RAIL_V`,
+  detector supply sags and recovers inside 2.97-3.63 V: neither flag may leave 0.36 V to the end of the run. It
+  exits 4, after writing the record, when one does (PR #403 review, DR-008). `VSUP`, `SAG`, `HOLD_NS`, `RAIL_V`,
   `TEMP_C` and `PROC` move the point, and `NETLIST` selects a matched baseline netlist.
+  Run every point at `HOLD_NS=100` and `HOLD_NS=1000`. After 100 ns the bias nodes have not settled,
+  and the falling edge cancels part of the recovery overshoot. After 1 us that cancellation is gone,
+  and r6 latched a false flag at tt / 27 C. `HOLD_NS=5000` lets the reference settle fully.
   Reproduce the 330 mV recovery regression at `SAG=0.33` for tt / 27 C at
   `VSUP=3.3` and `3.63`, and `PROC=ff TEMP_C=125 VSUP=3.3`. The record names the
   actual high and low supplies. For the two 3.3 V baselines, pass `NETLIST`

@@ -335,9 +335,23 @@ class ReferenceBenchTest(unittest.TestCase):
                 self.assertEqual(result.returncode, status, result.stderr)
                 self.assertIn(f"verdict: {verdict}\n", self.record.read_text())
         self.assertIn("PWL(0 3.3 90n 3.3 100n 3.0000 200n 3.0000 210n 3.3)", self.deck.read_text())
+        self.assertIn("tran 0.1n 4000n 0 0.2n\n", self.deck.read_text())
+        # A longer hold moves the recovery edge, the overshoot window and the stop time with it.
+        for hold, rise, back, stop in ((1000, 1100, 1110, 4100), (5000, 5100, 5110, 8100)):
+            with self.subTest(hold=hold):
+                result = self.run_bench(bench, script, HOLD_NS=str(hold), TEST_VALUES=json.dumps(quiet))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                deck = self.deck.read_text()
+                self.assertIn(f"PWL(0 3.3 90n 3.3 100n 3.0000 {rise}n 3.0000 {back}n 3.3)", deck)
+                self.assertIn(f"tran 0.1n {stop}n 0 0.2n\n", deck)
+                self.assertIn(f"tap_peak max v(xdut.vth) from={rise}n to={stop}n\n", deck)
+                for flag in ("live", "sticky"):
+                    self.assertIn(f"{flag}_max max v({flag}) from=85n to={stop}n\n", deck)
+                self.assertIn(f"recovering at {rise}-{back} ns", self.record.read_text())
         for key in ("tap_peak", "live_max", "sticky_max", "sticky_end"):
             self.assert_rejected(self.run_bench(bench, script, NEGCTL_DROP=key), f"missing or invalid '{key}'")
-        for env in ({"VSUP": "2.97"}, {"VSUP": "3.7"}, {"SAG": " "}, {"TEMP_C": " "}, {"PROC": "FF"}, {"RAIL_V": ""}):
+        for env in ({"VSUP": "2.97"}, {"VSUP": "3.7"}, {"SAG": " "}, {"TEMP_C": " "}, {"PROC": "FF"}, {"RAIL_V": ""},
+                    {"HOLD_NS": ""}, {"HOLD_NS": "0"}, {"HOLD_NS": "1e3"}, {"HOLD_NS": "20001"}):
             with self.subTest(env=env):
                 result = self.run_bench(bench, script, **env)
                 self.assertEqual(result.returncode, 2, result.stderr)
@@ -537,13 +551,19 @@ class CommittedNetlistTest(unittest.TestCase):
                     self.assertIn(f"target (< 5 ns) {verdict}", record)
 
     def test_healthy_rail_stays_quiet_on_in_range_recovery(self):
+        """Short, 1 us and settled holds: the 100 ns hold alone hid a false flag at tt (PR #403)."""
         records = self.records("tb_supply_headroom")
-        for proc, temp, supply, low in (("tt", 27, "3.3", "2.9700"), ("ff", 125, "3.3", "2.9700"),
-                                        ("tt", 27, "3.63", "3.3000")):
-            with self.subTest(process=proc, temp=temp, supply=supply):
+        points = [(proc, temp, supply, low, "1.764", hold)
+                  for proc, temp, supply, low in (("tt", 27, "3.3", "2.9700"), ("ff", 125, "3.3", "2.9700"),
+                                                  ("tt", 27, "3.63", "3.3000"))
+                  for hold in (100, 1000, 5000)]
+        points += [("tt", 27, "3.3", "3.0000", "1.780", hold) for hold in (100, 1000)]
+        for proc, temp, supply, low, rail, hold in points:
+            with self.subTest(process=proc, temp=temp, supply=supply, rail=rail, hold=hold):
                 found = [r for r in records if f"corner {proc}, {temp} C; code 00" in r
-                         and "IDEAL DC SOURCE at 1.764 V" in r and f"supply {supply} V sagging to {low} V" in r]
-                self.assertTrue(found, "missing 330 mV recovery record")
+                         and f"IDEAL DC SOURCE at {rail} V" in r and f"supply {supply} V sagging to {low} V" in r
+                         and f"recovering at {100 + hold}-{110 + hold} ns" in r]
+                self.assertTrue(found, "missing recovery record")
                 for record in found:
                     self.assertIn("verdict: QUIET", record.splitlines())
                     self.assertIn("xdut analysis 1: vref", record)

@@ -80,6 +80,26 @@ both MOS threshold voltages still contribute to the process spread.
    (`parameters_cap_nom.spice`, `models_capacitors.spice`), the area term is
    2 × 2 fF/µm² × (22.15 µm)², about 1.96 pF. The drawn plates alone
    total 968 µm². Check start-up and loaded collapse with the device in circuit.
+5. **Hold the bias core and the tap through a supply edge with three more MIM capacitors (r7).**
+   The r6 sizing latched a false flag at tt, 27 °C when the supply stayed low for 1 µs before it
+   recovered ([below](#supply-recovery)). On the recovery edge, parasitic capacitance to ground holds
+   `pcas` and `pbias` back while `vdd33` rises. Every pfet in the core is then over-driven, `XM23`
+   multiplies the error by ten, and `vref` keeps rising for about 250 ns after the edge.
+
+   | Device | Nets | Size | Purpose |
+   |---|---|---|---|
+   | `XC2` | `pbias` to `vdd33` | two 22 × 22 µm | the gate line follows the supply, and the remaining error spreads over a longer time |
+   | `XC3` | `ns` to `vdd33` | 5 × 5 µm | an edge feeds charge into the source of `XM20` and cancels part of the charge that `pcas` loses |
+   | `XC4` | `vth` to `gnd` | 10 × 10 µm | absorbs the fast coupling of the same edge through the comparator and the tap switches |
+
+   No capacitor carries direct current, so the DC operating point, trips and idle current are those of r6.
+   The added plates total 1093 µm². `XC3` must stay small: the [sizing sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md)
+   shows that 9 µm or more over-compensates and brings the false flag back.
+
+   **r7 is not fully verified.** Its committed records cover only the recovery points filled in
+   [below](#supply-recovery). Latency, loaded collapse, cold start, the false-flag grid, the flag logic and the
+   remaining recovery points have not been run on `b201f549…`. The timing figures elsewhere in this record are
+   r6. Do not ratify clause 5 until those runs are committed.
 
 ## Evidence
 
@@ -210,6 +230,26 @@ The two correlated sections are outside the five named process corners.
 alongside low resistors and npn factors. This comparison does not isolate
 capacitance. #402 owns the waveform decision, the false flag and wider coverage.
 
+<!-- hold-time:begin -->
+**The 100 ns hold hid a false flag on r6.** All the pulses above start to recover after 100 ns at the low
+supply. The bias nodes have not settled by then, so the charge from the falling edge still cancels part of the
+rising one. After 1 µs that cancellation is gone. The bench now takes the hold time as `HOLD_NS`. Run a short
+and a long hold at every point.
+
+Code 00, flags graded from 85 ns to the end of the run. Overshoot is relative to the tap before the sag.
+
+| Point, monitored rail | Sag | Hold | `main` | r6 | r7 |
+|---|---|---|---|---|---|
+| tt, 27 °C, 3.30 V, 1.764 V | 0.33 V | 1 µs | [quiet, +16.65 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-tt-vsup3p3-sag330m-hold1000n-r7.txt) | [**latches**, +60.91 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold1000n-r6.txt) | [quiet, +16.93 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold1000n-r7.txt) |
+| tt, 27 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [quiet, +16.65 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-tt-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +70.47 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-tt-vsup3p3-sag330m-hold5000n-r6.txt) | not run |
+| ff, 125 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [quiet, +15.73 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ff-125c-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +71.35 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ff-125c-vsup3p3-sag330m-hold5000n-r6.txt) | not run |
+| ss, −40 °C, 3.30 V, 1.764 V | 0.33 V | 5 µs | [flagged before the sag, +17.63 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-before-ss-m40c-vsup3p3-sag330m-hold5000n-r7.txt) | [**latches**, +69.98 mV](../../sim/tb_supply_headroom/records/2027-01-02-recovery-ss-m40c-vsup3p3-sag330m-hold5000n-r6.txt) | not run |
+
+The [sizing sweep](../../sim/fleet-receipts/2027-01-02-recovery-hold.md) covers the `XC1`, `XC2` and `XC3`
+combinations. The waveform is still an assumption under #402.
+
+<!-- hold-time:end -->
+
 ### Cold start, collapse and latency
 
 The [loaded runs and latency comparisons](../../design/README.md#compensated-threshold-reference-90)
@@ -256,7 +296,7 @@ exceeding 50 µA. This core is such a core. It is **not pulled and not
 cleared**, and **this sizing has a recorded miss**: `ss_ll` at 125 °C, 2.97 V (above). The trigger asks
 whether the core *cannot* hold the band, and one sizing at one point does not show that:
 
-- #90's own criterion, tt / 27 °C at the three supplies, is met before mismatch: code 00 is −3.51 to +7.96 mV.
+- #90's own criterion, tt / 27 °C at the three supplies, is met before mismatch: code 00 is −3.49 to +7.96 mV.
 - `ss_ll` is outside the five sections in the [spec's corner box](../target-spec.md#pvt-corner-box). It is
   not a graded row 5 failure and changes no row, but it is a credible process state that the five sections
   cannot represent, so it is not waived.

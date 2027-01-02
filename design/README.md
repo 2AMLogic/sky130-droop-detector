@@ -141,8 +141,13 @@ for the current netlist it is superseded pending #35's Monte Carlo campaign
 The current detector uses the npn stack, comparator `XM8` L = 1.0 µm,
 re-centred taps and a nominal 1.96 pF MIM bypass on `vref`
 ([DR-008](../spec/decision-records/DR-008-threshold-reference-output-branch.md)).
-SHA-256 prefixes are `711d3396…` for `detector_top.spice`, `6092ab23…` for
-`threshold_ref.spice` and `29bb92aa…` for `comparator.spice`.
+The committed netlists are r7: `b201f549…` for `detector_top.spice`, `fbc442c4…` for
+`threshold_ref.spice` and `29bb92aa…` for `comparator.spice` (SHA-256 prefixes).
+r7 is r6 (`711d3396…`) plus `XC2`, `XC3` and `XC4`, which hold `pbias`, `ns` and `vth` through a
+supply edge (clause 5). They carry no direct current, so r6 operating points, trips and idle
+currents apply to r7. Timing results do not carry over.
+**Latency, collapse, cold start, false-flag and flag-logic runs on r7 are still to be done.** Every result
+below is r6 unless its link says `-r7`.
 The r6 results below are **SIMULATED** locally on 2027-01-02 with ngspice-47
 (one thread per run) and open_pdks `f6eeac7`. The `before` records use
 `main` (`b3d8fd32…`). The [earlier fleet receipt](../sim/fleet-receipts/2027-01-01-temperature-grid.md)

@@ -168,9 +168,11 @@ reproduce into a scratch path, never over a committed record.
 | `sim/tb_threshold_mc` (batch fleet) | `RECORD_DIR=/tmp/tmc sim/tb_threshold_mc/run.sh` | `sim/tb_threshold_mc/records/2026-11-06/record.txt` (historical threshold-accuracy failure on the pre-resize detector) |
 | `verification/flag_logic` | `RECORD=/tmp/fl.txt verification/flag_logic/run.sh` | `verification/flag_logic/records/2027-01-02-flag_logic-tt-r6.txt` |
 
-**The `-r6` records cover the compensated detector** (`detector_top.spice` SHA-256
-`711d3396…`). [DR-008](spec/decision-records/DR-008-threshold-reference-output-branch.md)
-adds an npn stack, a longer comparator pull-down and a MIM capacitor on `vref`.
+**The committed detector is r7** (`detector_top.spice` SHA-256 `b201f549…`). It is the r6 detector
+(`711d3396…`) plus three MIM capacitors that keep a slow supply sag from latching a false flag.
+Records name the netlist they simulated, and the `-r6` ones describe r6.
+[DR-008](spec/decision-records/DR-008-threshold-reference-output-branch.md)
+adds an npn stack, a longer comparator pull-down and MIM capacitors in the reference.
 The [corner results](design/README.md#compensated-threshold-reference-90) are
 **SIMULATED** with ngspice-47 and open_pdks `f6eeac7`. At tt, 27 °C across
 2.97 / 3.3 / 3.63 V, code 00 trips at 1.72451 / 1.73043 / 1.73596 V.
@@ -188,7 +190,10 @@ full corner sweep.
 With the monitored rail held at 1.764 V, a 0.33 V supply dip latched
 `sticky` on the previous sizing (`-r5`) at tt / 27 °C / 3.3 and 3.63 V
 and ff / 125 °C / 3.3 V. With the capacitor, both flags stayed below
-0.36 V in all three [recovery tests](spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery).
+0.36 V in all three [recovery tests](spec/decision-records/DR-008-threshold-reference-output-branch.md#supply-recovery),
+which held the low supply for only 100 ns. **After a 1 µs hold r6 latched a false flag at tt, 27 °C**, and `main`
+did not. r7 stays quiet at that point (+16.93 mV of tap overshoot, **SIMULATED**). Its latency, cold start,
+false-flag grid and remaining recovery points have not been run yet, so the figures above are r6.
 At 125 °C in the PDK's `fs_hh` section, a 0.66 V sag from 3.63 V
 **still latches a false flag**. This section lies outside the five named
 process corners. #402 owns the supply waveform and its qualification.
@@ -357,9 +362,9 @@ compensated flag output dividers and rerouted the assembly to it.
 **Items 4 and 11 are not demonstrated for the committed netlist.** #90
 replaced the `threshold_ref` bias core (24 → 35 instances) and did not redraw
 the layout. The top-level report's `reference_sha256` is `b3d8fd32…`, the
-pre-#90 `detector_top.spice`; the committed one is `711d3396…`. The
+pre-#90 `detector_top.spice`; the committed one is `b201f549…`. The
 [`threshold_ref` report](layout/threshold_ref/lvs.report.json) likewise names
-`3bbe5a2a…` against the committed `6092ab23…`, and the
+`3bbe5a2a…` against the committed `fbc442c4…`, and the
 `comparator` report `50c84800…` against `29bb92aa…` (`XM8` lengthened). The pinned grader (klt 0.8.0)
 passes item 4 on `status: match` and the GDS hash and does not compare the
 reference, so the record still reads `met`. On the pre-capacitor
