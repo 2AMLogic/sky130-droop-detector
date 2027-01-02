@@ -9,6 +9,7 @@
    generator silently stale.
 Exit 0 = pass.
 """
+import ast
 import json
 import pathlib
 import re
@@ -42,7 +43,7 @@ if any(net["reference"].lower() == "vlim" for net in lvs["net_correspondence"]):
 spice_bytes = (root / "design" / "flag_logic.spice").read_bytes()
 spice = spice_bytes.decode().replace("\n+", " ")
 cards = {m.group(1): m.group(0) for m in re.finditer(r"^(X\w+) .*$", spice, re.M)}
-src = (lay / "generate.py").read_text()
+PREFIXES = {"NFETS": "XM", "PFETS": "XM", "RES": "XR", "CAP": "XC"}
 
 
 def param(card, key):
@@ -53,52 +54,69 @@ def nodes(card):
     return re.match(r"X\w+ +(\S+) +(\S+) +(\S+)", card).groups()
 
 
-# name: (W, drain, gate, source) for the n-channel row, (W, drain, gate) for the
-# p-channel row, whose source and body are the one vdd33 well.
-table = {}
-for m in re.finditer(r'"(XM\d+)": \((\d+), "(\w+)", "(\w+)"(?:, "(\w+)")?\)', src):
-    table[m.group(1)] = (float(m.group(2)), m.group(3), m.group(4),
-                         m.group(5) or "vdd33")
-for name, (w, d, g, s) in table.items():
-    if name not in cards:
-        fails.append(f"{name}: not in netlist")
-        continue
-    if param(cards[name], "W") != w:
-        fails.append(f"{name}: generator W={w} vs netlist")
-    if nodes(cards[name]) != (d, g, s):
-        fails.append(f"{name}: generator nets {(d, g, s)} vs netlist {nodes(cards[name])}")
-for name, card in cards.items():
-    if name.startswith("XM") and name not in table:
-        fails.append(f"{name} missing from generator table")
-# Compare the passive instance-name sets in both directions first, so a
-# generator entry that disappears cannot pass by never being visited.
-for prefix in ("XR", "XC"):
-    drawn = set(re.findall(rf'"({prefix}\d+)":', src))
-    wanted = {name for name in cards if name.startswith(prefix)}
-    for name in sorted(wanted - drawn):
-        fails.append(f"{name} missing from generator table")
-    for name in sorted(drawn - wanted):
-        fails.append(f"{name}: not in netlist")
-for m in re.finditer(r'"(XR\d)": \(([0-9.]+), "(\w+)", "(\w+)"\)', src):
-    name, l, a, b = m.groups()
-    if name not in cards:
-        continue
-    if param(cards[name], "L") != float(l):
-        fails.append(f"{name}: L mismatch")
-    if nodes(cards[name])[:2] != (a, b):
-        fails.append(f"{name}: generator nets {(a, b)} vs netlist {nodes(cards[name])[:2]}")
-units = int(re.search(r"^CAP_UNITS = (\d+)", src, re.M).group(1))
-for m in re.finditer(r'"(XC\d)": \(([0-9.]+), "(\w+)", "(\w+)"\)', src):
-    name, side, top, bot = m.groups()
-    if name not in cards:
-        continue
-    c = cards[name]
-    if param(c, "W") != float(side) or param(c, "L") != float(side):
-        fails.append(f"{name}: W/L mismatch")
-    if nodes(c)[:2] != (top, bot):
-        fails.append(f"{name}: generator nets {(top, bot)} vs netlist {nodes(c)[:2]}")
-    if param(c, "m") != units or param(c, "MF") != units:
-        fails.append(f"{name}: generator draws {units} unit cap(s) vs netlist m")
+def generator_tables(path):
+    """Read only the top-level device literals without importing KLayout."""
+    required = PREFIXES.keys() | {"CAP_UNITS"}
+    tables = {}
+    for stmt in ast.parse(path.read_text(), filename=str(path)).body:
+        if not isinstance(stmt, ast.Assign):
+            continue
+        for target in stmt.targets:
+            if not isinstance(target, ast.Name) or target.id not in required:
+                continue
+            key = target.id
+            if key in tables:
+                sys.exit(f"generate.py: duplicate assignment to {key}")
+            try:
+                tables[key] = ast.literal_eval(stmt.value)
+            except (ValueError, TypeError):
+                sys.exit(f"generate.py: {key} must be a literal")
+    missing = required - tables.keys()
+    if missing:
+        sys.exit(f"generate.py: missing {', '.join(sorted(missing))}")
+    return tables
+
+
+tables = generator_tables(lay / "generate.py")
+units = tables["CAP_UNITS"]
+if type(units) is not int:
+    sys.exit("generate.py: CAP_UNITS must be an integer")
+
+# Count each device in the same pass that checks its dimensions and terminals.
+seen = set()
+for key, prefix in PREFIXES.items():
+    if not isinstance(tables[key], dict):
+        sys.exit(f"generate.py: {key} must be a dictionary")
+    for name, row in tables[key].items():
+        if name not in cards or not name.startswith(prefix):
+            fails.append(f"{name}: not in netlist with prefix {prefix}")
+            continue
+        if name in seen:
+            fails.append(f"{name}: duplicate generator device")
+            continue
+        seen.add(name)
+        if not isinstance(row, tuple) or not row or type(row[0]) not in (int, float):
+            fails.append(f"{name}: invalid generator entry {row!r}")
+            continue
+        size, nets = row[0], row[1:]
+        card = cards[name]
+        if key == "PFETS":
+            nets += ("vdd33",)  # PMOS sources share the well supply.
+
+        expected_nets = nodes(card) if prefix == "XM" else nodes(card)[:2]
+        if nets != expected_nets:
+            fails.append(f"{name}: generator nets {nets} vs netlist {expected_nets}")
+        if prefix == "XM" and param(card, "W") != size:
+            fails.append(f"{name}: generator W={size} vs netlist")
+        if prefix == "XR" and param(card, "L") != size:
+            fails.append(f"{name}: L mismatch")
+        if prefix == "XC":
+            if param(card, "W") != size or param(card, "L") != size:
+                fails.append(f"{name}: W/L mismatch")
+            if param(card, "m") != units or param(card, "MF") != units:
+                fails.append(f"{name}: generator draws {units} unit cap(s) vs netlist m/MF")
+for name in sorted(cards.keys() - seen):
+    fails.append(f"{name} missing from generator table")
 
 
 def polyres_shapes(path):
