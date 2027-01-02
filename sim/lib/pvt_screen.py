@@ -121,6 +121,19 @@ def deck(block, kind, v):
     return head + body, tran, cards
 
 
+def filter_bracket(peaks, supply):
+    """Return the widest rejection and narrowest pass in ns, or None for either missing edge."""
+    threshold = supply / 2
+    rejected = passed = None
+    for i, width in enumerate(WIDTHS):
+        if peaks[f"pk{i}"] < threshold:
+            rejected = width
+        elif passed is None:
+            # Keep scanning for a later rejection that would make the sweep nonmonotone.
+            passed = width
+    return rejected, passed
+
+
 def member(kind, v):
     return "%s_%s" % (kind, ("%.2f" % v).replace(".", "p"))
 
@@ -455,15 +468,18 @@ def report_filter(work):
         if got is None:
             rows.append("  %s: FAIL, no result (%s)" % (tag(p), why[("pulse",) + p]))
             continue
-        rej = [w for i, w in enumerate(WIDTHS) if got["pk%d" % i] < p[2] / 2]
-        pas = [w for i, w in enumerate(WIDTHS) if got["pk%d" % i] >= p[2] / 2]
-        if not rej or not pas or max(rej) > min(pas):
-            fault = "no pulse rejected" if not rej else "no pulse passed" if not pas else \
-                "not monotone (rejects %.2f ns, passes %.2f ns)" % (max(rej), min(pas))
+        lo, hi = filter_bracket(got, p[2])
+        fault = None
+        if lo is None:
+            fault = "no pulse rejected"
+        elif hi is None:
+            fault = "no pulse passed"
+        elif lo > hi:
+            fault = "not monotone (rejects %.2f ns, passes %.2f ns)" % (lo, hi)
+        if fault:
             rows.append("  %s: FAIL, %s" % (tag(p), fault))
             failures.append(tag(p))
             continue
-        lo, hi = max(rej), min(pas)
         hi_of[p] = (lo, hi)
         ok = hi < 10
         if not ok:

@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -200,6 +201,46 @@ class ScreenTest(unittest.TestCase):
                               "report", "flag", self.keep], text=True, capture_output=True, check=True)
         self.assertIn("vlim V: 1.6400", run.stdout)
         self.assertIn(old_record.name, run.stdout)
+
+    def test_filter_brackets_in_screen_and_cell_pex(self):
+        from unittest.mock import patch
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            from sim.cell_pex import bench
+
+        self.run_screen("brackets", 0)
+        path = self.keep / "out/pulse_2p97/report.json"
+        report = json.loads(path.read_text())
+        corner = next(c for c in report["corners"] if c["corner_id"] == "fs_125_2.97")
+        point = ("fs", 125, 2.97)
+        cards = json.loads((self.keep / "req/pulse_2p97.request.json").read_text())["measurements"]
+
+        def regrade(first_pass, status, late_reject=None):
+            half = point[2] / 2
+            for m, width in zip(corner["measurements"], bench.pvt.WIDTHS):
+                reject = width < first_pass or width == late_reject
+                m.update(status="pass", value=math.nextafter(half, 0) if reject else half)
+            dump(path, report)
+            run = subprocess.run([sys.executable, "-I", ROOT / "sim/lib/pvt_screen.py",
+                                  "report", "filter", self.keep], text=True, capture_output=True)
+            self.assertEqual(run.returncode, status, run.stderr + run.stdout)
+            return run.stdout
+
+        def pex():
+            return bench.measurements([corner], cards, "glitch_filter", "pulse", [point], None)[point]
+
+        self.assertIn("fs  125 C 2.97 V: reject width in (0.590, 0.600] ns", regrade(0.60, 0))
+        self.assertEqual(pex(), {"rejected_ns": 0.59, "passed_ns": 0.60})
+        for first, late, status, reason in [
+            (3.10, None, 0, "reject width in (3.000, 3.100] ns; below 10 ns: yes"),
+            (10.0, None, 7, "reject width in (5.000, 10.000] ns; below 10 ns: NO"),
+            (0.60, 50.0, 7, "FAIL, not monotone (rejects 50.00 ns, passes 0.60 ns)"),
+            (0.10, None, 7, "FAIL, no pulse rejected"),
+            (math.inf, None, 7, "FAIL, no pulse passed"),
+        ]:
+            with self.subTest(first=first, late=late):
+                self.assertIn("fs  125 C 2.97 V: " + reason, regrade(first, status, late))
+                with self.assertRaisesRegex(ValueError, r"no monotonic 0\.01 ns reject/pass bracket"):
+                    pex()
 
     def test_partial_corner_reasons(self):
         cases = {"missing": "missing corner", "inconclusive": "inconclusive",
